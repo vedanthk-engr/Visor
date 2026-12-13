@@ -1,0 +1,44 @@
+"""Score candidates on the world model's PREDICTED outcome.
+
+score = w_prog * Δprogress + w_g * P(grasp) + w_p * P(place) - w_c * P(collision) - w_d * P(drop) - w_u * uncertainty
+
+progress(s) = Σ_i [ SORT * c_i  -  DIST * (1 - c_i) * ||cube_i - matching_bin_i||_xy  +  HOLD * h_i * (1 - c_i) ]
+              - REACH * (1 - max_i h_i) * min_{i unsorted} ||gripper - cube_i||
+with c_i = P(cube i in its matching bin), h_i = P(cube i held). Sorting order is therefore NOT fixed:
+it emerges from whichever predicted outcome increases progress the most.
+"""
+from __future__ import annotations
+
+import numpy as np
+
+from visor.data.dataset import CUBE_DIM, ROBOT_DIM, STATE_DIM
+
+SORT, DIST, HOLD, REACH = 2.0, 3.0, 0.5, 1.0
+
+
+def progress(S: np.ndarray, unsorted_now: np.ndarray) -> np.ndarray:
+    """S (N,36) states (flags may be probabilities). ``unsorted_now`` (3,) bool from the current observation."""
+    S = np.atleast_2d(S)
+    N = len(S)
+    cubes = S[:, ROBOT_DIM:ROBOT_DIM + 21].reshape(N, 3, CUBE_DIM)
+    bins = S[:, ROBOT_DIM + 21:STATE_DIM].reshape(N, 3, 2)
+    g = S[:, 6:9]
+    pos, h, c = cubes[:, :, :3], cubes[:, :, 3], cubes[:, :, 4]
+    D = np.linalg.norm(pos[:, :, :2] - bins, axis=-1)
+    p = (SORT * c - DIST * (1 - c) * D + HOLD * h * (1 - c)).sum(1)
+    if unsorted_now.any():
+        dg = np.linalg.norm(pos - g[:, None], axis=-1)[:, unsorted_now].min(1)
+        p -= REACH * (1 - h.max(1)) * dg
+    return p
+
+
+def score(s_now: np.ndarray, pred: dict, weights: dict, unsorted_now: np.ndarray, use_uncertainty: bool = True) -> dict:
+    p0 = progress(s_now[None], unsorted_now)[0]
+    p1 = progress(pred["state16"], unsorted_now)
+    ev = pred["events"]
+    dprog = p1 - p0
+    unc = pred["uncertainty"] if use_uncertainty else np.zeros(len(p1))
+    total = (weights["progress"] * dprog + weights["grasp"] * ev[:, 0] + weights["place"] * ev[:, 1]
+             - weights["collision"] * ev[:, 2] - weights["drop"] * ev[:, 3] - weights["uncertainty"] * unc)
+    return dict(score=total, dprogress=dprog, p_grasp=ev[:, 0], p_place=ev[:, 1], p_collision=ev[:, 2],
+                p_drop=ev[:, 3], uncertainty=pred["uncertainty"])

@@ -25,6 +25,27 @@ PLACE_Z = 0.055   # release height above a bin
 TIP_BELOW_SITE = 0.0145  # fingertip is this far below grasp_site when top-down
 
 
+_T1 = 0.7
+_PEAK = 1.0 / (_T1 + 0.5 * (1 - _T1))  # peak/average speed ratio of the profile
+
+
+def _profile(t: float) -> float:
+    """Constant velocity, then a quadratic ease-out over the last 30 %.
+
+    Starting at cruise speed matters: chunks are re-planned every 8 steps, so an
+    ease-in profile would keep the arm permanently in its slow acceleration phase.
+    """
+    if t < _T1:
+        return _PEAK * t
+    u = t - _T1
+    return _PEAK * (_T1 + u - u * u / (2 * (1 - _T1)))
+
+
+def jaw_state(q_jaw: float) -> float:
+    """Snap a measured jaw angle to a command: a jaw blocked by a cube (or shut) stays CLOSED."""
+    return JAW_CLOSED if q_jaw < 0.3 else JAW_OPEN
+
+
 class ChunkBuilder:
     def __init__(self, ik: IKSolver, H: int = 16, dt: float = 0.05, vmax: float = 1.6, jaw_steps: int = 5):
         self.ik = ik
@@ -50,12 +71,11 @@ class ChunkBuilder:
         for goal, min_steps in waypoints:
             goal = np.asarray(goal, float)
             arm_disp = np.max(np.abs(goal[:5] - q[:5]))
-            n = max(int(min_steps), int(math.ceil(arm_disp / vstep * 1.5)))  # 1.5: smoothstep peak speed
+            n = max(int(min_steps), int(math.ceil(arm_disp / vstep * _PEAK)))
             if abs(goal[5] - q[5]) > 0.05:
                 n = max(n, self.jaw_steps)
             for k in range(1, n + 1):
-                t = k / n
-                s = t * t * (3 - 2 * t)
+                s = _profile(k / n)
                 out.append(q + s * (goal - q))
                 if len(out) >= self.H:
                     return np.array(out[: self.H])
@@ -77,7 +97,7 @@ class ChunkBuilder:
 
     def approach(self, q0, target_xy, yaw, dz=0.0, dxy=(0.0, 0.0), speed=1.0, jaw=JAW_OPEN):
         """Move to hover above a cube with the gripper open."""
-        wps = self._lift_first(q0, HOVER_Z, q0[5] if q0[5] > 0.2 else jaw)
+        wps = self._lift_first(q0, HOVER_Z, jaw_state(q0[5]))
         tgt = [target_xy[0] + dxy[0], target_xy[1] + dxy[1], HOVER_Z + dz]
         q_init = wps[-1][0][:5] if wps else q0[:5]
         wps.append((np.r_[self.pose(tgt, yaw, q_init), jaw], 6))
@@ -98,11 +118,11 @@ class ChunkBuilder:
         p = self.site_pos(q0)
         _, R = self.ik.fk(q0[:5])
         yaw = math.atan2(R[1, 0], R[0, 0])
-        return self.build(q0, [(np.r_[self.pose([p[0], p[1], z], yaw, q0[:5]), q0[5]], 8)], speed)
+        return self.build(q0, [(np.r_[self.pose([p[0], p[1], z], yaw, q0[:5]), jaw_state(q0[5])], 8)], speed)
 
     def carry_to(self, q0, bin_xy, dxy=(0.0, 0.0), dz=0.0, speed=1.0):
         """Carry (gripper keeps its state) to above a bin at carrying height."""
-        jaw = q0[5]
+        jaw = jaw_state(q0[5])
         wps = self._lift_first(q0, CARRY_Z + dz, jaw)
         tgt = [bin_xy[0] + dxy[0], bin_xy[1] + dxy[1], CARRY_Z + dz]
         yaw = self.ik.natural_yaw(np.asarray(tgt[:2]))
@@ -115,7 +135,7 @@ class ChunkBuilder:
         tgt = [bin_xy[0] + dxy[0], bin_xy[1] + dxy[1], PLACE_Z + dz]
         yaw = self.ik.natural_yaw(np.asarray(tgt[:2]))
         q_low = self.pose(tgt, yaw, q0[:5])
-        return self.build(q0, [(np.r_[q_low, q0[5]], 6), (np.r_[q_low, JAW_OPEN], 5)], speed)
+        return self.build(q0, [(np.r_[q_low, jaw_state(q0[5])], 2), (np.r_[q_low, JAW_OPEN], 5)], speed)
 
     def retreat(self, q0, dz=0.05, speed=1.0):
         p = self.site_pos(q0)

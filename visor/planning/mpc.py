@@ -1,0 +1,325 @@
+"""VISOR closed loop: observe -> generate candidates -> predict with the world model -> score
+-> (CEM refine) -> execute 8 of 16 steps -> compare prediction vs reality (surprise) -> replan.
+
+Modes
+  full      world-model scoring + surprise replanning + uncertainty penalty (the VISOR system)
+  random    prediction-disabled baseline: same candidate generator, picks a random candidate
+  scripted  detector + analytic IK + hand-written rules (no world model), extra baseline
+"""
+from __future__ import annotations
+
+import json
+import math
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import mujoco
+import numpy as np
+
+from visor.control.primitives import PARK_Q, ChunkBuilder
+from visor.control.safety import SafetyFilter
+from visor.data.dataset import CUBE_DIM, ROBOT_DIM, state_from_obs
+from visor.perception.state_estimator import StateEstimator
+from visor.perception.wiggle_calib import run_wiggle
+from visor.planning.candidates import Candidate, CandidateGenerator
+from visor.planning.scorer import score
+from visor.sim.randomize import NOMINAL_BASE, SceneConfig
+from visor.sim.scene import Scene
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def load_surprise_threshold(default: float = 0.02) -> float:
+    p = ROOT / "results" / "surprise_threshold.json"
+    if p.exists():
+        return float(json.loads(p.read_text())["threshold_m"])
+    return default
+
+
+@dataclass
+class StepRecord:
+    """Everything the visualiser needs about one planning step."""
+    step: int
+    obs: object
+    cands: list
+    scores: dict | None
+    chosen: Candidate
+    pred_state8: np.ndarray | None
+    pred_state16: np.ndarray | None
+    top: list = field(default_factory=list)       # [(candidate, score, pred_state16)] best first
+    surprise: float = 0.0
+    surprise_flag: bool = False
+    latency_ms: float = 0.0
+    phase: str = ""
+
+
+class VisorAgent:
+    def __init__(self, scene: Scene, cfg: dict, wm=None, mode: str = "full", logger=None,
+                 use_surprise: bool = True, use_uncertainty: bool = True, gt_state: bool = False,
+                 seed: int = 0, nominal_base: bool = False):
+        self.sc = scene
+        self.cfg = cfg
+        self.wm = wm
+        self.mode = mode
+        self.logger = logger
+        self.use_surprise = use_surprise and mode == "full"
+        self.use_uncertainty = use_uncertainty
+        self.gt_state = gt_state
+        self.nominal_base = nominal_base
+        self.rng = np.random.default_rng(seed)
+        pc = cfg["planner"]
+        self.pc = pc
+        self.builder = ChunkBuilder(scene.ik, H=cfg["model"]["horizon"])
+        self.gen = CandidateGenerator(self.builder, n=pc["n_candidates"])
+        self.safety = SafetyFilter(scene.ik, max_joint_speed=cfg["control"]["max_joint_speed"],
+                                   min_tip_z=cfg["control"]["min_tip_z"], workspace=cfg["control"]["workspace"])
+        self.threshold = load_surprise_threshold()
+        self.on_control_step = None   # callback(agent) after every control step
+        self.on_plan = None           # callback(agent, StepRecord) after every decision
+        self.perturb = None           # dict(step=..) to displace a cube mid-grasp (demo)
+        if mode == "scripted":
+            from visor.data.expert import ScriptedExpert
+            self.expert = ScriptedExpert(self.gen, failure_rate=0.0, explore_rate=0.0, rng=self.rng)
+
+    # ------------------------------------------------------------------ perception
+    def observe(self, fresh: bool = False):
+        sc = self.sc
+        q = sc.joints()
+        g = sc.ik.fk(q[:5])[0]
+        if self.gt_state:
+            from visor.data.expert import gt_observation
+            return gt_observation(sc), g
+        rgb, depth = sc.observe_camera()
+        if fresh:  # surprise: distrust memory of occluded cubes
+            self.est.last_cube_world[:] = np.nan
+        obs = self.est.observe(rgb, depth, q, sc.ctrl[5], g)
+        return obs, g
+
+    def _exec(self, targets: np.ndarray) -> list[str]:
+        events = []
+        for t in targets:
+            safe, ev = self.safety.filter(self.sc.ctrl, t)
+            events += ev
+            self.sc.step(safe)
+            self.ctrl_steps += 1
+            if self.perturb is not None:
+                self._maybe_perturb()
+            if self.on_control_step:
+                self.on_control_step(self)
+        return events
+
+    def _maybe_perturb(self) -> None:
+        """Demo: when the gripper is descending onto a cube, push that cube 4 cm away."""
+        p = self.perturb
+        if p.get("done"):
+            return
+        sc = self.sc
+        g = sc.grasp_pos()
+        cp = sc.cube_pos()
+        d = np.linalg.norm(cp[:, :2] - g[:2], axis=1)
+        i = int(np.argmin(d))
+        if d[i] < 0.012 and g[2] < 0.045 and not sc.held()[i] and sc.ctrl[5] > 0.3:
+            ang = self.rng.uniform(0, 2 * math.pi)
+            a = sc.cube_qadr[i]
+            new = cp[i, :2] + 0.045 * np.array([math.cos(ang), math.sin(ang)])
+            sc.d.qpos[a:a + 2] = new
+            sc.d.qvel[sc.cube_dadr[i]:sc.cube_dadr[i] + 6] = 0
+            mujoco.mj_forward(sc.m, sc.d)
+            p["done"] = True
+            p["at_ctrl_step"] = self.ctrl_steps
+            p["cube"] = i
+
+    # ------------------------------------------------------------------ episode
+    def reset(self, scfg: SceneConfig) -> dict:
+        sc = self.sc
+        sc.reset(scfg)
+        sc.d.qpos[:6] = PARK_Q
+        sc.ctrl = PARK_Q.copy()
+        sc.d.ctrl[:] = PARK_Q
+        mujoco.mj_forward(sc.m, sc.d)
+        self.safety.reset()
+        self.ctrl_steps = 0
+        self.est = StateEstimator(sc.camera_params(), NOMINAL_BASE)
+        rgb, depth = sc.observe_camera()
+        self.est.detect_bins(rgb, depth)
+        cal = dict(ok=False)
+        if not self.nominal_base and not self.gt_state:
+            cal = run_wiggle(sc, self.est, self.safety, self.builder,
+                             step_cb=(lambda t: self.on_control_step(self)) if self.on_control_step else None)
+            if cal["ok"]:
+                self.est.set_base_pose(cal["base"])
+        cal["true_base"] = list(scfg.base)
+        if cal.get("ok"):
+            cal["trans_err_mm"] = 1000 * math.hypot(cal["base"][0] - scfg.base[0], cal["base"][1] - scfg.base[1])
+            cal["yaw_err_deg"] = abs(math.degrees(cal["base"][2] - scfg.base[2]))
+        self.calib = cal
+        self.safety.set_bins(self.est.world_to_base(np.c_[self.est.bins_world, np.zeros(3)])[:, :2]
+                             if self.est.bins_world is not None else np.zeros((3, 2)))
+        if self.mode == "scripted":
+            self.expert.reset()
+        return cal
+
+    def plan(self, obs, g, prev_best):
+        """Return (chosen candidate, StepRecord fields)."""
+        q_cmd = self.sc.ctrl.copy()
+        s_now = state_from_obs(obs, g)
+        if self.mode == "scripted":
+            c, _ = self.expert.act(obs, q_cmd)
+            c.id = 0
+            return c, dict(cands=[c], scores=None, pred8=None, pred16=None, top=[])
+        cands = self.gen.generate(obs, q_cmd, self.rng, prev_best)
+        if self.mode == "random":
+            c = cands[int(self.rng.integers(len(cands)))]
+            return c, dict(cands=cands, scores=None, pred8=None, pred16=None, top=[])
+        unsorted_now = ~obs.sorted_mask
+        all_c, all_pred, all_sc = [], [], []
+
+        def evaluate(cs):
+            A = np.stack([c.chunk for c in cs]) - obs.joints[None, None, :]
+            S = np.repeat(s_now[None], len(cs), 0)
+            pred = self.wm.predict(S, A)
+            sc_ = score(s_now, pred, self.pc["weights"], unsorted_now, self.use_uncertainty)
+            return pred, sc_
+
+        pred, sc_ = evaluate(cands)
+        all_c += cands
+        all_pred.append(pred)
+        all_sc.append(sc_)
+        for it in range(self.pc["cem_iters"]):
+            tot = np.concatenate([s["score"] for s in all_sc])
+            elite_idx = np.argsort(-tot)[: self.pc["cem_elite"]]
+            elites = [all_c[k] for k in elite_idx]
+            new = self.gen.resample(elites, obs, q_cmd, self.rng, n=16, scale=0.5 / (it + 1))
+            if not new:
+                break
+            for k, c in enumerate(new):
+                c.id = len(all_c) + k
+            p2, s2 = evaluate(new)
+            all_c += new
+            all_pred.append(p2)
+            all_sc.append(s2)
+        cat = lambda key: np.concatenate([p[key] for p in all_pred])
+        scores = {k: np.concatenate([s[k] for s in all_sc]) for k in all_sc[0]}
+        s8, s16 = cat("state8"), cat("state16")
+        best = int(np.argmax(scores["score"]))
+        order = np.argsort(-scores["score"])
+        top = [(all_c[k], float(scores["score"][k]), s16[k], s8[k]) for k in order[:5]]
+        return all_c[best], dict(cands=all_c, scores=scores, pred8=s8[best], pred16=s16[best], top=top,
+                                 unc=scores["uncertainty"][best])
+
+    def surprise_metric(self, pred8: np.ndarray, obs, g) -> float:
+        """Max cube position error (m) between predicted (+8) and observed state, + held mismatch."""
+        actual = state_from_obs(obs, g)
+        pc = pred8[ROBOT_DIM:ROBOT_DIM + 21].reshape(3, CUBE_DIM)
+        ac = actual[ROBOT_DIM:ROBOT_DIM + 21].reshape(3, CUBE_DIM)
+        err = np.linalg.norm(pc[:, :3] - ac[:, :3], axis=1)
+        held_mismatch = np.abs(pc[:, 3] - ac[:, 3])
+        return float(np.max(err + 0.03 * held_mismatch))
+
+    def run_episode(self, scfg: SceneConfig, episode_id: int = 0) -> dict:
+        t_wall = time.time()
+        cal = self.reset(scfg)
+        sc = self.sc
+        exe = self.pc["execute_steps"]
+        prev_best = None
+        slow = 0
+        n_surprise = 0
+        latencies = []
+        retries = 0
+        last_pred = None
+        fresh = False
+        history = []
+        ckpt = getattr(self.wm, "checkpoint_id", None) if self.wm is not None else None
+        if self.logger:
+            self.logger.start_episode(episode_id)
+        steps_done = 0
+        prev_held = np.zeros(3, bool)
+        for step in range(self.pc["max_plan_steps"]):
+            obs, g = self.observe(fresh=fresh)
+            fresh = False
+            # surprise monitor: prediction made at the previous step for +8 vs what we see now
+            surprise, sflag = 0.0, False
+            if last_pred is not None:
+                surprise = self.surprise_metric(last_pred, obs, g)
+                sflag = self.use_surprise and surprise > self.threshold
+            if sflag:
+                n_surprise += 1
+                slow = 2
+                obs, g = self.observe(fresh=True)  # force a fresh observation, then replan immediately
+            if obs.sorted_mask.all():
+                break
+            if prev_held.any() and not obs.held.any() and not obs.sorted_mask[prev_held].all():
+                retries += 1  # lost a cube that was not placed correctly -> will retry
+            prev_held = obs.held.copy()
+            t0 = time.perf_counter()
+            best, info = self.plan(obs, g, prev_best)
+            lat = (time.perf_counter() - t0) * 1000
+            latencies.append(lat)
+            chunk = best.chunk
+            was_slow = slow > 0
+            if slow > 0:  # surprise: execute at half speed
+                q0 = sc.ctrl.copy()
+                full = np.concatenate([q0[None], chunk], 0)
+                tt = np.arange(1, exe + 1) * 0.5
+                chunk = np.stack([np.array([np.interp(t, np.arange(len(full)), full[:, j]) for j in range(6)]) for t in tt])
+                slow -= 1
+            ev = self._exec(chunk[:exe])
+            steps_done = step + 1
+            # a slowed chunk does not match its 8-step prediction, so skip the surprise check after it
+            last_pred = info["pred8"] if (self.mode == "full" and not was_slow) else None
+            prev_best = best
+            rec = StepRecord(step=step, obs=obs, cands=info["cands"], scores=info["scores"], chosen=best,
+                             pred_state8=info["pred8"], pred_state16=info["pred16"], top=info["top"],
+                             surprise=surprise, surprise_flag=sflag, latency_ms=lat, phase=best.describe())
+            history.append(dict(step=step, kind=best.kind, cube=best.cube, bin=best.bin, surprise=surprise,
+                                surprise_flag=sflag, latency_ms=lat))
+            if self.on_plan:
+                self.on_plan(self, rec)
+            if self.logger:
+                self.logger.log(self._log_record(rec, scfg, episode_id, ckpt, chunk[:exe], ev, retries))
+        # finish: go home
+        if not self.cfg.get("_skip_home"):
+            self._exec(self.builder.home(sc.ctrl.copy())[:16])
+        gt_sorted = sc.sorted_mask()
+        summary = dict(type="episode_summary", episode_id=episode_id, seed=scfg.seed, condition=scfg.condition,
+                       scene_config_id=scfg.config_id(), mode=self.mode, checkpoint_id=ckpt,
+                       success=bool(gt_sorted.all()), cubes_correct=int(gt_sorted.sum()),
+                       plan_steps=steps_done, sim_time_s=float(sc.d.time), retries=retries,
+                       estops=int(self.safety.counts["estop"]), collisions=int(sc.events["collision"]),
+                       surprises=n_surprise, latency_mean_ms=float(np.mean(latencies)) if latencies else 0.0,
+                       latency_p95_ms=float(np.percentile(latencies, 95)) if latencies else 0.0,
+                       calib=cal, wall_s=time.time() - t_wall, history=history)
+        if self.logger:
+            self.logger.log({k: v for k, v in summary.items() if k != "history"})
+            self.logger.close()
+        return summary
+
+    def _log_record(self, rec: StepRecord, scfg, episode_id, ckpt, executed, events, retries) -> dict:
+        sc = self.sc
+        obs = rec.obs
+        cands = []
+        for k, c in enumerate(rec.cands):
+            d = c.to_log()
+            if rec.scores is not None:
+                d.update(score=rec.scores["score"][k], dprogress=rec.scores["dprogress"][k],
+                         P_grasp=rec.scores["p_grasp"][k], P_place=rec.scores["p_place"][k],
+                         P_collision=rec.scores["p_collision"][k], P_drop=rec.scores["p_drop"][k],
+                         uncertainty=rec.scores["uncertainty"][k])
+            cands.append(d)
+        pred = None
+        if rec.pred_state16 is not None:
+            pc = rec.pred_state16[ROBOT_DIM:ROBOT_DIM + 21].reshape(3, CUBE_DIM)
+            pred = dict(cube_pos_16=pc[:, :3], held_16=pc[:, 3], in_correct_bin_16=pc[:, 4],
+                        gripper_16=rec.pred_state16[6:9])
+        after_obs, g = self.observe()
+        return dict(episode_id=episode_id, scene_config_id=scfg.config_id(), condition=scfg.condition,
+                    checkpoint_id=ckpt, mode=self.mode, step=rec.step, sim_time=sc.d.time,
+                    observed_state=dict(joints=obs.joints, cube_pos=obs.cube_pos, held=obs.held,
+                                        visible=obs.cube_visible, sorted=obs.sorted_mask, bins=obs.bin_xy),
+                    candidates=cands, chosen_candidate_id=rec.chosen.id, chosen=rec.chosen.to_log(),
+                    predicted_state_summary=pred, executed_actions=executed,
+                    actual_state_after=dict(cube_pos=after_obs.cube_pos, held=after_obs.held,
+                                            sorted=after_obs.sorted_mask),
+                    prediction_error=rec.surprise, surprise_flag=rec.surprise_flag, latency_ms=rec.latency_ms,
+                    safety_events=sorted(set(events)), retries=retries)
