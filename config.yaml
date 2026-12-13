@@ -1,0 +1,68 @@
+# V.I.S.O.R. — Vision-Informed Sorting via Outcome Reasoning
+# Single source of configuration for every script.
+
+seed: 0
+
+sim:
+  timestep: 0.002          # physics step (s)
+  control_hz: 20           # control rate; one control step = 0.05 s
+  overhead_cam: {width: 640, height: 480}
+  wrist_cam: {width: 320, height: 240}
+  table_size: 0.6          # m (square)
+  cube_size: 0.025         # m (edge)
+  cube_mass: 0.02          # kg
+  bin_inner: 0.08          # m
+  bin_wall_h: 0.03         # m
+  min_separation: 0.06     # m between any two objects
+  simplified_grasp: auto   # auto | on | off  (auto: decided in Stage 1, see DECISIONS.md)
+
+randomize:
+  base_shift: 0.04         # +/- m in x and y (base_relocation)
+  base_yaw_deg: 15         # +/- deg
+  light_scale: [0.4, 1.6]
+
+control:
+  max_joint_speed: 2.0     # rad/s cap enforced by safety.py
+  min_tip_z: 0.005         # m above table (outside bins)
+  workspace: {xmin: -0.30, xmax: 0.30, ymin: -0.42, ymax: 0.05, zmax: 0.30}
+
+data:
+  n_episodes: 300
+  failure_rate: 0.18       # injected grasp failures
+  explore_rate: 0.15       # fraction of chunks replaced by a random candidate
+  frame_every: 2
+  frame_size: [128, 96]
+  split: [0.70, 0.15, 0.15]
+  max_steps: 900           # control steps per episode
+  condition_weights: {standard: 0.35, layout: 0.15, lighting: 0.125, surface: 0.125, base_relocation: 0.125, combined: 0.125}
+
+model:
+  horizon: 16              # action chunk length (control steps)
+  mid: 8                   # intermediate prediction (executed segment length)
+  ensemble: 5
+  flat_hidden: 256
+  oc_dim: 96
+  oc_heads: 4
+  oc_layers: 2
+  epochs: 60
+  batch: 512
+  lr: 0.001
+  weight_decay: 0.0001
+  event_weight: 0.5
+  patience: 10
+  input_noise: 0.004       # m, perception-noise augmentation on object positions
+
+planner:
+  n_candidates: 48
+  cem_iters: 2
+  cem_elite: 8
+  execute_steps: 8
+  max_plan_steps: 120
+  weights: {progress: 10.0, grasp: 1.0, place: 1.5, collision: 3.0, drop: 2.0, uncertainty: 20.0}
+  sort_bonus: 1.0
+  surprise_percentile: 95
+
+eval:
+  generalization: {standard: 5, layout: 5, lighting: 5, surface: 5, base_relocation: 3, combined: 2}
+  ablation_scenes: 10
+  test_seed_offset: 900000   # eval seeds never used in collection (collection uses < 100000)

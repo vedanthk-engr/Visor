@@ -1,0 +1,333 @@
+"""MuJoCo scene wrapper: build, randomize, reset, step, render, ground-truth state.
+
+Ground-truth state is exposed for *data labelling and evaluation only*. The
+planner observes the scene through :mod:`visor.perception.state_estimator`.
+"""
+from __future__ import annotations
+
+import math
+import os
+from pathlib import Path
+
+import mujoco
+import numpy as np
+
+from visor.control.ik import HOME_Q, IKSolver
+from visor.sim.randomize import COLORS, SceneConfig
+
+ROOT = Path(__file__).resolve().parents[2]
+SCENE_XML = ROOT / "assets" / "visor_scene.xml"
+
+JAW_OPEN = 0.42
+JAW_CLOSED = -0.17
+TABLE_Z = 0.0
+CUBE_HALF = 0.0125
+BIN_HALF_INNER = 0.040
+
+
+def yaw_quat(yaw: float) -> np.ndarray:
+    return np.array([math.cos(yaw / 2), 0.0, 0.0, math.sin(yaw / 2)])
+
+
+def quat_yaw(q: np.ndarray) -> float:
+    w, x, y, z = q
+    return math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z))
+
+
+class Scene:
+    """One simulated sorting workspace."""
+
+    def __init__(self, timestep: float = 0.002, control_hz: int = 20, simplified_grasp: bool = False):
+        self.m = mujoco.MjModel.from_xml_path(str(SCENE_XML))
+        self.m.opt.timestep = timestep
+        self.d = mujoco.MjData(self.m)
+        self.n_sub = int(round(1.0 / control_hz / timestep))
+        self.dt = 1.0 / control_hz
+        self.simplified_grasp = simplified_grasp
+        m = self.m
+        self.base_bid = m.body("Base").id
+        self.cube_bids = [m.body(f"cube_{c}").id for c in COLORS]
+        self.cube_gids = [m.geom(f"cube_{c}_g").id for c in COLORS]
+        self.cube_qadr = [m.jnt_qposadr[m.joint(f"cube_{c}_jnt").id] for c in COLORS]
+        self.cube_dadr = [m.jnt_dofadr[m.joint(f"cube_{c}_jnt").id] for c in COLORS]
+        self.bin_bids = [m.body(f"bin_{c}").id for c in COLORS]
+        self.weld_ids = [m.equality(f"grip_{c}").id for c in COLORS]
+        self.table_gid = m.geom("table").id
+        self.site_grasp = m.site("grasp_site").id
+        self.fixed_jaw_bid = m.body("Fixed_Jaw").id
+        self.moving_jaw_bid = m.body("Moving_Jaw").id
+        arm_bodies = {m.body(n).id for n in ["Base", "Rotation_Pitch", "Upper_Arm", "Lower_Arm", "Wrist_Pitch_Roll", "Fixed_Jaw", "Moving_Jaw"]}
+        self.arm_geom = np.array([m.geom_bodyid[g] in arm_bodies for g in range(m.ngeom)])
+        self.jaw_geom = np.array([m.geom_bodyid[g] in (self.fixed_jaw_bid, self.moving_jaw_bid) for g in range(m.ngeom)])
+        self.bin_geom = np.array([m.geom_bodyid[g] in self.bin_bids for g in range(m.ngeom)])
+        self.key_light, self.fill_light = m.light("key").id, m.light("fill").id
+        self._nominal = dict(light_dir=m.light_dir.copy(), light_diffuse=m.light_diffuse.copy(),
+                             light_cast=m.light_castshadow.copy(), mat_rgba=m.mat_rgba.copy(),
+                             table_mat=int(m.geom_matid[self.table_gid]))
+        self.ik = IKSolver(self.m)
+        self._renderers: dict = {}
+        self.cfg: SceneConfig | None = None
+        self.ctrl = HOME_Q.copy()
+        self.events = {"collision": 0, "estop": 0}
+
+    # ------------------------------------------------------------------ setup
+    def apply_config(self, cfg: SceneConfig) -> None:
+        """Write a :class:`SceneConfig` into the model (base pose, bins, lights, table)."""
+        m = self.m
+        self.cfg = cfg
+        bx, by, byaw = cfg.base
+        m.body_pos[self.base_bid] = [bx, by, 0.0]
+        m.body_quat[self.base_bid] = yaw_quat(byaw)
+        for j, (x, y) in enumerate(cfg.bin_xy):
+            m.body_pos[self.bin_bids[j]] = [x, y, 0.0]
+        m.light_dir[:] = self._nominal["light_dir"]
+        m.light_diffuse[:] = self._nominal["light_diffuse"]
+        m.light_castshadow[:] = self._nominal["light_cast"]
+        d = np.asarray(cfg.light_dir, float)
+        m.light_dir[self.key_light] = d / np.linalg.norm(d)
+        m.light_diffuse[self.key_light] = self._nominal["light_diffuse"][self.key_light] * cfg.light_scale * np.asarray(cfg.light_tint)
+        m.light_diffuse[self.fill_light] = self._nominal["light_diffuse"][self.fill_light] * cfg.light_scale * np.asarray(cfg.light_tint)
+        m.light_castshadow[self.key_light] = bool(cfg.shadows)
+        m.mat_rgba[:] = self._nominal["mat_rgba"]
+        mid = m.material(cfg.table_material).id
+        m.geom_matid[self.table_gid] = mid
+        if cfg.table_rgba is not None:
+            m.mat_rgba[mid] = cfg.table_rgba
+
+    def reset(self, cfg: SceneConfig) -> None:
+        self.apply_config(cfg)
+        mujoco.mj_resetData(self.m, self.d)
+        self.d.qpos[:6] = HOME_Q
+        self.d.qpos[5] = JAW_OPEN
+        for i in range(3):
+            a = self.cube_qadr[i]
+            self.d.qpos[a:a + 3] = [cfg.cube_xy[i][0], cfg.cube_xy[i][1], CUBE_HALF + 0.0005]
+            self.d.qpos[a + 3:a + 7] = yaw_quat(cfg.cube_yaw[i])
+        for w in self.weld_ids:
+            self.d.eq_active[w] = 0
+        self.ctrl = self.d.qpos[:6].copy()
+        self.d.ctrl[:] = self.ctrl
+        mujoco.mj_forward(self.m, self.d)
+        self.events = {"collision": 0, "estop": 0}
+        # settle cubes
+        for _ in range(100):
+            mujoco.mj_step(self.m, self.d)
+
+    # ------------------------------------------------------------------ stepping
+    def step(self, target: np.ndarray) -> dict:
+        """Apply one control step (``1/control_hz`` s) towards joint target ``target`` (6,)."""
+        self.ctrl = np.asarray(target, float).copy()
+        self.d.ctrl[:] = self.ctrl
+        collision = False
+        for _ in range(self.n_sub):
+            mujoco.mj_step(self.m, self.d)
+        if self.simplified_grasp:
+            self._update_welds()
+        collision = self.arm_collision()
+        if collision:
+            self.events["collision"] += 1
+        return {"collision": collision}
+
+    def contacts(self) -> list[tuple[int, int]]:
+        d = self.d
+        return [(int(d.contact[k].geom1), int(d.contact[k].geom2)) for k in range(d.ncon)]
+
+    def arm_collision(self) -> bool:
+        """True if any non-jaw arm geom touches the table, a bin, or a cube, or the jaw hits a bin wall."""
+        for g1, g2 in self.contacts():
+            for a, b in ((g1, g2), (g2, g1)):
+                if self.arm_geom[a] and not self.arm_geom[b]:
+                    if not self.jaw_geom[a]:
+                        return True
+                    if self.bin_geom[b] and self.d.site_xpos[self.site_grasp][2] > 0.0:
+                        # jaw on a bin wall (not on the cube/table): count as collision
+                        return True
+        return False
+
+    def jaw_contacts(self, i: int) -> tuple[bool, bool]:
+        """(fixed jaw touches cube i, moving jaw touches cube i)."""
+        f = mv = False
+        cg = self.cube_gids[i]
+        for g1, g2 in self.contacts():
+            other = g2 if g1 == cg else g1 if g2 == cg else None
+            if other is None:
+                continue
+            b = self.m.geom_bodyid[other]
+            f |= b == self.fixed_jaw_bid
+            mv |= b == self.moving_jaw_bid
+        return f, mv
+
+    def _update_welds(self) -> None:
+        """Simplified grasp: weld a cube to the jaw while the gripper is closed on it."""
+        closing = self.ctrl[5] < 0.1
+        for i, w in enumerate(self.weld_ids):
+            if self.d.eq_active[w]:
+                if not closing:
+                    self.d.eq_active[w] = 0
+                continue
+            if closing:
+                f, mv = self.jaw_contacts(i)
+                if f and mv:
+                    self._activate_weld(i)
+
+    def _activate_weld(self, i: int) -> None:
+        m, d = self.m, self.d
+        w = self.weld_ids[i]
+        p1, q1 = d.xpos[self.fixed_jaw_bid], d.xquat[self.fixed_jaw_bid]
+        p2, q2 = d.xpos[self.cube_bids[i]], d.xquat[self.cube_bids[i]]
+        q1i = np.zeros(4)
+        mujoco.mju_negQuat(q1i, q1)
+        rel_p = np.zeros(3)
+        mujoco.mju_rotVecQuat(rel_p, p2 - p1, q1i)
+        rel_q = np.zeros(4)
+        mujoco.mju_mulQuat(rel_q, q1i, q2)
+        # eq_data: anchor(3) relpos(3) relquat(4) torquescale(1); relpose maps body2 in body1 frame
+        m.eq_data[w, 0:3] = 0.0
+        m.eq_data[w, 3:6] = rel_p
+        m.eq_data[w, 6:10] = rel_q
+        m.eq_data[w, 10] = 1.0
+        d.eq_active[w] = 1
+
+    # ------------------------------------------------------------------ state
+    def joints(self) -> np.ndarray:
+        return self.d.qpos[:6].copy()
+
+    def base_pose(self) -> tuple[np.ndarray, float]:
+        """Ground-truth base pose (world): position (3,), yaw."""
+        return self.m.body_pos[self.base_bid].copy(), float(self.cfg.base[2])
+
+    def world_to_base(self, p: np.ndarray, base_xyyaw=None) -> np.ndarray:
+        bx, by, byaw = self.cfg.base if base_xyyaw is None else base_xyyaw
+        p = np.asarray(p, float)
+        c, s = math.cos(byaw), math.sin(byaw)
+        dx, dy = p[..., 0] - bx, p[..., 1] - by
+        out = np.stack([c * dx + s * dy, -s * dx + c * dy, p[..., 2]], axis=-1)
+        return out
+
+    def base_to_world(self, p: np.ndarray, base_xyyaw=None) -> np.ndarray:
+        bx, by, byaw = self.cfg.base if base_xyyaw is None else base_xyyaw
+        p = np.asarray(p, float)
+        c, s = math.cos(byaw), math.sin(byaw)
+        return np.stack([bx + c * p[..., 0] - s * p[..., 1], by + s * p[..., 0] + c * p[..., 1], p[..., 2]], axis=-1)
+
+    def cube_pos(self) -> np.ndarray:
+        return np.array([self.d.xpos[b] for b in self.cube_bids])
+
+    def cube_yaw(self) -> np.ndarray:
+        return np.array([quat_yaw(self.d.xquat[b]) for b in self.cube_bids])
+
+    def bin_xy(self) -> np.ndarray:
+        return np.array([self.m.body_pos[b][:2] for b in self.bin_bids])
+
+    def grasp_pos(self) -> np.ndarray:
+        return self.d.site_xpos[self.site_grasp].copy()
+
+    def held(self) -> np.ndarray:
+        out = np.zeros(3, bool)
+        for i in range(3):
+            if self.simplified_grasp:
+                out[i] = bool(self.d.eq_active[self.weld_ids[i]])
+            else:
+                f, mv = self.jaw_contacts(i)
+                out[i] = f and mv
+        return out
+
+    def in_bin(self) -> np.ndarray:
+        """in_bin[i, j]: cube i rests inside bin j (not held)."""
+        cp = self.cube_pos()
+        bx = self.bin_xy()
+        held = self.held()
+        out = np.zeros((3, 3), bool)
+        for i in range(3):
+            for j in range(3):
+                dx = np.abs(cp[i, :2] - bx[j])
+                out[i, j] = (dx < BIN_HALF_INNER).all() and cp[i, 2] < 0.045 and not held[i]
+        return out
+
+    def sorted_mask(self) -> np.ndarray:
+        ib = self.in_bin()
+        return np.array([ib[i, i] for i in range(3)])
+
+    def gt_state(self) -> dict:
+        """Ground-truth task state in the WORLD frame (labelling/eval only)."""
+        return dict(joints=self.joints(), cube_pos=self.cube_pos(), cube_yaw=self.cube_yaw(), bin_xy=self.bin_xy(),
+                    held=self.held(), in_bin=self.in_bin(), grasp_pos=self.grasp_pos(), time=float(self.d.time))
+
+    # ------------------------------------------------------------------ snapshots
+    _SPEC = mujoco.mjtState.mjSTATE_INTEGRATION
+
+    def snapshot(self) -> dict:
+        n = mujoco.mj_stateSize(self.m, self._SPEC)
+        s = np.zeros(n)
+        mujoco.mj_getState(self.m, self.d, s, self._SPEC)
+        return dict(state=s, ctrl=self.ctrl.copy(), eq_data=self.m.eq_data.copy(), events=dict(self.events))
+
+    def restore(self, snap: dict) -> None:
+        mujoco.mj_setState(self.m, self.d, snap["state"], self._SPEC)
+        self.m.eq_data[:] = snap["eq_data"]
+        self.ctrl = snap["ctrl"].copy()
+        self.events = dict(snap["events"])
+        mujoco.mj_forward(self.m, self.d)
+
+    # ------------------------------------------------------------------ rendering
+    def _renderer(self, h: int, w: int, depth: bool) -> mujoco.Renderer:
+        key = (h, w, depth)
+        if key not in self._renderers:
+            r = mujoco.Renderer(self.m, h, w)
+            if depth:
+                r.enable_depth_rendering()
+            self._renderers[key] = r
+        return self._renderers[key]
+
+    def render(self, camera: str = "overhead", w: int = 640, h: int = 480, depth: bool = False, scene_cb=None) -> np.ndarray:
+        r = self._renderer(h, w, depth)
+        r.update_scene(self.d, camera=camera)
+        if scene_cb is not None and not depth:
+            scene_cb(r.scene)
+        return r.render()
+
+    def camera_params(self, camera: str = "overhead", w: int = 640, h: int = 480) -> dict:
+        """Intrinsics + extrinsics (world <- camera) of a fixed camera."""
+        cid = self.m.camera(camera).id
+        mujoco.mj_kinematics(self.m, self.d)
+        fovy = math.radians(self.m.cam_fovy[cid])
+        f = 0.5 * h / math.tan(fovy / 2)
+        return dict(fx=f, fy=f, cx=w / 2, cy=h / 2, pos=self.d.cam_xpos[cid].copy(),
+                    R=self.d.cam_xmat[cid].reshape(3, 3).copy(), w=w, h=h)
+
+    def close(self) -> None:
+        for r in self._renderers.values():
+            r.close()
+        self._renderers.clear()
+
+
+# ---------------------------------------------------------------------- reachability
+HOVER_DZ = 0.05     # hover height above grasp height (m)
+CARRY_Z = 0.075     # grasp-site height while carrying (cube bottom clears 3 cm bin walls)
+PLACE_Z = 0.055     # grasp-site height when releasing over a bin
+
+
+def make_reach_check(scene: "Scene"):
+    """Returns ``check(cfg) -> bool``: every cube and bin pose needed for sorting is IK-reachable top-down."""
+
+    def check(cfg: SceneConfig) -> bool:
+        scene.apply_config(cfg)
+        mujoco.mj_kinematics(scene.m, scene.d)
+        ik = scene.ik
+        for i in range(3):
+            x, y = cfg.cube_xy[i]
+            yaw = ik.best_yaw(np.array([x, y]), cfg.cube_yaw[i])
+            for z in (CUBE_HALF, CUBE_HALF + HOVER_DZ):
+                _, e, ok = ik.solve_robust(np.array([x, y, z]), yaw, None, allow_tilt=False)
+                if not ok:
+                    return False
+        for j in range(3):
+            x, y = cfg.bin_xy[j]
+            for z in (PLACE_Z, CARRY_Z):
+                yaw = ik.natural_yaw(np.array([x, y]))
+                _, e, ok = ik.solve_robust(np.array([x, y, z]), yaw, None, allow_tilt=False)
+                if not ok:
+                    return False
+        return True
+
+    return check
