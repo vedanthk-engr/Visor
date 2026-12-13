@@ -1,0 +1,131 @@
+"""Motion primitives -> joint-position target chunks at 20 Hz.
+
+All Cartesian targets are in the ROBOT BASE frame (z = height above the table).
+A primitive is turned into a list of joint-space waypoints; ``ChunkBuilder``
+time-parameterizes them with a joint-speed cap and smoothstep profiles and
+returns the first ``H`` control steps as an (H, 6) array (5 arm joints + jaw).
+Anything beyond H steps is simply re-planned at the next planning step.
+"""
+from __future__ import annotations
+
+import math
+
+import numpy as np
+
+from visor.control.ik import IKSolver
+
+JAW_OPEN = 0.42
+JAW_CLOSED = -0.17
+PARK_Q = np.array([0.0, -3.149, 1.413, 0.45, -1.57, JAW_OPEN])
+
+GRASP_Z = 0.020   # grasp-site height when grasping a cube on the table (fingertips ~5 mm above table)
+HOVER_Z = 0.065   # hover above a cube before descending
+CARRY_Z = 0.075   # carrying height (cube bottom clears 3 cm bin walls)
+PLACE_Z = 0.055   # release height above a bin
+TIP_BELOW_SITE = 0.0145  # fingertip is this far below grasp_site when top-down
+
+
+class ChunkBuilder:
+    def __init__(self, ik: IKSolver, H: int = 16, dt: float = 0.05, vmax: float = 1.6, jaw_steps: int = 5):
+        self.ik = ik
+        self.H = H
+        self.dt = dt
+        self.vmax = vmax
+        self.jaw_steps = jaw_steps
+
+    # ---------------------------------------------------------------- helpers
+    def site_pos(self, q: np.ndarray) -> np.ndarray:
+        p, _ = self.ik.fk(np.asarray(q)[:5])
+        return p
+
+    def pose(self, pos, yaw, q_init) -> np.ndarray:
+        q5, _, _ = self.ik.solve_robust(np.asarray(pos, float), float(yaw), q_init, allow_tilt=True)
+        return q5
+
+    def build(self, q0: np.ndarray, waypoints: list[tuple[np.ndarray, int]], speed: float = 1.0) -> np.ndarray:
+        """``waypoints``: list of (q6 goal, minimum steps). Returns (H, 6) targets."""
+        out = []
+        q = np.asarray(q0, float).copy()
+        vstep = self.vmax * self.dt * max(0.2, speed)
+        for goal, min_steps in waypoints:
+            goal = np.asarray(goal, float)
+            arm_disp = np.max(np.abs(goal[:5] - q[:5]))
+            n = max(int(min_steps), int(math.ceil(arm_disp / vstep * 1.5)))  # 1.5: smoothstep peak speed
+            if abs(goal[5] - q[5]) > 0.05:
+                n = max(n, self.jaw_steps)
+            for k in range(1, n + 1):
+                t = k / n
+                s = t * t * (3 - 2 * t)
+                out.append(q + s * (goal - q))
+                if len(out) >= self.H:
+                    return np.array(out[: self.H])
+            q = goal
+        while len(out) < self.H:
+            out.append(q.copy())
+        return np.array(out[: self.H])
+
+    # ---------------------------------------------------------------- primitives
+    def _lift_first(self, q0: np.ndarray, z_min: float, jaw: float) -> list:
+        """If the gripper is low, first rise vertically to ``z_min`` (avoids dragging along the table)."""
+        p = self.site_pos(q0)
+        if p[2] < z_min - 0.012:
+            _, R = self.ik.fk(q0[:5])
+            yaw = math.atan2(R[1, 0], R[0, 0])
+            q_up = self.pose([p[0], p[1], z_min], yaw, q0[:5])
+            return [(np.r_[q_up, jaw], 4)]
+        return []
+
+    def approach(self, q0, target_xy, yaw, dz=0.0, dxy=(0.0, 0.0), speed=1.0, jaw=JAW_OPEN):
+        """Move to hover above a cube with the gripper open."""
+        wps = self._lift_first(q0, HOVER_Z, q0[5] if q0[5] > 0.2 else jaw)
+        tgt = [target_xy[0] + dxy[0], target_xy[1] + dxy[1], HOVER_Z + dz]
+        q_init = wps[-1][0][:5] if wps else q0[:5]
+        wps.append((np.r_[self.pose(tgt, yaw, q_init), jaw], 6))
+        return self.build(q0, wps, speed)
+
+    def descend(self, q0, target_xy, yaw, dz=0.0, dxy=(0.0, 0.0), speed=0.7):
+        tgt = [target_xy[0] + dxy[0], target_xy[1] + dxy[1], GRASP_Z + dz]
+        return self.build(q0, [(np.r_[self.pose(tgt, yaw, q0[:5]), JAW_OPEN], 8)], speed)
+
+    def close_gripper(self, q0, q_hold=None):
+        qh = q0[:5] if q_hold is None else q_hold[:5]
+        return self.build(q0, [(np.r_[qh, JAW_CLOSED], 6)])
+
+    def open_gripper(self, q0):
+        return self.build(q0, [(np.r_[q0[:5], JAW_OPEN], 6)])
+
+    def lift(self, q0, z=CARRY_Z, speed=1.0):
+        p = self.site_pos(q0)
+        _, R = self.ik.fk(q0[:5])
+        yaw = math.atan2(R[1, 0], R[0, 0])
+        return self.build(q0, [(np.r_[self.pose([p[0], p[1], z], yaw, q0[:5]), q0[5]], 8)], speed)
+
+    def carry_to(self, q0, bin_xy, dxy=(0.0, 0.0), dz=0.0, speed=1.0):
+        """Carry (gripper keeps its state) to above a bin at carrying height."""
+        jaw = q0[5]
+        wps = self._lift_first(q0, CARRY_Z + dz, jaw)
+        tgt = [bin_xy[0] + dxy[0], bin_xy[1] + dxy[1], CARRY_Z + dz]
+        yaw = self.ik.natural_yaw(np.asarray(tgt[:2]))
+        q_init = wps[-1][0][:5] if wps else q0[:5]
+        wps.append((np.r_[self.pose(tgt, yaw, q_init), jaw], 8))
+        return self.build(q0, wps, speed)
+
+    def place(self, q0, bin_xy, dxy=(0.0, 0.0), dz=0.0, speed=1.0):
+        """Lower over a bin and open the gripper."""
+        tgt = [bin_xy[0] + dxy[0], bin_xy[1] + dxy[1], PLACE_Z + dz]
+        yaw = self.ik.natural_yaw(np.asarray(tgt[:2]))
+        q_low = self.pose(tgt, yaw, q0[:5])
+        return self.build(q0, [(np.r_[q_low, q0[5]], 6), (np.r_[q_low, JAW_OPEN], 5)], speed)
+
+    def retreat(self, q0, dz=0.05, speed=1.0):
+        p = self.site_pos(q0)
+        _, R = self.ik.fk(q0[:5])
+        yaw = math.atan2(R[1, 0], R[0, 0])
+        z = min(p[2] + dz, CARRY_Z + 0.01)
+        return self.build(q0, [(np.r_[self.pose([p[0], p[1], z], yaw, q0[:5]), JAW_OPEN], 6)], speed)
+
+    def home(self, q0, speed=1.0):
+        return self.build(q0, [(PARK_Q.copy(), 10)], speed)
+
+    def goto(self, q0, pos, yaw, jaw, speed=1.0, min_steps=8):
+        return self.build(q0, [(np.r_[self.pose(pos, yaw, q0[:5]), jaw], min_steps)], speed)

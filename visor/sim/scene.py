@@ -64,7 +64,7 @@ class Scene:
         self._nominal = dict(light_dir=m.light_dir.copy(), light_diffuse=m.light_diffuse.copy(),
                              light_cast=m.light_castshadow.copy(), mat_rgba=m.mat_rgba.copy(),
                              table_mat=int(m.geom_matid[self.table_gid]))
-        self.ik = IKSolver(self.m)
+        self.ik = IKSolver(str(SCENE_XML))  # base-frame IK
         self._renderers: dict = {}
         self.cfg: SceneConfig | None = None
         self.ctrl = HOME_Q.copy()
@@ -302,27 +302,25 @@ class Scene:
 
 
 # ---------------------------------------------------------------------- reachability
-HOVER_DZ = 0.05     # hover height above grasp height (m)
-CARRY_Z = 0.075     # grasp-site height while carrying (cube bottom clears 3 cm bin walls)
-PLACE_Z = 0.055     # grasp-site height when releasing over a bin
+from visor.control.primitives import CARRY_Z, GRASP_Z, HOVER_Z, PLACE_Z  # noqa: E402
 
 
 def make_reach_check(scene: "Scene"):
     """Returns ``check(cfg) -> bool``: every cube and bin pose needed for sorting is IK-reachable top-down."""
 
     def check(cfg: SceneConfig) -> bool:
-        scene.apply_config(cfg)
-        mujoco.mj_kinematics(scene.m, scene.d)
         ik = scene.ik
+        bx, by, byaw = cfg.base
+        to_b = lambda x, y: scene.world_to_base(np.array([x, y, 0.0]), cfg.base)[:2]
         for i in range(3):
-            x, y = cfg.cube_xy[i]
-            yaw = ik.best_yaw(np.array([x, y]), cfg.cube_yaw[i])
-            for z in (CUBE_HALF, CUBE_HALF + HOVER_DZ):
+            x, y = to_b(*cfg.cube_xy[i])
+            yaw = ik.best_yaw(np.array([x, y]), cfg.cube_yaw[i] - byaw)
+            for z in (GRASP_Z, HOVER_Z):
                 _, e, ok = ik.solve_robust(np.array([x, y, z]), yaw, None, allow_tilt=False)
                 if not ok:
                     return False
         for j in range(3):
-            x, y = cfg.bin_xy[j]
+            x, y = to_b(*cfg.bin_xy[j])
             for z in (PLACE_Z, CARRY_Z):
                 yaw = ik.natural_yaw(np.array([x, y]))
                 _, e, ok = ik.solve_robust(np.array([x, y, z]), yaw, None, allow_tilt=False)

@@ -24,7 +24,7 @@ randomize:
 control:
   max_joint_speed: 2.0     # rad/s cap enforced by safety.py
   min_tip_z: 0.005         # m above table (outside bins)
-  workspace: {xmin: -0.30, xmax: 0.30, ymin: -0.42, ymax: 0.05, zmax: 0.30}
+  workspace: {xmin: -0.30, xmax: 0.30, ymin: -0.42, ymax: 0.05, zmax: 0.45}
 
 data:
   n_episodes: 300

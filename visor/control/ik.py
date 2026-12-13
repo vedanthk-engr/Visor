@@ -23,7 +23,7 @@ def wrap(a: float) -> float:
 
 
 def target_rotation(yaw: float) -> np.ndarray:
-    """Rotation matrix (world <- site) for a top-down gripper with jaw axis at ``yaw``.
+    """Rotation matrix (base <- site) for a top-down gripper with jaw axis at ``yaw``.
 
     Site local x = jaw closing axis (horizontal, yaw), local y = up (fingers point -y = down).
     """
@@ -36,7 +36,15 @@ def target_rotation(yaw: float) -> np.ndarray:
 class IKSolver:
     """DLS IK on a private MjData so it never disturbs the simulation state."""
 
-    def __init__(self, model: mujoco.MjModel, site: str = "grasp_site"):
+    def __init__(self, xml_path: str | None = None, site: str = "grasp_site"):
+        """Loads a private copy of the model with the base at the origin: IK works in the ROBOT BASE frame."""
+        if xml_path is None:
+            from pathlib import Path
+            xml_path = str(Path(__file__).resolve().parents[2] / "assets" / "visor_scene.xml")
+        model = mujoco.MjModel.from_xml_path(xml_path)
+        bid = model.body("Base").id
+        model.body_pos[bid] = 0.0
+        model.body_quat[bid] = [1, 0, 0, 0]
         self.m = model
         self.d = mujoco.MjData(model)
         self.site = model.site(site).id
@@ -62,10 +70,8 @@ class IKSolver:
 
     def natural_yaw(self, target_xy: np.ndarray) -> float:
         """Jaw yaw that keeps the wrist roll near its neutral value (perpendicular to the arm)."""
-        mujoco.mj_kinematics(self.m, self.d)
-        base = self.d.xpos[self.m.body("Base").id]
-        v = target_xy - base[:2]
-        return math.atan2(v[1], v[0]) + math.pi / 2  # perpendicular to the radial direction
+        v = np.asarray(target_xy)[:2]
+        return math.atan2(v[1], v[0]) + math.pi / 2  # perpendicular to the radial direction (base frame)
 
     def best_yaw(self, target_xy: np.ndarray, cube_yaw: float) -> float:
         """Among the 4 symmetric grasp yaws of a cube, pick the one closest to the natural yaw."""
@@ -123,12 +129,8 @@ class IKSolver:
         inits = ([] if q_init is None else [np.asarray(q_init)[:5]]) + self._SEEDS
         for k, init in enumerate(inits):
             init = init.copy()
-            if k > 0 or q_init is None:  # aim the base rotation at the target
-                v = pos[:2] - self.d.xpos[self.m.body("Base").id][:2]
-                mujoco.mj_kinematics(self.m, self.d)
-                base_yaw = math.atan2(self.d.xmat[self.m.body("Base").id].reshape(3, 3)[1, 0],
-                                      self.d.xmat[self.m.body("Base").id].reshape(3, 3)[0, 0])
-                init[0] = wrap(math.atan2(v[1], v[0]) + math.pi / 2 - base_yaw)
+            if k > 0 or q_init is None:  # aim the base rotation at the target (base frame)
+                init[0] = wrap(math.atan2(pos[1], pos[0]) + math.pi / 2)
             q, e = self.solve(pos, yaw, init)
             ok = e < tol and self.tilt(q) < 0.12
             if ok:
