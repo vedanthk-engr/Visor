@@ -78,6 +78,9 @@ class VisorAgent:
         self.on_control_step = None   # callback(agent) after every control step
         self.on_plan = None           # callback(agent, StepRecord) after every decision
         self.perturb = None           # dict(step=..) to displace a cube mid-grasp (demo)
+        self.recorder = None          # on-policy data recording (DAgger-style data aggregation)
+        self.on_decision = None  # optional callback(agent, best, info, obs, g) before a chunk executes
+        self.explore_eps = 0.0        # data collection only: execute a random candidate with this probability
         if mode == "scripted":
             from visor.data.expert import ScriptedExpert
             self.expert = ScriptedExpert(self.gen, failure_rate=0.0, explore_rate=0.0, rng=self.rng)
@@ -100,7 +103,11 @@ class VisorAgent:
         for t in targets:
             safe, ev = self.safety.filter(self.sc.ctrl, t)
             events += ev
-            self.sc.step(safe)
+            if self.recorder is not None:
+                self.recorder.before(self.sc)
+            info = self.sc.step(safe)
+            if self.recorder is not None:
+                self.recorder.after(safe, info)
             self.ctrl_steps += 1
             if self.perturb is not None:
                 self._maybe_perturb()
@@ -210,6 +217,8 @@ class VisorAgent:
         best = int(np.argmax(scores["score"]))
         order = np.argsort(-scores["score"])
         top = [(all_c[k], float(scores["score"][k]), s16[k], s8[k]) for k in order[:5]]
+        if self.explore_eps > 0 and self.rng.random() < self.explore_eps:
+            best = int(self.rng.integers(len(all_c)))
         return all_c[best], dict(cands=all_c, scores=scores, pred8=s8[best], pred16=s16[best], top=top,
                                  unc=scores["uncertainty"][best])
 
@@ -291,6 +300,8 @@ class VisorAgent:
                 tt = np.arange(1, exe + 1) * 0.5
                 chunk = np.stack([np.array([np.interp(t, np.arange(len(full)), full[:, j]) for j in range(6)]) for t in tt])
                 slow -= 1
+            if self.on_decision is not None:  # analysis hook: scene is still in the pre-execution state
+                self.on_decision(self, best, info, obs, g)
             ev = self._exec(chunk[:exe])
             steps_done = step + 1
             # a slowed chunk does not match its 8-step prediction, so skip the surprise check after it

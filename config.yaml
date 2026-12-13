@@ -27,6 +27,7 @@ control:
   workspace: {xmin: -0.30, xmax: 0.30, ymin: -0.42, ymax: 0.05, zmax: 0.45}
 
 data:
+  sources: [data/episodes, data/episodes_onpolicy]   # expert demos + DAgger-style on-policy round
   n_episodes: 300
   failure_rate: 0.18       # injected grasp failures
   explore_rate: 0.15       # fraction of chunks replaced by a random candidate
@@ -37,6 +38,7 @@ data:
   condition_weights: {standard: 0.35, layout: 0.15, lighting: 0.125, surface: 0.125, base_relocation: 0.125, combined: 0.125}
 
 model:
+  max_minutes_per_member: 3.5   # wall-clock cap per ensemble member (CPU budget)
   horizon: 16              # action chunk length (control steps)
   mid: 8                   # intermediate prediction (executed segment length)
   ensemble: 5

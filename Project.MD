@@ -104,4 +104,4 @@ Agentic world action models
 Research reference for predictive world action modeling with agentic planning.
 04
 Pinned stack
-LeRobot, Python, PyTorch, OpenCV and dataset tools pinned for the event, plus a custom world model adapter if needed.
+LeRobot, Python, PyTorch, OpenCV and dataset tools pinned for the event, plus a custom world model adapter if needed. 

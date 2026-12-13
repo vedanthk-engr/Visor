@@ -145,7 +145,8 @@ def train_ensemble(kind: str, mcfg: dict, tr: dict, va: dict, norm: Normalizer, 
     rate = np.clip(np.asarray(tr["E"]).mean(0), 1e-3, 0.5)
     pos_w = np.minimum((1 - rate) / rate, 20.0)
     for k in range(mcfg["ensemble"]):
-        m, info = train_member(kind, mcfg, norm, tr, va, seed=1000 * (k + 1) + (0 if kind == "flat_mlp" else 7), log=log)
+        m, info = train_member(kind, mcfg, norm, tr, va, seed=1000 * (k + 1) + (0 if kind == "flat_mlp" else 7), log=log,
+                               max_minutes=float(mcfg.get("max_minutes_per_member", 6.0)))
         members.append(m)
         infos.append(info)
     ens = WorldModelEnsemble(kind, mcfg, norm, members,

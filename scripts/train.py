@@ -32,9 +32,11 @@ def main():
     Path("results/plots").mkdir(parents=True, exist_ok=True)
     Path("checkpoints").mkdir(exist_ok=True)
 
-    index = build_index("data/episodes", tuple(cfg["data"]["split"]), seed=cfg["seed"])
+    sources = [d for d in cfg["data"].get("sources", ["data/episodes"]) if Path(d).exists() and any(Path(d).glob("ep_*.npz"))]
+    print("data sources:", sources)
+    index = build_index(sources, tuple(cfg["data"]["split"]), seed=cfg["seed"])
     json.dump(index, open("data/index.json", "w"), indent=1)
-    print("split counts (episodes):", index["counts"])
+    print("split counts (episodes):", index["counts"], index["counts_by_source"])
     t0 = time.time()
     tr = load_split(index, "train")
     va = load_split(index, "val")
@@ -46,6 +48,8 @@ def main():
     fk = lambda q5: ik.fk(q5)[0]
     Wva = collect_test_windows(index, "val")
     Wte = collect_test_windows(index, "test")
+    srcs = sorted({e.get("source", "expert") for e in index["episodes"]})
+    Wte_src = {s: collect_test_windows(index, "test", source=s) for s in srcs} if len(srcs) > 1 else {}
     results, val_results = {}, {}
     for kind in a.kinds:
         path = f"checkpoints/{kind}.pt"
@@ -57,6 +61,10 @@ def main():
         print(f"{kind}: {ens.n_params} params/member, checkpoint {ens.checkpoint_id}")
         val_results[kind] = evaluate(ens, Wva, fk)
         results[kind] = evaluate(ens, Wte, fk)
+        results[kind]["by_source"] = {s: {kk: vv for kk, vv in evaluate(ens, W, fk).items() if kk != "_scatter"}
+                                      for s, W in Wte_src.items()}
+        for s, rr in results[kind]["by_source"].items():
+            print(f"  TEST[{s}] moving-cube H16 err {rr['pos_error_mm']['H16']['moving']['model']:.1f} mm")
         results[kind]["train_seconds"] = ens.info.get("train_seconds")
         results[kind]["checkpoint_id"] = ens.checkpoint_id
         results[kind]["best_epochs"] = [m["best_epoch"] for m in ens.info.get("members", [])]

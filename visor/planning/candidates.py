@@ -139,8 +139,8 @@ class CandidateGenerator:
         # one nominal (zero-offset) candidate per template, then random-parameter variants
         for kind, cube, bin_ in templates:
             cands.append(Candidate(kind, cube, bin_, self._sample_params(kind, rng, nominal=True)))
-        n_perturb = 4 if (prev_best is not None and prev_best.chunk is not None
-                          and prev_best.kind in ("reach", "carry", "descend", "look")) else 0
+        n_perturb = 2 if (prev_best is not None and prev_best.chunk is not None
+                          and prev_best.kind in ("reach", "carry")) else 0
         variable = [t for t in templates if t[0] not in ("grasp", "release", "home")]
         while len(cands) < n - n_perturb and variable:
             kind, cube, bin_ = variable[int(rng.integers(len(variable)))]

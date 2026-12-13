@@ -13,7 +13,7 @@ import numpy as np
 
 from visor.data.dataset import CUBE_DIM, ROBOT_DIM, STATE_DIM
 
-SORT, DIST, HOLD, REACH = 2.0, 3.0, 0.5, 1.0
+SORT, DIST, HOLD, REACH = 2.0, 3.0, 0.5, 3.0
 
 
 def confident(p: np.ndarray) -> np.ndarray:

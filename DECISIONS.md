@@ -15,3 +15,17 @@ One line each: decision — why.
 - Grasp-site height 0.020 m (fingertips ~5 mm above table) — satisfies the "tip ≥ table+5 mm" safety rule; still 10/10 grasps.
 - Observation/park pose = arm folded upright (q=[0,-3.15,1.41,0.45,-1.57,open]) — the nominal home pose sits right over the centre bin and occludes it.
 - Bins: static bodies with coloured walls and grey floor; cube colours saturated, bin walls darker — perception separates them by shape (ring vs blob) and depth.
+- PyTorch CPU build (2.x+cpu) — the CUDA wheel download stalled; the models are small (0.2–0.3 M params), so CPU training fits the time budget.
+- Perception sees a noisy sensor (depth σ 1.5 mm, RGB σ 3) and uses median / percentile statistics of the cube top face — `max()` of noisy depth biased cube height by +4 mm.
+- A held cube's position comes from forward kinematics (not the camera blob) — the gripper occludes the cube and blending lagged; held = jaw commanded closed but blocked open + nearest cube (with a prior on the last held cube).
+- Joint-space action chunks start from the last commanded target and use a constant-velocity profile with ease-out — restarting a smoothstep every 8 steps made motion very slow.
+- Jaw commands are snapped to open/closed in every chunk — carrying used the measured jaw angle, which slowly released the cube.
+- Event heads trained with positive-weighted BCE; at inference the logits are corrected by −log(pos_weight) — otherwise P(collision) was strongly over-estimated (0.64 for a descend that does not collide, checked by executing it from a snapshot).
+- Scorer uses a dead-zone on predicted flags (<0.3 → 0, >0.8 → 1) — small hallucinated "in-bin" probabilities otherwise outweighed geometric progress.
+- Candidates are phase-relevant (e.g. place only near a bin while holding, descend only when above a cube) plus a commitment bonus for continuing with the same cube — without it the planner thrashed between targets.
+- Active perception rule (identical in all modes, including baselines): a cube unseen ≥10 observations, or unseen after a failed grasp → fold arm out of view, look, return to a fixed work pose — the planner otherwise acted on stale memory.
+- Scripted baseline gets `recover_from_hover` (re-approach when stuck hovering) — it is a baseline, so it should be reasonably strong; the data-collection expert does not use it.
+- Model choice for planning made on VALIDATION episodes (object-centric won); the object-centric ensemble took ~30 min to train on CPU — over the 20-min target; later rounds cap each member at 3.5 min.
+- DAgger-style round: run the planner (20 % random candidates) on fresh training-range seeds (200000+), record its own experience in the expert-data format, retrain on expert + on-policy data — the planner drives the arm into states the expert never visits (hover loops, near-wall grasps).
+- Each data source is split by episode separately (stratified by condition) — adding on-policy data never moves an expert episode across splits; test metrics are reported overall and per source.
+- Prediction evidence uses simulator snapshots: from the same state several imagined candidates are actually executed and compared with their predictions (validation-range seeds 870000+, never test seeds).

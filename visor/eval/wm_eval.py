@@ -14,11 +14,11 @@ def _cubes(S):
     return S[..., ROBOT_DIM:ROBOT_DIM + 21].reshape(*S.shape[:-1], 3, CUBE_DIM)
 
 
-def collect_test_windows(index: dict, split: str = "test", stride: int = 4):
+def collect_test_windows(index: dict, split: str = "test", stride: int = 4, source: str | None = None):
     """Windows with 32 future steps so we can also evaluate the chained H=32 rollout."""
     rows = []
     for e in index["episodes"]:
-        if e["split"] != split:
+        if e["split"] != split or (source and e.get("source", "expert") != source):
             continue
         with np.load(e["file"], allow_pickle=False) as z:
             ep = episode_arrays(z)
