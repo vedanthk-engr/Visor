@@ -1,0 +1,8124 @@
+[
+ {
+  "type": "episode_summary",
+  "episode_id": 0,
+  "seed": 850000,
+  "condition": "standard",
+  "scene_config_id": "7500f3c8c3",
+  "mode": "full",
+  "checkpoint_id": "776b04208756dd96",
+  "success": true,
+  "cubes_correct": 3,
+  "plan_steps": 31,
+  "sim_time_s": 21.999999999998685,
+  "retries": 1,
+  "estops": 4,
+  "collisions": 6,
+  "surprises": 4,
+  "observe_actions": 0,
+  "latency_mean_ms": 541.9786258064579,
+  "latency_p95_ms": 948.3433000023069,
+  "calib": {
+   "ok": true,
+   "base": [
+    -0.0006228425149582204,
+    0.2203749101741443,
+    0.0028123577088883726
+   ],
+   "dz": 0.00017743892106258005,
+   "rms": 0.0005493085845556802,
+   "n": 6,
+   "true_base": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "trans_err_mm": 0.726973477587994,
+   "yaw_err_deg": 0.16113622720038556
+  },
+  "wall_s": 48.59160351753235,
+  "history": [
+   {
+    "step": 0,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 889.4180999996024
+   },
+   {
+    "step": 1,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.00038202450377866626,
+    "surprise_flag": false,
+    "latency_ms": 594.3781999958446
+   },
+   {
+    "step": 2,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0006096439901739359,
+    "surprise_flag": false,
+    "latency_ms": 329.88599999953294
+   },
+   {
+    "step": 3,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.012249166145920753,
+    "surprise_flag": false,
+    "latency_ms": 281.77350000623846
+   },
+   {
+    "step": 4,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.003001035889610648,
+    "surprise_flag": false,
+    "latency_ms": 234.66880000341916
+   },
+   {
+    "step": 5,
+    "kind": "place",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.006433147471398115,
+    "surprise_flag": false,
+    "latency_ms": 272.34429999953136
+   },
+   {
+    "step": 6,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.013669806532561779,
+    "surprise_flag": true,
+    "latency_ms": 1015.708300001279
+   },
+   {
+    "step": 7,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 902.1915000048466
+   },
+   {
+    "step": 8,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 548.4238999997615
+   },
+   {
+    "step": 9,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0074806781485676765,
+    "surprise_flag": false,
+    "latency_ms": 443.95349999831524
+   },
+   {
+    "step": 10,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0002741072385106236,
+    "surprise_flag": false,
+    "latency_ms": 994.4950999997673
+   },
+   {
+    "step": 11,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0009022658341564238,
+    "surprise_flag": false,
+    "latency_ms": 490.37980000139214
+   },
+   {
+    "step": 12,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0009449603385291994,
+    "surprise_flag": false,
+    "latency_ms": 808.8628000041354
+   },
+   {
+    "step": 13,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.016814962029457092,
+    "surprise_flag": true,
+    "latency_ms": 512.1814000012819
+   },
+   {
+    "step": 14,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 320.2146999974502
+   },
+   {
+    "step": 15,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 356.46429999906104
+   },
+   {
+    "step": 16,
+    "kind": "place",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.003640982089564204,
+    "surprise_flag": false,
+    "latency_ms": 184.36349999683443
+   },
+   {
+    "step": 17,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.05830312520265579,
+    "surprise_flag": true,
+    "latency_ms": 386.8293000050471
+   },
+   {
+    "step": 18,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 506.15709999692626
+   },
+   {
+    "step": 19,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 513.2603000020026
+   },
+   {
+    "step": 20,
+    "kind": "place",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0447329618036747,
+    "surprise_flag": true,
+    "latency_ms": 281.2718999994104
+   },
+   {
+    "step": 21,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 782.186799995543
+   },
+   {
+    "step": 22,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 840.637000001152
+   },
+   {
+    "step": 23,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0060477410443127155,
+    "surprise_flag": false,
+    "latency_ms": 834.0954999948735
+   },
+   {
+    "step": 24,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0005260668112896383,
+    "surprise_flag": false,
+    "latency_ms": 735.5414999983623
+   },
+   {
+    "step": 25,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0035906496923416853,
+    "surprise_flag": false,
+    "latency_ms": 655.1400999960606
+   },
+   {
+    "step": 26,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.001152717275545001,
+    "surprise_flag": false,
+    "latency_ms": 553.1963999965228
+   },
+   {
+    "step": 27,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.009365210309624672,
+    "surprise_flag": false,
+    "latency_ms": 352.0407000032719
+   },
+   {
+    "step": 28,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.011135042645037174,
+    "surprise_flag": false,
+    "latency_ms": 348.48459999921033
+   },
+   {
+    "step": 29,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.006231111939996481,
+    "surprise_flag": false,
+    "latency_ms": 471.75930000230437
+   },
+   {
+    "step": 30,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.007616075687110424,
+    "surprise_flag": false,
+    "latency_ms": 361.0292000012123
+   }
+  ],
+  "wm": "default",
+  "tag": "val",
+  "log_file": "logs/20261214_030650_val/episode_0.jsonl"
+ },
+ {
+  "type": "episode_summary",
+  "episode_id": 1,
+  "seed": 850100,
+  "condition": "standard",
+  "scene_config_id": "ef85bbba35",
+  "mode": "full",
+  "checkpoint_id": "776b04208756dd96",
+  "success": true,
+  "cubes_correct": 3,
+  "plan_steps": 72,
+  "sim_time_s": 42.40000000000585,
+  "retries": 3,
+  "estops": 7,
+  "collisions": 153,
+  "surprises": 15,
+  "observe_actions": 2,
+  "latency_mean_ms": 532.7983685714051,
+  "latency_p95_ms": 975.4836150004847,
+  "calib": {
+   "ok": true,
+   "base": [
+    -9.057953819651549e-05,
+    0.2204366439756955,
+    -0.00048764132231725804
+   ],
+   "dz": 9.755553437116686e-05,
+   "rms": 0.0005920714293812938,
+   "n": 6,
+   "true_base": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "trans_err_mm": 0.44594014648949915,
+   "yaw_err_deg": 0.027939789684957528
+  },
+  "wall_s": 106.83191418647766,
+  "history": [
+   {
+    "step": 0,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 623.4563000034541
+   },
+   {
+    "step": 1,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.11867773532867432,
+    "surprise_flag": true,
+    "latency_ms": 451.24209999630693
+   },
+   {
+    "step": 2,
+    "kind": "perturb",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 505.5394000009983
+   },
+   {
+    "step": 3,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 497.5159999958123
+   },
+   {
+    "step": 4,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0006894621765241027,
+    "surprise_flag": false,
+    "latency_ms": 568.3722000030684
+   },
+   {
+    "step": 5,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.00859249010682106,
+    "surprise_flag": false,
+    "latency_ms": 450.89269999880344
+   },
+   {
+    "step": 6,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0031874747946858406,
+    "surprise_flag": false,
+    "latency_ms": 383.2010000041919
+   },
+   {
+    "step": 7,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.002273733029142022,
+    "surprise_flag": false,
+    "latency_ms": 348.9752000023145
+   },
+   {
+    "step": 8,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.002970320638269186,
+    "surprise_flag": false,
+    "latency_ms": 424.96789999859175
+   },
+   {
+    "step": 9,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0031363253947347403,
+    "surprise_flag": false,
+    "latency_ms": 268.8704000029247
+   },
+   {
+    "step": 10,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0017912194598466158,
+    "surprise_flag": false,
+    "latency_ms": 247.1464999980526
+   },
+   {
+    "step": 11,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.007739912252873182,
+    "surprise_flag": false,
+    "latency_ms": 1222.3009999943315
+   },
+   {
+    "step": 12,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.10601808875799179,
+    "surprise_flag": true,
+    "latency_ms": 407.6478999995743
+   },
+   {
+    "step": 13,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 583.1244000000879
+   },
+   {
+    "step": 14,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 826.0227999999188
+   },
+   {
+    "step": 15,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.07096529752016068,
+    "surprise_flag": true,
+    "latency_ms": 387.40239999606274
+   },
+   {
+    "step": 16,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 302.1320000043488
+   },
+   {
+    "step": 17,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 402.78280000347877
+   },
+   {
+    "step": 18,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.05354192107915878,
+    "surprise_flag": true,
+    "latency_ms": 418.15569999744184
+   },
+   {
+    "step": 19,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 378.88289999682456
+   },
+   {
+    "step": 20,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 381.3774000009289
+   },
+   {
+    "step": 21,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.02623097226023674,
+    "surprise_flag": true,
+    "latency_ms": 599.5246000020416
+   },
+   {
+    "step": 22,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 599.4346000006772
+   },
+   {
+    "step": 23,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 744.755299994722
+   },
+   {
+    "step": 24,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.00525361392647028,
+    "surprise_flag": false,
+    "latency_ms": 819.3803000031039
+   },
+   {
+    "step": 25,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.005025795195251703,
+    "surprise_flag": false,
+    "latency_ms": 942.9899999959162
+   },
+   {
+    "step": 26,
+    "kind": "perturb",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.003755333833396435,
+    "surprise_flag": false,
+    "latency_ms": 649.2375000016182
+   },
+   {
+    "step": 27,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.003505271626636386,
+    "surprise_flag": false,
+    "latency_ms": 566.9973000040045
+   },
+   {
+    "step": 28,
+    "kind": "perturb",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.004042565356940031,
+    "surprise_flag": false,
+    "latency_ms": 445.21639999584295
+   },
+   {
+    "step": 29,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0033947178162634373,
+    "surprise_flag": false,
+    "latency_ms": 591.8740999986767
+   },
+   {
+    "step": 30,
+    "kind": "observe",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 0.0
+   },
+   {
+    "step": 31,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 780.7986000043456
+   },
+   {
+    "step": 32,
+    "kind": "look",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.1968601644039154,
+    "surprise_flag": true,
+    "latency_ms": 1171.703100000741
+   },
+   {
+    "step": 33,
+    "kind": "look",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 1334.0807999993558
+   },
+   {
+    "step": 34,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 506.76730000122916
+   },
+   {
+    "step": 35,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.13174542784690857,
+    "surprise_flag": true,
+    "latency_ms": 1002.0693000042229
+   },
+   {
+    "step": 36,
+    "kind": "perturb",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 684.5372000025236
+   },
+   {
+    "step": 37,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 586.4311000041198
+   },
+   {
+    "step": 38,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0006337894592434168,
+    "surprise_flag": false,
+    "latency_ms": 499.66329999733716
+   },
+   {
+    "step": 39,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0008781524375081062,
+    "surprise_flag": false,
+    "latency_ms": 462.91249999922
+   },
+   {
+    "step": 40,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0013997700298205018,
+    "surprise_flag": false,
+    "latency_ms": 337.52589999494376
+   },
+   {
+    "step": 41,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.012723799794912338,
+    "surprise_flag": true,
+    "latency_ms": 602.9558999944129
+   },
+   {
+    "step": 42,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 295.011300004262
+   },
+   {
+    "step": 43,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 343.6562999995658
+   },
+   {
+    "step": 44,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0021702453959733248,
+    "surprise_flag": false,
+    "latency_ms": 389.2115999988164
+   },
+   {
+    "step": 45,
+    "kind": "place",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.002683292143046856,
+    "surprise_flag": false,
+    "latency_ms": 242.50459999893792
+   },
+   {
+    "step": 46,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.036764927208423615,
+    "surprise_flag": true,
+    "latency_ms": 625.8911000040825
+   },
+   {
+    "step": 47,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 645.0015999944299
+   },
+   {
+    "step": 48,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 624.4907000000239
+   },
+   {
+    "step": 49,
+    "kind": "release",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.03539538383483887,
+    "surprise_flag": true,
+    "latency_ms": 315.2346999995643
+   },
+   {
+    "step": 50,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 591.613899996446
+   },
+   {
+    "step": 51,
+    "kind": "place",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 258.7961000026553
+   },
+   {
+    "step": 52,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.03566442057490349,
+    "surprise_flag": true,
+    "latency_ms": 651.8460999941453
+   },
+   {
+    "step": 53,
+    "kind": "perturb",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 374.2253000018536
+   },
+   {
+    "step": 54,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 627.272500001709
+   },
+   {
+    "step": 55,
+    "kind": "perturb",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.023501358926296234,
+    "surprise_flag": true,
+    "latency_ms": 394.6730000025127
+   },
+   {
+    "step": 56,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 388.82749999902444
+   },
+   {
+    "step": 57,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 574.2255000004661
+   },
+   {
+    "step": 58,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.024666503071784973,
+    "surprise_flag": true,
+    "latency_ms": 586.5173999991384
+   },
+   {
+    "step": 59,
+    "kind": "perturb",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 259.42509999731556
+   },
+   {
+    "step": 60,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 405.8957000015653
+   },
+   {
+    "step": 61,
+    "kind": "observe",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 0.0
+   },
+   {
+    "step": 62,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 719.914900000731
+   },
+   {
+    "step": 63,
+    "kind": "perturb",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 540.0976999953855
+   },
+   {
+    "step": 64,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 482.2197999965283
+   },
+   {
+    "step": 65,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0004321479646023363,
+    "surprise_flag": false,
+    "latency_ms": 677.0479000042542
+   },
+   {
+    "step": 66,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0005865063285455108,
+    "surprise_flag": false,
+    "latency_ms": 576.0170000066864
+   },
+   {
+    "step": 67,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.014686230570077896,
+    "surprise_flag": true,
+    "latency_ms": 284.82720000465633
+   },
+   {
+    "step": 68,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 393.95779999904335
+   },
+   {
+    "step": 69,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 387.69909999973606
+   },
+   {
+    "step": 70,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.006947516929358244,
+    "surprise_flag": false,
+    "latency_ms": 320.16749999456806
+   },
+   {
+    "step": 71,
+    "kind": "place",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.005606783088296652,
+    "surprise_flag": false,
+    "latency_ms": 310.75280000368366
+   }
+  ],
+  "wm": "default",
+  "tag": "val",
+  "log_file": "logs/20261214_030650_val/episode_1.jsonl"
+ },
+ {
+  "type": "episode_summary",
+  "episode_id": 2,
+  "seed": 850200,
+  "condition": "standard",
+  "scene_config_id": "75628f0201",
+  "mode": "full",
+  "checkpoint_id": "776b04208756dd96",
+  "success": true,
+  "cubes_correct": 3,
+  "plan_steps": 41,
+  "sim_time_s": 25.99999999999647,
+  "retries": 1,
+  "estops": 2,
+  "collisions": 4,
+  "surprises": 9,
+  "observe_actions": 0,
+  "latency_mean_ms": 462.8091170724053,
+  "latency_p95_ms": 960.7323000018368,
+  "calib": {
+   "ok": true,
+   "base": [
+    -0.00025524545460408644,
+    0.22045970531045264,
+    0.0007805098101966564
+   ],
+   "dz": 0.00019478958480401154,
+   "rms": 0.0006009734170741502,
+   "n": 6,
+   "true_base": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "trans_err_mm": 0.5258129083185438,
+   "yaw_err_deg": 0.044719917992825355
+  },
+  "wall_s": 62.768272399902344,
+  "history": [
+   {
+    "step": 0,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 352.5644999972428
+   },
+   {
+    "step": 1,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.10650785267353058,
+    "surprise_flag": true,
+    "latency_ms": 672.6179999968736
+   },
+   {
+    "step": 2,
+    "kind": "perturb",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 352.4357999995118
+   },
+   {
+    "step": 3,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 590.9152000022004
+   },
+   {
+    "step": 4,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.012309515848755836,
+    "surprise_flag": false,
+    "latency_ms": 506.33660000312375
+   },
+   {
+    "step": 5,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0047593205235898495,
+    "surprise_flag": false,
+    "latency_ms": 486.6106000044965
+   },
+   {
+    "step": 6,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.018554851412773132,
+    "surprise_flag": true,
+    "latency_ms": 319.6361000009347
+   },
+   {
+    "step": 7,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 272.242399994866
+   },
+   {
+    "step": 8,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 290.2447000014945
+   },
+   {
+    "step": 9,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.16099652647972107,
+    "surprise_flag": true,
+    "latency_ms": 298.6148000054527
+   },
+   {
+    "step": 10,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 313.2104999967851
+   },
+   {
+    "step": 11,
+    "kind": "release",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 251.83380000089528
+   },
+   {
+    "step": 12,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.011675287038087845,
+    "surprise_flag": false,
+    "latency_ms": 1022.4960000050487
+   },
+   {
+    "step": 13,
+    "kind": "perturb",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.02173796482384205,
+    "surprise_flag": true,
+    "latency_ms": 898.0511000045226
+   },
+   {
+    "step": 14,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 462.8710000033607
+   },
+   {
+    "step": 15,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 893.7078999952064
+   },
+   {
+    "step": 16,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.000388109969208017,
+    "surprise_flag": false,
+    "latency_ms": 553.6629999987781
+   },
+   {
+    "step": 17,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.02197737619280815,
+    "surprise_flag": true,
+    "latency_ms": 674.773799997638
+   },
+   {
+    "step": 18,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 820.5349999989267
+   },
+   {
+    "step": 19,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 452.95400000031805
+   },
+   {
+    "step": 20,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.00037157736369408667,
+    "surprise_flag": false,
+    "latency_ms": 543.1437999941409
+   },
+   {
+    "step": 21,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.033486030995845795,
+    "surprise_flag": true,
+    "latency_ms": 250.95759999385336
+   },
+   {
+    "step": 22,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 227.59759999462403
+   },
+   {
+    "step": 23,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 249.1297999949893
+   },
+   {
+    "step": 24,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0028545227833092213,
+    "surprise_flag": false,
+    "latency_ms": 257.76879999466473
+   },
+   {
+    "step": 25,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.009374549612402916,
+    "surprise_flag": false,
+    "latency_ms": 203.38379999884637
+   },
+   {
+    "step": 26,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.009516092017292976,
+    "surprise_flag": false,
+    "latency_ms": 234.4331999993301
+   },
+   {
+    "step": 27,
+    "kind": "place",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0035289821680635214,
+    "surprise_flag": false,
+    "latency_ms": 251.86109999776818
+   },
+   {
+    "step": 28,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.02735813334584236,
+    "surprise_flag": true,
+    "latency_ms": 1035.9395999985281
+   },
+   {
+    "step": 29,
+    "kind": "place",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 296.98209999332903
+   },
+   {
+    "step": 30,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 960.7323000018368
+   },
+   {
+    "step": 31,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0018868797924369574,
+    "surprise_flag": false,
+    "latency_ms": 704.9732999948901
+   },
+   {
+    "step": 32,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0065977792255580425,
+    "surprise_flag": false,
+    "latency_ms": 739.7529000008944
+   },
+   {
+    "step": 33,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 0,
+    "surprise": 0.008957105688750744,
+    "surprise_flag": false,
+    "latency_ms": 196.87400000111666
+   },
+   {
+    "step": 34,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 0,
+    "surprise": 0.0011124402517452836,
+    "surprise_flag": false,
+    "latency_ms": 262.474299997848
+   },
+   {
+    "step": 35,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.006979691330343485,
+    "surprise_flag": false,
+    "latency_ms": 248.63249999907566
+   },
+   {
+    "step": 36,
+    "kind": "place",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.001557055744342506,
+    "surprise_flag": false,
+    "latency_ms": 172.7062999998452
+   },
+   {
+    "step": 37,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.04421459883451462,
+    "surprise_flag": true,
+    "latency_ms": 641.7072999975062
+   },
+   {
+    "step": 38,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 442.1435000040219
+   },
+   {
+    "step": 39,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 322.20370000140974
+   },
+   {
+    "step": 40,
+    "kind": "release",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.041905324906110764,
+    "surprise_flag": true,
+    "latency_ms": 245.4615000024205
+   }
+  ],
+  "wm": "default",
+  "tag": "val",
+  "log_file": "logs/20261214_030650_val/episode_2.jsonl"
+ },
+ {
+  "type": "episode_summary",
+  "episode_id": 3,
+  "seed": 850300,
+  "condition": "standard",
+  "scene_config_id": "a569f5e229",
+  "mode": "full",
+  "checkpoint_id": "776b04208756dd96",
+  "success": true,
+  "cubes_correct": 3,
+  "plan_steps": 90,
+  "sim_time_s": 49.60000000001465,
+  "retries": 3,
+  "estops": 2,
+  "collisions": 26,
+  "surprises": 26,
+  "observe_actions": 2,
+  "latency_mean_ms": 494.25913409132505,
+  "latency_p95_ms": 921.8775700024704,
+  "calib": {
+   "ok": true,
+   "base": [
+    -9.191254219470622e-05,
+    0.22042166403119556,
+    -0.00016962410997618682
+   ],
+   "dz": 0.00013400079441907206,
+   "rms": 0.0005511004908593925,
+   "n": 6,
+   "true_base": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "trans_err_mm": 0.43156514064134704,
+   "yaw_err_deg": 0.009718745605298429
+  },
+  "wall_s": 123.06698274612427,
+  "history": [
+   {
+    "step": 0,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 1039.904800003569
+   },
+   {
+    "step": 1,
+    "kind": "perturb",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.14424395561218262,
+    "surprise_flag": true,
+    "latency_ms": 591.6145000010147
+   },
+   {
+    "step": 2,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 609.1639000005671
+   },
+   {
+    "step": 3,
+    "kind": "perturb",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 762.0282999996562
+   },
+   {
+    "step": 4,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.17560435831546783,
+    "surprise_flag": true,
+    "latency_ms": 597.7891000002273
+   },
+   {
+    "step": 5,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 569.8466999965603
+   },
+   {
+    "step": 6,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 576.0079000028782
+   },
+   {
+    "step": 7,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.01381743885576725,
+    "surprise_flag": true,
+    "latency_ms": 334.5626000009361
+   },
+   {
+    "step": 8,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 306.7213999966043
+   },
+   {
+    "step": 9,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 212.47919999586884
+   },
+   {
+    "step": 10,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0037721716798841953,
+    "surprise_flag": false,
+    "latency_ms": 272.3843999992823
+   },
+   {
+    "step": 11,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.03893538564443588,
+    "surprise_flag": true,
+    "latency_ms": 431.38010000257054
+   },
+   {
+    "step": 12,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 292.5424999993993
+   },
+   {
+    "step": 13,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 607.3551000008592
+   },
+   {
+    "step": 14,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.19704829156398773,
+    "surprise_flag": true,
+    "latency_ms": 523.7770000021555
+   },
+   {
+    "step": 15,
+    "kind": "perturb",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 213.24040000035893
+   },
+   {
+    "step": 16,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 557.0547000024817
+   },
+   {
+    "step": 17,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.029166560620069504,
+    "surprise_flag": true,
+    "latency_ms": 354.4069999989006
+   },
+   {
+    "step": 18,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 700.747599999886
+   },
+   {
+    "step": 19,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 538.5916000013822
+   },
+   {
+    "step": 20,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.022447271272540092,
+    "surprise_flag": true,
+    "latency_ms": 457.490399996459
+   },
+   {
+    "step": 21,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 512.5321000014083
+   },
+   {
+    "step": 22,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 556.8223000009311
+   },
+   {
+    "step": 23,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.024400388821959496,
+    "surprise_flag": true,
+    "latency_ms": 664.7078000023612
+   },
+   {
+    "step": 24,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 761.1410000026808
+   },
+   {
+    "step": 25,
+    "kind": "observe",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 0.0
+   },
+   {
+    "step": 26,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 738.386699995317
+   },
+   {
+    "step": 27,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.00040579758933745325,
+    "surprise_flag": false,
+    "latency_ms": 938.1245000040508
+   },
+   {
+    "step": 28,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.006090890150517225,
+    "surprise_flag": false,
+    "latency_ms": 891.7046999995364
+   },
+   {
+    "step": 29,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.018593207001686096,
+    "surprise_flag": true,
+    "latency_ms": 357.5727999996161
+   },
+   {
+    "step": 30,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 283.13640000123996
+   },
+   {
+    "step": 31,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 157.78510000382084
+   },
+   {
+    "step": 32,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.011916080489754677,
+    "surprise_flag": false,
+    "latency_ms": 230.08850000042003
+   },
+   {
+    "step": 33,
+    "kind": "place",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.001875920919701457,
+    "surprise_flag": false,
+    "latency_ms": 228.17919999943115
+   },
+   {
+    "step": 34,
+    "kind": "place",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.00431375578045845,
+    "surprise_flag": false,
+    "latency_ms": 173.34920000575949
+   },
+   {
+    "step": 35,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0753793865442276,
+    "surprise_flag": true,
+    "latency_ms": 1245.194300005096
+   },
+   {
+    "step": 36,
+    "kind": "perturb",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 882.8480999945896
+   },
+   {
+    "step": 37,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 888.5100000043167
+   },
+   {
+    "step": 38,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.08332028985023499,
+    "surprise_flag": true,
+    "latency_ms": 858.0589999983204
+   },
+   {
+    "step": 39,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 302.90689999674214
+   },
+   {
+    "step": 40,
+    "kind": "perturb",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 430.4658000037307
+   },
+   {
+    "step": 41,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.2018214464187622,
+    "surprise_flag": true,
+    "latency_ms": 366.5727000043262
+   },
+   {
+    "step": 42,
+    "kind": "perturb",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 347.62019999470795
+   },
+   {
+    "step": 43,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 754.9983999997494
+   },
+   {
+    "step": 44,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.08170813322067261,
+    "surprise_flag": true,
+    "latency_ms": 524.8632000002544
+   },
+   {
+    "step": 45,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 618.5903000005055
+   },
+   {
+    "step": 46,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 269.0059999949881
+   },
+   {
+    "step": 47,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.02408391609787941,
+    "surprise_flag": true,
+    "latency_ms": 774.7708999959286
+   },
+   {
+    "step": 48,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 638.3094999982859
+   },
+   {
+    "step": 49,
+    "kind": "perturb",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 726.3063999998849
+   },
+   {
+    "step": 50,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.10035688430070877,
+    "surprise_flag": true,
+    "latency_ms": 1124.7077000007266
+   },
+   {
+    "step": 51,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 549.6811000048183
+   },
+   {
+    "step": 52,
+    "kind": "perturb",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 819.0955999962171
+   },
+   {
+    "step": 53,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.06363385915756226,
+    "surprise_flag": true,
+    "latency_ms": 736.7465999996057
+   },
+   {
+    "step": 54,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 662.8168000024743
+   },
+   {
+    "step": 55,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 587.0641000001342
+   },
+   {
+    "step": 56,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.06362687051296234,
+    "surprise_flag": true,
+    "latency_ms": 741.334199999983
+   },
+   {
+    "step": 57,
+    "kind": "perturb",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 612.9915999990772
+   },
+   {
+    "step": 58,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 1184.3176999973366
+   },
+   {
+    "step": 59,
+    "kind": "perturb",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.08297622948884964,
+    "surprise_flag": true,
+    "latency_ms": 570.6559999962337
+   },
+   {
+    "step": 60,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 271.5740000057849
+   },
+   {
+    "step": 61,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 587.571800002479
+   },
+   {
+    "step": 62,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.07919968664646149,
+    "surprise_flag": true,
+    "latency_ms": 492.48939999961294
+   },
+   {
+    "step": 63,
+    "kind": "perturb",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 529.1094000058365
+   },
+   {
+    "step": 64,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 744.3131000036374
+   },
+   {
+    "step": 65,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0727744922041893,
+    "surprise_flag": true,
+    "latency_ms": 445.3949000017019
+   },
+   {
+    "step": 66,
+    "kind": "perturb",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 657.3378999964916
+   },
+   {
+    "step": 67,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 340.6477999960771
+   },
+   {
+    "step": 68,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.06543336808681488,
+    "surprise_flag": true,
+    "latency_ms": 699.3359999978566
+   },
+   {
+    "step": 69,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 515.4534000030253
+   },
+   {
+    "step": 70,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 328.5018999958993
+   },
+   {
+    "step": 71,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.06394105404615402,
+    "surprise_flag": true,
+    "latency_ms": 267.98120000603376
+   },
+   {
+    "step": 72,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 225.06139999313746
+   },
+   {
+    "step": 73,
+    "kind": "perturb",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 329.1167999996105
+   },
+   {
+    "step": 74,
+    "kind": "observe",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 0.0
+   },
+   {
+    "step": 75,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 595.6718000015826
+   },
+   {
+    "step": 76,
+    "kind": "perturb",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 266.2119000015082
+   },
+   {
+    "step": 77,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 159.4310000000405
+   },
+   {
+    "step": 78,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.09181250631809235,
+    "surprise_flag": true,
+    "latency_ms": 174.96670000400627
+   },
+   {
+    "step": 79,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 106.07180000079097
+   },
+   {
+    "step": 80,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 258.52799999847775
+   },
+   {
+    "step": 81,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.00045469283941201866,
+    "surprise_flag": false,
+    "latency_ms": 176.32600000069942
+   },
+   {
+    "step": 82,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0005865549901500344,
+    "surprise_flag": false,
+    "latency_ms": 254.33429999975488
+   },
+   {
+    "step": 83,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.014543723315000534,
+    "surprise_flag": true,
+    "latency_ms": 127.55930000275839
+   },
+   {
+    "step": 84,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 106.9470000002184
+   },
+   {
+    "step": 85,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 90.27520000381628
+   },
+   {
+    "step": 86,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0018447308102622628,
+    "surprise_flag": false,
+    "latency_ms": 90.09190000506351
+   },
+   {
+    "step": 87,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.002850634278729558,
+    "surprise_flag": false,
+    "latency_ms": 88.61070000421023
+   },
+   {
+    "step": 88,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.003173706354573369,
+    "surprise_flag": false,
+    "latency_ms": 216.1231999998563
+   },
+   {
+    "step": 89,
+    "kind": "place",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.006942026782780886,
+    "surprise_flag": false,
+    "latency_ms": 88.71340000041528
+   }
+  ],
+  "wm": "default",
+  "tag": "val",
+  "log_file": "logs/20261214_030650_val/episode_3.jsonl"
+ },
+ {
+  "type": "episode_summary",
+  "episode_id": 4,
+  "seed": 850400,
+  "condition": "layout",
+  "scene_config_id": "32b19ddfed",
+  "mode": "full",
+  "checkpoint_id": "776b04208756dd96",
+  "success": false,
+  "cubes_correct": 2,
+  "plan_steps": 120,
+  "sim_time_s": 73.60000000000987,
+  "retries": 6,
+  "estops": 16,
+  "collisions": 13,
+  "surprises": 22,
+  "observe_actions": 8,
+  "latency_mean_ms": 409.1998499998876,
+  "latency_p95_ms": 770.9498500014888,
+  "calib": {
+   "ok": true,
+   "base": [
+    -0.0001577524941227728,
+    0.22045683655863932,
+    0.0002753372675872625
+   ],
+   "dz": 0.00020050293835841929,
+   "rms": 0.0004909659252313505,
+   "n": 6,
+   "true_base": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "trans_err_mm": 0.4833068287448151,
+   "yaw_err_deg": 0.01577566337541434
+  },
+  "wall_s": 136.5278446674347,
+  "history": [
+   {
+    "step": 0,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 669.1112999978941
+   },
+   {
+    "step": 1,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.00029171837377361953,
+    "surprise_flag": false,
+    "latency_ms": 504.44810000044527
+   },
+   {
+    "step": 2,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.00048658071318641305,
+    "surprise_flag": false,
+    "latency_ms": 329.8055000050226
+   },
+   {
+    "step": 3,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0003612953005358577,
+    "surprise_flag": false,
+    "latency_ms": 556.2850999995135
+   },
+   {
+    "step": 4,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.00035912066232413054,
+    "surprise_flag": false,
+    "latency_ms": 419.1027999986545
+   },
+   {
+    "step": 5,
+    "kind": "observe",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 0.0
+   },
+   {
+    "step": 6,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 785.4536000013468
+   },
+   {
+    "step": 7,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.00034952699206769466,
+    "surprise_flag": false,
+    "latency_ms": 631.9032999963383
+   },
+   {
+    "step": 8,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0003658414352685213,
+    "surprise_flag": false,
+    "latency_ms": 554.228700006206
+   },
+   {
+    "step": 9,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0003811736823990941,
+    "surprise_flag": false,
+    "latency_ms": 411.2931999989087
+   },
+   {
+    "step": 10,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0003625464451033622,
+    "surprise_flag": false,
+    "latency_ms": 418.5165999952005
+   },
+   {
+    "step": 11,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 1,
+    "surprise": 0.03041892871260643,
+    "surprise_flag": true,
+    "latency_ms": 299.5625000039581
+   },
+   {
+    "step": 12,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 223.6990000019432
+   },
+   {
+    "step": 13,
+    "kind": "perturb",
+    "cube": 2,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 223.1707999962964
+   },
+   {
+    "step": 14,
+    "kind": "place",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.010678553022444248,
+    "surprise_flag": false,
+    "latency_ms": 281.49390000180574
+   },
+   {
+    "step": 15,
+    "kind": "place",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0031267176382243633,
+    "surprise_flag": false,
+    "latency_ms": 264.671000004455
+   },
+   {
+    "step": 16,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.03534187376499176,
+    "surprise_flag": true,
+    "latency_ms": 860.8725999947637
+   },
+   {
+    "step": 17,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 607.8844000003301
+   },
+   {
+    "step": 18,
+    "kind": "place",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 317.9022000040277
+   },
+   {
+    "step": 19,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.02507339045405388,
+    "surprise_flag": true,
+    "latency_ms": 475.89390000212006
+   },
+   {
+    "step": 20,
+    "kind": "place",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 176.84580000059213
+   },
+   {
+    "step": 21,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 486.73060000146506
+   },
+   {
+    "step": 22,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0005861574900336564,
+    "surprise_flag": false,
+    "latency_ms": 536.6806999954861
+   },
+   {
+    "step": 23,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.010059316642582417,
+    "surprise_flag": false,
+    "latency_ms": 619.8494999989634
+   },
+   {
+    "step": 24,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0005288657848723233,
+    "surprise_flag": false,
+    "latency_ms": 599.5372000033967
+   },
+   {
+    "step": 25,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.06231873482465744,
+    "surprise_flag": true,
+    "latency_ms": 771.8405000050552
+   },
+   {
+    "step": 26,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 411.7460000052233
+   },
+   {
+    "step": 27,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 423.77500000293367
+   },
+   {
+    "step": 28,
+    "kind": "observe",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 0.0
+   },
+   {
+    "step": 29,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 370.490699999209
+   },
+   {
+    "step": 30,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 754.9886999986484
+   },
+   {
+    "step": 31,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 708.997099995031
+   },
+   {
+    "step": 32,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.02024526707828045,
+    "surprise_flag": true,
+    "latency_ms": 484.9711999995634
+   },
+   {
+    "step": 33,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 345.8840000021155
+   },
+   {
+    "step": 34,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 394.0772999994806
+   },
+   {
+    "step": 35,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0035591009072959423,
+    "surprise_flag": false,
+    "latency_ms": 541.0436999954982
+   },
+   {
+    "step": 36,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0037775281816720963,
+    "surprise_flag": false,
+    "latency_ms": 575.669600002584
+   },
+   {
+    "step": 37,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.002555700484663248,
+    "surprise_flag": false,
+    "latency_ms": 453.48009999725036
+   },
+   {
+    "step": 38,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0005047592567279935,
+    "surprise_flag": false,
+    "latency_ms": 476.1904000042705
+   },
+   {
+    "step": 39,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.011070491746068,
+    "surprise_flag": false,
+    "latency_ms": 438.52919999335427
+   },
+   {
+    "step": 40,
+    "kind": "observe",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 0.0
+   },
+   {
+    "step": 41,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 773.5646000000997
+   },
+   {
+    "step": 42,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 698.8744000045699
+   },
+   {
+    "step": 43,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 525.2573999969172
+   },
+   {
+    "step": 44,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0005406054551713169,
+    "surprise_flag": false,
+    "latency_ms": 344.8162999993656
+   },
+   {
+    "step": 45,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.08742277324199677,
+    "surprise_flag": true,
+    "latency_ms": 440.20350000209874
+   },
+   {
+    "step": 46,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 243.48430000100052
+   },
+   {
+    "step": 47,
+    "kind": "observe",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 0.0
+   },
+   {
+    "step": 48,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 771.2814999977127
+   },
+   {
+    "step": 49,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0006157112075015903,
+    "surprise_flag": false,
+    "latency_ms": 614.0068000022438
+   },
+   {
+    "step": 50,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.008157900534570217,
+    "surprise_flag": false,
+    "latency_ms": 521.3852000015322
+   },
+   {
+    "step": 51,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.007198032457381487,
+    "surprise_flag": false,
+    "latency_ms": 533.3389999941573
+   },
+   {
+    "step": 52,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.01294377539306879,
+    "surprise_flag": true,
+    "latency_ms": 735.7042000003275
+   },
+   {
+    "step": 53,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 243.0891000039992
+   },
+   {
+    "step": 54,
+    "kind": "observe",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 0.0
+   },
+   {
+    "step": 55,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 614.7759000014048
+   },
+   {
+    "step": 56,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0005988436168991029,
+    "surprise_flag": false,
+    "latency_ms": 572.1673000007286
+   },
+   {
+    "step": 57,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.012138208374381065,
+    "surprise_flag": false,
+    "latency_ms": 475.3483000022243
+   },
+   {
+    "step": 58,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0005312333232723176,
+    "surprise_flag": false,
+    "latency_ms": 542.6269999952638
+   },
+   {
+    "step": 59,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.006620256695896387,
+    "surprise_flag": false,
+    "latency_ms": 446.02860000304645
+   },
+   {
+    "step": 60,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.001488598994910717,
+    "surprise_flag": false,
+    "latency_ms": 481.1467999970773
+   },
+   {
+    "step": 61,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0004070830182172358,
+    "surprise_flag": false,
+    "latency_ms": 450.94130000506993
+   },
+   {
+    "step": 62,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.005761966574937105,
+    "surprise_flag": false,
+    "latency_ms": 733.0517999944277
+   },
+   {
+    "step": 63,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.00568765215575695,
+    "surprise_flag": false,
+    "latency_ms": 734.6390999955474
+   },
+   {
+    "step": 64,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.005884063895791769,
+    "surprise_flag": false,
+    "latency_ms": 628.4324000007473
+   },
+   {
+    "step": 65,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0004633438657037914,
+    "surprise_flag": false,
+    "latency_ms": 770.6785000045784
+   },
+   {
+    "step": 66,
+    "kind": "observe",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 0.0
+   },
+   {
+    "step": 67,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 536.8911999976262
+   },
+   {
+    "step": 68,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0006403318257071078,
+    "surprise_flag": false,
+    "latency_ms": 601.6003000040655
+   },
+   {
+    "step": 69,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0004046464746352285,
+    "surprise_flag": false,
+    "latency_ms": 480.2071000012802
+   },
+   {
+    "step": 70,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.005557780619710684,
+    "surprise_flag": false,
+    "latency_ms": 522.1231999967131
+   },
+   {
+    "step": 71,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.004719650372862816,
+    "surprise_flag": false,
+    "latency_ms": 428.47030000120867
+   },
+   {
+    "step": 72,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.004823238123208284,
+    "surprise_flag": false,
+    "latency_ms": 964.7485999958008
+   },
+   {
+    "step": 73,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.014142496511340141,
+    "surprise_flag": true,
+    "latency_ms": 502.1924000029685
+   },
+   {
+    "step": 74,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 547.9266000038479
+   },
+   {
+    "step": 75,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 166.2544999999227
+   },
+   {
+    "step": 76,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.009800529107451439,
+    "surprise_flag": false,
+    "latency_ms": 127.42819999402855
+   },
+   {
+    "step": 77,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.05957408249378204,
+    "surprise_flag": true,
+    "latency_ms": 276.2977999955183
+   },
+   {
+    "step": 78,
+    "kind": "lift",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 253.70659999316558
+   },
+   {
+    "step": 79,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 523.9623000015854
+   },
+   {
+    "step": 80,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.004760085139423609,
+    "surprise_flag": false,
+    "latency_ms": 379.04160000471165
+   },
+   {
+    "step": 81,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.08681037276983261,
+    "surprise_flag": true,
+    "latency_ms": 419.12430000229506
+   },
+   {
+    "step": 82,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 337.23920000193175
+   },
+   {
+    "step": 83,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 254.46630000078585
+   },
+   {
+    "step": 84,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.07184866070747375,
+    "surprise_flag": true,
+    "latency_ms": 241.7723999969894
+   },
+   {
+    "step": 85,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 197.02489999326644
+   },
+   {
+    "step": 86,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 263.30589999997756
+   },
+   {
+    "step": 87,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.06760960817337036,
+    "surprise_flag": true,
+    "latency_ms": 158.82849999616155
+   },
+   {
+    "step": 88,
+    "kind": "perturb",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 285.7311999978265
+   },
+   {
+    "step": 89,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 388.8074999995297
+   },
+   {
+    "step": 90,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.06748079508543015,
+    "surprise_flag": true,
+    "latency_ms": 161.474200001976
+   },
+   {
+    "step": 91,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 146.0194999963278
+   },
+   {
+    "step": 92,
+    "kind": "observe",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 0.0
+   },
+   {
+    "step": 93,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 366.45909999788273
+   },
+   {
+    "step": 94,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0006137826130725443,
+    "surprise_flag": false,
+    "latency_ms": 304.9059999975725
+   },
+   {
+    "step": 95,
+    "kind": "perturb",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0005195616977289319,
+    "surprise_flag": false,
+    "latency_ms": 499.2405000011786
+   },
+   {
+    "step": 96,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0818348228931427,
+    "surprise_flag": true,
+    "latency_ms": 154.5311999943806
+   },
+   {
+    "step": 97,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 216.45980000175769
+   },
+   {
+    "step": 98,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 96.31319999607513
+   },
+   {
+    "step": 99,
+    "kind": "observe",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 0.0
+   },
+   {
+    "step": 100,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 239.22339999990072
+   },
+   {
+    "step": 101,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 152.003600000171
+   },
+   {
+    "step": 102,
+    "kind": "look",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 406.3507999962894
+   },
+   {
+    "step": 103,
+    "kind": "look",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.09392927587032318,
+    "surprise_flag": true,
+    "latency_ms": 396.8250000034459
+   },
+   {
+    "step": 104,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 194.67979999899399
+   },
+   {
+    "step": 105,
+    "kind": "perturb",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 148.49990000220714
+   },
+   {
+    "step": 106,
+    "kind": "look",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.09362488240003586,
+    "surprise_flag": true,
+    "latency_ms": 303.52359999960754
+   },
+   {
+    "step": 107,
+    "kind": "look",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 226.61890000017593
+   },
+   {
+    "step": 108,
+    "kind": "look",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 203.2217000014498
+   },
+   {
+    "step": 109,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.11449190974235535,
+    "surprise_flag": true,
+    "latency_ms": 251.40660000033677
+   },
+   {
+    "step": 110,
+    "kind": "perturb",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 288.5251999978209
+   },
+   {
+    "step": 111,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 140.70150000043213
+   },
+   {
+    "step": 112,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0044842972420156,
+    "surprise_flag": false,
+    "latency_ms": 178.1302000017604
+   },
+   {
+    "step": 113,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 0,
+    "surprise": 0.01770070008933544,
+    "surprise_flag": true,
+    "latency_ms": 82.30989999719895
+   },
+   {
+    "step": 114,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 95.05689999787137
+   },
+   {
+    "step": 115,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 88.02809999906458
+   },
+   {
+    "step": 116,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.003298342926427722,
+    "surprise_flag": false,
+    "latency_ms": 73.17480000347132
+   },
+   {
+    "step": 117,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.01257257629185915,
+    "surprise_flag": true,
+    "latency_ms": 82.14000000589294
+   },
+   {
+    "step": 118,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 90.564699996321
+   },
+   {
+    "step": 119,
+    "kind": "perturb",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 85.37510000314796
+   }
+  ],
+  "wm": "default",
+  "tag": "val",
+  "log_file": "logs/20261214_030650_val/episode_4.jsonl"
+ },
+ {
+  "type": "episode_summary",
+  "episode_id": 5,
+  "seed": 850500,
+  "condition": "layout",
+  "scene_config_id": "2d5d7cebc5",
+  "mode": "full",
+  "checkpoint_id": "776b04208756dd96",
+  "success": true,
+  "cubes_correct": 3,
+  "plan_steps": 64,
+  "sim_time_s": 37.1999999999995,
+  "retries": 4,
+  "estops": 4,
+  "collisions": 0,
+  "surprises": 15,
+  "observe_actions": 1,
+  "latency_mean_ms": 523.6085396836787,
+  "latency_p95_ms": 969.3728700003702,
+  "calib": {
+   "ok": true,
+   "base": [
+    -0.0001776000764347578,
+    0.2203883062649739,
+    0.0005144427977147678
+   ],
+   "dz": 0.00018117315205775272,
+   "rms": 0.0005075174597166125,
+   "n": 6,
+   "true_base": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "trans_err_mm": 0.4269936095161371,
+   "yaw_err_deg": 0.029475401109958544
+  },
+  "wall_s": 97.93959832191467,
+  "history": [
+   {
+    "step": 0,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 502.26480000128504
+   },
+   {
+    "step": 1,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0002964076120406389,
+    "surprise_flag": false,
+    "latency_ms": 644.1462000002502
+   },
+   {
+    "step": 2,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0007282203296199441,
+    "surprise_flag": false,
+    "latency_ms": 570.1693000009982
+   },
+   {
+    "step": 3,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0003779275866691023,
+    "surprise_flag": false,
+    "latency_ms": 457.21490000141785
+   },
+   {
+    "step": 4,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.02345316857099533,
+    "surprise_flag": true,
+    "latency_ms": 355.04840000066906
+   },
+   {
+    "step": 5,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 239.67550000088522
+   },
+   {
+    "step": 6,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 311.86690000322415
+   },
+   {
+    "step": 7,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0034618729259818792,
+    "surprise_flag": false,
+    "latency_ms": 253.49090000236174
+   },
+   {
+    "step": 8,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0035906611010432243,
+    "surprise_flag": false,
+    "latency_ms": 234.1521000053035
+   },
+   {
+    "step": 9,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0030537424609065056,
+    "surprise_flag": false,
+    "latency_ms": 255.93029999436112
+   },
+   {
+    "step": 10,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.03933288902044296,
+    "surprise_flag": true,
+    "latency_ms": 461.5217999962624
+   },
+   {
+    "step": 11,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 473.7955000018701
+   },
+   {
+    "step": 12,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 471.9584000049508
+   },
+   {
+    "step": 13,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.03272624313831329,
+    "surprise_flag": true,
+    "latency_ms": 528.3239999989746
+   },
+   {
+    "step": 14,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 367.4246000009589
+   },
+   {
+    "step": 15,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 304.32189999555703
+   },
+   {
+    "step": 16,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.02799328789114952,
+    "surprise_flag": true,
+    "latency_ms": 475.94150000077207
+   },
+   {
+    "step": 17,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 235.09650000050897
+   },
+   {
+    "step": 18,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 309.919200000877
+   },
+   {
+    "step": 19,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.013348963111639023,
+    "surprise_flag": true,
+    "latency_ms": 980.012899999565
+   },
+   {
+    "step": 20,
+    "kind": "perturb",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 712.8522999992128
+   },
+   {
+    "step": 21,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 635.2948999992805
+   },
+   {
+    "step": 22,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.00037872520624659956,
+    "surprise_flag": false,
+    "latency_ms": 463.50550000352086
+   },
+   {
+    "step": 23,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.07106662541627884,
+    "surprise_flag": true,
+    "latency_ms": 1199.9303000047803
+   },
+   {
+    "step": 24,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 452.3745000042254
+   },
+   {
+    "step": 25,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 385.160600002564
+   },
+   {
+    "step": 26,
+    "kind": "observe",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 0.0
+   },
+   {
+    "step": 27,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 622.0374000040465
+   },
+   {
+    "step": 28,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 547.3678999987897
+   },
+   {
+    "step": 29,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 456.83000000281027
+   },
+   {
+    "step": 30,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.009824647568166256,
+    "surprise_flag": false,
+    "latency_ms": 609.58369999571
+   },
+   {
+    "step": 31,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.000487142417114228,
+    "surprise_flag": false,
+    "latency_ms": 606.4452999999048
+   },
+   {
+    "step": 32,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0006152865244075656,
+    "surprise_flag": false,
+    "latency_ms": 776.6126999995322
+   },
+   {
+    "step": 33,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.017972305417060852,
+    "surprise_flag": true,
+    "latency_ms": 368.0778999987524
+   },
+   {
+    "step": 34,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 275.0510000041686
+   },
+   {
+    "step": 35,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 244.033800001489
+   },
+   {
+    "step": 36,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.005089364014565945,
+    "surprise_flag": false,
+    "latency_ms": 330.64569999987725
+   },
+   {
+    "step": 37,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.003059716196730733,
+    "surprise_flag": false,
+    "latency_ms": 268.3180000021821
+   },
+   {
+    "step": 38,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0031531881541013718,
+    "surprise_flag": false,
+    "latency_ms": 328.1504999977187
+   },
+   {
+    "step": 39,
+    "kind": "place",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.005048167891800404,
+    "surprise_flag": false,
+    "latency_ms": 237.40940000425326
+   },
+   {
+    "step": 40,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.05599549040198326,
+    "surprise_flag": true,
+    "latency_ms": 425.90519999794196
+   },
+   {
+    "step": 41,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 974.1248999998788
+   },
+   {
+    "step": 42,
+    "kind": "place",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 239.18980000598822
+   },
+   {
+    "step": 43,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.013410196639597416,
+    "surprise_flag": true,
+    "latency_ms": 643.8150000030873
+   },
+   {
+    "step": 44,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 904.322600006708
+   },
+   {
+    "step": 45,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 894.8100000052364
+   },
+   {
+    "step": 46,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0032721750903874636,
+    "surprise_flag": false,
+    "latency_ms": 722.5449999968987
+   },
+   {
+    "step": 47,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.00036001644912175834,
+    "surprise_flag": false,
+    "latency_ms": 1048.5648000030778
+   },
+   {
+    "step": 48,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.00020338656031526625,
+    "surprise_flag": false,
+    "latency_ms": 840.3503000008641
+   },
+   {
+    "step": 49,
+    "kind": "perturb",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.10466199368238449,
+    "surprise_flag": true,
+    "latency_ms": 874.8551000026055
+   },
+   {
+    "step": 50,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 696.9984000024851
+   },
+   {
+    "step": 51,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 813.541499999701
+   },
+   {
+    "step": 52,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.03932933881878853,
+    "surprise_flag": true,
+    "latency_ms": 760.0963000004413
+   },
+   {
+    "step": 53,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 312.1303000007174
+   },
+   {
+    "step": 54,
+    "kind": "perturb",
+    "cube": 1,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 322.4553000036394
+   },
+   {
+    "step": 55,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.1261119544506073,
+    "surprise_flag": true,
+    "latency_ms": 926.6046000047936
+   },
+   {
+    "step": 56,
+    "kind": "perturb",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 642.9344999996829
+   },
+   {
+    "step": 57,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 628.3963000023505
+   },
+   {
+    "step": 58,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.06030741706490517,
+    "surprise_flag": true,
+    "latency_ms": 658.8236999959918
+   },
+   {
+    "step": 59,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 281.27040000254055
+   },
+   {
+    "step": 60,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 415.19060000428
+   },
+   {
+    "step": 61,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.009361034259200096,
+    "surprise_flag": false,
+    "latency_ms": 377.86200000118697
+   },
+   {
+    "step": 62,
+    "kind": "place",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.012471270747482777,
+    "surprise_flag": true,
+    "latency_ms": 288.3259000009275
+   },
+   {
+    "step": 63,
+    "kind": "place",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 342.2684999968624
+   }
+  ],
+  "wm": "default",
+  "tag": "val",
+  "log_file": "logs/20261214_030650_val/episode_5.jsonl"
+ },
+ {
+  "type": "episode_summary",
+  "episode_id": 6,
+  "seed": 850600,
+  "condition": "lighting",
+  "scene_config_id": "2eb3d04e0f",
+  "mode": "full",
+  "checkpoint_id": "776b04208756dd96",
+  "success": true,
+  "cubes_correct": 3,
+  "plan_steps": 50,
+  "sim_time_s": 31.599999999993365,
+  "retries": 3,
+  "estops": 0,
+  "collisions": 24,
+  "surprises": 12,
+  "observe_actions": 1,
+  "latency_mean_ms": 509.4577142848795,
+  "latency_p95_ms": 910.8226399985141,
+  "calib": {
+   "ok": true,
+   "base": [
+    -7.807839171238007e-06,
+    0.22045841734954416,
+    -0.00048376235184528305
+   ],
+   "dz": 0.0001059195561492754,
+   "rms": 0.0005376002210921006,
+   "n": 6,
+   "true_base": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "trans_err_mm": 0.4584838369186166,
+   "yaw_err_deg": 0.02771754104805749
+  },
+  "wall_s": 77.9087336063385,
+  "history": [
+   {
+    "step": 0,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 921.8383999977959
+   },
+   {
+    "step": 1,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.09660006314516068,
+    "surprise_flag": true,
+    "latency_ms": 280.18160000647185
+   },
+   {
+    "step": 2,
+    "kind": "perturb",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 754.505999997491
+   },
+   {
+    "step": 3,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 724.4991999978083
+   },
+   {
+    "step": 4,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0009492430253885686,
+    "surprise_flag": false,
+    "latency_ms": 505.1177999994252
+   },
+   {
+    "step": 5,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 1,
+    "surprise": 0.01540331356227398,
+    "surprise_flag": true,
+    "latency_ms": 316.54409999464406
+   },
+   {
+    "step": 6,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 308.1317999967723
+   },
+   {
+    "step": 7,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 297.8438999998616
+   },
+   {
+    "step": 8,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0017141764983534813,
+    "surprise_flag": false,
+    "latency_ms": 269.8552000001655
+   },
+   {
+    "step": 9,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0027235583402216434,
+    "surprise_flag": false,
+    "latency_ms": 225.55609999835724
+   },
+   {
+    "step": 10,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.003436533035710454,
+    "surprise_flag": false,
+    "latency_ms": 335.814100006246
+   },
+   {
+    "step": 11,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0018907045014202595,
+    "surprise_flag": false,
+    "latency_ms": 333.06720000109635
+   },
+   {
+    "step": 12,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.009232222102582455,
+    "surprise_flag": false,
+    "latency_ms": 1029.3260999969789
+   },
+   {
+    "step": 13,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.09597716480493546,
+    "surprise_flag": true,
+    "latency_ms": 517.5172000017483
+   },
+   {
+    "step": 14,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 492.2560999984853
+   },
+   {
+    "step": 15,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 448.52269999682903
+   },
+   {
+    "step": 16,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.06163902208209038,
+    "surprise_flag": true,
+    "latency_ms": 421.7999999964377
+   },
+   {
+    "step": 17,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 335.9444000016083
+   },
+   {
+    "step": 18,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 306.5786999941338
+   },
+   {
+    "step": 19,
+    "kind": "observe",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 0.0
+   },
+   {
+    "step": 20,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 802.7860000001965
+   },
+   {
+    "step": 21,
+    "kind": "perturb",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 776.3248999981442
+   },
+   {
+    "step": 22,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 767.8213999970467
+   },
+   {
+    "step": 23,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0003519267193041742,
+    "surprise_flag": false,
+    "latency_ms": 894.2989999995916
+   },
+   {
+    "step": 24,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0009551762486808002,
+    "surprise_flag": false,
+    "latency_ms": 779.0586999981315
+   },
+   {
+    "step": 25,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0009097735164687037,
+    "surprise_flag": false,
+    "latency_ms": 651.3851999989129
+   },
+   {
+    "step": 26,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 2,
+    "surprise": 0.016544099897146225,
+    "surprise_flag": true,
+    "latency_ms": 331.67259999754606
+   },
+   {
+    "step": 27,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 264.14520000253106
+   },
+   {
+    "step": 28,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 380.98400000308175
+   },
+   {
+    "step": 29,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0015924612525850534,
+    "surprise_flag": false,
+    "latency_ms": 229.54459999891696
+   },
+   {
+    "step": 30,
+    "kind": "place",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0027205024380236864,
+    "surprise_flag": false,
+    "latency_ms": 238.17350000172155
+   },
+   {
+    "step": 31,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.045910902321338654,
+    "surprise_flag": true,
+    "latency_ms": 608.6381999994046
+   },
+   {
+    "step": 32,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 505.5780999973649
+   },
+   {
+    "step": 33,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 497.25869999383576
+   },
+   {
+    "step": 34,
+    "kind": "release",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.03987535834312439,
+    "surprise_flag": true,
+    "latency_ms": 278.1390999953146
+   },
+   {
+    "step": 35,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 788.7724999964121
+   },
+   {
+    "step": 36,
+    "kind": "place",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 270.14169999893056
+   },
+   {
+    "step": 37,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0344073511660099,
+    "surprise_flag": true,
+    "latency_ms": 431.28430000069784
+   },
+   {
+    "step": 38,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 395.59539999754634
+   },
+   {
+    "step": 39,
+    "kind": "place",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 336.3891999979387
+   },
+   {
+    "step": 40,
+    "kind": "lift",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.16632762551307678,
+    "surprise_flag": true,
+    "latency_ms": 720.1673000017763
+   },
+   {
+    "step": 41,
+    "kind": "release",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 1047.788700001547
+   },
+   {
+    "step": 42,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 638.9299000002211
+   },
+   {
+    "step": 43,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.011548828333616257,
+    "surprise_flag": false,
+    "latency_ms": 846.2228999997023
+   },
+   {
+    "step": 44,
+    "kind": "perturb",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.00027764495462179184,
+    "surprise_flag": false,
+    "latency_ms": 569.2018999980064
+   },
+   {
+    "step": 45,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.017926376312971115,
+    "surprise_flag": true,
+    "latency_ms": 471.693100000266
+   },
+   {
+    "step": 46,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 682.0187999983318
+   },
+   {
+    "step": 47,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 319.04750000103377
+   },
+   {
+    "step": 48,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.00919418502599001,
+    "surprise_flag": false,
+    "latency_ms": 383.6754000003566
+   },
+   {
+    "step": 49,
+    "kind": "place",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.006444653030484915,
+    "surprise_flag": false,
+    "latency_ms": 231.78960000223015
+   }
+  ],
+  "wm": "default",
+  "tag": "val",
+  "log_file": "logs/20261214_030650_val/episode_6.jsonl"
+ },
+ {
+  "type": "episode_summary",
+  "episode_id": 7,
+  "seed": 850700,
+  "condition": "lighting",
+  "scene_config_id": "78714c6c95",
+  "mode": "full",
+  "checkpoint_id": "776b04208756dd96",
+  "success": true,
+  "cubes_correct": 3,
+  "plan_steps": 45,
+  "sim_time_s": 29.599999999994473,
+  "retries": 2,
+  "estops": 1,
+  "collisions": 5,
+  "surprises": 9,
+  "observe_actions": 1,
+  "latency_mean_ms": 558.0146772729429,
+  "latency_p95_ms": 1062.5979999993433,
+  "calib": {
+   "ok": true,
+   "base": [
+    -6.211680493550375e-05,
+    0.22044845059622542,
+    -0.00041372772392513334
+   ],
+   "dz": 0.0001485147737745792,
+   "rms": 0.0005810369609635644,
+   "n": 6,
+   "true_base": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "trans_err_mm": 0.45273218872787196,
+   "yaw_err_deg": 0.023704852448463834
+  },
+  "wall_s": 71.3754370212555,
+  "history": [
+   {
+    "step": 0,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 1071.498999997857
+   },
+   {
+    "step": 1,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0797332376241684,
+    "surprise_flag": true,
+    "latency_ms": 660.7140999985859
+   },
+   {
+    "step": 2,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 623.1839999963995
+   },
+   {
+    "step": 3,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 582.6931999981753
+   },
+   {
+    "step": 4,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0345168337225914,
+    "surprise_flag": true,
+    "latency_ms": 289.8140000033891
+   },
+   {
+    "step": 5,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 866.7428999979165
+   },
+   {
+    "step": 6,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 840.2818000031402
+   },
+   {
+    "step": 7,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0014671545941382647,
+    "surprise_flag": false,
+    "latency_ms": 1026.4708000031533
+   },
+   {
+    "step": 8,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.017620263621211052,
+    "surprise_flag": true,
+    "latency_ms": 661.610399998608
+   },
+   {
+    "step": 9,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 478.03810000186786
+   },
+   {
+    "step": 10,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 468.50540000014007
+   },
+   {
+    "step": 11,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.003110090736299753,
+    "surprise_flag": false,
+    "latency_ms": 284.7974000032991
+   },
+   {
+    "step": 12,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.002887207316234708,
+    "surprise_flag": false,
+    "latency_ms": 250.0688000000082
+   },
+   {
+    "step": 13,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.004637815058231354,
+    "surprise_flag": false,
+    "latency_ms": 349.5039999979781
+   },
+   {
+    "step": 14,
+    "kind": "place",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0019648182205855846,
+    "surprise_flag": false,
+    "latency_ms": 378.7945000003674
+   },
+   {
+    "step": 15,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.010255360044538975,
+    "surprise_flag": false,
+    "latency_ms": 1053.4774999978254
+   },
+   {
+    "step": 16,
+    "kind": "perturb",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0004617554077412933,
+    "surprise_flag": false,
+    "latency_ms": 1077.4299000040628
+   },
+   {
+    "step": 17,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.09456411004066467,
+    "surprise_flag": true,
+    "latency_ms": 581.1219999959576
+   },
+   {
+    "step": 18,
+    "kind": "perturb",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 505.29500000266125
+   },
+   {
+    "step": 19,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 498.0245999977342
+   },
+   {
+    "step": 20,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0006035823025740683,
+    "surprise_flag": false,
+    "latency_ms": 632.9476999962935
+   },
+   {
+    "step": 21,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.01900314912199974,
+    "surprise_flag": true,
+    "latency_ms": 313.1742999976268
+   },
+   {
+    "step": 22,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 244.0578000023379
+   },
+   {
+    "step": 23,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 376.705700000457
+   },
+   {
+    "step": 24,
+    "kind": "place",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.004260721150785685,
+    "surprise_flag": false,
+    "latency_ms": 247.00960000336636
+   },
+   {
+    "step": 25,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.04136371612548828,
+    "surprise_flag": true,
+    "latency_ms": 746.4235999941593
+   },
+   {
+    "step": 26,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 323.85149999754503
+   },
+   {
+    "step": 27,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 415.58960000111256
+   },
+   {
+    "step": 28,
+    "kind": "observe",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 0.0
+   },
+   {
+    "step": 29,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 926.0026000047219
+   },
+   {
+    "step": 30,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 558.5617999968235
+   },
+   {
+    "step": 31,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 624.8234000013326
+   },
+   {
+    "step": 32,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.00025774462847039104,
+    "surprise_flag": false,
+    "latency_ms": 610.5002000040258
+   },
+   {
+    "step": 33,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0004415119765326381,
+    "surprise_flag": false,
+    "latency_ms": 581.367799997679
+   },
+   {
+    "step": 34,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.00044820187031291425,
+    "surprise_flag": false,
+    "latency_ms": 613.3179000025848
+   },
+   {
+    "step": 35,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0004651731869671494,
+    "surprise_flag": false,
+    "latency_ms": 482.16230000252835
+   },
+   {
+    "step": 36,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0004661438870243728,
+    "surprise_flag": false,
+    "latency_ms": 577.2910000014235
+   },
+   {
+    "step": 37,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.00037294923095032573,
+    "surprise_flag": false,
+    "latency_ms": 1064.2074999996112
+   },
+   {
+    "step": 38,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.024564340710639954,
+    "surprise_flag": true,
+    "latency_ms": 508.4617000029539
+   },
+   {
+    "step": 39,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 422.40599999786355
+   },
+   {
+    "step": 40,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 461.5254000018467
+   },
+   {
+    "step": 41,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0024473618250340223,
+    "surprise_flag": false,
+    "latency_ms": 404.57050000259187
+   },
+   {
+    "step": 42,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.005884664598852396,
+    "surprise_flag": false,
+    "latency_ms": 260.4559999963385
+   },
+   {
+    "step": 43,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.013531920500099659,
+    "surprise_flag": true,
+    "latency_ms": 271.31090000330005
+   },
+   {
+    "step": 44,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 337.85360000183573
+   }
+  ],
+  "wm": "default",
+  "tag": "val",
+  "log_file": "logs/20261214_030650_val/episode_7.jsonl"
+ },
+ {
+  "type": "episode_summary",
+  "episode_id": 8,
+  "seed": 850800,
+  "condition": "surface",
+  "scene_config_id": "c047c5391a",
+  "mode": "full",
+  "checkpoint_id": "776b04208756dd96",
+  "success": true,
+  "cubes_correct": 3,
+  "plan_steps": 73,
+  "sim_time_s": 46.80000000001123,
+  "retries": 4,
+  "estops": 4,
+  "collisions": 46,
+  "surprises": 19,
+  "observe_actions": 4,
+  "latency_mean_ms": 550.0133333336925,
+  "latency_p95_ms": 1006.3330600009065,
+  "calib": {
+   "ok": true,
+   "base": [
+    -0.00038885916029886107,
+    0.22041406163179605,
+    0.0013928213058257036
+   ],
+   "dz": 0.00016267013185066367,
+   "rms": 0.000558419246739753,
+   "n": 6,
+   "true_base": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "trans_err_mm": 0.5680303525991773,
+   "yaw_err_deg": 0.07980278243971291
+  },
+  "wall_s": 109.75827550888062,
+  "history": [
+   {
+    "step": 0,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 457.5366999997641
+   },
+   {
+    "step": 1,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.09303371608257294,
+    "surprise_flag": true,
+    "latency_ms": 754.1045000034501
+   },
+   {
+    "step": 2,
+    "kind": "perturb",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 295.55669999535894
+   },
+   {
+    "step": 3,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 457.9548000037903
+   },
+   {
+    "step": 4,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0005256456206552684,
+    "surprise_flag": false,
+    "latency_ms": 567.2574999989592
+   },
+   {
+    "step": 5,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.008207188919186592,
+    "surprise_flag": false,
+    "latency_ms": 327.33689999440685
+   },
+   {
+    "step": 6,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.004070800729095936,
+    "surprise_flag": false,
+    "latency_ms": 271.87969999795314
+   },
+   {
+    "step": 7,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.008219582960009575,
+    "surprise_flag": false,
+    "latency_ms": 285.2110999956494
+   },
+   {
+    "step": 8,
+    "kind": "look",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.017521752044558525,
+    "surprise_flag": true,
+    "latency_ms": 1612.3876000056043
+   },
+   {
+    "step": 9,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 264.80269999592565
+   },
+   {
+    "step": 10,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 984.2974000057438
+   },
+   {
+    "step": 11,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.10347551107406616,
+    "surprise_flag": true,
+    "latency_ms": 288.66589999961434
+   },
+   {
+    "step": 12,
+    "kind": "observe",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 0.0
+   },
+   {
+    "step": 13,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 1092.1535000015865
+   },
+   {
+    "step": 14,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 649.3120000013732
+   },
+   {
+    "step": 15,
+    "kind": "perturb",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0004050424322485924,
+    "surprise_flag": false,
+    "latency_ms": 656.2421999988146
+   },
+   {
+    "step": 16,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.08018887042999268,
+    "surprise_flag": true,
+    "latency_ms": 822.6378000035766
+   },
+   {
+    "step": 17,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 1021.0234999976819
+   },
+   {
+    "step": 18,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 825.325800004066
+   },
+   {
+    "step": 19,
+    "kind": "observe",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 0.0
+   },
+   {
+    "step": 20,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 1063.6773000005633
+   },
+   {
+    "step": 21,
+    "kind": "perturb",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 763.3360000036191
+   },
+   {
+    "step": 22,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 652.213400004257
+   },
+   {
+    "step": 23,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.014535242691636086,
+    "surprise_flag": true,
+    "latency_ms": 578.0354000016814
+   },
+   {
+    "step": 24,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 491.8704999945476
+   },
+   {
+    "step": 25,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 593.6949999959324
+   },
+   {
+    "step": 26,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.02423212118446827,
+    "surprise_flag": true,
+    "latency_ms": 204.5570999980555
+   },
+   {
+    "step": 27,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 224.21150000445778
+   },
+   {
+    "step": 28,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 342.92270000150893
+   },
+   {
+    "step": 29,
+    "kind": "place",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.012714775279164314,
+    "surprise_flag": true,
+    "latency_ms": 240.81599999772152
+   },
+   {
+    "step": 30,
+    "kind": "place",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 278.8559000036912
+   },
+   {
+    "step": 31,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 356.98360000242246
+   },
+   {
+    "step": 32,
+    "kind": "look",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.025434404611587524,
+    "surprise_flag": true,
+    "latency_ms": 568.0307000002358
+   },
+   {
+    "step": 33,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 331.88820000214037
+   },
+   {
+    "step": 34,
+    "kind": "perturb",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 789.5023999953992
+   },
+   {
+    "step": 35,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.026629911735653877,
+    "surprise_flag": true,
+    "latency_ms": 744.0751999965869
+   },
+   {
+    "step": 36,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 635.350099997595
+   },
+   {
+    "step": 37,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 622.4167000036687
+   },
+   {
+    "step": 38,
+    "kind": "perturb",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.024070914834737778,
+    "surprise_flag": true,
+    "latency_ms": 374.8820000037085
+   },
+   {
+    "step": 39,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 787.4662000031094
+   },
+   {
+    "step": 40,
+    "kind": "observe",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 0.0
+   },
+   {
+    "step": 41,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 884.6603999991203
+   },
+   {
+    "step": 42,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0004414964059833437,
+    "surprise_flag": false,
+    "latency_ms": 955.1567000016803
+   },
+   {
+    "step": 43,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0002446553553454578,
+    "surprise_flag": false,
+    "latency_ms": 776.9302000015159
+   },
+   {
+    "step": 44,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.004916065372526646,
+    "surprise_flag": false,
+    "latency_ms": 382.66640000074403
+   },
+   {
+    "step": 45,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0006894265534356236,
+    "surprise_flag": false,
+    "latency_ms": 715.6596999993781
+   },
+   {
+    "step": 46,
+    "kind": "observe",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 0.0
+   },
+   {
+    "step": 47,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 729.7409000020707
+   },
+   {
+    "step": 48,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 453.019000000495
+   },
+   {
+    "step": 49,
+    "kind": "perturb",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 475.7633999979589
+   },
+   {
+    "step": 50,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0009011298534460366,
+    "surprise_flag": false,
+    "latency_ms": 543.7287000022479
+   },
+   {
+    "step": 51,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.012487010098993778,
+    "surprise_flag": true,
+    "latency_ms": 645.1623999964795
+   },
+   {
+    "step": 52,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 661.1709999997402
+   },
+   {
+    "step": 53,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 635.5779000004986
+   },
+   {
+    "step": 54,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.06562226265668869,
+    "surprise_flag": true,
+    "latency_ms": 736.4965999950073
+   },
+   {
+    "step": 55,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 233.5878000012599
+   },
+   {
+    "step": 56,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 267.41089999995893
+   },
+   {
+    "step": 57,
+    "kind": "release",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.09077127277851105,
+    "surprise_flag": true,
+    "latency_ms": 618.5943000018597
+   },
+   {
+    "step": 58,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 588.2204999943497
+   },
+   {
+    "step": 59,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 633.5780000008526
+   },
+   {
+    "step": 60,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.000368485547369346,
+    "surprise_flag": false,
+    "latency_ms": 599.0848000001279
+   },
+   {
+    "step": 61,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.06961330771446228,
+    "surprise_flag": true,
+    "latency_ms": 792.9804000013974
+   },
+   {
+    "step": 62,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 273.1765000062296
+   },
+   {
+    "step": 63,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 528.2999000046402
+   },
+   {
+    "step": 64,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0004888341063633561,
+    "surprise_flag": false,
+    "latency_ms": 364.4838000036543
+   },
+   {
+    "step": 65,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.04256841167807579,
+    "surprise_flag": true,
+    "latency_ms": 491.53889999433886
+   },
+   {
+    "step": 66,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 387.6423999972758
+   },
+   {
+    "step": 67,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 227.91390000202227
+   },
+   {
+    "step": 68,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0030588097870349884,
+    "surprise_flag": false,
+    "latency_ms": 178.35309999645688
+   },
+   {
+    "step": 69,
+    "kind": "place",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.005275206174701452,
+    "surprise_flag": false,
+    "latency_ms": 142.3508000007132
+   },
+   {
+    "step": 70,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.06908420473337173,
+    "surprise_flag": true,
+    "latency_ms": 218.28190000087488
+   },
+   {
+    "step": 71,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 252.4141000030795
+   },
+   {
+    "step": 72,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 278.8025000045309
+   }
+  ],
+  "wm": "default",
+  "tag": "val",
+  "log_file": "logs/20261214_030650_val/episode_8.jsonl"
+ },
+ {
+  "type": "episode_summary",
+  "episode_id": 9,
+  "seed": 850900,
+  "condition": "surface",
+  "scene_config_id": "f1fd1f2707",
+  "mode": "full",
+  "checkpoint_id": "776b04208756dd96",
+  "success": true,
+  "cubes_correct": 3,
+  "plan_steps": 34,
+  "sim_time_s": 23.19999999999802,
+  "retries": 2,
+  "estops": 3,
+  "collisions": 12,
+  "surprises": 9,
+  "observe_actions": 0,
+  "latency_mean_ms": 605.153961765181,
+  "latency_p95_ms": 1157.1728150018316,
+  "calib": {
+   "ok": true,
+   "base": [
+    8.792333978280015e-05,
+    0.22043797267587745,
+    -0.001455240508623672
+   ],
+   "dz": 0.00014412091804386998,
+   "rms": 0.000530916732914687,
+   "n": 6,
+   "true_base": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "trans_err_mm": 0.4467108443879688,
+   "yaw_err_deg": 0.08337913932060768
+  },
+  "wall_s": 58.84697914123535,
+  "history": [
+   {
+    "step": 0,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 737.8552000009222
+   },
+   {
+    "step": 1,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.12726695835590363,
+    "surprise_flag": true,
+    "latency_ms": 357.84879999846453
+   },
+   {
+    "step": 2,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 612.2430000032182
+   },
+   {
+    "step": 3,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 421.38230000273325
+   },
+   {
+    "step": 4,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.018671557307243347,
+    "surprise_flag": true,
+    "latency_ms": 910.2082000026712
+   },
+   {
+    "step": 5,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 711.6318000043975
+   },
+   {
+    "step": 6,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 280.7503000003635
+   },
+   {
+    "step": 7,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.00285273022018373,
+    "surprise_flag": false,
+    "latency_ms": 235.20159999316093
+   },
+   {
+    "step": 8,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.013725151307880878,
+    "surprise_flag": true,
+    "latency_ms": 209.55500000127358
+   },
+   {
+    "step": 9,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 290.89099999691825
+   },
+   {
+    "step": 10,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 594.6842999983346
+   },
+   {
+    "step": 11,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.030007870867848396,
+    "surprise_flag": true,
+    "latency_ms": 830.4162999993423
+   },
+   {
+    "step": 12,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 583.8313999993261
+   },
+   {
+    "step": 13,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 649.2938000010327
+   },
+   {
+    "step": 14,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.01706734485924244,
+    "surprise_flag": true,
+    "latency_ms": 656.2646000020322
+   },
+   {
+    "step": 15,
+    "kind": "perturb",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 599.3677000005846
+   },
+   {
+    "step": 16,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 685.8390000052168
+   },
+   {
+    "step": 17,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0005753505975008011,
+    "surprise_flag": false,
+    "latency_ms": 689.6961999955238
+   },
+   {
+    "step": 18,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0005363014061003923,
+    "surprise_flag": false,
+    "latency_ms": 590.4493000052753
+   },
+   {
+    "step": 19,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.02134387567639351,
+    "surprise_flag": true,
+    "latency_ms": 429.7736000007717
+   },
+   {
+    "step": 20,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 373.56529999669874
+   },
+   {
+    "step": 21,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 386.5793999939342
+   },
+   {
+    "step": 22,
+    "kind": "place",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0023486996069550514,
+    "surprise_flag": false,
+    "latency_ms": 196.36639999953331
+   },
+   {
+    "step": 23,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.07546741515398026,
+    "surprise_flag": true,
+    "latency_ms": 581.9916000036756
+   },
+   {
+    "step": 24,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 1027.6472000041394
+   },
+   {
+    "step": 25,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 1149.3773000038345
+   },
+   {
+    "step": 26,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.014047613367438316,
+    "surprise_flag": true,
+    "latency_ms": 1229.190700003528
+   },
+   {
+    "step": 27,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 1102.3082999963663
+   },
+   {
+    "step": 28,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 1171.650199998112
+   },
+   {
+    "step": 29,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0003571294655557722,
+    "surprise_flag": false,
+    "latency_ms": 471.09569999884116
+   },
+   {
+    "step": 30,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0006428303895518184,
+    "surprise_flag": false,
+    "latency_ms": 841.4873000001535
+   },
+   {
+    "step": 31,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.012298498302698135,
+    "surprise_flag": false,
+    "latency_ms": 378.44150000455556
+   },
+   {
+    "step": 32,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0017976433737203479,
+    "surprise_flag": false,
+    "latency_ms": 314.9351000029128
+   },
+   {
+    "step": 33,
+    "kind": "place",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0030337232165038586,
+    "surprise_flag": false,
+    "latency_ms": 273.4152999983053
+   }
+  ],
+  "wm": "default",
+  "tag": "val",
+  "log_file": "logs/20261214_030650_val/episode_9.jsonl"
+ },
+ {
+  "type": "episode_summary",
+  "episode_id": 10,
+  "seed": 851000,
+  "condition": "base_relocation",
+  "scene_config_id": "f7d5349d7f",
+  "mode": "full",
+  "checkpoint_id": "776b04208756dd96",
+  "success": true,
+  "cubes_correct": 3,
+  "plan_steps": 49,
+  "sim_time_s": 29.199999999994695,
+  "retries": 3,
+  "estops": 4,
+  "collisions": 9,
+  "surprises": 12,
+  "observe_actions": 0,
+  "latency_mean_ms": 474.4150224484786,
+  "latency_p95_ms": 954.5026800013147,
+  "calib": {
+   "ok": true,
+   "base": [
+    -0.023184303576310357,
+    0.2342198032023476,
+    0.030142771804322982
+   ],
+   "dz": 0.00019608995947086502,
+   "rms": 0.00056639096644277,
+   "n": 6,
+   "true_base": [
+    -0.023515947771675674,
+    0.23401345416721772,
+    0.03155003571861601
+   ],
+   "trans_err_mm": 0.39059927882490375,
+   "yaw_err_deg": 0.08063028295005058
+  },
+  "wall_s": 66.29325771331787,
+  "history": [
+   {
+    "step": 0,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 324.3464999977732
+   },
+   {
+    "step": 1,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.10411295294761658,
+    "surprise_flag": true,
+    "latency_ms": 900.2949000059743
+   },
+   {
+    "step": 2,
+    "kind": "perturb",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 354.25380000378937
+   },
+   {
+    "step": 3,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 541.0186999943107
+   },
+   {
+    "step": 4,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0006077075959183276,
+    "surprise_flag": false,
+    "latency_ms": 476.36860000056913
+   },
+   {
+    "step": 5,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.006136300973594189,
+    "surprise_flag": false,
+    "latency_ms": 280.7509000049322
+   },
+   {
+    "step": 6,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0027692841831594706,
+    "surprise_flag": false,
+    "latency_ms": 282.7039000039804
+   },
+   {
+    "step": 7,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.002518770517781377,
+    "surprise_flag": false,
+    "latency_ms": 321.33089999842923
+   },
+   {
+    "step": 8,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.012491410598158836,
+    "surprise_flag": true,
+    "latency_ms": 279.8218000025372
+   },
+   {
+    "step": 9,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 241.20180000318214
+   },
+   {
+    "step": 10,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 293.27989999728743
+   },
+   {
+    "step": 11,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.08274786919355392,
+    "surprise_flag": true,
+    "latency_ms": 650.869999997667
+   },
+   {
+    "step": 12,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 589.8710999972536
+   },
+   {
+    "step": 13,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 306.7746999950032
+   },
+   {
+    "step": 14,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.08541801571846008,
+    "surprise_flag": true,
+    "latency_ms": 783.6053999999422
+   },
+   {
+    "step": 15,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 922.7719999980764
+   },
+   {
+    "step": 16,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 537.7878999934183
+   },
+   {
+    "step": 17,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0621340274810791,
+    "surprise_flag": true,
+    "latency_ms": 238.83580000256188
+   },
+   {
+    "step": 18,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 778.2978000032017
+   },
+   {
+    "step": 19,
+    "kind": "perturb",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 582.1883999960846
+   },
+   {
+    "step": 20,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.013830115087330341,
+    "surprise_flag": true,
+    "latency_ms": 439.72430000576423
+   },
+   {
+    "step": 21,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 440.20659999659983
+   },
+   {
+    "step": 22,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 898.8079999980982
+   },
+   {
+    "step": 23,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0018740070518106222,
+    "surprise_flag": false,
+    "latency_ms": 466.9039000000339
+   },
+   {
+    "step": 24,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0019874153658747673,
+    "surprise_flag": false,
+    "latency_ms": 500.3209999995306
+   },
+   {
+    "step": 25,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.014239072799682617,
+    "surprise_flag": true,
+    "latency_ms": 284.3771999978344
+   },
+   {
+    "step": 26,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 197.876999998698
+   },
+   {
+    "step": 27,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 284.1527999989921
+   },
+   {
+    "step": 28,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.22696499526500702,
+    "surprise_flag": true,
+    "latency_ms": 266.7996999953175
+   },
+   {
+    "step": 29,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 173.04929999954766
+   },
+   {
+    "step": 30,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 296.47949999343837
+   },
+   {
+    "step": 31,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.002401716774329543,
+    "surprise_flag": false,
+    "latency_ms": 250.75189999915892
+   },
+   {
+    "step": 32,
+    "kind": "place",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.00757569307461381,
+    "surprise_flag": false,
+    "latency_ms": 237.28809999738587
+   },
+   {
+    "step": 33,
+    "kind": "place",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.00550429429858923,
+    "surprise_flag": false,
+    "latency_ms": 201.11639999959152
+   },
+   {
+    "step": 34,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.005670513026416302,
+    "surprise_flag": false,
+    "latency_ms": 1115.7044999999925
+   },
+   {
+    "step": 35,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.012700814753770828,
+    "surprise_flag": true,
+    "latency_ms": 852.8962999989744
+   },
+   {
+    "step": 36,
+    "kind": "perturb",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 957.6182000018889
+   },
+   {
+    "step": 37,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 1295.6665999954566
+   },
+   {
+    "step": 38,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.00041702637099660933,
+    "surprise_flag": false,
+    "latency_ms": 802.7670000010403
+   },
+   {
+    "step": 39,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0006353941862471402,
+    "surprise_flag": false,
+    "latency_ms": 949.8294000004535
+   },
+   {
+    "step": 40,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.018788956105709076,
+    "surprise_flag": true,
+    "latency_ms": 545.7865999997011
+   },
+   {
+    "step": 41,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 396.06829999684123
+   },
+   {
+    "step": 42,
+    "kind": "perturb",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 146.17529999668477
+   },
+   {
+    "step": 43,
+    "kind": "place",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.005512516479939222,
+    "surprise_flag": false,
+    "latency_ms": 135.88930000696564
+   },
+   {
+    "step": 44,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.05420111119747162,
+    "surprise_flag": true,
+    "latency_ms": 332.6935000004596
+   },
+   {
+    "step": 45,
+    "kind": "lift",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 260.85299999976996
+   },
+   {
+    "step": 46,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 375.9146000011242
+   },
+   {
+    "step": 47,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.04320424050092697,
+    "surprise_flag": true,
+    "latency_ms": 329.27559999370715
+   },
+   {
+    "step": 48,
+    "kind": "release",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 124.96740000642603
+   }
+  ],
+  "wm": "default",
+  "tag": "val",
+  "log_file": "logs/20261214_030650_val/episode_10.jsonl"
+ },
+ {
+  "type": "episode_summary",
+  "episode_id": 11,
+  "seed": 851100,
+  "condition": "base_relocation",
+  "scene_config_id": "349165cbde",
+  "mode": "full",
+  "checkpoint_id": "776b04208756dd96",
+  "success": true,
+  "cubes_correct": 3,
+  "plan_steps": 44,
+  "sim_time_s": 29.199999999994695,
+  "retries": 2,
+  "estops": 5,
+  "collisions": 11,
+  "surprises": 9,
+  "observe_actions": 1,
+  "latency_mean_ms": 422.50791627969215,
+  "latency_p95_ms": 849.7735399985686,
+  "calib": {
+   "ok": true,
+   "base": [
+    -0.03294229354219475,
+    0.22563172011584995,
+    -0.05520471799091515
+   ],
+   "dz": 9.03180403793169e-05,
+   "rms": 0.00039403015560868926,
+   "n": 6,
+   "true_base": [
+    -0.03364673716282798,
+    0.22529556824769806,
+    -0.05400045528175159
+   ],
+   "trans_err_mm": 0.7805375667531076,
+   "yaw_err_deg": 0.06899917066006245
+  },
+  "wall_s": 55.51270151138306,
+  "history": [
+   {
+    "step": 0,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 551.2001000024611
+   },
+   {
+    "step": 1,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.000578605046030134,
+    "surprise_flag": false,
+    "latency_ms": 528.1940999993822
+   },
+   {
+    "step": 2,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.00045011495240032673,
+    "surprise_flag": false,
+    "latency_ms": 653.1356999985292
+   },
+   {
+    "step": 3,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.03465503454208374,
+    "surprise_flag": true,
+    "latency_ms": 413.3813000007649
+   },
+   {
+    "step": 4,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 322.4345999988145
+   },
+   {
+    "step": 5,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 393.26509999955306
+   },
+   {
+    "step": 6,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.003144343849271536,
+    "surprise_flag": false,
+    "latency_ms": 272.77170000161277
+   },
+   {
+    "step": 7,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.05856597423553467,
+    "surprise_flag": true,
+    "latency_ms": 332.9146000032779
+   },
+   {
+    "step": 8,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 592.1390000003157
+   },
+   {
+    "step": 9,
+    "kind": "perturb",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 571.8503999960376
+   },
+   {
+    "step": 10,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.04906453192234039,
+    "surprise_flag": true,
+    "latency_ms": 283.91910000209464
+   },
+   {
+    "step": 11,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 340.7445999982883
+   },
+   {
+    "step": 12,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 628.782300002058
+   },
+   {
+    "step": 13,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.03066268563270569,
+    "surprise_flag": true,
+    "latency_ms": 438.55790000088746
+   },
+   {
+    "step": 14,
+    "kind": "release",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 227.95519999635871
+   },
+   {
+    "step": 15,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 689.8108000023058
+   },
+   {
+    "step": 16,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.02501841075718403,
+    "surprise_flag": true,
+    "latency_ms": 816.8284000057611
+   },
+   {
+    "step": 17,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 903.1803000034415
+   },
+   {
+    "step": 18,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 639.5822999984375
+   },
+   {
+    "step": 19,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0004516323679126799,
+    "surprise_flag": false,
+    "latency_ms": 735.3724000058719
+   },
+   {
+    "step": 20,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.012011377140879631,
+    "surprise_flag": false,
+    "latency_ms": 204.44059999863384
+   },
+   {
+    "step": 21,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.00420406274497509,
+    "surprise_flag": false,
+    "latency_ms": 262.8102000016952
+   },
+   {
+    "step": 22,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0013098767958581448,
+    "surprise_flag": false,
+    "latency_ms": 255.8521999962977
+   },
+   {
+    "step": 23,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0023032156750559807,
+    "surprise_flag": false,
+    "latency_ms": 225.586900000053
+   },
+   {
+    "step": 24,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.006029937416315079,
+    "surprise_flag": false,
+    "latency_ms": 200.82230000116397
+   },
+   {
+    "step": 25,
+    "kind": "place",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.004115748219192028,
+    "surprise_flag": false,
+    "latency_ms": 192.52270000288263
+   },
+   {
+    "step": 26,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.016265803948044777,
+    "surprise_flag": true,
+    "latency_ms": 484.10799999692244
+   },
+   {
+    "step": 27,
+    "kind": "perturb",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 850.9516999984044
+   },
+   {
+    "step": 28,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 682.8146999978344
+   },
+   {
+    "step": 29,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.06419344991445541,
+    "surprise_flag": true,
+    "latency_ms": 839.1701000000467
+   },
+   {
+    "step": 30,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 238.28920000232756
+   },
+   {
+    "step": 31,
+    "kind": "observe",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 0.0
+   },
+   {
+    "step": 32,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 939.407800004119
+   },
+   {
+    "step": 33,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.01247809361666441,
+    "surprise_flag": true,
+    "latency_ms": 504.3168999982299
+   },
+   {
+    "step": 34,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 292.0702999981586
+   },
+   {
+    "step": 35,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 267.6547000010032
+   },
+   {
+    "step": 36,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.00036177231231704354,
+    "surprise_flag": false,
+    "latency_ms": 403.58240000205114
+   },
+   {
+    "step": 37,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.024014130234718323,
+    "surprise_flag": true,
+    "latency_ms": 161.04359999735607
+   },
+   {
+    "step": 38,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 94.76120000181254
+   },
+   {
+    "step": 39,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 165.75350000493927
+   },
+   {
+    "step": 40,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.009542359039187431,
+    "surprise_flag": false,
+    "latency_ms": 159.10169999551727
+   },
+   {
+    "step": 41,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.002716629533097148,
+    "surprise_flag": false,
+    "latency_ms": 121.6061000013724
+   },
+   {
+    "step": 42,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0017059009987860918,
+    "surprise_flag": false,
+    "latency_ms": 152.48850000352832
+   },
+   {
+    "step": 43,
+    "kind": "place",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.00559196388348937,
+    "surprise_flag": false,
+    "latency_ms": 132.66520000615856
+   }
+  ],
+  "wm": "default",
+  "tag": "val",
+  "log_file": "logs/20261214_030650_val/episode_11.jsonl"
+ },
+ {
+  "type": "episode_summary",
+  "episode_id": 12,
+  "seed": 851200,
+  "condition": "combined",
+  "scene_config_id": "10765661dc",
+  "mode": "full",
+  "checkpoint_id": "776b04208756dd96",
+  "success": true,
+  "cubes_correct": 3,
+  "plan_steps": 34,
+  "sim_time_s": 25.199999999996912,
+  "retries": 1,
+  "estops": 2,
+  "collisions": 14,
+  "surprises": 7,
+  "observe_actions": 1,
+  "latency_mean_ms": 410.9811212126233,
+  "latency_p95_ms": 776.5622999999322,
+  "calib": {
+   "ok": true,
+   "base": [
+    -0.00037619380170048414,
+    0.224181103504103,
+    -0.19958179712382976
+   ],
+   "dz": 0.0001289676788731875,
+   "rms": 0.0004751103688220204,
+   "n": 6,
+   "true_base": [
+    -0.0005728925841351346,
+    0.2238284574182885,
+    -0.2005952604396303
+   ],
+   "trans_err_mm": 0.4037940970984669,
+   "yaw_err_deg": 0.058067170686705326
+  },
+  "wall_s": 44.41217875480652,
+  "history": [
+   {
+    "step": 0,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 586.0832000034861
+   },
+   {
+    "step": 1,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.00047219355474226177,
+    "surprise_flag": false,
+    "latency_ms": 418.4929000039119
+   },
+   {
+    "step": 2,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.00039003073470667005,
+    "surprise_flag": false,
+    "latency_ms": 374.34669999493053
+   },
+   {
+    "step": 3,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0004549470613710582,
+    "surprise_flag": false,
+    "latency_ms": 530.7134999966365
+   },
+   {
+    "step": 4,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0244445763528347,
+    "surprise_flag": true,
+    "latency_ms": 344.8024000026635
+   },
+   {
+    "step": 5,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 218.78169999399688
+   },
+   {
+    "step": 6,
+    "kind": "perturb",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 211.03049999510404
+   },
+   {
+    "step": 7,
+    "kind": "place",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.007705676835030317,
+    "surprise_flag": false,
+    "latency_ms": 256.2868000022718
+   },
+   {
+    "step": 8,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.05124707892537117,
+    "surprise_flag": true,
+    "latency_ms": 804.7491000033915
+   },
+   {
+    "step": 9,
+    "kind": "place",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 266.9582000016817
+   },
+   {
+    "step": 10,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 704.4669000024442
+   },
+   {
+    "step": 11,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.00396988308057189,
+    "surprise_flag": false,
+    "latency_ms": 636.5892000030726
+   },
+   {
+    "step": 12,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.010346956551074982,
+    "surprise_flag": false,
+    "latency_ms": 757.7710999976262
+   },
+   {
+    "step": 13,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0009961696341633797,
+    "surprise_flag": false,
+    "latency_ms": 502.7918000050704
+   },
+   {
+    "step": 14,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0014547876780852675,
+    "surprise_flag": false,
+    "latency_ms": 287.7578999978141
+   },
+   {
+    "step": 15,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.017192872241139412,
+    "surprise_flag": true,
+    "latency_ms": 250.01399999746354
+   },
+   {
+    "step": 16,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 274.97959999891464
+   },
+   {
+    "step": 17,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 225.44960000232095
+   },
+   {
+    "step": 18,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.002286979928612709,
+    "surprise_flag": false,
+    "latency_ms": 239.87620000116294
+   },
+   {
+    "step": 19,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.05064219608902931,
+    "surprise_flag": true,
+    "latency_ms": 347.7558000013232
+   },
+   {
+    "step": 20,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 492.66440000064904
+   },
+   {
+    "step": 21,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 590.5378000024939
+   },
+   {
+    "step": 22,
+    "kind": "observe",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 0.0
+   },
+   {
+    "step": 23,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 911.3891000015428
+   },
+   {
+    "step": 24,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 525.7209999981569
+   },
+   {
+    "step": 25,
+    "kind": "perturb",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 525.9887000065646
+   },
+   {
+    "step": 26,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.021440066397190094,
+    "surprise_flag": true,
+    "latency_ms": 611.642199997732
+   },
+   {
+    "step": 27,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 450.7898000010755
+   },
+   {
+    "step": 28,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 136.66489999741316
+   },
+   {
+    "step": 29,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 0,
+    "surprise": 0.002495766617357731,
+    "surprise_flag": false,
+    "latency_ms": 177.1288000018103
+   },
+   {
+    "step": 30,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 0,
+    "surprise": 0.006037909537553787,
+    "surprise_flag": false,
+    "latency_ms": 193.0491999955848
+   },
+   {
+    "step": 31,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.00380162475630641,
+    "surprise_flag": false,
+    "latency_ms": 271.74250000098255
+   },
+   {
+    "step": 32,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.006546274293214083,
+    "surprise_flag": false,
+    "latency_ms": 262.0310000056634
+   },
+   {
+    "step": 33,
+    "kind": "place",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.007565922569483519,
+    "surprise_flag": false,
+    "latency_ms": 173.33050000161165
+   }
+  ],
+  "wm": "default",
+  "tag": "val",
+  "log_file": "logs/20261214_030650_val/episode_12.jsonl"
+ },
+ {
+  "type": "episode_summary",
+  "episode_id": 13,
+  "seed": 851300,
+  "condition": "combined",
+  "scene_config_id": "ffade5e03b",
+  "mode": "full",
+  "checkpoint_id": "776b04208756dd96",
+  "success": true,
+  "cubes_correct": 3,
+  "plan_steps": 87,
+  "sim_time_s": 50.40000000001563,
+  "retries": 4,
+  "estops": 2,
+  "collisions": 0,
+  "surprises": 21,
+  "observe_actions": 3,
+  "latency_mean_ms": 291.4208476195199,
+  "latency_p95_ms": 677.8009050027321,
+  "calib": {
+   "ok": true,
+   "base": [
+    -0.008690036072605826,
+    0.23567644179962002,
+    0.08358784794686054
+   ],
+   "dz": 0.00011694591872734213,
+   "rms": 0.0005364959339404744,
+   "n": 6,
+   "true_base": [
+    -0.008101519883874052,
+    0.23553219009073104,
+    0.08134047483225619
+   ],
+   "trans_err_mm": 0.6059371748925512,
+   "yaw_err_deg": 0.12876499445799997
+  },
+  "wall_s": 73.47428512573242,
+  "history": [
+   {
+    "step": 0,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 680.2584000033676
+   },
+   {
+    "step": 1,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.13300302624702454,
+    "surprise_flag": true,
+    "latency_ms": 663.8750999991316
+   },
+   {
+    "step": 2,
+    "kind": "perturb",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 615.1272999995854
+   },
+   {
+    "step": 3,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 521.0207999989507
+   },
+   {
+    "step": 4,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.00045959296403452754,
+    "surprise_flag": false,
+    "latency_ms": 340.8421999993152
+   },
+   {
+    "step": 5,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0006422525621019304,
+    "surprise_flag": false,
+    "latency_ms": 334.80759999656584
+   },
+   {
+    "step": 6,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.042409803718328476,
+    "surprise_flag": true,
+    "latency_ms": 240.7177999994019
+   },
+   {
+    "step": 7,
+    "kind": "observe",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 0.0
+   },
+   {
+    "step": 8,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 749.016699999629
+   },
+   {
+    "step": 9,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 697.5639000011142
+   },
+   {
+    "step": 10,
+    "kind": "perturb",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.12480133771896362,
+    "surprise_flag": true,
+    "latency_ms": 593.3645999975852
+   },
+   {
+    "step": 11,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 793.5217999984161
+   },
+   {
+    "step": 12,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 547.0079000006081
+   },
+   {
+    "step": 13,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.07944338023662567,
+    "surprise_flag": true,
+    "latency_ms": 730.867300000682
+   },
+   {
+    "step": 14,
+    "kind": "perturb",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 460.60399999987567
+   },
+   {
+    "step": 15,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 538.5745000021416
+   },
+   {
+    "step": 16,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0007064531091600657,
+    "surprise_flag": false,
+    "latency_ms": 411.5319000047748
+   },
+   {
+    "step": 17,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 1,
+    "surprise": 0.008652865886688232,
+    "surprise_flag": false,
+    "latency_ms": 267.340400001558
+   },
+   {
+    "step": 18,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0036295675672590733,
+    "surprise_flag": false,
+    "latency_ms": 253.3694000012474
+   },
+   {
+    "step": 19,
+    "kind": "carry",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0025305398739874363,
+    "surprise_flag": false,
+    "latency_ms": 179.90679999638814
+   },
+   {
+    "step": 20,
+    "kind": "place",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.003160634310916066,
+    "surprise_flag": false,
+    "latency_ms": 163.33839999424526
+   },
+   {
+    "step": 21,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.04407987371087074,
+    "surprise_flag": true,
+    "latency_ms": 334.0558000054443
+   },
+   {
+    "step": 22,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 425.02560000139056
+   },
+   {
+    "step": 23,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 262.0375000042259
+   },
+   {
+    "step": 24,
+    "kind": "lift",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.04340515285730362,
+    "surprise_flag": true,
+    "latency_ms": 193.28829999722075
+   },
+   {
+    "step": 25,
+    "kind": "place",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 176.94560000381898
+   },
+   {
+    "step": 26,
+    "kind": "place",
+    "cube": 2,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 348.3873000004678
+   },
+   {
+    "step": 27,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.032212793827056885,
+    "surprise_flag": true,
+    "latency_ms": 265.36620000115363
+   },
+   {
+    "step": 28,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 559.6399000060046
+   },
+   {
+    "step": 29,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 287.7968000029796
+   },
+   {
+    "step": 30,
+    "kind": "perturb",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.020213335752487183,
+    "surprise_flag": true,
+    "latency_ms": 231.5422000028775
+   },
+   {
+    "step": 31,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 222.86480000184383
+   },
+   {
+    "step": 32,
+    "kind": "perturb",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 286.12759999668924
+   },
+   {
+    "step": 33,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.019136875867843628,
+    "surprise_flag": true,
+    "latency_ms": 255.40270000055898
+   },
+   {
+    "step": 34,
+    "kind": "reach",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 378.85909999749856
+   },
+   {
+    "step": 35,
+    "kind": "descend",
+    "cube": 2,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 155.4407999938121
+   },
+   {
+    "step": 36,
+    "kind": "observe",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 0.0
+   },
+   {
+    "step": 37,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 307.49930000456516
+   },
+   {
+    "step": 38,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 352.54640000493964
+   },
+   {
+    "step": 39,
+    "kind": "perturb",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 417.5332000013441
+   },
+   {
+    "step": 40,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.007920904085040092,
+    "surprise_flag": false,
+    "latency_ms": 208.5547000024235
+   },
+   {
+    "step": 41,
+    "kind": "look",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.10773257911205292,
+    "surprise_flag": true,
+    "latency_ms": 406.7995000004885
+   },
+   {
+    "step": 42,
+    "kind": "look",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 259.7080999985337
+   },
+   {
+    "step": 43,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 231.02629999630153
+   },
+   {
+    "step": 44,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.1428089290857315,
+    "surprise_flag": true,
+    "latency_ms": 346.3789000015822
+   },
+   {
+    "step": 45,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 345.85759999754373
+   },
+   {
+    "step": 46,
+    "kind": "perturb",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 482.7850999936345
+   },
+   {
+    "step": 47,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0011336426250636578,
+    "surprise_flag": false,
+    "latency_ms": 227.73700000107056
+   },
+   {
+    "step": 48,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.00046438485151156783,
+    "surprise_flag": false,
+    "latency_ms": 315.593400002399
+   },
+   {
+    "step": 49,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.00048147194320335984,
+    "surprise_flag": false,
+    "latency_ms": 274.50149999640416
+   },
+   {
+    "step": 50,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.10444620251655579,
+    "surprise_flag": true,
+    "latency_ms": 205.83940000506118
+   },
+   {
+    "step": 51,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 192.6508000033209
+   },
+   {
+    "step": 52,
+    "kind": "perturb",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 285.4984000005061
+   },
+   {
+    "step": 53,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.1384875625371933,
+    "surprise_flag": true,
+    "latency_ms": 149.26069999637548
+   },
+   {
+    "step": 54,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 146.48080000188202
+   },
+   {
+    "step": 55,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 173.93929999525426
+   },
+   {
+    "step": 56,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.000786584394518286,
+    "surprise_flag": false,
+    "latency_ms": 169.90700000314973
+   },
+   {
+    "step": 57,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.020357981324195862,
+    "surprise_flag": true,
+    "latency_ms": 154.05670000473037
+   },
+   {
+    "step": 58,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 80.83199999964563
+   },
+   {
+    "step": 59,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 78.42230000096606
+   },
+   {
+    "step": 60,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.20264191925525665,
+    "surprise_flag": true,
+    "latency_ms": 124.90560000151163
+   },
+   {
+    "step": 61,
+    "kind": "observe",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 0.0
+   },
+   {
+    "step": 62,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 200.39320000068983
+   },
+   {
+    "step": 63,
+    "kind": "look",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 300.98849999922095
+   },
+   {
+    "step": 64,
+    "kind": "reach",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.09489617496728897,
+    "surprise_flag": true,
+    "latency_ms": 195.25090000388445
+   },
+   {
+    "step": 65,
+    "kind": "perturb",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 200.03020000149263
+   },
+   {
+    "step": 66,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 176.54359999869484
+   },
+   {
+    "step": 67,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.006956067401915789,
+    "surprise_flag": false,
+    "latency_ms": 208.97770000010496
+   },
+   {
+    "step": 68,
+    "kind": "descend",
+    "cube": 1,
+    "bin": -1,
+    "surprise": 0.0018362605478614569,
+    "surprise_flag": false,
+    "latency_ms": 233.2341000001179
+   },
+   {
+    "step": 69,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.16466985642910004,
+    "surprise_flag": true,
+    "latency_ms": 367.9255999959423
+   },
+   {
+    "step": 70,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 120.17700000433251
+   },
+   {
+    "step": 71,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 125.35310000384925
+   },
+   {
+    "step": 72,
+    "kind": "carry",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.007956261746585369,
+    "surprise_flag": false,
+    "latency_ms": 156.3871999969706
+   },
+   {
+    "step": 73,
+    "kind": "place",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.00529885059222579,
+    "surprise_flag": false,
+    "latency_ms": 109.1734000001452
+   },
+   {
+    "step": 74,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.013699125498533249,
+    "surprise_flag": true,
+    "latency_ms": 313.11330000607995
+   },
+   {
+    "step": 75,
+    "kind": "place",
+    "cube": 1,
+    "bin": 1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 78.46509999944828
+   },
+   {
+    "step": 76,
+    "kind": "reach",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 252.50170000072103
+   },
+   {
+    "step": 77,
+    "kind": "perturb",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.0003572792047634721,
+    "surprise_flag": false,
+    "latency_ms": 239.90150000463473
+   },
+   {
+    "step": 78,
+    "kind": "descend",
+    "cube": 0,
+    "bin": -1,
+    "surprise": 0.005046474747359753,
+    "surprise_flag": false,
+    "latency_ms": 229.93470000074012
+   },
+   {
+    "step": 79,
+    "kind": "grasp",
+    "cube": -1,
+    "bin": -1,
+    "surprise": 0.008041799999773502,
+    "surprise_flag": false,
+    "latency_ms": 261.6358999948716
+   },
+   {
+    "step": 80,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 2,
+    "surprise": 0.012408796697854996,
+    "surprise_flag": true,
+    "latency_ms": 98.48849999980303
+   },
+   {
+    "step": 81,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 2,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 78.26940000086324
+   },
+   {
+    "step": 82,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0,
+    "surprise_flag": false,
+    "latency_ms": 119.17539999558358
+   },
+   {
+    "step": 83,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.0033338358625769615,
+    "surprise_flag": false,
+    "latency_ms": 76.50260000082199
+   },
+   {
+    "step": 84,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.003653516760095954,
+    "surprise_flag": false,
+    "latency_ms": 85.72640000056708
+   },
+   {
+    "step": 85,
+    "kind": "carry",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.003140934044495225,
+    "surprise_flag": false,
+    "latency_ms": 84.86100000300212
+   },
+   {
+    "step": 86,
+    "kind": "place",
+    "cube": 0,
+    "bin": 0,
+    "surprise": 0.006034691818058491,
+    "surprise_flag": false,
+    "latency_ms": 62.590200002887286
+   }
+  ],
+  "wm": "default",
+  "tag": "val",
+  "log_file": "logs/20261214_030650_val/episode_13.jsonl"
+ }
+]

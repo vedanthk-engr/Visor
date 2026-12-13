@@ -33,3 +33,4 @@ One line each: decision — why.
 - Candidates: release-while-holding only near a bin; descend only while above grasp height — off-bin releases are just drops, and descend at grasp height is a no-op that stalled the planner.
 - Perception: the held cube keeps its identity while the jaw stays blocked — re-association by distance swapped identities when carrying one cube over another.
 - These three fixes were found and checked on the 14 validation seeds (850000+) only: 7/14 -> 13/14 full success; tuning stopped there to avoid over-fitting the validation set. Test seeds (900000+) untouched.
+- IK warm start from the nearest recent solution (feasible or not) — candidate variants differ by ~1 cm; planning latency 317 -> 167 ms mean single-process (p95 346 ms); validation unchanged (13/14).

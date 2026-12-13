@@ -57,6 +57,7 @@ class IKSolver:
         self.lo = model.jnt_range[[model.joint(j).id for j in ARM_JOINTS], 0].copy()
         self.hi = model.jnt_range[[model.joint(j).id for j in ARM_JOINTS], 1].copy()
         self._cache: dict = {}
+        self._recent: list = []  # (pos, yaw, q5) of recent top-down solutions, for warm starts
         self.jacp = np.zeros((3, model.nv))
         self.jacr = np.zeros((3, model.nv))
 
@@ -134,7 +135,29 @@ class IKSolver:
         hit = self._cache.get(key)
         if hit is not None:
             return hit[0].copy(), hit[1], hit[2]
-        res = self._solve_robust(pos, yaw, q_init, allow_tilt, tol)
+        res = None
+        # warm start from the nearest recent solution (candidate variants differ by ~1 cm): usually 2-4 iterations.
+        # Entries remember whether the neighbour was top-down feasible; near an infeasible neighbour we go straight
+        # to the position-priority (tilted) solve instead of repeating the expensive multi-start.
+        if self._recent:
+            P = np.array([r[0] for r in self._recent])
+            d = np.linalg.norm(P - np.asarray(pos, float)[None], axis=1)
+            k = int(np.argmin(d))
+            _, ryaw, rq, rok = self._recent[k]
+            if d[k] < 0.03 and abs(wrap(ryaw - yaw)) < 0.4:
+                q, e = self.solve(pos, yaw, rq, iters=25)
+                if e < tol and self.tilt(q) < 0.12:
+                    res = (q, e, True)
+                elif not rok and allow_tilt and d[k] < 0.015:
+                    # neighbour was not top-down feasible either: best-effort tilted solve from its solution
+                    q2, e2 = self.solve(pos, yaw, rq, iters=40, rot_weight=0.02)
+                    res = (q2, e2, False)
+        if res is None:
+            res = self._solve_robust(pos, yaw, q_init, allow_tilt, tol)
+        if res[2] or allow_tilt:
+            self._recent.append((np.asarray(pos, float).copy(), float(yaw), res[0].copy(), bool(res[2])))
+            if len(self._recent) > 64:
+                self._recent.pop(0)
         if len(self._cache) > 5000:
             self._cache.clear()
         self._cache[key] = (res[0].copy(), res[1], res[2])
