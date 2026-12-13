@@ -102,14 +102,14 @@ def main():
             pred = wm.predict(np.repeat(s_now[None], len(picks), 0), A)
             idx = {id(c): int(np.flatnonzero([cc is c for cc in info["cands"]])[0]) for c in picks}
             snap = sc.snapshot()
-            safety = copy.deepcopy(ag.safety)
+            saf = (ag.safety.estop, dict(ag.safety.counts))  # the only mutable safety-filter state
             img = sc.render("overhead", 640, 480)
             true_now = state_from_obs(gt_observation(sc), sc.ik.fk(sc.joints()[:5])[0])
             dec = dict(scene=n, seed=seed, condition=scfg.condition, step=counter["k"], img=img, rows=[],
                        est=copy.deepcopy(ag.est), base_true=scfg.base)
             for j, c in enumerate(picks):
                 sc.restore(snap)
-                ag.safety = copy.deepcopy(safety)
+                ag.safety.estop, ag.safety.counts = saf[0], dict(saf[1])
                 true, ev = run_candidate(ag, c.chunk)
                 pc, tc, c0 = cubes(pred["state16"][j]), cubes(true[16]), cubes(true_now)
                 moved = (np.linalg.norm(tc[:, :3] - c0[:, :3], axis=1) > 0.005) | \
@@ -128,7 +128,7 @@ def main():
                 dec["rows"].append(row)
                 cases.append(row)
             sc.restore(snap)
-            ag.safety = safety
+            ag.safety.estop, ag.safety.counts = saf[0], dict(saf[1])
             decisions.append(dec)
 
         agent.on_decision = hook

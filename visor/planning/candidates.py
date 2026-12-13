@@ -109,17 +109,21 @@ class CandidateGenerator:
         out: list[tuple[str, int, int]] = []
         if len(held):
             h = int(held[0])
+            near_bin = False
             for j in range(3):
                 out.append(("carry", h, j))
                 if np.linalg.norm(g[:2] - obs.bin_xy[j]) < 0.035:
                     out.append(("place", h, j))
-            out += [("lift", h, -1), ("release", h, -1)]
+                    near_bin = True
+            out += [("lift", h, -1)]
+            if near_bin:  # releasing away from every bin is only ever a drop
+                out += [("release", h, -1)]
         else:
             if jaw_closed:
                 out += [("release", -1, -1)]
             for i in unsorted:
                 out.append(("reach", i, -1))
-                if np.linalg.norm(g[:2] - obs.cube_pos[i][:2]) < 0.03:
+                if np.linalg.norm(g[:2] - obs.cube_pos[i][:2]) < 0.03 and g[2] > 0.032:  # still above grasp height
                     out.append(("descend", i, -1))
             if g[2] < 0.045 and not jaw_closed:
                 out += [("grasp", -1, -1)]

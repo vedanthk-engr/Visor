@@ -206,7 +206,11 @@ class StateEstimator:
         for i in range(3):
             if vis[i]:
                 cube_b[i] = self.world_to_base(cw[i])
-        if jaw_blocked:
+        if jaw_blocked and self.last_held >= 0:
+            # the jaw has stayed blocked since the grasp: the cube in it cannot have changed identity
+            # (re-associating by distance swapped identities when carrying over another cube)
+            held[self.last_held] = True
+        elif jaw_blocked:
             # held cube = the one closest to the grasp point (visible), or an occluded one last seen nearby
             d = np.full(3, np.inf)
             for i in range(3):
