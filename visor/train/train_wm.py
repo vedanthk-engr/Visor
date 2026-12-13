@@ -142,10 +142,13 @@ def evaluate_loss(model, X, A, T, norm, pos_w, event_weight, bs: int = 4096) -> 
 def train_ensemble(kind: str, mcfg: dict, tr: dict, va: dict, norm: Normalizer, log=print) -> WorldModelEnsemble:
     members, infos = [], []
     t0 = time.time()
+    rate = np.clip(np.asarray(tr["E"]).mean(0), 1e-3, 0.5)
+    pos_w = np.minimum((1 - rate) / rate, 20.0)
     for k in range(mcfg["ensemble"]):
         m, info = train_member(kind, mcfg, norm, tr, va, seed=1000 * (k + 1) + (0 if kind == "flat_mlp" else 7), log=log)
         members.append(m)
         infos.append(info)
     ens = WorldModelEnsemble(kind, mcfg, norm, members,
-                             dict(members=infos, train_seconds=time.time() - t0, n_train=len(tr["X"]), n_val=len(va["X"])))
+                             dict(members=infos, train_seconds=time.time() - t0, n_train=len(tr["X"]), n_val=len(va["X"]),
+                                  event_pos_weight=pos_w.tolist()))
     return ens

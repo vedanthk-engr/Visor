@@ -58,7 +58,7 @@ planner:
   cem_elite: 8
   execute_steps: 8
   max_plan_steps: 120
-  weights: {progress: 10.0, grasp: 1.0, place: 1.5, collision: 3.0, drop: 2.0, uncertainty: 20.0}
+  weights: {progress: 10.0, grasp: 1.0, place: 1.5, collision: 3.0, drop: 2.0, uncertainty: 20.0, commit: 0.3}
   sort_bonus: 1.0
   surprise_percentile: 95
 

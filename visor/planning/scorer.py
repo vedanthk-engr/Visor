@@ -40,7 +40,8 @@ def progress(S: np.ndarray, unsorted_now: np.ndarray) -> np.ndarray:
     return p
 
 
-def score(s_now: np.ndarray, pred: dict, weights: dict, unsorted_now: np.ndarray, use_uncertainty: bool = True) -> dict:
+def score(s_now: np.ndarray, pred: dict, weights: dict, unsorted_now: np.ndarray, use_uncertainty: bool = True,
+          commit: np.ndarray | None = None) -> dict:
     p0 = progress(s_now[None], unsorted_now)[0]
     p1 = progress(pred["state16"], unsorted_now)
     ev = pred["events"]
@@ -48,5 +49,7 @@ def score(s_now: np.ndarray, pred: dict, weights: dict, unsorted_now: np.ndarray
     unc = pred["uncertainty"] if use_uncertainty else np.zeros(len(p1))
     total = (weights["progress"] * dprog + weights["grasp"] * ev[:, 0] + weights["place"] * ev[:, 1]
              - weights["collision"] * ev[:, 2] - weights["drop"] * ev[:, 3] - weights["uncertainty"] * unc)
+    if commit is not None:  # small switching cost: keep pursuing the previously chosen cube/bin (anti-thrashing)
+        total = total + weights.get("commit", 0.0) * commit
     return dict(score=total, dprogress=dprog, p_grasp=ev[:, 0], p_place=ev[:, 1], p_collision=ev[:, 2],
                 p_drop=ev[:, 3], uncertainty=pred["uncertainty"])

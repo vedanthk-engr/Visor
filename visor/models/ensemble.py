@@ -37,6 +37,10 @@ class WorldModelEnsemble:
         st = norm.stats
         self.t = {k: torch.as_tensor(np.asarray(v), dtype=torch.float32) for k, v in st.items()}
         self.checkpoint_id = self.info.get("checkpoint_id", "untracked")
+        # event heads were trained with class-weighted BCE (pos_weight w): undo the induced prior shift so the
+        # planner sees calibrated probabilities: p = sigmoid(logit - log w). Ranking (AUROC) is unchanged.
+        pw = self.info.get("event_pos_weight")
+        self.logit_shift = torch.log(torch.as_tensor(pw, dtype=torch.float32)) if pw is not None else torch.zeros(4)
 
     # ------------------------------------------------------------------ io
     def save(self, path: str) -> str:
@@ -97,7 +101,7 @@ class WorldModelEnsemble:
             out = self.members[k](s, s_n, a_n)
             s8.append(self.decode(s, out, 8))
             s16.append(self.decode(s, out, 16))
-            ev.append(torch.sigmoid(out["events"]))
+            ev.append(torch.sigmoid(out["events"] - self.logit_shift))
         s8, s16, ev = torch.stack(s8), torch.stack(s16), torch.stack(ev)
         cube16 = s16[:, :, ROBOT_DIM:ROBOT_DIM + 21].reshape(s16.shape[0], s16.shape[1], 3, CUBE_DIM)[..., :3]
         pos_std = cube16.std(0).norm(dim=-1).mean(-1) if len(idx) > 1 else torch.zeros(s.shape[0])

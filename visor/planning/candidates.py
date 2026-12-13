@@ -96,22 +96,35 @@ class CandidateGenerator:
 
     # ------------------------------------------------------------------ proposal
     def proposals(self, obs, q: np.ndarray, rng: np.random.Generator) -> list[tuple[str, int, int]]:
-        """(kind, cube, bin) templates relevant to the observed phase."""
+        """(kind, cube, bin) templates RELEVANT to the observed phase.
+
+        Relevance is purely geometric (is the gripper near a cube / low / near a bin); which cube,
+        which bin, which offsets and when to grasp or release is decided by scoring the world model's
+        predictions. Several cubes and all three bins are always proposed.
+        """
         held = np.flatnonzero(obs.held)
         unsorted = [i for i in range(3) if not obs.sorted_mask[i]]
         jaw_closed = q[5] < 0.15
+        g = self.b.site_pos(q)
         out: list[tuple[str, int, int]] = []
         if len(held):
             h = int(held[0])
             for j in range(3):
-                out += [("carry", h, j), ("place", h, j)]
+                out.append(("carry", h, j))
+                if np.linalg.norm(g[:2] - obs.bin_xy[j]) < 0.035:
+                    out.append(("place", h, j))
             out += [("lift", h, -1), ("release", h, -1)]
         else:
             if jaw_closed:
                 out += [("release", -1, -1)]
             for i in unsorted:
-                out += [("reach", i, -1), ("descend", i, -1)]
-            out += [("grasp", -1, -1), ("lift", -1, -1)]
+                out.append(("reach", i, -1))
+                if np.linalg.norm(g[:2] - obs.cube_pos[i][:2]) < 0.03:
+                    out.append(("descend", i, -1))
+            if g[2] < 0.045 and not jaw_closed:
+                out += [("grasp", -1, -1)]
+            if g[2] < 0.05:
+                out += [("lift", -1, -1)]
             if unsorted:
                 out += [("look", unsorted[int(rng.integers(len(unsorted)))], -1)]
             else:
@@ -126,7 +139,8 @@ class CandidateGenerator:
         # one nominal (zero-offset) candidate per template, then random-parameter variants
         for kind, cube, bin_ in templates:
             cands.append(Candidate(kind, cube, bin_, self._sample_params(kind, rng, nominal=True)))
-        n_perturb = 4 if prev_best is not None and prev_best.chunk is not None else 0
+        n_perturb = 4 if (prev_best is not None and prev_best.chunk is not None
+                          and prev_best.kind in ("reach", "carry", "descend", "look")) else 0
         variable = [t for t in templates if t[0] not in ("grasp", "release", "home")]
         while len(cands) < n - n_perturb and variable:
             kind, cube, bin_ = variable[int(rng.integers(len(variable)))]

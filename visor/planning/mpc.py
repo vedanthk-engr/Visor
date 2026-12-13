@@ -91,9 +91,7 @@ class VisorAgent:
         if self.gt_state:
             from visor.data.expert import gt_observation
             return gt_observation(sc), g
-        rgb, depth = sc.observe_camera()
-        if fresh:  # surprise: distrust memory of occluded cubes
-            self.est.last_cube_world[:] = np.nan
+        rgb, depth = sc.observe_camera()  # always a fresh camera frame (``fresh`` kept for logging clarity)
         obs = self.est.observe(rgb, depth, q, sc.ctrl[5], g)
         return obs, g
 
@@ -182,7 +180,11 @@ class VisorAgent:
             A = np.stack([c.chunk for c in cs]) - obs.joints[None, None, :]
             S = np.repeat(s_now[None], len(cs), 0)
             pred = self.wm.predict(S, A)
-            sc_ = score(s_now, pred, self.pc["weights"], unsorted_now, self.use_uncertainty)
+            commit = None
+            if prev_best is not None and prev_best.cube >= 0:
+                commit = np.array([1.0 if (c.cube == prev_best.cube and (c.bin == prev_best.bin or c.bin < 0
+                                                                          or prev_best.bin < 0)) else 0.0 for c in cs])
+            sc_ = score(s_now, pred, self.pc["weights"], unsorted_now, self.use_uncertainty, commit)
             return pred, sc_
 
         pred, sc_ = evaluate(cands)

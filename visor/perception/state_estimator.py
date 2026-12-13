@@ -71,6 +71,7 @@ class StateEstimator:
         self.bins_world: np.ndarray | None = None
         self.last_cube_world = np.full((3, 3), np.nan)
         self.last_yaw = np.zeros(3)
+        self.last_held = -1
 
     # ------------------------------------------------------------------ frames
     def set_base_pose(self, base_pose) -> None:
@@ -213,20 +214,22 @@ class StateEstimator:
                                                  if not np.isnan(self.last_cube_world[i]).any() else None)
                 if ref is not None:
                     d[i] = np.linalg.norm(ref[:2] - grasp_pos_base[:2]) + (0.0 if vis[i] else 0.005)
+                if self.last_held == i:  # strong prior: the cube we were holding is still the one in the jaw
+                    d[i] -= 0.05
             k = int(np.argmin(d))
-            if d[k] < 0.06:
+            if d[k] < 0.12:  # the jaw is physically blocked, so *some* cube is in it: take the nearest
                 held[k] = True
         for i in range(3):
             if held[i]:
+                # a held cube is mostly occluded by the jaw: forward kinematics is the reliable estimate
                 cube_b[i] = grasp_pos_base - np.array([0, 0, 0.0075])
-                if vis[i]:  # visible top face is still a better xy estimate
-                    cube_b[i][:2] = 0.5 * cube_b[i][:2] + 0.5 * self.world_to_base(cw[i])[:2]
             elif not vis[i]:
                 if not np.isnan(self.last_cube_world[i]).any():
                     cube_b[i] = self.world_to_base(self.last_cube_world[i])
                     yaw[i] = self.last_yaw[i]
                 else:
                     cube_b[i] = np.array([0.0, -0.2, CUBE_HALF])
+        self.last_held = int(np.flatnonzero(held)[0]) if held.any() else -1
         # memory (world frame)
         for i in range(3):
             if vis[i] or held[i]:
@@ -243,6 +246,7 @@ class StateEstimator:
                            bin_xy=bins_b, marker_world=marker)
 
     def reset(self) -> None:
+        self.last_held = -1
         self.bins_world = None
         self.last_cube_world = np.full((3, 3), np.nan)
         self.last_yaw = np.zeros(3)
