@@ -1,0 +1,248 @@
+"""Camera -> object state.
+
+Pipeline (overhead RGB-D, fixed camera with known intrinsics/extrinsics):
+  1. back-project the depth image to a world-frame point cloud (height map);
+  2. keep pixels above the table (height > 6 mm), which makes the detector
+     independent of table colour / texture;
+  3. lighting-normalised colour classification in rg-chromaticity space
+     (r = R/(R+G+B) ...) with dominance margins -> robust to intensity changes;
+  4. connected components; components larger than 5 cm are bin rims, small
+     ones are cubes; the magenta component is the wrist calibration marker;
+  5. cube position = centroid of its top-face points, yaw = min-area rectangle;
+  6. world -> robot base frame using the (wiggle-calibrated) base pose;
+  7. proprioceptive "held" inference: closed jaw command but jaw blocked open
+     (something between the fingers) + a cube near the grasp point / occluded.
+
+Bins are static, so they are detected with the arm parked at the start of an
+episode and re-used (re-detected when fully visible).
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+
+import cv2
+import numpy as np
+
+COLORS = ["red", "green", "blue"]
+CUBE_HALF = 0.0125
+BIN_INNER_HALF = 0.040
+
+
+@dataclass
+class Observation:
+    """Perceived task state. Positions in the ROBOT BASE frame."""
+    joints: np.ndarray                    # (6,) proprioception
+    cube_pos: np.ndarray                  # (3,3)
+    cube_yaw: np.ndarray                  # (3,)
+    cube_visible: np.ndarray              # (3,) bool
+    held: np.ndarray                      # (3,) bool
+    in_bin: np.ndarray                    # (3,3) bool  cube i inside bin j
+    bin_xy: np.ndarray                    # (3,2)
+    marker_world: np.ndarray | None = None
+    extra: dict = field(default_factory=dict)
+
+    @property
+    def sorted_mask(self) -> np.ndarray:
+        return np.array([self.in_bin[i, i] for i in range(3)])
+
+
+def chroma_masks(rgb: np.ndarray) -> dict[str, np.ndarray]:
+    f = rgb.astype(np.float32)
+    s = f.sum(-1) + 1e-3
+    r, g, b = f[..., 0] / s, f[..., 1] / s, f[..., 2] / s
+    bright = f.max(-1) > 22
+    return {
+        "red": bright & (r > 0.50) & (r - g > 0.22) & (r - b > 0.22),
+        "green": bright & (g > 0.45) & (g - r > 0.15) & (g - b > 0.15),
+        "blue": bright & (b > 0.45) & (b - r > 0.18) & (b - g > 0.08),
+        "magenta": bright & (r > 0.36) & (b > 0.33) & (g < 0.22),
+    }
+
+
+class StateEstimator:
+    def __init__(self, cam: dict, base_pose=(0.0, 0.22, 0.0)):
+        self.cam = cam
+        self.set_base_pose(base_pose)
+        h, w = cam["h"], cam["w"]
+        u, v = np.meshgrid(np.arange(w), np.arange(h))
+        self._xn = (u - cam["cx"] + 0.5) / cam["fx"]
+        self._yn = -(v - cam["cy"] + 0.5) / cam["fy"]
+        self.bins_world: np.ndarray | None = None
+        self.last_cube_world = np.full((3, 3), np.nan)
+        self.last_yaw = np.zeros(3)
+
+    # ------------------------------------------------------------------ frames
+    def set_base_pose(self, base_pose) -> None:
+        """Base pose (x, y, yaw) in the world frame, e.g. from wiggle self-calibration."""
+        self.base = np.asarray(base_pose, float)
+
+    def world_to_base(self, p: np.ndarray) -> np.ndarray:
+        bx, by, byaw = self.base
+        p = np.asarray(p, float)
+        c, s = math.cos(byaw), math.sin(byaw)
+        dx, dy = p[..., 0] - bx, p[..., 1] - by
+        return np.stack([c * dx + s * dy, -s * dx + c * dy, p[..., 2]], -1)
+
+    def base_to_world(self, p: np.ndarray) -> np.ndarray:
+        bx, by, byaw = self.base
+        p = np.asarray(p, float)
+        c, s = math.cos(byaw), math.sin(byaw)
+        return np.stack([bx + c * p[..., 0] - s * p[..., 1], by + s * p[..., 0] + c * p[..., 1], p[..., 2]], -1)
+
+    def backproject(self, depth: np.ndarray) -> np.ndarray:
+        """(H,W) metric depth -> (H,W,3) world points."""
+        z = depth.astype(np.float64)
+        pc = np.stack([self._xn * z, self._yn * z, -z], -1)
+        return pc @ self.cam["R"].T + self.cam["pos"]
+
+    def project(self, pw: np.ndarray) -> np.ndarray:
+        """World points (...,3) -> pixel coords (...,2)."""
+        pc = (np.asarray(pw) - self.cam["pos"]) @ self.cam["R"]
+        u = self.cam["fx"] * pc[..., 0] / -pc[..., 2] + self.cam["cx"] - 0.5
+        v = -self.cam["fy"] * pc[..., 1] / -pc[..., 2] + self.cam["cy"] - 0.5
+        return np.stack([u, v], -1)
+
+    # ------------------------------------------------------------------ detection
+    def _components(self, mask: np.ndarray, min_px: int = 12):
+        n, lab, stats, _ = cv2.connectedComponentsWithStats(mask.astype(np.uint8), connectivity=8)
+        return [(lab == k) for k in range(1, n) if stats[k, cv2.CC_STAT_AREA] >= min_px]
+
+    def detect_bins(self, rgb: np.ndarray, depth: np.ndarray) -> np.ndarray | None:
+        """Detect the 3 bin rims (world xy). Returns (3,2) or None if any is missing."""
+        P = self.backproject(depth)
+        hgt = P[..., 2]
+        masks = chroma_masks(rgb)
+        out = np.full((3, 2), np.nan)
+        for j, c in enumerate(COLORS):
+            m = masks[c] & (hgt > 0.012) & (hgt < 0.045)
+            best = None
+            for comp in self._components(m, 40):
+                xy = P[comp][:, :2]
+                ext = xy.max(0) - xy.min(0)
+                if ext.max() > 0.06:  # ring-sized
+                    if best is None or comp.sum() > best[0]:
+                        rect = cv2.minAreaRect(xy.astype(np.float32))
+                        best = (comp.sum(), np.array(rect[0]))
+            if best is not None:
+                out[j] = best[1]
+        if np.isnan(out).any():
+            return None
+        self.bins_world = out
+        return out
+
+    def _bin_wall_mask(self, P: np.ndarray) -> np.ndarray:
+        if self.bins_world is None:
+            return np.zeros(P.shape[:2], bool)
+        m = np.zeros(P.shape[:2], bool)
+        for c in self.bins_world:
+            d = np.max(np.abs(P[..., :2] - c), axis=-1)
+            m |= (d > 0.0365) & (d < 0.050) & (P[..., 2] > 0.004)
+        return m
+
+    def detect_marker(self, rgb: np.ndarray, depth: np.ndarray, P: np.ndarray | None = None) -> np.ndarray | None:
+        """World position of the magenta wrist marker centre (top surface - radius)."""
+        P = self.backproject(depth) if P is None else P
+        m = chroma_masks(rgb)["magenta"] & (P[..., 2] > 0.02)
+        comps = self._components(m, 15)
+        if not comps:
+            return None
+        comp = max(comps, key=lambda c: c.sum())
+        pts = P[comp]
+        ztop = np.percentile(pts[:, 2], 90)
+        top = pts[pts[:, 2] > ztop - 0.004]
+        xy = np.median(top[:, :2], axis=0) if len(top) else np.median(pts[:, :2], 0)
+        return np.array([xy[0], xy[1], ztop - 0.009])
+
+    def detect_cubes(self, rgb: np.ndarray, depth: np.ndarray, P: np.ndarray | None = None):
+        """Returns world positions (3,3) (nan if unseen), yaws (3,), visible (3,)."""
+        P = self.backproject(depth) if P is None else P
+        hgt = P[..., 2]
+        masks = chroma_masks(rgb)
+        walls = self._bin_wall_mask(P)
+        pos = np.full((3, 3), np.nan)
+        yaw = np.zeros(3)
+        vis = np.zeros(3, bool)
+        for i, c in enumerate(COLORS):
+            m = masks[c] & (hgt > 0.008) & ~walls
+            m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)).astype(bool)
+            best = None
+            for comp in self._components(m, 10):
+                pts = P[comp]
+                ext = pts[:, :2].max(0) - pts[:, :2].min(0)
+                if ext.max() > 0.05:  # a rim fragment, not a cube
+                    continue
+                if best is None or len(pts) > len(best):
+                    best = pts
+            if best is None:
+                continue
+            ztop = np.percentile(best[:, 2], 85)
+            top = best[best[:, 2] > ztop - 0.005]
+            if len(top) < 6:
+                top = best
+            xy = top[:, :2].mean(0)
+            pos[i] = [xy[0], xy[1], np.median(top[:, 2]) - CUBE_HALF]
+            if len(top) >= 5:
+                (cx, cy), (w, h), ang = cv2.minAreaRect(top[:, :2].astype(np.float32))
+                yaw[i] = ((math.radians(ang) + math.pi / 4) % (math.pi / 2)) - math.pi / 4
+            vis[i] = True
+        return pos, yaw, vis
+
+    # ------------------------------------------------------------------ full observation
+    def observe(self, rgb: np.ndarray, depth: np.ndarray, joints: np.ndarray, jaw_cmd: float,
+                grasp_pos_base: np.ndarray) -> Observation:
+        """Build a base-frame :class:`Observation`. ``grasp_pos_base`` comes from forward kinematics."""
+        P = self.backproject(depth)
+        if self.bins_world is None:
+            self.detect_bins(rgb, depth)
+        cw, yaw, vis = self.detect_cubes(rgb, depth, P)
+        bins_b = self.world_to_base(np.c_[self.bins_world, np.zeros(3)])[:, :2] if self.bins_world is not None \
+            else np.zeros((3, 2))
+        # jaw blocked open while commanded closed => something is between the fingers
+        jaw_blocked = jaw_cmd < 0.0 and joints[5] > -0.08
+        held = np.zeros(3, bool)
+        cube_b = np.full((3, 3), np.nan)
+        for i in range(3):
+            if vis[i]:
+                cube_b[i] = self.world_to_base(cw[i])
+        if jaw_blocked:
+            # held cube = the one closest to the grasp point (visible), or an occluded one last seen nearby
+            d = np.full(3, np.inf)
+            for i in range(3):
+                ref = cube_b[i] if vis[i] else (self.world_to_base(self.last_cube_world[i])
+                                                 if not np.isnan(self.last_cube_world[i]).any() else None)
+                if ref is not None:
+                    d[i] = np.linalg.norm(ref[:2] - grasp_pos_base[:2]) + (0.0 if vis[i] else 0.005)
+            k = int(np.argmin(d))
+            if d[k] < 0.06:
+                held[k] = True
+        for i in range(3):
+            if held[i]:
+                cube_b[i] = grasp_pos_base - np.array([0, 0, 0.0075])
+                if vis[i]:  # visible top face is still a better xy estimate
+                    cube_b[i][:2] = 0.5 * cube_b[i][:2] + 0.5 * self.world_to_base(cw[i])[:2]
+            elif not vis[i]:
+                if not np.isnan(self.last_cube_world[i]).any():
+                    cube_b[i] = self.world_to_base(self.last_cube_world[i])
+                    yaw[i] = self.last_yaw[i]
+                else:
+                    cube_b[i] = np.array([0.0, -0.2, CUBE_HALF])
+        # memory (world frame)
+        for i in range(3):
+            if vis[i] or held[i]:
+                self.last_cube_world[i] = self.base_to_world(cube_b[i])
+                self.last_yaw[i] = yaw[i]
+        in_bin = np.zeros((3, 3), bool)
+        for i in range(3):
+            for j in range(3):
+                in_bin[i, j] = (not held[i]) and np.all(np.abs(cube_b[i, :2] - bins_b[j]) < BIN_INNER_HALF) \
+                    and cube_b[i, 2] < 0.045
+        marker = self.detect_marker(rgb, depth, P)
+        return Observation(joints=np.asarray(joints, float).copy(), cube_pos=cube_b,
+                           cube_yaw=yaw - self.base[2], cube_visible=vis, held=held, in_bin=in_bin,
+                           bin_xy=bins_b, marker_world=marker)
+
+    def reset(self) -> None:
+        self.bins_world = None
+        self.last_cube_world = np.full((3, 3), np.nan)
+        self.last_yaw = np.zeros(3)

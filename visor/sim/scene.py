@@ -69,6 +69,7 @@ class Scene:
         self.cfg: SceneConfig | None = None
         self.ctrl = HOME_Q.copy()
         self.events = {"collision": 0, "estop": 0}
+        self._noise_rng = np.random.default_rng(0)
 
     # ------------------------------------------------------------------ setup
     def apply_config(self, cfg: SceneConfig) -> None:
@@ -109,6 +110,7 @@ class Scene:
         self.d.ctrl[:] = self.ctrl
         mujoco.mj_forward(self.m, self.d)
         self.events = {"collision": 0, "estop": 0}
+        self._noise_rng = np.random.default_rng(cfg.seed + 12345)
         # settle cubes
         for _ in range(100):
             mujoco.mj_step(self.m, self.d)
@@ -285,6 +287,15 @@ class Scene:
         if scene_cb is not None and not depth:
             scene_cb(r.scene)
         return r.render()
+
+    def observe_camera(self, w: int = 640, h: int = 480, noise: bool = True) -> tuple[np.ndarray, np.ndarray]:
+        """Overhead RGB + metric depth as the robot sees them (with sensor noise: depth 1.5 mm, RGB 3/255)."""
+        rgb = self.render("overhead", w, h)
+        depth = self.render("overhead", w, h, depth=True)
+        if noise:
+            rgb = np.clip(rgb.astype(np.float32) + self._noise_rng.normal(0, 3.0, rgb.shape), 0, 255).astype(np.uint8)
+            depth = depth + self._noise_rng.normal(0, 0.0015, depth.shape).astype(np.float32)
+        return rgb, depth
 
     def camera_params(self, camera: str = "overhead", w: int = 640, h: int = 480) -> dict:
         """Intrinsics + extrinsics (world <- camera) of a fixed camera."""
