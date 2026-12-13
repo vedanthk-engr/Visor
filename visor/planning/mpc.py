@@ -81,6 +81,7 @@ class VisorAgent:
         if mode == "scripted":
             from visor.data.expert import ScriptedExpert
             self.expert = ScriptedExpert(self.gen, failure_rate=0.0, explore_rate=0.0, rng=self.rng)
+            self.expert.recover_from_hover = True
 
     # ------------------------------------------------------------------ perception
     def observe(self, fresh: bool = False):
@@ -154,6 +155,8 @@ class VisorAgent:
             cal["trans_err_mm"] = 1000 * math.hypot(cal["base"][0] - scfg.base[0], cal["base"][1] - scfg.base[1])
             cal["yaw_err_deg"] = abs(math.degrees(cal["base"][2] - scfg.base[2]))
         self.calib = cal
+        # work pose above the middle of the workspace (~ where the wiggle ends: well covered by the data)
+        self.work_q = np.r_[sc.ik.solve_robust(np.array([0.0, -0.19, 0.09]), 0.0, None)[0], 0.42]
         self.safety.set_bins(self.est.world_to_base(np.c_[self.est.bins_world, np.zeros(3)])[:, :2]
                              if self.est.bins_world is not None else np.zeros((3, 2)))
         if self.mode == "scripted":
@@ -234,6 +237,8 @@ class VisorAgent:
         if self.logger:
             self.logger.start_episode(episode_id)
         steps_done = 0
+        n_observe = 0
+        self.unseen_count = np.zeros(3, int)
         prev_held = np.zeros(3, bool)
         for step in range(self.pc["max_plan_steps"]):
             obs, g = self.observe(fresh=fresh)
@@ -249,6 +254,26 @@ class VisorAgent:
                 obs, g = self.observe(fresh=True)  # force a fresh observation, then replan immediately
             if obs.sorted_mask.all():
                 break
+            # active perception (fixed rule, identical in every mode): an unsorted cube that is neither
+            # held nor seen for 10 observations (or unseen right after a failed grasp) -> fold the arm out of
+            # the camera view, look again, and come back to the work pose instead of acting on a stale memory.
+            unseen = (~obs.cube_visible) & (~obs.held) & (~obs.sorted_mask)
+            self.unseen_count = np.where(unseen, self.unseen_count + 1, 0)
+            failed_grasp = (self.sc.ctrl[5] < 0 and self.sc.joints()[5] < -0.1 and not obs.held.any())
+            if (self.unseen_count >= 10).any() or (failed_grasp and unseen.any()):
+                n_observe += 1
+                if n_observe <= 12:
+                    for _ in range(3):  # fold the arm out of the camera view
+                        self._exec(self.builder.home(self.sc.ctrl.copy())[:exe])
+                    self.observe()  # fresh look with nothing occluded (updates the cube memory)
+                    for _ in range(3):  # back to the work pose (an in-distribution state for the world model)
+                        self._exec(self.builder.build(self.sc.ctrl.copy(), [(self.work_q, 8)])[:exe])
+                    self.unseen_count[:] = 0
+                    last_pred = None
+                    history.append(dict(step=step, kind="observe", cube=-1, bin=-1, surprise=0.0,
+                                        surprise_flag=False, latency_ms=0.0))
+                    steps_done = step + 1
+                    continue
             if prev_held.any() and not obs.held.any() and not obs.sorted_mask[prev_held].all():
                 retries += 1  # lost a cube that was not placed correctly -> will retry
             prev_held = obs.held.copy()
@@ -287,7 +312,7 @@ class VisorAgent:
                        success=bool(gt_sorted.all()), cubes_correct=int(gt_sorted.sum()),
                        plan_steps=steps_done, sim_time_s=float(sc.d.time), retries=retries,
                        estops=int(self.safety.counts["estop"]), collisions=int(sc.events["collision"]),
-                       surprises=n_surprise, latency_mean_ms=float(np.mean(latencies)) if latencies else 0.0,
+                       surprises=n_surprise, observe_actions=n_observe, latency_mean_ms=float(np.mean(latencies)) if latencies else 0.0,
                        latency_p95_ms=float(np.percentile(latencies, 95)) if latencies else 0.0,
                        calib=cal, wall_s=time.time() - t_wall, history=history)
         if self.logger:

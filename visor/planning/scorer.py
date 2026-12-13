@@ -4,7 +4,7 @@ score = w_prog * Δprogress + w_g * P(grasp) + w_p * P(place) - w_c * P(collisio
 
 progress(s) = Σ_i [ SORT * c_i  -  DIST * (1 - c_i) * ||cube_i - matching_bin_i||_xy  +  HOLD * h_i * (1 - c_i) ]
               - REACH * (1 - max_i h_i) * min_{i unsorted} ||gripper - cube_i||
-with c_i = P(cube i in its matching bin), h_i = P(cube i held). Sorting order is therefore NOT fixed:
+with c_i = P(cube i in its matching bin), h_i = P(cube i held) (through a 0.3-0.8 confidence dead-zone). Sorting order is therefore NOT fixed:
 it emerges from whichever predicted outcome increases progress the most.
 """
 from __future__ import annotations
@@ -16,6 +16,14 @@ from visor.data.dataset import CUBE_DIM, ROBOT_DIM, STATE_DIM
 SORT, DIST, HOLD, REACH = 2.0, 3.0, 0.5, 1.0
 
 
+def confident(p: np.ndarray) -> np.ndarray:
+    """Dead-zone on predicted flag probabilities: p < 0.3 counts as 0, p > 0.8 as 1.
+
+    Prevents small hallucinated probabilities (x large bonuses) from outweighing real geometric progress.
+    """
+    return np.clip((p - 0.3) / 0.5, 0.0, 1.0)
+
+
 def progress(S: np.ndarray, unsorted_now: np.ndarray) -> np.ndarray:
     """S (N,36) states (flags may be probabilities). ``unsorted_now`` (3,) bool from the current observation."""
     S = np.atleast_2d(S)
@@ -23,7 +31,7 @@ def progress(S: np.ndarray, unsorted_now: np.ndarray) -> np.ndarray:
     cubes = S[:, ROBOT_DIM:ROBOT_DIM + 21].reshape(N, 3, CUBE_DIM)
     bins = S[:, ROBOT_DIM + 21:STATE_DIM].reshape(N, 3, 2)
     g = S[:, 6:9]
-    pos, h, c = cubes[:, :, :3], cubes[:, :, 3], cubes[:, :, 4]
+    pos, h, c = cubes[:, :, :3], confident(cubes[:, :, 3]), confident(cubes[:, :, 4])
     D = np.linalg.norm(pos[:, :, :2] - bins, axis=-1)
     p = (SORT * c - DIST * (1 - c) * D + HOLD * h * (1 - c)).sum(1)
     if unsorted_now.any():

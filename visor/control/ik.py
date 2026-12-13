@@ -22,6 +22,10 @@ def wrap(a: float) -> float:
     return (a + math.pi) % (2 * math.pi) - math.pi
 
 
+def _cross(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    return np.array([a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]])
+
+
 def target_rotation(yaw: float) -> np.ndarray:
     """Rotation matrix (base <- site) for a top-down gripper with jaw axis at ``yaw``.
 
@@ -29,7 +33,7 @@ def target_rotation(yaw: float) -> np.ndarray:
     """
     x = np.array([math.cos(yaw), math.sin(yaw), 0.0])
     y = np.array([0.0, 0.0, 1.0])
-    z = np.cross(x, y)
+    z = _cross(x, y)
     return np.stack([x, y, z], axis=1)
 
 
@@ -52,6 +56,7 @@ class IKSolver:
         self.dadr = np.array([model.jnt_dofadr[model.joint(j).id] for j in ARM_JOINTS])
         self.lo = model.jnt_range[[model.joint(j).id for j in ARM_JOINTS], 0].copy()
         self.hi = model.jnt_range[[model.joint(j).id for j in ARM_JOINTS], 1].copy()
+        self._cache: dict = {}
         self.jacp = np.zeros((3, model.nv))
         self.jacr = np.zeros((3, model.nv))
 
@@ -85,7 +90,7 @@ class IKSolver:
         yaw: float,
         q_init: np.ndarray | None = None,
         iters: int = 60,
-        tol: float = 1e-3,
+        tol: float = 1.5e-3,
         rot_weight: float = 0.15,
         damping: float = 0.02,
     ) -> tuple[np.ndarray, float]:
@@ -96,9 +101,9 @@ class IKSolver:
         for _ in range(iters):
             p, R = self.fk(q)
             ep = pos - p
-            er = 0.5 * (np.cross(R[:, 0], Rt[:, 0]) + np.cross(R[:, 1], Rt[:, 1]) + np.cross(R[:, 2], Rt[:, 2]))
+            er = 0.5 * (_cross(R[:, 0], Rt[:, 0]) + _cross(R[:, 1], Rt[:, 1]) + _cross(R[:, 2], Rt[:, 2]))
             err_p = float(np.linalg.norm(ep))
-            if err_p < tol and np.linalg.norm(er) < 0.02:
+            if err_p < tol and np.linalg.norm(er) < 0.03:
                 break
             mujoco.mj_comPos(self.m, self.d)
             mujoco.mj_jacSite(self.m, self.d, self.jacp, self.jacr, self.site)
@@ -125,6 +130,17 @@ class IKSolver:
 
         Returns (q5, position error, top_down_ok).
         """
+        key = (round(float(pos[0]), 4), round(float(pos[1]), 4), round(float(pos[2]), 4), round(float(yaw), 3), allow_tilt)
+        hit = self._cache.get(key)
+        if hit is not None:
+            return hit[0].copy(), hit[1], hit[2]
+        res = self._solve_robust(pos, yaw, q_init, allow_tilt, tol)
+        if len(self._cache) > 5000:
+            self._cache.clear()
+        self._cache[key] = (res[0].copy(), res[1], res[2])
+        return res
+
+    def _solve_robust(self, pos, yaw, q_init, allow_tilt, tol):
         best = None
         inits = ([] if q_init is None else [np.asarray(q_init)[:5]]) + self._SEEDS
         for k, init in enumerate(inits):
@@ -135,6 +151,11 @@ class IKSolver:
             ok = e < tol and self.tilt(q) < 0.12
             if ok:
                 return q, e, True
+            if k == 0 and allow_tilt and q_init is not None:
+                # warm start: accept a slightly tilted gripper quickly (lifts / carries near the reach limit)
+                q2, e2 = self.solve(pos, yaw, q, iters=40, rot_weight=0.02)
+                if e2 < tol:
+                    return q2, e2, False
             if best is None or e < best[1]:
                 best = (q, e)
         if allow_tilt:

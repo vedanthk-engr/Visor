@@ -1,0 +1,67 @@
+"""Evaluation runner: generalization trials and paired ablations on fresh seeds (frozen checkpoint)."""
+from __future__ import annotations
+
+import json
+import os
+import time
+from pathlib import Path
+
+import numpy as np
+
+_STATE = {}
+
+
+def _init_worker(cfg: dict, ckpts: dict):
+    import torch
+
+    torch.set_num_threads(1)
+    from visor.models.ensemble import WorldModelEnsemble
+    from visor.sim.scene import Scene
+
+    _STATE["cfg"] = cfg
+    _STATE["scene"] = Scene()
+    _STATE["wms"] = {k: WorldModelEnsemble.load(p) for k, p in ckpts.items()}
+
+
+def run_job(job: dict) -> dict:
+    """job: seed, condition, mode, wm (key), run_id, episode_id, flags."""
+    from visor.logging.jsonl_logger import JsonlLogger
+    from visor.planning.mpc import VisorAgent
+    from visor.sim.randomize import sample_scene
+    from visor.sim.scene import make_reach_check
+
+    cfg = _STATE["cfg"]
+    sc = _STATE["scene"]
+    wm = _STATE["wms"].get(job.get("wm", "default")) if job["mode"] == "full" else None
+    logger = JsonlLogger(job["run_id"], root="logs")
+    agent = VisorAgent(sc, cfg, wm, mode=job["mode"], logger=logger, seed=job["seed"] + 17,
+                       use_surprise=job.get("use_surprise", True), use_uncertainty=job.get("use_uncertainty", True),
+                       nominal_base=job.get("nominal_base", False))
+    scfg = sample_scene(job["seed"], job["condition"], make_reach_check(sc))
+    try:
+        s = agent.run_episode(scfg, episode_id=job["episode_id"])
+    except Exception as e:  # never lose a whole eval to one crash: record it as a failure
+        import traceback
+
+        traceback.print_exc()
+        s = dict(success=False, cubes_correct=0, error=repr(e), plan_steps=0, sim_time_s=0, retries=0, estops=0,
+                 collisions=0, surprises=0, latency_mean_ms=0, latency_p95_ms=0, calib={}, history=[])
+    s.update({k: v for k, v in job.items() if k not in ("run_id",)})
+    s["log_file"] = f"logs/{job['run_id']}/episode_{job['episode_id']}.jsonl"
+    return s
+
+
+def run_jobs(jobs: list[dict], cfg: dict, ckpts: dict, workers: int | None = None) -> list[dict]:
+    from multiprocessing import Pool
+
+    workers = workers or max(1, min(len(jobs), (os.cpu_count() or 2) - 2))
+    out = []
+    t0 = time.time()
+    with Pool(workers, initializer=_init_worker, initargs=(cfg, ckpts)) as pool:
+        for k, r in enumerate(pool.imap_unordered(run_job, jobs)):
+            out.append(r)
+            print(f"[eval] {k + 1}/{len(jobs)} {r.get('tag', '')} {r['condition']:15s} mode={r['mode']:8s} "
+                  f"success={r['success']} cubes={r['cubes_correct']} steps={r['plan_steps']} "
+                  f"({time.time() - t0:.0f}s)", flush=True)
+    out.sort(key=lambda r: (r.get("tag", ""), r["episode_id"]))
+    return out
