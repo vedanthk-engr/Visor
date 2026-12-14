@@ -1,0 +1,42 @@
+{
+ "files": {
+  "visor_wm.pt": "dffaa10c422b627a",
+  "flat_mlp.pt": "bcda93c1c5edc9a2",
+  "touch.pt": "5a22883fd3be6a5a",
+  "value.pt": "538f5a0044de86d2",
+  "ik_table_so101.npz": "555b8ce60e41a04e"
+ },
+ "git_commit": "fc0ed8e8af23fdc75600cff55def711554b4552d",
+ "frozen_at": "2026-12-14 20:40:54",
+ "upgrades": {
+  "touch": true,
+  "touch_ckpt": "checkpoints/v2/touch.pt",
+  "touch_veto_prob": 0.6,
+  "stall": true,
+  "conformal": true,
+  "conformal_alpha": 0.05,
+  "value": false,
+  "value_ckpt": "checkpoints/v2/value.pt",
+  "value_weight": 1.0,
+  "ik_table": false
+ },
+ "planner": {
+  "n_candidates": 48,
+  "cem_iters": 2,
+  "cem_elite": 8,
+  "execute_steps": 8,
+  "max_plan_steps": 120,
+  "weights": {
+   "progress": 10.0,
+   "grasp": 1.0,
+   "place": 1.5,
+   "collision": 3.0,
+   "drop": 2.0,
+   "uncertainty": 20.0,
+   "commit": 0.3
+  },
+  "sort_bonus": 1.0,
+  "surprise_percentile": 95
+ },
+ "note": "flat_mlp.pt is the flat-MLP ensemble from the round-1 training run (expert + on-policy data); the chosen object-centric model is round 0. No training or tuning after this point."
+}
