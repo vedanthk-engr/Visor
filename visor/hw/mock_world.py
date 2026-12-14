@@ -29,6 +29,7 @@ class Gaps:
     armature_scale: list = field(default_factory=lambda: [1.0] * 6)
     cam_shift_m: list = field(default_factory=lambda: [0.0, 0.0, 0.0])  # true camera position minus nominal
     cam_rot_deg: list = field(default_factory=lambda: [0.0, 0.0, 0.0])  # true camera rotation (roll, pitch, yaw)
+    fovy_scale: float = 1.0                        # true vertical field of view / nominal (focal-length error)
     rgb_noise: float = 3.0
     blur_px: float = 0.0
     color_gain: list = field(default_factory=lambda: [1.0, 1.0, 1.0])
@@ -46,6 +47,7 @@ class Gaps:
                     armature_scale=(1 + rng.uniform(-0.2, 0.2, 6) * L).round(4).tolist(),
                     cam_shift_m=(rng.uniform(-0.01, 0.01, 3) * L).round(5).tolist(),
                     cam_rot_deg=(rng.uniform(-2, 2, 3) * L).round(3).tolist(),
+                    fovy_scale=float(round(1 + rng.uniform(-0.02, 0.02) * L, 4)),
                     rgb_noise=3.0 + 2.0 * L, blur_px=float(rng.uniform(0, 1.0) * L),
                     color_gain=(1 + rng.uniform(-0.08, 0.08, 3) * L).round(4).tolist())
 
@@ -63,7 +65,8 @@ class MockWorld:
         m = self.scene.m
         self._nominal = dict(gain=m.actuator_gainprm[:6, 0].copy(), bias=m.actuator_biasprm[:6, :3].copy(),
                              damping=m.dof_damping[:6].copy(), friction=m.dof_frictionloss[:6].copy(),
-                             armature=m.dof_armature[:6].copy(), cam_pos=m.cam_pos.copy(), cam_quat=m.cam_quat.copy())
+                             armature=m.dof_armature[:6].copy(), cam_pos=m.cam_pos.copy(), cam_quat=m.cam_quat.copy(),
+                             cam_fovy=m.cam_fovy.copy())
         self.torque_enabled = True
         self._queue: list[tuple[float, np.ndarray]] = []   # (apply_time, actuator target)
         self._applied = self.scene.ctrl.copy()
@@ -82,6 +85,8 @@ class MockWorld:
         m.dof_frictionloss[:6] = n["friction"] * np.asarray(g.friction_scale)
         m.dof_armature[:6] = n["armature"] * np.asarray(g.armature_scale)
         self.set_camera_gap(g.cam_shift_m, g.cam_rot_deg)
+        cid = m.camera("overhead").id
+        m.cam_fovy[cid] = n["cam_fovy"][cid] * float(getattr(g, "fovy_scale", 1.0))
         if not self.torque_enabled:
             self._torque_gains(False)
 

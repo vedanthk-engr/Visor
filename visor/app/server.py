@@ -140,6 +140,15 @@ def create_app(cfg_path: str = "config.yaml", bus: Bus | None = None) -> FastAPI
                                         values=res.get("values", {}), source="mock"))
         return res
 
+    @app.post("/api/calibration_result")
+    def calibration_result(body: dict):
+        """Results pushed by scripts/hw_calibrate.py (real or Mock) -> telemetry -> calibration panel."""
+        bus.publish(S.CalibrationResult(name=str(body.get("name", "")), ok=bool(body.get("ok")),
+                                        residuals={k: v for k, v in (body.get("residuals") or {}).items()},
+                                        values={k: v for k, v in (body.get("values") or {}).items()},
+                                        source=str(body.get("source", "real"))))
+        return {"ok": True}
+
     @app.get("/api/label/frames")
     def label_frames():
         d = ROOT / "data" / "real_frames"

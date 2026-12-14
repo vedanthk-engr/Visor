@@ -36,3 +36,22 @@ def make_mock_backend(gaps: Gaps | None = None, seed: int = 0, with_depth: bool 
         safety = RealSafety(robot, world.scene.ik, **(safety_cfg or {}))
         safety.connect()
     return HardwareBackend(robot, cam, world.scene.ik, cam_params, safety=safety, world=world)
+
+
+def make_real_backend(cfg: dict, cam_params: dict, safety_cfg: dict | None = None, slow: bool = True):
+    """Real SO-101 + USB camera + RealSafety. Connects the bus and camera with TORQUE OFF; the caller turns torque on
+    only through ``backend.safety.connect()`` after the operator's typed confirmation (scripts/run_real.py)."""
+    from visor.control.ik import IKSolver
+    from visor.hw.camera import USBCamera
+    from visor.hw.robot import SO101Robot
+    from visor.hw.safety_real import RealSafety
+    hw = cfg.get("hw", {})
+    ik = IKSolver()                       # kinematic twin (no physics scene on the real path)
+    calib = hw.get("calib_dir", "calib")
+    robot = SO101Robot(hw.get("port", "COM3"), hw.get("robot_id", "visor_so101"))
+    cam = USBCamera(hw.get("camera_index", 0), *hw.get("camera_capture", [1280, 720]),
+                    calib_file=f"{calib}/camera.yaml", out_size=tuple(hw.get("camera_out", [640, 480])))
+    robot.connect()
+    cam.connect()
+    safety = RealSafety(robot, ik, slow=slow, **(safety_cfg or {}))
+    return HardwareBackend(robot, cam, ik, cam_params, dt=1.0 / hw.get("control_hz", 20), safety=safety, world=None)

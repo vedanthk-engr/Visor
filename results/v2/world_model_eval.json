@@ -1,0 +1,375 @@
+{
+ "chosen": "object_centric",
+ "selection_reason": "lower validation score (moving-cube H16 error mm - 20*mean event AUROC): flat_mlp=-3.48, object_centric=-9.05",
+ "split": {
+  "train": 211,
+  "val": 46,
+  "test": 43
+ },
+ "n_train_samples": 54141,
+ "n_val_samples": 11862,
+ "test": {
+  "flat_mlp": {
+   "model": "flat_mlp",
+   "n_windows": 5654,
+   "params": 184372,
+   "ensemble": 5,
+   "pos_error_mm": {
+    "H8": {
+     "all": {
+      "model": 2.3226969242095947,
+      "nothing_moves": 4.678324222564697,
+      "held_follows_fk": 1.1100335121154785
+     },
+     "moving": {
+      "model": 11.090624809265137,
+      "nothing_moves": 46.326168060302734,
+      "held_follows_fk": 9.751734733581543,
+      "n": 1660
+     }
+    },
+    "H16": {
+     "all": {
+      "model": 3.4813907146453857,
+      "nothing_moves": 8.010382652282715,
+      "held_follows_fk": 2.9804024696350098
+     },
+     "moving": {
+      "model": 14.37633228302002,
+      "nothing_moves": 66.64157104492188,
+      "held_follows_fk": 24.065704345703125,
+      "n": 2014
+     }
+    },
+    "H32": {
+     "all": {
+      "model": 6.2601776123046875,
+      "nothing_moves": 13.783917427062988,
+      "held_follows_fk": 10.882400512695312
+     },
+     "moving": {
+      "model": 19.521324157714844,
+      "nothing_moves": 87.46356201171875,
+      "held_follows_fk": 68.6983871459961,
+      "n": 2649
+     }
+    }
+   },
+   "events": {
+    "grasp_success": {
+     "positives": 552,
+     "accuracy": 0.9568447117085249,
+     "auroc": 0.9887178372789301
+    },
+    "place_success": {
+     "positives": 377,
+     "accuracy": 0.9968164131588256,
+     "auroc": 0.9996782996528149
+    },
+    "collision": {
+     "positives": 321,
+     "accuracy": 0.955076052352317,
+     "auroc": 0.9440502414578481
+    },
+    "drop": {
+     "positives": 242,
+     "accuracy": 0.9602051644853201,
+     "auroc": 0.9563290636662941
+    }
+   },
+   "held_acc_H16": 0.9762999646268129,
+   "in_correct_bin_acc_H16": 0.9987619384506544,
+   "calibration": {
+    "spearman_uncertainty_vs_error": 0.8503394251725384,
+    "p_value": 0.0
+   },
+   "per_condition_H16_moving_mm": {
+    "base_relocation": 12.971359252929688,
+    "combined": 14.748080253601074,
+    "layout": 17.63043785095215,
+    "lighting": 13.883883476257324,
+    "standard": 13.225922584533691,
+    "surface": 14.768865585327148
+   },
+   "by_source": {},
+   "train_seconds": 97.11123371124268,
+   "checkpoint_id": "2817e4c1bad02685",
+   "best_epochs": [
+    1,
+    2,
+    1,
+    2,
+    2
+   ]
+  },
+  "object_centric": {
+   "model": "object_centric",
+   "n_windows": 5654,
+   "params": 287360,
+   "ensemble": 5,
+   "pos_error_mm": {
+    "H8": {
+     "all": {
+      "model": 1.2505911588668823,
+      "nothing_moves": 4.678324222564697,
+      "held_follows_fk": 1.1100335121154785
+     },
+     "moving": {
+      "model": 7.324534893035889,
+      "nothing_moves": 46.326168060302734,
+      "held_follows_fk": 9.751734733581543,
+      "n": 1660
+     }
+    },
+    "H16": {
+     "all": {
+      "model": 1.5805866718292236,
+      "nothing_moves": 8.010382652282715,
+      "held_follows_fk": 2.9804024696350098
+     },
+     "moving": {
+      "model": 9.003064155578613,
+      "nothing_moves": 66.64157104492188,
+      "held_follows_fk": 24.065704345703125,
+      "n": 2014
+     }
+    },
+    "H32": {
+     "all": {
+      "model": 2.636667490005493,
+      "nothing_moves": 13.783917427062988,
+      "held_follows_fk": 10.882400512695312
+     },
+     "moving": {
+      "model": 11.746441841125488,
+      "nothing_moves": 87.46356201171875,
+      "held_follows_fk": 68.6983871459961,
+      "n": 2649
+     }
+    }
+   },
+   "events": {
+    "grasp_success": {
+     "positives": 552,
+     "accuracy": 0.9655111425539441,
+     "auroc": 0.9911856106443055
+    },
+    "place_success": {
+     "positives": 377,
+     "accuracy": 0.9985850725150336,
+     "auroc": 0.9999788884147159
+    },
+    "collision": {
+     "positives": 321,
+     "accuracy": 0.9570215776441457,
+     "auroc": 0.9536256062732893
+    },
+    "drop": {
+     "positives": 242,
+     "accuracy": 0.9639193491333569,
+     "auroc": 0.966413785099534
+    }
+   },
+   "held_acc_H16": 0.9866760995165664,
+   "in_correct_bin_acc_H16": 0.999115670321896,
+   "calibration": {
+    "spearman_uncertainty_vs_error": 0.8166666402198061,
+    "p_value": 0.0
+   },
+   "per_condition_H16_moving_mm": {
+    "base_relocation": 8.787936210632324,
+    "combined": 8.413938522338867,
+    "layout": 9.909323692321777,
+    "lighting": 9.609835624694824,
+    "standard": 9.003602981567383,
+    "surface": 7.895498275756836
+   },
+   "by_source": {},
+   "train_seconds": 768.8364799022675,
+   "checkpoint_id": "dffaa10c422b627a",
+   "best_epochs": [
+    1,
+    1,
+    1,
+    1,
+    3
+   ]
+  }
+ },
+ "val": {
+  "flat_mlp": {
+   "model": "flat_mlp",
+   "n_windows": 5770,
+   "params": 184372,
+   "ensemble": 5,
+   "pos_error_mm": {
+    "H8": {
+     "all": {
+      "model": 2.273993492126465,
+      "nothing_moves": 4.71725606918335,
+      "held_follows_fk": 1.0982000827789307
+     },
+     "moving": {
+      "model": 10.987382888793945,
+      "nothing_moves": 47.980003356933594,
+      "held_follows_fk": 9.985089302062988,
+      "n": 1655
+     }
+    },
+    "H16": {
+     "all": {
+      "model": 3.42110013961792,
+      "nothing_moves": 8.224018096923828,
+      "held_follows_fk": 3.067265033721924
+     },
+     "moving": {
+      "model": 14.344902992248535,
+      "nothing_moves": 69.9011459350586,
+      "held_follows_fk": 25.21369743347168,
+      "n": 2013
+     }
+    },
+    "H32": {
+     "all": {
+      "model": 6.350800514221191,
+      "nothing_moves": 14.02757453918457,
+      "held_follows_fk": 11.594401359558105
+     },
+     "moving": {
+      "model": 20.166152954101562,
+      "nothing_moves": 90.85751342773438,
+      "held_follows_fk": 74.67527770996094,
+      "n": 2649
+     }
+    }
+   },
+   "events": {
+    "grasp_success": {
+     "positives": 588,
+     "accuracy": 0.9542461005199306,
+     "auroc": 0.9872944546402119
+    },
+    "place_success": {
+     "positives": 410,
+     "accuracy": 0.9965337954939342,
+     "auroc": 0.9996696396068439
+    },
+    "collision": {
+     "positives": 331,
+     "accuracy": 0.9480069324090121,
+     "auroc": 0.6227514276715831
+    },
+    "drop": {
+     "positives": 292,
+     "accuracy": 0.9507798960138648,
+     "auroc": 0.9558589276158183
+    }
+   },
+   "held_acc_H16": 0.9737723859041016,
+   "in_correct_bin_acc_H16": 0.9987868284228769,
+   "calibration": {
+    "spearman_uncertainty_vs_error": 0.8609599402501582,
+    "p_value": 0.0
+   },
+   "per_condition_H16_moving_mm": {
+    "base_relocation": 13.121465682983398,
+    "combined": 14.880552291870117,
+    "layout": 16.588287353515625,
+    "lighting": 14.014483451843262,
+    "standard": 13.619409561157227,
+    "surface": 14.296183586120605
+   }
+  },
+  "object_centric": {
+   "model": "object_centric",
+   "n_windows": 5770,
+   "params": 287360,
+   "ensemble": 5,
+   "pos_error_mm": {
+    "H8": {
+     "all": {
+      "model": 1.2069096565246582,
+      "nothing_moves": 4.71725606918335,
+      "held_follows_fk": 1.0982000827789307
+     },
+     "moving": {
+      "model": 7.2405476570129395,
+      "nothing_moves": 47.980003356933594,
+      "held_follows_fk": 9.985089302062988,
+      "n": 1655
+     }
+    },
+    "H16": {
+     "all": {
+      "model": 1.5514044761657715,
+      "nothing_moves": 8.224018096923828,
+      "held_follows_fk": 3.067265033721924
+     },
+     "moving": {
+      "model": 8.857766151428223,
+      "nothing_moves": 69.9011459350586,
+      "held_follows_fk": 25.21369743347168,
+      "n": 2013
+     }
+    },
+    "H32": {
+     "all": {
+      "model": 2.622793197631836,
+      "nothing_moves": 14.02757453918457,
+      "held_follows_fk": 11.594401359558105
+     },
+     "moving": {
+      "model": 11.618386268615723,
+      "nothing_moves": 90.85751342773438,
+      "held_follows_fk": 74.67527770996094,
+      "n": 2649
+     }
+    }
+   },
+   "events": {
+    "grasp_success": {
+     "positives": 588,
+     "accuracy": 0.9639514731369151,
+     "auroc": 0.9896518429834303
+    },
+    "place_success": {
+     "positives": 410,
+     "accuracy": 0.9979202772963605,
+     "auroc": 0.9999485802693848
+    },
+    "collision": {
+     "positives": 331,
+     "accuracy": 0.9483535528596188,
+     "auroc": 0.6312094201606502
+    },
+    "drop": {
+     "positives": 292,
+     "accuracy": 0.955632582322357,
+     "auroc": 0.9609659059650809
+    }
+   },
+   "held_acc_H16": 0.9854419410745234,
+   "in_correct_bin_acc_H16": 0.9994800693240902,
+   "calibration": {
+    "spearman_uncertainty_vs_error": 0.8414422929912736,
+    "p_value": 0.0
+   },
+   "per_condition_H16_moving_mm": {
+    "base_relocation": 7.8801589012146,
+    "combined": 9.23617935180664,
+    "layout": 9.794325828552246,
+    "lighting": 8.621489524841309,
+    "standard": 8.982292175292969,
+    "surface": 8.133752822875977
+   }
+  }
+ },
+ "objective": "MSE(normalised robot+cube deltas @+8,+16) + 0.5*BCE(held, in-correct-bin @+8,+16) + 0.5*BCE(events, pos-weighted)",
+ "action_representation": "16 future joint-position targets (5 arm joints + jaw) as deltas from current joints, standardised per joint (dataset mean/std)",
+ "normalization": "state: per-feature standardisation (cube/bin stats shared across objects; flags raw); targets: deltas divided by dataset delta std",
+ "horizon": {
+  "chunk": 16,
+  "mid": 8,
+  "chained": 32
+ }
+}

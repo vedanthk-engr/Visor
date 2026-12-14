@@ -21,6 +21,11 @@
     <material name="table_wood" texture="tex_wood" texrepeat="2 2"/>
     <material name="table_noise" texture="tex_noise" texrepeat="3 3"/>
     <material name="floor_mat" rgba="0.3 0.3 0.32 1"/>
+    <!-- calibration targets (Mock calibration; parked under the table when unused) -->
+    <texture name="tex_calib_checker" type="2d" file="calib/checkerboard.png"/>
+    <texture name="tex_calib_aruco" type="2d" file="calib/aruco_board.png"/>
+    <material name="calib_checker" texture="tex_calib_checker" texuniform="false" texrepeat="1 1" specular="0" shininess="0"/>
+    <material name="calib_aruco" texture="tex_calib_aruco" texuniform="false" texrepeat="1 1" specular="0" shininess="0"/>
   </asset>
 
   <default>
@@ -71,6 +76,12 @@
       <geom name="bin_blue_w1" class="bin_wall" size="0.044 0.002 0.015" pos="0 -0.042 0.015" rgba="0.05 0.12 0.65 1"/>
       <geom name="bin_blue_w2" class="bin_wall" size="0.002 0.040 0.015" pos="0.042 0 0.015" rgba="0.05 0.12 0.65 1"/>
       <geom name="bin_blue_w3" class="bin_wall" size="0.002 0.040 0.015" pos="-0.042 0 0.015" rgba="0.05 0.12 0.65 1"/>
+    </body>
+    <body name="calib_checker" mocap="true" pos="0 0 -1">
+      <geom type="box" size="0.110 0.080 0.0015" material="calib_checker" contype="0" conaffinity="0" group="1"/>
+    </body>
+    <body name="calib_aruco" mocap="true" pos="0.6 0 -1">
+      <geom type="box" size="0.106 0.080 0.0015" material="calib_aruco" contype="0" conaffinity="0" group="1"/>
     </body>
   </worldbody>
 
