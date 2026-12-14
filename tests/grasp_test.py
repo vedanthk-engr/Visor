@@ -14,7 +14,7 @@ def move(sc, q_to, n, jaw):
 def trial(sc, seed, simplified):
     cfg = sample_scene(seed, "standard"); sc.reset(cfg)
     i = seed % 3
-    p = sc.cube_pos()[i]; yaw = sc.ik.best_yaw(p[:2], sc.cube_yaw()[i])
+    p = sc.world_to_base(sc.cube_pos()[i]); yaw = sc.ik.best_yaw(p[:2], sc.cube_yaw()[i] - cfg.base[2])  # IK works in the base frame
     q = sc.joints()
     qa, e1, _ = sc.ik.solve_robust(p + [0, 0, 0.05], yaw, q); move(sc, qa, 30, JAW_OPEN)
     qd, e2, _ = sc.ik.solve_robust(p + [0, 0, 0.0075], yaw, qa); move(sc, qd, 20, JAW_OPEN)

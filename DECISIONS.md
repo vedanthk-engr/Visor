@@ -34,3 +34,13 @@ One line each: decision — why.
 - Perception: the held cube keeps its identity while the jaw stays blocked — re-association by distance swapped identities when carrying one cube over another.
 - These three fixes were found and checked on the 14 validation seeds (850000+) only: 7/14 -> 13/14 full success; tuning stopped there to avoid over-fitting the validation set. Test seeds (900000+) untouched.
 - IK warm start from the nearest recent solution (feasible or not) — candidate variants differ by ~1 cm; planning latency 317 -> 167 ms mean single-process (p95 346 ms); validation unchanged (13/14).
+
+## v2
+
+- Branch `v2`; v1 results moved to `results/v1/`, v1 frozen weights to `checkpoints/frozen/v1/` (copies of the v1 working checkpoints in `checkpoints/v1/`) — rule 8, v1 numbers are never rewritten.
+- Environment (v2): Windows 11 Home 10.0.26300, Python 3.12.10, 12 logical CPUs, RTX 4050 laptop GPU (unused: CPU torch 2.15 as in v1), Node.js 24.14 / npm 11.9 present.
+- LeRobot pinned to 0.7.1 and installed with `--no-deps` (+ rustypot, draccus, huggingface_hub, …): the full install would add opencv-python-headless 4.14 next to opencv 5.1 (two `cv2` packages) and torchvision. `lerobot.robots.so_follower.SO101Follower` and the Feetech bus import fine. The vendored-driver fallback was not needed.
+- LeRobot 0.7.1 talks to STS3215 servos through rustypot; register names used: present_position/velocity/load/current/temperature/voltage, torque_limit, acceleration, torque_enable.
+- `.gitignore`: `checkpoints/*` + `!checkpoints/frozen/` — the old `checkpoints/` + negation never re-included frozen weights, so v1 frozen weights were not in git; frozen weights (a few MB) are now committed.
+- `tests/grasp_test.py` passed world-frame cube positions to the base-frame IK (written before v1 moved IK into the base frame) → 0/10 with 54 mm IK error. Fixed the test (world→base), not the code: 10/10.
+- v1 smoke check: frozen v1 checkpoint `776b04208756dd96` reproduces validation seeds 850000 (success 3/3) and 850400 (fail 2/3), identical to `results/v1/val_run_20261214_030650_val.json`.

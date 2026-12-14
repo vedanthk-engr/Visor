@@ -2,9 +2,11 @@
 __pycache__/
 *.pyc
 data/
-checkpoints/
+checkpoints/*
 !checkpoints/frozen/
 outputs/
 logs/
 third_party/
 *.mp4
+node_modules/
+.pytest_cache/

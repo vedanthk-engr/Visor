@@ -23,7 +23,7 @@ from visor.viz.dashboard import Dashboard
 
 
 def pick_checkpoint() -> str:
-    for p in ("checkpoints/frozen/visor_wm.pt", "checkpoints/default.pt"):
+    for p in ("checkpoints/frozen/v1/visor_wm.pt", "checkpoints/default.pt"):
         if Path(p).exists():
             return p
     raise FileNotFoundError("no world-model checkpoint: run scripts/train.py first")

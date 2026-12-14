@@ -30,10 +30,13 @@ from visor.sim.scene import Scene
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def load_surprise_threshold(default: float = 0.02) -> float:
-    p = ROOT / "results" / "surprise_threshold.json"
-    if p.exists():
-        return float(json.loads(p.read_text())["threshold_m"])
+def load_surprise_threshold(default: float = 0.02, path: str | None = None) -> float:
+    """Surprise threshold (m): explicit file, else results/v2, else the frozen v1 value."""
+    cands = [Path(path)] if path else [ROOT / "results" / "v2" / "surprise_threshold.json",
+                                       ROOT / "results" / "v1" / "surprise_threshold.json"]
+    for p in cands:
+        if p.exists():
+            return float(json.loads(p.read_text())["threshold_m"])
     return default
 
 
