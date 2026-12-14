@@ -209,7 +209,7 @@ def main() -> None:
                 input("Press Enter when the scene is set and nobody is in the workspace...")
             agent = VisorAgent(agent_be, cfg, wm, mode=a.mode, seed=seed)
             base_file = calib_dir / "base_pose.json"
-            if base_file.exists() and (a.shadow or a.backend == "real"):
+            if base_file.exists() and a.shadow:          # arm cannot move in shadow; moving runs wiggle-calibrate
                 agent.base_override = json.loads(base_file.read_text())["base"]
             if a.shadow:
                 agent.pc = dict(agent.pc, max_plan_steps=a.shadow_steps)

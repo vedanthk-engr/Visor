@@ -87,8 +87,6 @@ def main() -> None:
                 agent.explore_eps = a.explore
             else:
                 agent.expert.failure_rate = a.failure_rate
-            if base is not None and a.backend == "real":   # Mock: wiggle-calibrate, as run_real does
-                agent.base_override = base
             rec = RealStepRecorder()
             agent.recorder = rec
             t0 = time.time()

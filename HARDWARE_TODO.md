@@ -23,6 +23,11 @@ Keep the power switch within reach. Nobody's hands go in the workspace while tor
       as in the twin.
 - [ ] Cubes are 25 mm and red/green/blue. Bins are 8 × 8 cm inner, with 3 cm walls in the matching colours.
 
+> **Base pose on moving runs:** `run_real.py --real` and `collect_real.py` wiggle-calibrate the base at the start of
+> every episode (`calib: wiggle` in the results). `calib/base_pose.json` is used only in `--shadow`. On Mock, the
+> stored pose combined with unapplied joint encoder offsets caused failed grasps (DECISIONS.md, Stage 11). If
+> `hw_calibrate.py joints` reports offsets > 1°, re-zero the LeRobot calibration before step 4.
+
 ## 1. First power-on (torque OFF)
 | step | command | pass |
 |---|---|---|

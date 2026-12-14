@@ -102,18 +102,20 @@ def main() -> None:
         seed = 990300
         scfg = sample_scene(seed, "standard", make_reach_check(be.world.scene))
         c2 = dict(cfg, planner=dict(cfg["planner"], max_plan_steps=10))
-        shadow = VisorAgent(ShadowBackend(be), c2, wm, mode="full", seed=seed)
+        sb = ShadowBackend(be)
+        shadow = VisorAgent(sb, c2, wm, mode="full", seed=seed)
         shadow.base_override = base
         d1, s1 = run(shadow, scfg, "V.I.S.O.R. v2 on Mock hardware: SHADOW")
         banner(d1.frames, "SHADOW: real camera + encoders; planned commands go only to the twin (arm holds)")
         agent = VisorAgent(be, cfg, wm, mode="full", seed=seed)
-        agent.base_override = base
         d2, s2 = run(agent, scfg, "V.I.S.O.R. v2 on Mock hardware: REAL PATH")
         banner(d2.frames, "REAL PATH: every command through RealSafety (Mock arm with hidden sim-to-real gaps)",
                (80, 220, 120))
-        summary["mock_hw"] = dict(seed=seed, shadow_commands=None, success=s2["success"], cubes=s2["cubes_correct"],
+        summary["mock_hw"] = dict(seed=seed, shadow_commands=sb.n_cmds, success=s2["success"], cubes=s2["cubes_correct"],
                                   time_s=round(s2["sim_time_s"], 1))
         save(d1.frames + d2.frames, OUT / "demo_v2_mock_hw.mp4")
+    old = json.loads((OUT / "demo_v2_summary.json").read_text()) if (OUT / "demo_v2_summary.json").exists() else {}
+    summary = {**old, **summary}
     (OUT / "demo_v2_summary.json").write_text(json.dumps(summary, indent=1, default=str))
     print(json.dumps(summary, indent=1, default=str))
 

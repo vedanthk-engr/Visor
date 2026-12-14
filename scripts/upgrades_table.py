@@ -70,9 +70,11 @@ def main() -> None:
     rk = json.loads((R / "real_finetune_mock.json").read_text()) if (R / "real_finetune_mock.json").exists() else {}
     note = ""
     if rk:
-        note = (f"Mock hardware H16 moving-cube error: sim-only {rk['sim_only'].get('moving_cube_err_mm_h16')}, "
-                f"fine-tune {rk['finetune'].get('moving_cube_err_mm_h16')}, residual "
-                f"{rk['residual'].get('moving_cube_err_mm_h16')} mm; chosen {rk.get('chosen')}")
+        g = lambda v, k: f"{rk[v].get(k, float('nan')):.1f}"
+        note = (f"Mock-hardware held-out +16 error (moving cube / gripper, mm): sim-only "
+                f"{g('sim_only', 'moving_cube_err_mm_h16')}/{g('sim_only', 'gripper_err_mm_h16')}, fine-tune "
+                f"{g('finetune', 'moving_cube_err_mm_h16')}/{g('finetune', 'gripper_err_mm_h16')}, residual "
+                f"{g('residual', 'moving_cube_err_mm_h16')}/{g('residual', 'gripper_err_mm_h16')}; chosen {rk.get('chosen')}")
     add("K", "residual world model (sim-to-real)", None, None, note or "not run", "hardware path only")
     add("F", "self-reset (un-sort) for unattended practice", None, None,
         "could not reliably pick cubes out of bins in sim", "no (experimental, manual reset used)")

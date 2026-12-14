@@ -277,6 +277,34 @@ def main() -> None:
     if fl.exists():
         parts.append(section("Failure analysis (accepted round, validation)",
                              f"<pre>{html.escape(fl.read_text(encoding='utf-8'))}</pre>", "failures"))
+    # --- real-arm code path, exercised on Mock hardware (no physical arm) ---
+    rr = []
+    for p in sorted(Path("results/v2/real").glob("*.json")):
+        d = load(p) or {}
+        for e in d.get("episodes", []):
+            rr.append([p.stem, e.get("tag", ""), e.get("seed", ""), {True: "yes", False: "no"}.get(e.get("success"), "–"),
+                       e.get("cubes_correct", "–"), f(e.get("wall_s")), f(e.get("latency_mean_ms"), 0),
+                       e.get("unlock", e.get("note", ""))])
+    body = ""
+    if rr:
+        body += ("<p>Every row ran through <code>scripts/run_real.py --real</code> (typed confirmation, RealSafety, "
+                 "shadow first, then slow mode) against the Mock rig: MuJoCo with hidden, randomized joint offsets, "
+                 "backlash, latency and camera pose. Normal speed stays locked until 3 <em>consecutive</em> clean slow "
+                 "episodes.</p>" + table(["run", "mode", "seed", "full sort", "cubes", "wall s", "plan ms", "unlock"], rr))
+    coll = load(Path("data/mock_real/collection.json"))
+    if coll:
+        pol = {}
+        for m in coll:
+            q = pol.setdefault(m["policy"], [0, 0, 0])
+            q[0] += 1; q[1] += m["n_sorted"] == 3; q[2] += m["n_sorted"]
+        body += "<h3>Collection on Mock (collect_real.py, manual-reset fallback)</h3>" + table(
+            ["policy", "episodes", "full sorts", "cubes"], [[k, *v] for k, v in pol.items()])
+    ft = load(R2 / "real_finetune_mock.json")
+    if ft:
+        body += ("<h3>train_v2.py --real on the Mock data (held-out Mock episodes)</h3><pre>"
+                 + html.escape(json.dumps({k: v for k, v in ft.items() if k != "conformal"}, indent=1)[:4000]) + "</pre>")
+    parts.append(section("Real-arm code path on Mock hardware", body or missing("results/v2/real/*.json"), "mockreal"))
+
     lim = ["Nothing has run on the physical SO-101 yet. Real-arm numbers are a plan (HARDWARE_TODO.md, "
            "docs/REAL_EVAL_PROTOCOL.md), not results.",
            "Mock hardware is MuJoCo with randomized gaps. It cannot model cable drag, servo deadband under load, "
