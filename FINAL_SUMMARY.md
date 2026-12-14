@@ -1,4 +1,51 @@
-# VISOR — final summary
+# V.I.S.O.R. v2 — final summary
+
+V.I.S.O.R. moved from the v1 SO-ARM100 simulation to the **SO-101**: a calibrated MuJoCo twin, the complete real-arm
+code path verified on Mock hardware, upgrades A–K measured one at a time, three improvement rounds, and **VISOR
+Mission Control**. Every number below comes from files in `results/v2/`. **Nothing has run on a physical SO-101
+yet.** HARDWARE_TODO.md lists what remains.
+
+## What was built
+- **SO-101 twin + hardware layer:** LeRobot SO101 driver, USB camera, Mock backends hiding a randomized-gap MuJoCo
+  world, and the RealSafety layer (limits, velocity/acceleration caps, geofence, load/temperature holds, watchdog,
+  e-stop, slow mode).
+- **Sim-to-real tools:** camera, table, base, joint and colour calibration with printables; Nelder-Mead system
+  identification; RGB-only perception.
+- **Real-arm scripts:** `run_real.py` (typed confirmation, shadow → slow → unlock), `collect_real.py`,
+  `train_v2.py --real` (fine-tune vs residual), `eval_real.py` plus protocol.
+- **Upgrades:** A touch, C stall detector and E per-phase conformal surprise are on. B value head and J IK table were
+  measured and switched off. I explanations are logged. K residual was compared. F self-reset is experimental.
+  D, G and H were not built.
+- **Mission Control:** FastAPI + 20 Hz WebSocket telemetry, React/three.js twin, 11 panels, e-stop, replay.
+
+## Results (frozen `dffaa10c422b627a`, test seeds used once)
+| | result |
+|---|---|
+| sim test, 25 scenes | **17/25 full, 64/75 cubes (85 %)** · no prediction 1/75 · scripted 71/75 · flat-MLP 69/75 · v1 decision layer 59/75 |
+| prediction on vs off | +2.52 cubes/scene, CI [2.2, 2.8], p < 10⁻⁷; ablation 22/30 vs 0/30, p = 0.004 |
+| disturbances, 24 scenes | 16/24, 59/72 cubes · scripted 68/72 · no prediction 2/72 |
+| Mock hardware, 10 episodes | 6/10, 26/30 cubes through the real-arm code path |
+| upgrades (validation) | all off 6/14 → A + C + E 12/14; C alone +3 |
+| sysID (Mock) | tracking 6.32 → 2.89 mrad (−54 %) |
+| perception | 1.5–1.6 mm, 100 % detection |
+| real-path on Mock | shadow ≤ 0.026 rad motion; slow 5/7 full; unlock logic refused correctly; fine-tune +16 gripper 26 → 6 mm |
+| prediction evidence | +16 moving-cube error 14.6 mm (chosen) / 15.6 mm (counterfactual); touch 99.1 %; value corr 0.88 |
+
+## Honest reading
+Prediction is what makes the planner work, but on the test scenes the full v2 system is **not** better than a
+hand-written scripted controller with the same perception, nor than the flat-MLP planner (trained on more data).
+The upgrades' validation gain did not carry over measurably (vs v1 decision layer: +0.2 cubes/scene, p = 0.51).
+Latency is about 600 ms per decision, far above the 120 ms target. The worst case is a cube starting in a wrong bin (0/3).
+
+## Where things are
+`README.md` (v2 then v1) · `outputs/report_v2.html` · `outputs/demo_v2_*.mp4` · `PITCH_NOTES.md` ·
+`DECISIONS.md` · `HARDWARE_TODO.md` · `docs/REAL_EVAL_PROTOCOL.md` · launch everything:
+`python scripts/launch_all_v2.py`.
+
+---
+
+# Appendix — v1 final summary (unchanged)
+
 
 Simulation prototype for CodeRed26 Track 4 PS-1: an SO-ARM100 (MuJoCo) sorts red/green/blue cubes into matching bins
 by planning with a learned action-conditioned world model. Every number below comes from files in `results/`.

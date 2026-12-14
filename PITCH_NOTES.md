@@ -1,4 +1,113 @@
-# VISOR — pitch notes
+# V.I.S.O.R. v2 — pitch notes
+
+**Pitch line:** *Other robots act on predictions. V.I.S.O.R. checks them — it feels its grasps, looks ahead, notices
+when the world surprises it, and recalibrates itself.*
+
+## 2-minute pitch
+
+> **[0:00]** A sorting robot that works in its own lab breaks the day the light changes or someone bumps the table.
+> V.I.S.O.R. is built around one idea: **never trust a prediction you haven't checked.**
+>
+> **[0:15]** Every half second it imagines about 80 possible arm motions with a learned world model (five
+> object-centric transformers), executes the best, then *checks*: was the cube where it predicted? If not, a
+> per-phase conformal threshold flags the surprise and it replans. It *feels* its grasps: a touch classifier on the
+> servo load and jaw gap tells "holding a cube" from "jaw stuck on a bin wall". It notices when it is going in
+> circles, and it recalibrates its own base by wiggling its wrist in front of the camera. *(Mission Control:
+> decision inspector, prediction vs reality.)*
+>
+> **[0:50]** v2 brings this to the SO-101: a calibrated digital twin, the full real-arm code path (LeRobot driver,
+> USB camera, hardware safety layer, shadow mode, slow mode, and normal speed unlocked only after 3 clean slow runs),
+> plus a desktop Mission Control that shows every decision live. We ran it end to end on Mock hardware with hidden
+> sim-to-real gaps: system identification cut tracking error by 54 %, and the robot sorted 26 of 30 cubes through the
+> real code path.
+>
+> **[1:25]** The honest numbers: on 25 frozen test scenes it sorts 85 % of cubes, against 1 % with its predictions
+> switched off. But a hand-written controller with the same perception sorts 95 %, and we say so. That is the next
+> step: the decision layer, not the predictions. The arm is next: every remaining check, with commands and pass
+> numbers, is in HARDWARE_TODO.
+
+## Numbers to have ready (all from `results/v2/`)
+
+| what | value |
+|---|---|
+| sim test, 25 frozen scenes | **17/25 full, 64/75 cubes (85 %)**; no prediction 1/75; scripted 71/75; flat-MLP WM 69/75; v1 decision layer 59/75 |
+| with vs without prediction | +2.52 cubes/scene, CI [2.2, 2.8], p < 10⁻⁷ (25 pairs); ablation +2.2, p = 0.004 (10 pairs) |
+| disturbance test, 24 scenes | 59/72 cubes (82 %); scripted 68/72; no prediction 2/72; knock, lighting change, occlusion 3/3 each; wrong bin 0/3 |
+| Mock hardware, 10 episodes | 6/10 full, 26/30 cubes through the real-arm code path |
+| upgrades on validation | none 6/14 → A + C + E 12/14; C (stall) alone worth +3; E: false alarms 4.6–7.3 % in every phase |
+| touch classifier (A) | 95.6 % held-out; 99.1 % over 4,536 closed-jaw steps |
+| sysID on Mock | tracking 6.32 → 2.89 mrad (−54 %), latency within 1.9 ms |
+| perception (RGB only) | 1.5–1.6 mm cube error, 100 % detection |
+| fine-tune on Mock data | +16 gripper error 26.3 → 6.0 mm |
+| prediction at +16 | 14.6 mm moving-cube error (chosen), 15.6 mm (counterfactual actions) |
+| latency | ~600 ms per decision on CPU (target 120 ms not met) |
+
+## 20 judge questions
+
+1. **Has this run on a real SO-101?** No. Everything ran in simulation or on Mock hardware, which hides a MuJoCo
+   world with randomized encoder offsets, backlash, latency, friction, mass, camera pose and lighting behind the real
+   driver interfaces. The real-arm scripts are the same code with `--backend real`. HARDWARE_TODO lists every check.
+2. **What does "checks its predictions" mean concretely?** After each executed half-chunk, the observed cube and
+   gripper positions are compared with what the model predicted 8 steps earlier. The threshold is split-conformal
+   per phase (reach / grasp / carry / place) at α = 0.05, so false alarms stay at 4.6–7.3 % in every phase instead
+   of 0.2–15.8 % with one pooled threshold. Above it, the robot looks again, slows down and replans.
+3. **Why is the scripted controller better on the test?** It is a hand-tuned state machine for exactly this task,
+   using the same perception. The world-model planner reaches its behaviour without hand-coding but loses scenes to
+   decision loops near bin walls and on new layouts. We report this rather than hide the baseline.
+4. **Then what does the world model buy you?** Without its predictions the same planner sorts 1 cube in 75. With
+   them it sorts 64. Every candidate is scored only on its predicted outcome. The model also gives an uncertainty
+   signal and the prediction the surprise check tests against, which a state machine doesn't have.
+5. **Why did test success fall below validation (68 % vs 86 %)?** The upgrade set was chosen on 14 validation
+   scenes. That selection overfits, and test differences from the v1 decision layer are not significant
+   (p = 0.51). We froze before the test and ran it once, so this is the real number.
+6. **What is the touch classifier?** A small MLP on six proprioceptive features (jaw position, jaw command, their gap, jaw velocity,
+   jaw servo load, gripper height) that outputs none / cube / bin wall / table. It stops the robot believing it holds a cube
+   when the jaw is actually blocked by a wall: 95.6 % held-out accuracy.
+7. **What is the stall detector?** It counts repeated (action, cube) choices and no-progress windows, adds a boredom
+   penalty to those candidates and forces a fresh look. It was the single most useful upgrade: 9/14 → 12/14 on
+   validation.
+8. **How is it safe on a real arm?** Only four scripts can talk to the motors. Each needs `--real` plus a typed
+   confirmation and routes every command through RealSafety (joint limits, velocity and acceleration caps, geofence
+   above the table, load and temperature holds, watchdog, e-stop). Each starts in shadow mode, which never turns
+   torque on. Normal speed stays locked until 3 consecutive clean slow episodes; on Mock it was refused correctly.
+9. **What is shadow mode?** The planner runs on real camera and encoder data, but commands go only to the twin in
+   Mission Control. You see what it *would* do: 136–152 planned commands on Mock while the arm moved ≤ 0.026 rad.
+10. **How do you close the sim-to-real gap?** Five layers: calibration (camera, ArUco table, base by wrist wiggle,
+    joint check, colours), system identification of the twin (−54 % tracking error on Mock), randomization around
+    the identified parameters, RGB-only perception like the real camera, and a fine-tune on real episodes in the
+    same format (+16 gripper error 26 → 6 mm on Mock data).
+11. **Fine-tune or residual model?** Both were tried on held-out Mock-hardware episodes. A plain 1:1 fine-tune beat
+    the residual correction (gripper 6.0 vs 9.6 mm), so `train_v2.py` picks by measured error, not by preference.
+12. **How do you avoid test leakage?** Seeds are separated: training < 300000, validation 850000+ / 960000+,
+    tests 950000+ / 970000+. The freeze (hashes and git commit) was committed before the single test run.
+    Every fix, ablation and threshold used validation seeds only.
+13. **Why did the on-policy round fail?** 120 episodes of the planner's own behaviour were mostly its own loops.
+    Training on them taught the model that looping is normal: 3/14. We rejected it and reverted.
+14. **What happens when the bin is moved mid-episode?** The estimator tracks bins and accepts a new bin position
+    only from a complete view, so an arm occluding a bin can't "move" it. Test: bin moved 2/3 full sorts, 7/9 cubes.
+15. **What fails worst?** A cube that starts in the wrong bin: 0/3. Picking a cube out of a bin runs the fingers into
+    the bin walls, the same reason self-reset (F) doesn't work. The fix is a side grasp or a wall-aware primitive.
+16. **How fast is it?** About 600 ms per decision on a laptop CPU, far over the 120 ms target. 80 % of the time was
+    IK; an IK table halves latency but cost closed-loop success, so it's off. The next step is ONNX and batched
+    ensemble members.
+17. **What is Mission Control?** A local desktop app: FastAPI + WebSocket at 20 Hz into a React/three.js UI in a
+    pywebview window. It shows the twin with imagined futures, cameras, the decision inspector with *why* this action
+    beat the runner-up, prediction vs reality, joint telemetry, the timeline, calibration and the e-stop. Recordings
+    replay identically.
+18. **Can it explain itself?** Every decision stores its score terms (progress, grasp, place, collision, drop,
+    uncertainty, commit) against the runner-up, plus a one-line reason, e.g. "grasp over reach cube2 by +1.56:
+    mostly progress (+1.89), despite commit (−0.30)".
+19. **What did you not do?** No physical arm yet; D (information-gain looks), G (perception-aware model) and H
+    (surprise replay) weren't built; self-reset doesn't work in bins; no retraining with sysID randomization; latency
+    target missed; value head and IK table built but switched off because they didn't help.
+20. **What's the first thing you'd do with the arm tomorrow?** HARDWARE_TODO steps 0–3: torque-off read test and
+    joint-sign check in shadow mode, camera and table calibration, then single-joint moves in slow mode, each with a
+    pass number. After that, sysID on the real arm and 60 collection episodes for the fine-tune.
+
+---
+
+# Appendix — v1 pitch notes (SO-ARM100 simulation prototype, unchanged)
+
 
 **One-liner:** VISOR looks, imagines what each possible move would do, picks the move whose imagined future sorts the
 most cubes safely, and replans the moment reality disagrees with its imagination.

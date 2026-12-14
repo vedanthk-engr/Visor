@@ -75,7 +75,14 @@ def main() -> None:
                  f"Disturbance test (24 scenes): v2 {f(d['full']['cube_accuracy'], 1, True)} vs scripted "
                  f"{f(d['scripted']['cube_accuracy'], 1, True)} vs no prediction {f(d['random']['cube_accuracy'], 1, True)}.",
                  f"Mock hardware (10 episodes through the real code path): {S['mock'].get('success', '–')}/"
-                 f"{S['mock'].get('n', '–')} full sorts."]
+                 f"{S['mock'].get('n', '–')} full sorts.",
+                 "Read honestly: prediction is what makes the planner work (it sorts almost nothing without it), "
+                 "but on these test scenes the full v2 system is <b>not</b> better than the hand-written scripted "
+                 "controller with the same perception, nor than the same planner with the flat-MLP model. The flat MLP "
+                 "was trained on expert + on-policy data; the object-centric model on expert data only. The upgrades' "
+                 "validation gain (6/14 → 12/14) did not carry over measurably: the paired difference vs the v1 method "
+                 "is not significant. Test success is below validation, because choosing upgrades on 14 scenes "
+                 "overfits."]
         parts.append(section("Summary", "<ul>" + "".join(f"<li>{x}</li>" for x in lines) + "</ul>"
                              "<p>Everything here is simulation or Mock hardware. Nothing has run on the physical "
                              "SO-101 yet; the plan for that is in the last section.</p>", "summary"))
