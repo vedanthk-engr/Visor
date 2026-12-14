@@ -14,19 +14,25 @@ def make_sim_backend(scene=None) -> SimBackend:
     return SimBackend(scene or Scene())
 
 
-def make_mock_backend(gaps: Gaps | None = None, seed: int = 0, with_depth: bool = True, cam_params: dict | None = None,
+def make_mock_backend(gaps: Gaps | None = None, seed: int = 0, with_depth: bool = True, cam_params="calibrate",
                       safety_cfg: dict | None = None, use_safety: bool = True, world: MockWorld | None = None):
     """Mock hardware: a hidden MockWorld with ``gaps``, a MockRobot, a MockCamera and the real safety layer.
 
-    ``cam_params``: calibrated camera parameters (default: the NOMINAL twin camera — i.e. no camera calibration; the
-    true mock camera pose differs by ``gaps.cam_shift_m / cam_rot_deg``).
+    ``cam_params``: "calibrate" (default) runs the Stage 4 intrinsics + table calibration on the hidden world first,
+    exactly like the operator does on the real rig; "nominal" uses the twin's nominal camera (no calibration: the true
+    mock camera differs by ``gaps.cam_shift_m / cam_rot_deg / fovy_scale``); or pass a camera dict.
     """
     from visor.sim.scene import Scene
     world = world or MockWorld(gaps or Gaps(), Scene(), seed=seed)
     robot = MockRobot(world)
     robot.connect()
     cam = MockCamera(world, with_depth=with_depth)
-    if cam_params is None:
+    if isinstance(cam_params, str) and cam_params == "calibrate":
+        from visor.hw.calibrate import calibrate_camera_mock
+        cam_params = calibrate_camera_mock(world, MockCamera(world, with_depth=False), seed)
+        if cam_params is None:
+            print("[mock] camera calibration failed: using the nominal camera")
+    if cam_params is None or (isinstance(cam_params, str) and cam_params == "nominal"):
         twin = Scene()
         cam_params = twin.camera_params()
         twin.close()

@@ -88,3 +88,13 @@ One line each: decision — why.
 - The app never drives the real arm: "real"/"shadow" are disabled in the UI and refused by the server; `approve` lives in `scripts/run_real.py`, which owns the arm.
 - Headless check (Chrome + SwiftShader software WebGL, no GPU): joint telemetry 20 Hz, telemetry delay 15 ms median, all panels update during a sim episode. UI fps under software WebGL was 5; measured on a GPU in the final launch.
 - Chrome-extension screenshots were not available in this session; screenshots are taken with playwright-core driving the installed Chrome (headless).
+
+### Stage 6 — real perception (RGB only)
+- `RealEstimator` fits cube and bin silhouettes from colour masks (hue windows from `calib/colors.yaml`) by IoU maximisation (Nelder-Mead over x, y, yaw; height hypotheses table / bin floor / rim), with temporal gating against the cube memory. No segmentation CNN: the colour pipeline already meets the target (1.5–1.6 mm per condition, 100 % detection, n = 20 per condition; spec fallback "colour if it meets the bar").
+- Known limitation: cubes resting on a bin rim (14 mm error, sorted-check 89 %); reported separately in `results/v2/perception_eval.json` and excluded from acceptance, which covers free and in-bin cubes.
+- Mock backends calibrate their camera by default (Stage 4 tools, 12 views + table board) and fall back to the nominal camera only if calibration fails: RGB-only episodes with the nominal camera on gap-shifted Mock were not fair to the estimator.
+
+### Upgrade A — proprioceptive touch
+- A 6-feature MLP (jaw position, command, error, velocity, servo load, gripper height) predicts the contact type {none, cube, bin_wall, table}, with labels from MuJoCo contacts and training noise matched to MockRobot. Validation split: 95.6 % accuracy; cube recall 96 %; bin_wall recall 87 %; bin wall misread as cube 14 of 575 (`results/v2/touch_eval.json`). The table class never occurs in the data (0 labels).
+- It replaces the world model's contact head for the held decision: a jaw blocked open with P(bin_wall + table) > 0.6 is not read as holding a cube (`upgrades.touch`).
+- Honest result: on calibrated Mock seeds 990020–24 the upgrade changes nothing. Touch reads "cube" correctly at every closed-jaw step, and the 990020 loss is a grasp slip, not the false "held" first suspected. The on/off effect is measured on the validation suite.

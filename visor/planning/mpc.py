@@ -59,6 +59,19 @@ class StepRecord:
     phase: str = ""
 
 
+def make_estimator(backend):
+    """RealEstimator everywhere: identical to the v1 depth estimator when the camera gives depth (sim, Mock), RGB-only
+    silhouette fitting otherwise (real USB camera). On real hardware the colour calibration (calib/colors.yaml) is used."""
+    from visor.perception.real_estimator import RealEstimator
+    colors = None
+    if getattr(backend, "source", "sim") == "real":
+        import yaml
+        p = Path("calib/colors.yaml")
+        if p.exists():
+            colors = yaml.safe_load(p.read_text(encoding="utf-8")).get("colors")
+    return RealEstimator(backend.camera_params(), NOMINAL_BASE, colors=colors)
+
+
 class VisorAgent:
     def __init__(self, scene, cfg: dict, wm=None, mode: str = "full", logger=None,
                  use_surprise: bool = True, use_uncertainty: bool = True, gt_state: bool = False,
@@ -89,6 +102,11 @@ class VisorAgent:
         self.recorder = None          # on-policy data recording (DAgger-style data aggregation)
         self.on_decision = None  # optional callback(agent, best, info, obs, g) before a chunk executes
         self.explore_eps = 0.0        # data collection only: execute a random candidate with this probability
+        up = cfg.get("upgrades", {}) or {}
+        self.touch, self.touch_veto = None, float(up.get("touch_veto_prob", 0.6))
+        if up.get("touch", False):
+            from visor.perception.touch import TouchSensor
+            self.touch = TouchSensor.load(up.get("touch_ckpt", "checkpoints/v2/touch.pt"))
         if mode == "scripted":
             from visor.data.expert import ScriptedExpert
             self.expert = ScriptedExpert(self.gen, failure_rate=0.0, explore_rate=0.0, rng=self.rng)
@@ -103,7 +121,12 @@ class VisorAgent:
             from visor.data.expert import gt_observation
             return gt_observation(sc.scene), g
         rgb, depth = sc.observe_camera()  # always a fresh camera frame (``fresh`` kept for logging clarity)
-        obs = self.est.observe(rgb, depth, q, sc.ctrl[5], g)
+        touch = None
+        if self.touch is not None:
+            rs = sc.robot_state() if hasattr(sc, "robot_state") else None
+            if rs is not None:
+                touch = self.touch.probs(rs.q[5], sc.ctrl[5], rs.qd[5], rs.load[5], g[2])
+        obs = self.est.observe(rgb, depth, q, sc.ctrl[5], g, touch=touch, touch_veto=self.touch_veto)
         return obs, g
 
     def _exec(self, targets: np.ndarray) -> list[str]:
@@ -150,7 +173,7 @@ class VisorAgent:
         sc.reset_episode(scfg, PARK_Q)
         self.safety.reset()
         self.ctrl_steps = 0
-        self.est = StateEstimator(sc.camera_params(), NOMINAL_BASE)
+        self.est = make_estimator(sc)
         rgb, depth = sc.observe_camera()
         self.est.detect_bins(rgb, depth)
         self.est.seed_cubes(rgb, depth)      # arm parked: full views of every cube before anything occludes them

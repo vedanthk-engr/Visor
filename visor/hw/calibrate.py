@@ -36,7 +36,7 @@ SIM_BOARD_HALF_T = 0.0015                # simulated board half thickness (top f
 def cam_dict(K: np.ndarray, w: int, h: int, R_wc_mj: np.ndarray, pos: np.ndarray, dist=None) -> dict:
     """Camera parameters in the format of :class:`StateEstimator` (MuJoCo camera convention)."""
     return dict(fx=float(K[0, 0]), fy=float(K[1, 1]), cx=float(K[0, 2]), cy=float(K[1, 2]), w=int(w), h=int(h),
-                R=np.asarray(R_wc_mj, float), pos=np.asarray(pos, float),
+                R=np.asarray(R_wc_mj, float), pos=np.asarray(pos, float), px_offset=0.0,   # OpenCV pixel centres
                 dist=None if dist is None else np.asarray(dist, float).ravel())
 
 
@@ -171,8 +171,9 @@ class MockOperator:
         cid = m.camera("overhead").id
         h, w = 480, 640
         f = 0.5 * h / math.tan(math.radians(m.cam_fovy[cid]) / 2)
-        return dict(fx=f, fy=f, cx=w / 2, cy=h / 2, pos=d.cam_xpos[cid].copy(), R=d.cam_xmat[cid].reshape(3, 3).copy(),
-                    w=w, h=h)
+        # OpenCV pixel convention (pixel centres at integer coordinates; MuJoCo renders pixel i centred at i + 0.5)
+        return dict(fx=f, fy=f, cx=w / 2 - 0.5, cy=h / 2 - 0.5, pos=d.cam_xpos[cid].copy(),
+                    R=d.cam_xmat[cid].reshape(3, 3).copy(), w=w, h=h, px_offset=0.0)
 
 
 # ---------------------------------------------------------------------- sub-commands
@@ -412,6 +413,19 @@ def load_camera(out_dir: Path) -> dict | None:
     a = yaml.safe_load(ci.read_text(encoding="utf-8"))
     b = yaml.safe_load(ct.read_text(encoding="utf-8"))
     return cam_dict(np.asarray(a["K"]), a["w"], a["h"], np.asarray(b["R"]), np.asarray(b["pos"]), a.get("dist"))
+
+
+def calibrate_camera_mock(world, camera, seed: int = 0) -> dict | None:
+    """Intrinsics + table calibration of a Mock world's (hidden, gap-shifted) camera, as the operator would do on the
+    real rig before running episodes. Returns estimator camera parameters, or None if calibration failed."""
+    op = MockOperator(world, seed)
+    intr = cal_intrinsics(camera, op, n_views=12)
+    if not intr.get("ok"):
+        return None
+    tab = cal_table(camera, intr, op, board_half_t=SIM_BOARD_HALF_T)
+    if not tab.get("ok"):
+        return None
+    return cam_dict(np.asarray(intr["K"]), intr["w"], intr["h"], np.asarray(tab["R"]), np.asarray(tab["pos"]), intr["dist"])
 
 
 # ---------------------------------------------------------------------- Mock rig (used by the app + tests)

@@ -89,3 +89,8 @@ hw:
   control_hz: 20
   slow_factor: 0.3
   unlock_after_clean_slow_episodes: 3
+
+upgrades:                  # v2 upgrades A-K; each can be switched off for the on/off ablation (results/v2/upgrades.csv)
+  touch: true              # A: proprioceptive touch classifier gates the "held" inference (checkpoints/v2/touch.pt)
+  touch_ckpt: checkpoints/v2/touch.pt
+  touch_veto_prob: 0.6     # jaw blocked + P(bin_wall or table) above this => not holding a cube

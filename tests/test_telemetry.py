@@ -61,3 +61,41 @@ def test_throughput(tmp_path):
     assert q.qsize() == n_j + n_f                       # nothing dropped
     assert dt < 2.0, f"2 s of telemetry took {dt:.2f} s to publish+record"
     assert len(Replay(tmp_path / "tp", load_frames=False)) == n_j + n_f
+
+
+import pytest  # noqa: E402
+
+
+@pytest.mark.parametrize("source", ["sim", "mock"])
+def test_episode_record_replay_identical(tmp_path, source):
+    """A real (short, scripted) episode on the sim twin and on Mock hardware records and replays bit-identically."""
+    import yaml
+    from visor.planning.mpc import VisorAgent
+    from visor.sim.randomize import sample_scene
+    from visor.sim.scene import Scene, make_reach_check
+    from visor.telemetry.agent_bridge import TelemetryBridge
+    cfg = yaml.safe_load(open("config.yaml", encoding="utf-8"))
+    cfg["planner"]["max_plan_steps"] = 8
+    if source == "sim":
+        be = Scene()
+        chk = be
+    else:
+        from visor.hw.factory import make_mock_backend
+        from visor.hw.mock_world import Gaps
+        be = make_mock_backend(Gaps.random(np.random.default_rng(1), 1.0), seed=1)
+        chk = be.world.scene
+    bus = Bus()
+    bus.set_header(source=source, run_id="ep")
+    seen = []
+    bus.subscribe(seen.append)
+    rec = Recorder(bus, "ep", root=str(tmp_path))
+    agent = VisorAgent(be, cfg, None, mode="scripted", seed=3)
+    TelemetryBridge(agent, bus).attach()
+    agent.run_episode(sample_scene(990010, "standard", make_reach_check(chk)))
+    rec.close()
+    rp = Replay(tmp_path / "ep")
+    kinds = {S.kind_of(m) for m in seen}
+    assert {"joint_state", "frame", "perception", "decision"} <= kinds, kinds
+    assert len(rp) == len(seen) > 100
+    for a, b in zip(seen, rp.messages):
+        assert S.to_json(a) == S.to_json(b)

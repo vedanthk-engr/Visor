@@ -1,0 +1,2 @@
+time,tag,backend,mode,ckpt_sha,n,success,cubes,mean_time_s,retries,estops
+2026-12-14 17:07,r0,sim,full,dffaa10c422b627a,14,9,36,44.5,44,22

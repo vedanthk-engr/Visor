@@ -91,3 +91,16 @@ def test_scripted_episode_on_mock_hardware():
     s = agent.run_episode(scfg)
     assert s["cubes_correct"] >= 2, s
     assert be.safety.n_estops == 0
+
+
+def test_rgb_only_episode_on_calibrated_mock():
+    """Stage 6: real-camera configuration (RGB only, no depth) on Mock hardware with randomized hidden gaps; the camera
+    is calibrated first (Stage 4) exactly as on the real rig. Deterministic seed that sorts all three cubes."""
+    from visor.planning.mpc import VisorAgent
+    cfg = yaml.safe_load(open("config.yaml", encoding="utf-8"))
+    seed = 990022
+    be = make_mock_backend(Gaps.random(np.random.default_rng(seed), 1.0), seed=seed, with_depth=False)
+    agent = VisorAgent(be, cfg, None, mode="scripted", seed=seed)
+    s = agent.run_episode(sample_scene(seed, "standard", make_reach_check(be.world.scene)))
+    assert s["calib"]["ok"] and s["calib"]["trans_err_mm"] < 8.0, s["calib"]
+    assert s["cubes_correct"] == 3, s

@@ -24,7 +24,8 @@ def _init_worker(cfg: dict, ckpts: dict):
 
 
 def run_job(job: dict) -> dict:
-    """job: seed, condition, mode, wm (key), run_id, episode_id, flags."""
+    """job: seed, condition, mode, wm (key), run_id, episode_id, flags; backend sim (default) | mock (gaps_level)."""
+    from visor.sim.scene import Scene
     from visor.logging.jsonl_logger import JsonlLogger
     from visor.planning.mpc import VisorAgent
     from visor.sim.randomize import sample_scene
@@ -34,10 +35,24 @@ def run_job(job: dict) -> dict:
     sc = _STATE["scene"]
     wm = _STATE["wms"].get(job.get("wm", "default")) if job["mode"] == "full" else None
     logger = JsonlLogger(job["run_id"], root="logs")
+    chk_scene = sc
+    if job.get("backend", "sim") == "mock":
+        # Mock hardware: hidden randomized sim-to-real gaps; the agent sees only robot/camera interfaces
+        from visor.hw.factory import make_mock_backend
+        from visor.hw.mock_world import Gaps
+        from visor.hw.mock_world import MockWorld
+        if "mock_world" not in _STATE:      # one world per worker: nominal parameters captured from a pristine model
+            _STATE["mock_world"] = MockWorld(Gaps(), Scene(), seed=0)
+        world = _STATE["mock_world"]
+        gaps = Gaps.random(np.random.default_rng(job["seed"] + 7), level=float(job.get("gaps_level", 1.0)))
+        world.apply_gaps(gaps)
+        world.rng = np.random.default_rng(job["seed"])
+        sc = make_mock_backend(gaps, seed=job["seed"], world=world, with_depth=True)
+        chk_scene = world.scene
     agent = VisorAgent(sc, cfg, wm, mode=job["mode"], logger=logger, seed=job["seed"] + 17,
                        use_surprise=job.get("use_surprise", True), use_uncertainty=job.get("use_uncertainty", True),
                        nominal_base=job.get("nominal_base", False))
-    scfg = sample_scene(job["seed"], job["condition"], make_reach_check(sc))
+    scfg = sample_scene(job["seed"], job["condition"], make_reach_check(chk_scene))
     try:
         s = agent.run_episode(scfg, episode_id=job["episode_id"])
     except Exception as e:  # never lose a whole eval to one crash: record it as a failure

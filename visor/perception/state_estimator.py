@@ -69,8 +69,9 @@ class StateEstimator:
         self.set_base_pose(base_pose)
         h, w = cam["h"], cam["w"]
         u, v = np.meshgrid(np.arange(w), np.arange(h))
-        self._xn = (u - cam["cx"] + 0.5) / cam["fx"]
-        self._yn = -(v - cam["cy"] + 0.5) / cam["fy"]
+        off = float(cam.get("px_offset", 0.5))      # 0.5: MuJoCo/nominal cameras; 0: OpenCV-calibrated cameras
+        self._xn = (u - cam["cx"] + off) / cam["fx"]
+        self._yn = -(v - cam["cy"] + off) / cam["fy"]
         self.bins_world: np.ndarray | None = None
         self.last_cube_world = np.full((3, 3), np.nan)
         self.last_yaw = np.zeros(3)
@@ -103,8 +104,9 @@ class StateEstimator:
     def project(self, pw: np.ndarray) -> np.ndarray:
         """World points (...,3) -> pixel coords (...,2)."""
         pc = (np.asarray(pw) - self.cam["pos"]) @ self.cam["R"]
-        u = self.cam["fx"] * pc[..., 0] / -pc[..., 2] + self.cam["cx"] - 0.5
-        v = -self.cam["fy"] * pc[..., 1] / -pc[..., 2] + self.cam["cy"] - 0.5
+        off = float(self.cam.get("px_offset", 0.5))
+        u = self.cam["fx"] * pc[..., 0] / -pc[..., 2] + self.cam["cx"] - off
+        v = -self.cam["fy"] * pc[..., 1] / -pc[..., 2] + self.cam["cy"] - off
         return np.stack([u, v], -1)
 
     # ------------------------------------------------------------------ detection
@@ -228,8 +230,13 @@ class StateEstimator:
 
     # ------------------------------------------------------------------ full observation
     def observe(self, rgb: np.ndarray, depth: np.ndarray, joints: np.ndarray, jaw_cmd: float,
-                grasp_pos_base: np.ndarray) -> Observation:
-        """Build a base-frame :class:`Observation`. ``grasp_pos_base`` comes from forward kinematics."""
+                grasp_pos_base: np.ndarray, touch: np.ndarray | None = None,
+                touch_veto: float = 0.6) -> Observation:
+        """Build a base-frame :class:`Observation`. ``grasp_pos_base`` comes from forward kinematics.
+
+        ``touch`` (upgrade A) is the proprioceptive contact distribution {none, cube, bin_wall, table}: a jaw blocked
+        open by a bin wall or the table is then not mistaken for a held cube.
+        """
         P = self.backproject(depth)
         if self.bins_world is None:
             self.detect_bins(rgb, depth)
@@ -238,6 +245,10 @@ class StateEstimator:
             else np.zeros((3, 2))
         # jaw blocked open while commanded closed => something is between the fingers
         jaw_blocked = jaw_cmd < 0.0 and joints[5] > SPEC.jaw_blocked
+        self.last_touch_veto = False
+        if jaw_blocked and touch is not None and float(touch[2] + touch[3]) > touch_veto:
+            jaw_blocked = False          # stopped by a wall / the table, not by a cube
+            self.last_touch_veto = True
         held = np.zeros(3, bool)
         cube_b = np.full((3, 3), np.nan)
         for i in range(3):
