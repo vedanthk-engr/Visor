@@ -1,0 +1,17 @@
+{
+ "run_id": "20261214_195917_mock_slow",
+ "args": {
+  "shadow": false,
+  "real": true,
+  "slow": true,
+  "backend": "mock",
+  "mock_seed": 0,
+  "episodes": 3,
+  "mode": "full",
+  "seed": 980000,
+  "shadow_steps": 12,
+  "config": "config.yaml",
+  "app": false
+ },
+ "episodes": []
+}

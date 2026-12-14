@@ -112,9 +112,8 @@ class VisorAgent:
         if up.get("touch", False):
             from visor.perception.touch import TouchSensor
             self.touch = TouchSensor.load(up.get("touch_ckpt", "checkpoints/v2/touch.pt"))
-        if up.get("ik_table", False):     # upgrade J: precomputed top-down IK table (latency)
-            from visor.control.ik import IKSolver
-            IKSolver.enable_table(True)
+        from visor.control.ik import IKSolver   # upgrade J: precomputed top-down IK table (latency)
+        IKSolver.enable_table(bool(up.get("ik_table", False)))
         self.conformal = None
         if up.get("conformal", False):   # upgrade E: per-phase conformal surprise thresholds
             from visor.planning.conformal import ConformalThresholds
@@ -154,8 +153,22 @@ class VisorAgent:
         self.last_obs = obs
         return obs, g
 
+    def _speed_scale(self) -> float:
+        """Hardware slow mode (RealSafety.slow): < 1. Chunks are then time-stretched instead of being clamped."""
+        sf = getattr(self.sc, "safety", None)
+        v = getattr(sf, "speed_scale", 1.0) if sf is not None else 1.0
+        return float(v() if callable(v) else v)
+
     def _exec(self, targets: np.ndarray) -> list[str]:
         events = []
+        s = self._speed_scale() * (0.9 if self._speed_scale() < 0.999 else 1.0)  # margin under the cap
+        if s < 0.999 and len(targets):
+            # slow mode: same path, 1/s more control steps (the safety layer's velocity cap is never the limiter)
+            full = np.concatenate([np.asarray(self.sc.ctrl, float)[None], np.asarray(targets, float)], 0)
+            tt = np.arange(1, int(np.ceil(len(targets) / s)) + 1) * s
+            tt = np.minimum(tt, len(targets))
+            targets = np.stack([np.array([np.interp(t, np.arange(len(full)), full[:, j]) for j in range(6)])
+                                for t in tt])
         for t in targets:
             safe, ev = self.safety.filter(self.sc.ctrl, t)
             events += ev
@@ -390,7 +403,7 @@ class VisorAgent:
             ev = self._exec(chunk[:exe])
             steps_done = step + 1
             # a slowed chunk does not match its 8-step prediction, so skip the surprise check after it
-            last_pred = info["pred8"] if (self.mode == "full" and not was_slow) else None
+            last_pred = info["pred8"] if (self.mode == "full" and not was_slow and self._speed_scale() > 0.999) else None
             prev_best = best
             rec = StepRecord(step=step, obs=obs, cands=info["cands"], scores=info["scores"], chosen=best,
                              pred_state8=info["pred8"], pred_state16=info["pred16"], top=info["top"],

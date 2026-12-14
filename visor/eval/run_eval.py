@@ -32,6 +32,8 @@ def run_job(job: dict) -> dict:
     from visor.sim.scene import make_reach_check
 
     cfg = _STATE["cfg"]
+    if job.get("upgrades"):          # per-job upgrade switches (e.g. the "v1 method" baseline: all off)
+        cfg = dict(cfg, upgrades=dict(cfg.get("upgrades", {}), **job["upgrades"]))
     sc = _STATE["scene"]
     wm = _STATE["wms"].get(job.get("wm", "default")) if job["mode"] == "full" else None
     logger = JsonlLogger(job["run_id"], root="logs")

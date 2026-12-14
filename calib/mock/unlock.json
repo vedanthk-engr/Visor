@@ -1,19 +1,26 @@
 {
- "clean_slow_episodes": 0,
+ "clean_slow_episodes": 1,
  "history": [
   {
-   "time": "2026-12-14 19:37:33",
+   "time": "2026-12-14 20:02:12",
+   "success": true,
+   "cubes": 3,
+   "hard_safety": {},
+   "clean": true
+  },
+  {
+   "time": "2026-12-14 20:03:31",
    "success": false,
-   "cubes": 1,
+   "cubes": 2,
    "hard_safety": {},
    "clean": false
   },
   {
-   "time": "2026-12-14 19:46:56",
-   "success": false,
-   "cubes": 0,
+   "time": "2026-12-14 20:06:29",
+   "success": true,
+   "cubes": 3,
    "hard_safety": {},
-   "clean": false
+   "clean": true
   }
  ],
  "unlocked": false
