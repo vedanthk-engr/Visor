@@ -1,0 +1,85 @@
+# HARDWARE_TODO — everything that can only be verified on the physical SO-101
+
+Everything below was built and run end to end against **Mock hardware** (`--backend mock`: a hidden MuJoCo world
+with randomized sim-to-real gaps: encoder offsets, backlash, latency, friction, mass, camera pose and focal error,
+lighting). The real-arm path is the same code with `--backend real`. Nothing in this file has been run on the
+physical arm yet. Each step has a command and a pass/fail number. Stop at the first failure.
+
+Safety rules that apply to every step: only `scripts/run_real.py`, `scripts/collect_real.py`,
+`scripts/hw_calibrate.py --real` and `scripts/eval_real.py` talk to the motors. Each one needs a typed confirmation
+and routes every command through `RealSafety`. The real-arm path never runs from tests, training or evaluation.
+Keep the power switch within reach. Nobody's hands go in the workspace while torque is on.
+
+## 0. Prerequisites
+- [ ] SO-101 follower assembled, servos ID'd 1–6 and configured with LeRobot's `lerobot-setup-motors`. Set the
+      port in `config.yaml → hw.port` (default `COM3`).
+- [ ] LeRobot calibration file for `hw.robot_id` (`visor_so101`) exists (`lerobot-calibrate --robot.type=so101_follower`).
+      VISOR's joint map (`visor/hw/joint_map.py`) converts LeRobot degrees and range to twin radians.
+- [ ] USB camera mounted overhead, about 0.65 m above the table, looking straight down, rigid (it must not move
+      after calibration). Set `hw.camera_index`.
+- [ ] Printables from `docs/print/` printed at **100 % scale**. Check the 10 cm ruler on each sheet with a caliper
+      (±0.5 mm). Glue the boards to something flat.
+- [ ] Wrist marker: 20 mm magenta disc on the printed clip (`assets/calib/wrist_marker_clip.stl`), on the wrist
+      as in the twin.
+- [ ] Cubes are 25 mm and red/green/blue. Bins are 8 × 8 cm inner, with 3 cm walls in the matching colours.
+
+## 1. First power-on (torque OFF)
+| step | command | pass |
+|---|---|---|
+| read test | `python scripts/run_real.py --shadow --backend real` (type SHADOW) | joints read at ≥ 15 Hz, no comm errors, positions change smoothly when the arm is moved by hand |
+| joint-map sign check | in shadow mode, move each joint by hand and watch the twin in Mission Control (`--app`) | every twin joint moves in the same direction as the real one, within ~5° |
+| temperature/voltage | same run | voltage 11.5–12.6 V, temperature < 45 °C |
+
+## 2. Camera and table calibration (arm stays still)
+| step | command | pass |
+|---|---|---|
+| intrinsics | `python scripts/hw_calibrate.py intrinsics --real` (show the checkerboard at 15 poses) | reprojection RMS < 0.8 px |
+| table | `python scripts/hw_calibrate.py table --real` (ArUco board at the table origin) | reprojection mean < 1.5 px; table points < 2 mm (Mock: 0.9–1.2 mm) |
+| colours | `python scripts/hw_calibrate.py colors --real` | every cube and bin detected; hue windows written to `calib/colors.yaml` |
+
+## 3. Single-joint moves, base and joint check (arm MOVES, slow)
+| step | command | pass |
+|---|---|---|
+| base | `python scripts/hw_calibrate.py base --real` (type MOVE) | marker FK-vs-camera RMS < 4 mm (Mock: 0.5–0.9 mm) |
+| joints check | `python scripts/hw_calibrate.py joints --real` | RMS < 5 mm, every pose < 10 mm. If not, redo the LeRobot calibration; the offsets are not identifiable from markers (see DECISIONS) |
+| safety | during the moves: `[safety]` lines | no `geofence`/`load_hold`/`temperature_stop`; clamps are info level only |
+
+## 4. Shadow, then slow, then normal
+| step | command | pass |
+|---|---|---|
+| shadow | `python scripts/run_real.py --shadow --app` | all 3 cubes and bins detected in the overlay; planned twin motion is sensible; decision latency < 400 ms |
+| slow ×3 | `python scripts/run_real.py --real --slow --episodes 3 --app` | 3 **consecutive clean** episodes (3/3 cubes, no e-stop or hard safety stop) → `calib/unlock.json` says `unlocked: true` |
+| normal | `python scripts/run_real.py --real --episodes 3 --app` | refused before unlock (verified on Mock); after unlock ≥ 2/3 episodes sort all cubes |
+
+E-stop: the space bar in Mission Control, Ctrl-C in the terminal, or the power switch. Each one ends in
+`safety.stop(torque_off=True)`.
+
+## 5. Real data collection
+- [ ] `python scripts/collect_real.py --n 60` (alternates the scripted expert with 18 % failure injection and the
+      planner with 20 % exploration). The operator re-lays each scene from `docs/print/layout_templates.pdf`
+      (manual reset). Every 10 episodes, follow the prompt to change lighting, surface or base (after a base move,
+      re-run step 3 "base").
+- [ ] Pass: ≥ 60 episodes in `data/real/episodes`; no hard safety stops; ≥ 30 % full sorts (the expert ones).
+- [ ] Self-reset (`--self_reset`, upgrade F) is **experimental**. In sim it could not reliably pick cubes out of
+      bins, so manual reset is the default.
+
+## 6. Real fine-tuning
+- [ ] `python scripts/train_v2.py --real` compares sim-only, 1:1 fine-tune and the residual head (upgrade K) on
+      held-out real episodes. It picks by moving-cube error at +16 and re-fits the conformal thresholds
+      (`results/v2/conformal_real.json`).
+- [ ] Pass: the chosen variant's real-validation H16 moving-cube error is below sim-only's. Promote with `--promote`
+      only if the full validation in §7 does not regress.
+
+## 7. Real evaluation (see docs/REAL_EVAL_PROTOCOL.md)
+- [ ] `python scripts/eval_real.py`: 25 generalization + 10 paired ablation + no-recalibration trials from the
+      printed templates (seeds 980000–980009 and the protocol list). No human help during a trial.
+- [ ] Report cube accuracy, full success, time, retries, safety holds, surprises, stalls and latency, alongside the
+      sim numbers.
+
+## 8. Things that differ on hardware and need a look
+- Gripper load signal: the touch classifier (upgrade A) was trained on sim actuator forces with a Mock-matched
+  noise model. Check its confusion on 10 real grasps (hand-labelled), and retrain with `scripts/train_touch.py` on
+  real episodes if bin-wall vs cube recall < 85 %.
+- Latency: real USB camera exposure plus 1 Mbps servo bus. Measure `robot_state` age in Mission Control's
+  performance panel (target < 60 ms).
+- Lighting: colour windows are per rig. Re-run `hw_calibrate.py colors` after any lighting change.

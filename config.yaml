@@ -94,3 +94,6 @@ upgrades:                  # v2 upgrades A-K; each can be switched off for the o
   touch: true              # A: proprioceptive touch classifier gates the "held" inference (checkpoints/v2/touch.pt)
   touch_ckpt: checkpoints/v2/touch.pt
   touch_veto_prob: 0.6     # jaw blocked + P(bin_wall or table) above this => not holding a cube
+  stall: true              # C: stall detector + boredom penalty (detector always counts stalls; this makes it act)
+  conformal: true          # E: per-phase split-conformal surprise thresholds (results/v2/conformal.json)
+  conformal_alpha: 0.05

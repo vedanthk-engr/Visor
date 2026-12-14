@@ -104,9 +104,9 @@ class ChunkBuilder:
         wps.append((np.r_[self.pose(tgt, yaw, q_init), jaw], 6))
         return self.build(q0, wps, speed)
 
-    def descend(self, q0, target_xy, yaw, dz=0.0, dxy=(0.0, 0.0), speed=0.7):
+    def descend(self, q0, target_xy, yaw, dz=0.0, dxy=(0.0, 0.0), speed=0.7, jaw=JAW_OPEN):
         tgt = [target_xy[0] + dxy[0], target_xy[1] + dxy[1], GRASP_Z + dz]
-        return self.build(q0, [(np.r_[self.pose(tgt, yaw, q0[:5]), JAW_OPEN], 8)], speed)
+        return self.build(q0, [(np.r_[self.pose(tgt, yaw, q0[:5]), jaw], 8)], speed)
 
     def close_gripper(self, q0, q_hold=None):
         qh = q0[:5] if q_hold is None else q_hold[:5]

@@ -15,7 +15,8 @@ def make_sim_backend(scene=None) -> SimBackend:
 
 
 def make_mock_backend(gaps: Gaps | None = None, seed: int = 0, with_depth: bool = True, cam_params="calibrate",
-                      safety_cfg: dict | None = None, use_safety: bool = True, world: MockWorld | None = None):
+                      safety_cfg: dict | None = None, use_safety: bool = True, world: MockWorld | None = None,
+                      slow: bool = False):
     """Mock hardware: a hidden MockWorld with ``gaps``, a MockRobot, a MockCamera and the real safety layer.
 
     ``cam_params``: "calibrate" (default) runs the Stage 4 intrinsics + table calibration on the hidden world first,
@@ -39,7 +40,7 @@ def make_mock_backend(gaps: Gaps | None = None, seed: int = 0, with_depth: bool 
     safety = None
     if use_safety:
         from visor.hw.safety_real import RealSafety
-        safety = RealSafety(robot, world.scene.ik, **(safety_cfg or {}))
+        safety = RealSafety(robot, world.scene.ik, slow=slow, **(safety_cfg or {}))
         safety.connect()
     return HardwareBackend(robot, cam, world.scene.ik, cam_params, safety=safety, world=world)
 

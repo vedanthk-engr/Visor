@@ -23,7 +23,8 @@ from visor.data.dataset import CUBE_DIM, ROBOT_DIM, state_from_obs
 from visor.perception.state_estimator import StateEstimator
 from visor.perception.wiggle_calib import run_wiggle
 from visor.planning.candidates import Candidate, CandidateGenerator
-from visor.planning.scorer import score
+from visor.planning.explain import explain
+from visor.planning.scorer import progress, score
 from visor.robot_spec import SPEC
 from visor.sim.randomize import NOMINAL_BASE, SceneConfig
 from visor.sim.scene import Scene
@@ -99,6 +100,10 @@ class VisorAgent:
         self.on_control_step = None   # callback(agent) after every control step
         self.on_plan = None           # callback(agent, StepRecord) after every decision
         self.perturb = None           # dict(step=..) to displace a cube mid-grasp (demo)
+        self.base_override = None     # real rig: base pose (world x, y, yaw) from calib/base_pose.json (skips the wiggle)
+        self.disturber = None         # Stage 8: visor.sim.disturb.Disturber acting on the simulated world
+        self.n_obs = 0
+        self.bins_moved = 0
         self.recorder = None          # on-policy data recording (DAgger-style data aggregation)
         self.on_decision = None  # optional callback(agent, best, info, obs, g) before a chunk executes
         self.explore_eps = 0.0        # data collection only: execute a random candidate with this probability
@@ -107,6 +112,12 @@ class VisorAgent:
         if up.get("touch", False):
             from visor.perception.touch import TouchSensor
             self.touch = TouchSensor.load(up.get("touch_ckpt", "checkpoints/v2/touch.pt"))
+        self.conformal = None
+        if up.get("conformal", False):   # upgrade E: per-phase conformal surprise thresholds
+            from visor.planning.conformal import ConformalThresholds
+            self.conformal = ConformalThresholds.load()
+        from visor.planning.stall import StallDetector
+        self.stall = StallDetector(active=bool(up.get("stall", False)))
         if mode == "scripted":
             from visor.data.expert import ScriptedExpert
             self.expert = ScriptedExpert(self.gen, failure_rate=0.0, explore_rate=0.0, rng=self.rng)
@@ -121,12 +132,19 @@ class VisorAgent:
             from visor.data.expert import gt_observation
             return gt_observation(sc.scene), g
         rgb, depth = sc.observe_camera()  # always a fresh camera frame (``fresh`` kept for logging clarity)
+        self.n_obs += 1
+        if (fresh or self.n_obs % 5 == 0) and hasattr(self.est, "track_bins"):
+            moved = self.est.track_bins(rgb, depth)   # a bin moved by someone: accepted only from a complete view
+            if moved:
+                self.bins_moved += len(moved)
+                self.safety.set_bins(self.est.world_to_base(np.c_[self.est.bins_world, np.zeros(3)])[:, :2])
         touch = None
         if self.touch is not None:
             rs = sc.robot_state() if hasattr(sc, "robot_state") else None
             if rs is not None:
                 touch = self.touch.probs(rs.q[5], sc.ctrl[5], rs.qd[5], rs.load[5], g[2])
         obs = self.est.observe(rgb, depth, q, sc.ctrl[5], g, touch=touch, touch_veto=self.touch_veto)
+        self.last_obs = obs
         return obs, g
 
     def _exec(self, targets: np.ndarray) -> list[str]:
@@ -135,13 +153,15 @@ class VisorAgent:
             safe, ev = self.safety.filter(self.sc.ctrl, t)
             events += ev
             if self.recorder is not None:
-                self.recorder.before(self.sc.scene)
+                self.recorder.before(self if getattr(self.recorder, "real", False) else self.sc.scene)
             info = self.sc.step(safe)
             if self.recorder is not None:
                 self.recorder.after(safe, info)
             self.ctrl_steps += 1
             if self.perturb is not None:
                 self._maybe_perturb()
+            if self.disturber is not None and self.sc.scene is not None:
+                self.disturber.on_step(self.sc.scene)
             if self.on_control_step:
                 self.on_control_step(self)
         return events
@@ -171,6 +191,10 @@ class VisorAgent:
     def reset(self, scfg: SceneConfig) -> dict:
         sc = self.sc
         sc.reset_episode(scfg, PARK_Q)
+        if self.disturber is not None and sc.scene is not None:
+            self.disturber.on_reset(sc.scene)
+        self.n_obs = 0
+        self.bins_moved = 0
         self.safety.reset()
         self.ctrl_steps = 0
         self.est = make_estimator(sc)
@@ -178,7 +202,10 @@ class VisorAgent:
         self.est.detect_bins(rgb, depth)
         self.est.seed_cubes(rgb, depth)      # arm parked: full views of every cube before anything occludes them
         cal = dict(ok=False)
-        if not self.nominal_base and not self.gt_state:
+        if self.base_override is not None:
+            cal = dict(ok=True, base=list(map(float, self.base_override)), source="calib file")
+            self.est.set_base_pose(cal["base"])
+        elif not self.nominal_base and not self.gt_state:
             cal = run_wiggle(sc, self.est, self.safety, self.builder,
                              step_cb=(lambda t: self.on_control_step(self)) if self.on_control_step else None)
             if cal["ok"]:
@@ -220,6 +247,10 @@ class VisorAgent:
                 commit = np.array([1.0 if (c.cube == prev_best.cube and (c.bin == prev_best.bin or c.bin < 0
                                                                           or prev_best.bin < 0)) else 0.0 for c in cs])
             sc_ = score(s_now, pred, self.pc["weights"], unsorted_now, self.use_uncertainty, commit)
+            pen = self.stall.penalties(cs)
+            if pen.any():   # upgrade C: boredom penalty on the (kind, cube) that stalled
+                sc_["score"] = sc_["score"] - pen
+                sc_["terms"]["boredom"] = -pen
             return pred, sc_
 
         pred, sc_ = evaluate(cands)
@@ -240,7 +271,10 @@ class VisorAgent:
             all_pred.append(p2)
             all_sc.append(s2)
         cat = lambda key: np.concatenate([p[key] for p in all_pred])
-        scores = {k: np.concatenate([s[k] for s in all_sc]) for k in all_sc[0]}
+        scores = {k: np.concatenate([s[k] for s in all_sc]) for k in all_sc[0] if k != "terms"}
+        tnames = sorted({t for s in all_sc for t in s["terms"]})
+        scores["terms"] = {t: np.concatenate([np.broadcast_to(s["terms"].get(t, 0.0), s["score"].shape)
+                                              for s in all_sc]) for t in tnames}
         s8, s16 = cat("state8"), cat("state16")
         best = int(np.argmax(scores["score"]))
         order = np.argsort(-scores["score"])
@@ -279,6 +313,8 @@ class VisorAgent:
         n_observe = 0
         self.unseen_count = np.zeros(3, int)
         prev_held = np.zeros(3, bool)
+        self.stall.reset()
+        force_look = False
         for step in range(self.pc["max_plan_steps"]):
             obs, g = self.observe(fresh=fresh)
             fresh = False
@@ -286,7 +322,9 @@ class VisorAgent:
             surprise, sflag = 0.0, False
             if last_pred is not None:
                 surprise = self.surprise_metric(last_pred, obs, g)
-                sflag = self.use_surprise and surprise > self.threshold
+                thr = self.conformal.threshold(state_from_obs(obs, g)) if self.conformal is not None \
+                    else self.threshold
+                sflag = self.use_surprise and surprise > thr
             if sflag:
                 n_surprise += 1
                 slow = 2
@@ -299,12 +337,19 @@ class VisorAgent:
             unseen = (~obs.cube_visible) & (~obs.held) & (~obs.sorted_mask)
             self.unseen_count = np.where(unseen, self.unseen_count + 1, 0)
             failed_grasp = (self.sc.ctrl[5] < 0 and self.sc.joints()[5] < SPEC.jaw_empty and not obs.held.any())
-            if (self.unseen_count >= 10).any() or (failed_grasp and unseen.any()):
+            if self.mode == "full" and self.stall.update(
+                    float(progress(state_from_obs(obs, g)[None], ~obs.sorted_mask)[0]),
+                    (prev_best.kind, prev_best.cube, prev_best.bin) if prev_best is not None else None):
+                history.append(dict(step=step, kind="stall", cube=-1, bin=-1, surprise=0.0, surprise_flag=False,
+                                    latency_ms=0.0))
+                force_look = self.stall.active and not obs.held.any()  # never fold away with a cube in hand
+            if (self.unseen_count >= 10).any() or (failed_grasp and unseen.any()) or force_look:
+                force_look = False
                 n_observe += 1
                 if n_observe <= 12:
                     for _ in range(3):  # fold the arm out of the camera view
                         self._exec(self.builder.home(self.sc.ctrl.copy())[:exe])
-                    self.observe()  # fresh look with nothing occluded (updates the cube memory)
+                    self.observe(fresh=True)  # fresh look with nothing occluded (updates cube memory and bins)
                     for _ in range(3):  # back to the work pose (an in-distribution state for the world model)
                         self._exec(self.builder.build(self.sc.ctrl.copy(), [(self.work_q, 8)])[:exe])
                     self.unseen_count[:] = 0
@@ -355,7 +400,8 @@ class VisorAgent:
                        success=bool(gt_sorted.all()), cubes_correct=int(gt_sorted.sum()),
                        plan_steps=steps_done, sim_time_s=float(sc.time), retries=retries,
                        estops=int(self.safety.counts["estop"]), collisions=sc.n_collisions(),
-                       surprises=n_surprise, observe_actions=n_observe, latency_mean_ms=float(np.mean(latencies)) if latencies else 0.0,
+                       surprises=n_surprise, observe_actions=n_observe, stalls=self.stall.n_stalls, bins_moved=self.bins_moved,
+                       disturbance=(self.disturber.info if self.disturber is not None else None), latency_mean_ms=float(np.mean(latencies)) if latencies else 0.0,
                        latency_p95_ms=float(np.percentile(latencies, 95)) if latencies else 0.0,
                        calib=cal, wall_s=time.time() - t_wall, history=history)
         if self.logger:
@@ -389,5 +435,7 @@ class VisorAgent:
                     predicted_state_summary=pred, executed_actions=executed,
                     actual_state_after=dict(cube_pos=after_obs.cube_pos, held=after_obs.held,
                                             sorted=after_obs.sorted_mask),
+                    explanation=explain(rec.cands, rec.scores, rec.chosen.id, self.pc["weights"],
+                                        self.use_uncertainty, self.mode),
                     prediction_error=rec.surprise, surprise_flag=rec.surprise_flag, latency_ms=rec.latency_ms,
                     safety_events=sorted(set(events)), retries=retries)

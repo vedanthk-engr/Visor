@@ -182,6 +182,10 @@ class TelemetryBridge:
         self.prev_held = obs.held.copy()
 
     def _reason(self, agent, rec, cands, chosen, runner) -> str:
+        from visor.planning.explain import explain
+        if rec.scores is not None:
+            return explain(rec.cands, rec.scores, rec.chosen.id, agent.pc["weights"], agent.use_uncertainty,
+                           agent.mode)["reason"]
         if rec.scores is None:
             return f"{agent.mode}: {rec.chosen.describe()}"
         c = next((x for x in cands if x.id == chosen), None)

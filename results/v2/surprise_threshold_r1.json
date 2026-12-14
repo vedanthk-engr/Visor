@@ -1,0 +1,7 @@
+{
+ "threshold_m": 0.01631109502261407,
+ "percentile": 95,
+ "n_windows": 8355,
+ "median_m": 0.0038145975425335275,
+ "checkpoint_id": "35f1f44691024eb2"
+}

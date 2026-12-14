@@ -120,6 +120,7 @@ class StateEstimator:
         hgt = P[..., 2]
         masks = chroma_masks(rgb)
         out = np.full((3, 2), np.nan)
+        self.bin_px_new = np.zeros(3)
         for j, c in enumerate(COLORS):
             m = masks[c] & (hgt > 0.012) & (hgt < 0.045)
             best = None
@@ -132,10 +133,39 @@ class StateEstimator:
                         best = (comp.sum(), np.array(rect[0]))
             if best is not None:
                 out[j] = best[1]
+                self.bin_px_new[j] = best[0]
+        self.bin_xy_new = out.copy()
         if np.isnan(out).any():
             return None
         self.bins_world = out
+        self.bin_px = self.bin_px_new.copy()
         return out
+
+    def track_bins(self, rgb: np.ndarray, depth: np.ndarray | None, min_shift: float = 0.008,
+                   max_shift: float = 0.10, min_frac: float = 0.85) -> list[int]:
+        """Re-detect the bins and accept a moved bin only from a complete view (ring pixel count >= ``min_frac`` of
+        the reference count, so the arm occluding a bin cannot move it). Returns the indices of bins that moved."""
+        if self.bins_world is None or getattr(self, "bin_px", None) is None:
+            return []
+        old, ref = self.bins_world.copy(), self.bin_px.copy()
+        self.bins_world = None
+        try:
+            self.detect_bins(rgb, depth)
+        except Exception:
+            pass
+        new, px = getattr(self, "bin_xy_new", None), getattr(self, "bin_px_new", np.zeros(3))
+        self.bins_world, self.bin_px = old, ref
+        moved = []
+        cand = new if new is not None else None
+        for j in range(3):
+            xy = cand[j] if cand is not None else None
+            if xy is None or not np.isfinite(xy).all() or px[j] < min_frac * ref[j]:
+                continue
+            d = float(np.linalg.norm(xy - old[j]))
+            if min_shift < d < max_shift:
+                self.bins_world[j] = xy
+                moved.append(j)
+        return moved
 
     def _bin_wall_mask(self, P: np.ndarray) -> np.ndarray:
         if self.bins_world is None:

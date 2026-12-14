@@ -44,8 +44,13 @@ def main():
     ap.add_argument("--gaps_level", type=float, default=1.0)
     ap.add_argument("--tag", default="r0")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--set", nargs="*", default=[], metavar="UPGRADE=0|1",
+                    help="override config `upgrades:` switches for an on/off comparison, e.g. --set touch=0 stall=1")
     a = ap.parse_args()
     cfg = load_config(a.config)
+    for kv in a.set:
+        k, v = kv.split("=", 1)
+        cfg.setdefault("upgrades", {})[k] = bool(int(v)) if v in ("0", "1") else v
     P = paths(cfg)
     ckpt = a.ckpt or str(P["checkpoints"] / "default.pt")
     run_id = time.strftime("%Y%m%d_%H%M%S") + f"_val_{a.tag}_{a.backend}"
@@ -53,22 +58,26 @@ def main():
     res = run_jobs(jobs, cfg, {"default": ckpt}, a.workers)
     P["results"].mkdir(parents=True, exist_ok=True)
     out = P["results"] / f"val_{a.tag}_{a.backend}.json"
-    json.dump(dict(run_id=run_id, ckpt=ckpt, ckpt_sha=file_hash(ckpt), results=res), open(out, "w"), indent=1, default=str)
+    json.dump(dict(run_id=run_id, ckpt=ckpt, upgrades=cfg.get("upgrades", {}), ckpt_sha=file_hash(ckpt), results=res), open(out, "w"), indent=1, default=str)
     log = P["results"] / "validation_log.csv"
     new = not log.exists()
     with open(log, "a", newline="") as f:
         w = csv.writer(f)
         if new:
-            w.writerow(["time", "tag", "backend", "mode", "ckpt_sha", "n", "success", "cubes", "mean_time_s", "retries", "estops"])
+            w.writerow(["time", "tag", "backend", "mode", "ckpt_sha", "n", "success", "cubes", "mean_time_s", "retries", "estops",
+                        "stalls", "surprises", "upgrades"])
         for m in a.modes:
             rs = [r for r in res if r["mode"] == m]
             row = [time.strftime("%Y-%m-%d %H:%M"), a.tag, a.backend, m, file_hash(ckpt), len(rs),
                    sum(bool(r["success"]) for r in rs), sum(int(r["cubes_correct"]) for r in rs),
                    round(sum(float(r["sim_time_s"]) for r in rs) / max(1, len(rs)), 1),
-                   sum(int(r.get("retries", 0)) for r in rs), sum(int(r.get("estops", 0)) for r in rs)]
+                   sum(int(r.get("retries", 0)) for r in rs), sum(int(r.get("estops", 0)) for r in rs),
+                   sum(int(r.get("stalls", 0)) for r in rs), sum(int(r.get("surprises", 0)) for r in rs),
+                   " ".join(f"{k}={int(v) if isinstance(v, bool) else v}" for k, v in cfg.get("upgrades", {}).items()
+                            if isinstance(v, bool))]
             w.writerow(row)
             print(f"VALIDATION [{a.tag} {a.backend} {m}]: success {row[6]}/{row[5]}, cubes {row[7]}/{3 * row[5]}, "
-                  f"mean time {row[8]} s, retries {row[9]}, e-stops {row[10]}")
+                  f"mean time {row[8]} s, retries {row[9]}, e-stops {row[10]}, stalls {row[11]}, surprises {row[12]}")
 
 
 if __name__ == "__main__":

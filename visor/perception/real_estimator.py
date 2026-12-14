@@ -155,6 +155,7 @@ class RealEstimator(StateEstimator):
         rgb = self.prep(rgb)
         masks = self.masks(rgb)
         out = np.full((3, 2), np.nan)
+        self.bin_px_new = np.zeros(3)
         exp_px = (2 * BIN_HALF * self.cam["fx"] / self.cam["pos"][2]) ** 2
         for j, c in enumerate(COLORS):
             best = None
@@ -172,9 +173,12 @@ class RealEstimator(StateEstimator):
                 continue
             f = self._fit(best, BIN_HALF, BIN_H, (0.0,), yaw_free=False)
             out[j] = f[1][:2]
+            self.bin_px_new[j] = float(best.sum())
+        self.bin_xy_new = out.copy()
         if np.isnan(out).any():
             return None
         self.bins_world = out
+        self.bin_px = self.bin_px_new.copy()
         return out
 
     def _bin_wall_px(self, shape) -> np.ndarray:

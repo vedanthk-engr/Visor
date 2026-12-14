@@ -53,7 +53,11 @@ def score(s_now: np.ndarray, pred: dict, weights: dict, unsorted_now: np.ndarray
     unc = pred["uncertainty"] if use_uncertainty else np.zeros(len(p1))
     total = (weights["progress"] * dprog + weights["grasp"] * ev[:, 0] + weights["place"] * ev[:, 1]
              - weights["collision"] * ev[:, 2] - weights["drop"] * ev[:, 3] - weights["uncertainty"] * unc)
+    terms = dict(progress=weights["progress"] * dprog, grasp=weights["grasp"] * ev[:, 0],
+                 place=weights["place"] * ev[:, 1], collision=-weights["collision"] * ev[:, 2],
+                 drop=-weights["drop"] * ev[:, 3], uncertainty=-weights["uncertainty"] * unc)
     if commit is not None:  # small switching cost: keep pursuing the previously chosen cube/bin (anti-thrashing)
         total = total + weights.get("commit", 0.0) * commit
+        terms["commit"] = weights.get("commit", 0.0) * np.asarray(commit, float)
     return dict(score=total, dprogress=dprog, p_grasp=ev[:, 0], p_place=ev[:, 1], p_collision=ev[:, 2],
-                p_drop=ev[:, 3], uncertainty=pred["uncertainty"])
+                p_drop=ev[:, 3], uncertainty=pred["uncertainty"], terms=terms)

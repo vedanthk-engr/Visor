@@ -55,11 +55,13 @@ class CandidateGenerator:
         if c.kind in ("reach", "look"):
             xy = obs.cube_pos[c.cube][:2]
             yaw = self.grasp_yaw(obs, c.cube) + flip
-            c.chunk = b.approach(q, xy, yaw, dz=dz + (0.03 if c.kind == "look" else 0.0), dxy=dxy, speed=sp)
+            c.chunk = b.approach(q, xy, yaw, dz=dz + (0.03 if c.kind == "look" else 0.0), dxy=dxy, speed=sp,
+                                 **({"jaw": c.params["jaw"]} if "jaw" in c.params else {}))
         elif c.kind == "descend":
             xy = obs.cube_pos[c.cube][:2]
             yaw = self.grasp_yaw(obs, c.cube) + flip
-            c.chunk = b.descend(q, xy, yaw, dz=dz, dxy=dxy, speed=sp)
+            c.chunk = b.descend(q, xy, yaw, dz=dz, dxy=dxy, speed=sp,
+                                **({"jaw": c.params["jaw"]} if "jaw" in c.params else {}))
         elif c.kind == "grasp":
             c.chunk = b.close_gripper(q)
         elif c.kind == "release":
