@@ -1,0 +1,151 @@
+{
+ "run_id": "20261214_080852_test",
+ "checkpoint": {
+  "checkpoint": "checkpoints/frozen/visor_wm.pt",
+  "sha256_16": "776b04208756dd96",
+  "model": "object_centric",
+  "git_commit": "743b16e25c2dd968efe2ad529cb5bca0775a98a4",
+  "frozen_at": "2026-12-14 08:08:52",
+  "alt_models": {
+   "flat_mlp": "checkpoints/frozen/flat_mlp.pt"
+  },
+  "note": "No gradient updates or new demonstrations after this point."
+ },
+ "generalization": {
+  "standard": {
+   "n": 5,
+   "full_task_success": 1.0,
+   "cube_accuracy": 1.0,
+   "completion_time_s": 33.67999999999832,
+   "retries": 2.0,
+   "estops": 2.4,
+   "surprises": 11.2,
+   "latency_mean_ms": 737.8113323956711,
+   "latency_p95_ms": 1384.5004940012586
+  },
+  "layout": {
+   "n": 5,
+   "full_task_success": 0.8,
+   "cube_accuracy": 0.8,
+   "completion_time_s": 49.12000000000668,
+   "retries": 2.4,
+   "estops": 2.2,
+   "surprises": 16.8,
+   "latency_mean_ms": 705.8791285802229,
+   "latency_p95_ms": 1330.3809929991255
+  },
+  "lighting": {
+   "n": 5,
+   "full_task_success": 0.8,
+   "cube_accuracy": 0.9333333333333332,
+   "completion_time_s": 38.24000000000205,
+   "retries": 1.8,
+   "estops": 3.2,
+   "surprises": 11.8,
+   "latency_mean_ms": 764.4169991287297,
+   "latency_p95_ms": 1482.8663460007372
+  },
+  "surface": {
+   "n": 5,
+   "full_task_success": 0.6,
+   "cube_accuracy": 0.8,
+   "completion_time_s": 52.880000000010554,
+   "retries": 2.8,
+   "estops": 4.8,
+   "surprises": 19.4,
+   "latency_mean_ms": 714.5195014399881,
+   "latency_p95_ms": 1256.0517270016858
+  },
+  "base_relocation": {
+   "n": 3,
+   "full_task_success": 1.0,
+   "cube_accuracy": 1.0,
+   "completion_time_s": 32.399999999996474,
+   "retries": 2.0,
+   "estops": 3.0,
+   "surprises": 9.0,
+   "latency_mean_ms": 509.03870574173106,
+   "latency_p95_ms": 968.9557466660817
+  },
+  "combined": {
+   "n": 2,
+   "full_task_success": 0.5,
+   "cube_accuracy": 0.6666666666666666,
+   "completion_time_s": 58.39999999999769,
+   "retries": 2.5,
+   "estops": 2.5,
+   "surprises": 21.0,
+   "latency_mean_ms": 514.6096663526516,
+   "latency_p95_ms": 947.9231099961905
+  }
+ },
+ "ablation": {
+  "ablation:full": {
+   "n": 10,
+   "full_task_success": 0.9,
+   "cube_accuracy": 0.9333333333333332,
+   "completion_time_s": 43.92000000000337,
+   "collisions": 15.1,
+   "latency_mean_ms": 604.1543858947105
+  },
+  "ablation:random": {
+   "n": 10,
+   "full_task_success": 0.0,
+   "cube_accuracy": 0.0,
+   "completion_time_s": 60.200000000027615,
+   "collisions": 0.8,
+   "latency_mean_ms": 431.85053110203546
+  }
+ },
+ "extras": {
+  "extra_calibrated_base:full": {
+   "n": 5,
+   "full_task_success": 1.0,
+   "cube_accuracy": 1.0,
+   "completion_time_s": 36.55999999999985,
+   "collisions": 18.2,
+   "latency_mean_ms": 656.1137199760736,
+   "calib_trans_err_mm": [
+    0.3097057211583363,
+    0.10389878941542935,
+    0.9092330742813395,
+    1.256060946809351,
+    0.5078996835392485
+   ]
+  },
+  "extra_flat_mlp:full": {
+   "n": 10,
+   "full_task_success": 0.6,
+   "cube_accuracy": 0.6666666666666666,
+   "completion_time_s": 57.560000000006895,
+   "collisions": 17.4,
+   "latency_mean_ms": 510.63096329779984
+  },
+  "extra_nominal_base:full": {
+   "n": 5,
+   "full_task_success": 0.0,
+   "cube_accuracy": 0.0,
+   "completion_time_s": 63.8000000000185,
+   "collisions": 130.8,
+   "latency_mean_ms": 566.9733050249246,
+   "calib_trans_err_mm": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "extra_scripted:scripted": {
+   "n": 10,
+   "full_task_success": 0.9,
+   "cube_accuracy": 0.9666666666666666,
+   "completion_time_s": 39.480000000002214,
+   "collisions": 16.4,
+   "latency_mean_ms": 1.5714788015332133
+  }
+ },
+ "standard_success": 1.0,
+ "changed_conditions_mean_success": 0.74,
+ "overall_success": 0.8
+}

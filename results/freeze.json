@@ -1,0 +1,11 @@
+{
+ "checkpoint": "checkpoints/frozen/visor_wm.pt",
+ "sha256_16": "776b04208756dd96",
+ "model": "object_centric",
+ "git_commit": "743b16e25c2dd968efe2ad529cb5bca0775a98a4",
+ "frozen_at": "2026-12-14 08:08:52",
+ "alt_models": {
+  "flat_mlp": "checkpoints/frozen/flat_mlp.pt"
+ },
+ "note": "No gradient updates or new demonstrations after this point."
+}

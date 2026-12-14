@@ -199,15 +199,27 @@ place / collision / drop events and ensemble disagreement, and the best chunk's 
     if pe:
         def evrow(name, d):
             e = d["events"]
-            return [name, d["n"], f(d.get("moving_err16_mm_median")), f(d.get("moving_err16_mm_p90")),
-                    f(d.get("frac_moving_err16_below_10mm"), 0, True),
-                    " ".join(f"{k}: {v['tp']}/{v['n_true']} hit, {v['fp']} false" for k, v in e.items())]
+            return [name, d["n"], d.get("n_truly_moving_cubes", "–"),
+                    f(d.get("truly_moving_cube_err16_mm_mean_from_true_state")),
+                    f(d.get("truly_moving_cube_err16_mm_mean")),
+                    d.get("decisions_with_held_mismatch", "–"),
+                    "<br>".join(f"{k}: {v['tp']}/{v['n_true']} caught, {v['fp']} false alarms" for k, v in e.items())]
+        c, cf = pe["chosen"], pe["counterfactual"]
         S.append(("Future prediction: right and wrong",
-                  "<p>At planning decisions in validation-seed scenes (not test seeds) the simulator was snapshotted and "
-                  "several candidates the planner imagined (the chosen one and the best alternative of each other kind) were "
-                  "actually executed from that exact state, then compared with what the model predicted for them.</p>" +
-                  table(["candidates", "n", "median err mm", "p90 err mm", "< 10 mm", "events (P>0.5)"],
-                        [evrow("chosen", pe["chosen"]), evrow("counterfactual (not chosen)", pe["counterfactual"])]) +
+                  f"<p>At {pe['n_decisions']} planning decisions in {pe['scenes']} validation-seed scenes (not test seeds) the "
+                  "simulator was snapshotted and several candidates the planner imagined (the chosen one and the best "
+                  "alternative of each other kind) were <b>actually executed from that exact state</b>, then compared with "
+                  f"the model's prediction for them ({pe['n_executed_candidates']} executions).</p>" +
+                  table(["candidates", "n", "moving cubes", "error from TRUE state (mm)", "error from PERCEIVED state (mm)",
+                         "wrong 'held' belief", "events (P&gt;0.5) vs outcome"],
+                        [evrow("chosen", c), evrow("counterfactual (not chosen)", cf)]) +
+                  f"<p><b>Reading:</b> given the true state, the model predicts where moving cubes end up 16 steps ahead to "
+                  f"~{f(c.get('truly_moving_cube_err16_mm_mean_from_true_state'))} mm for the chosen action and "
+                  f"~{f(cf.get('truly_moving_cube_err16_mm_mean_from_true_state'))} mm for actions that were never taken — "
+                  f"counterfactual accuracy matches the held-out test set. End-to-end (from the perceived state the planner "
+                  f"actually used) the error roughly doubles: the dominant error source is perception (occluded cubes "
+                  f"remembered at stale positions; the jaw blocked by a bin wall read as holding a cube), not the dynamics "
+                  f"model. Rare events of non-chosen actions (an accidental grasp or drop) are mostly missed.</p>" +
                   img(P / "prediction_evidence_correct.png") + img(P / "prediction_evidence_incorrect.png")))
 
     # ------------------------------------------------------------------ generalization
@@ -232,7 +244,7 @@ place / collision / drop events and ensemble disagreement, and the best chunk's 
     if abl:
         pairs = {}
         for r in abl:
-            if r["pair"] != "" and r["mode"] in ("full", "random"):
+            if r["pair"] != "" and r["tag"] == "ablation" and r["mode"] in ("full", "random"):
                 pairs.setdefault(r["pair"], {})[r["mode"]] = r
         diffs, w, l = [], 0, 0
         body = []
@@ -255,6 +267,15 @@ place / collision / drop events and ensemble disagreement, and the best chunk's 
                     f"worse in {l}, tied in {len(diffs) - w - l} scenes; two-sided sign test p = {sign_test(w, l):.3f}.</p>")
         ex = ""
         if summ and summ.get("extras"):
+            e_, a_ = summ["extras"], summ["ablation"]
+            if "extra_scripted:scripted" in e_ and "ablation:full" in a_:
+                stat += (f"<p><b>Caveat.</b> A random choice among the same candidates is a weak baseline. Against a "
+                         f"hand-written scripted controller using the same perception (rules written by us, not learned), "
+                         f"the world-model planner is on par, not better: {f(a_['ablation:full']['full_task_success'], 0, True)} vs "
+                         f"{f(e_['extra_scripted:scripted']['full_task_success'], 0, True)} full success, "
+                         f"{f(a_['ablation:full']['cube_accuracy'], 0, True)} vs {f(e_['extra_scripted:scripted']['cube_accuracy'], 0, True)} "
+                         f"of cubes on the same 10 scenes. The world model's value here is that the behaviour is <i>not</i> "
+                         f"hand-coded: the same scorer handles retries, recovery and ordering from predicted outcomes.</p>")
             ex = "<h3>Extra comparisons</h3>" + table(
                 ["run", "n", "full success", "cubes correct", "sim time s", "collisions", "latency ms"],
                 [[k, v["n"], f(v["full_task_success"], 0, True), f(v["cube_accuracy"], 0, True), f(v["completion_time_s"]),
@@ -291,7 +312,10 @@ place / collision / drop events and ensemble disagreement, and the best chunk's 
 chosen gripper orientation, so scenes are sampled inside it.</li>
 <li>The world model is trained on scripted-expert data plus one round of the planner's own experience; out-of-distribution
 states (e.g. the arm pressed against a bin wall) are still predicted poorly, which shows up as hover/re-grasp loops.</li>
-<li>Planning runs on CPU; latency figures are measured with 10 evaluation episodes running in parallel.</li>
+<li>Perception is the largest error source in closed loop: cubes hidden under the arm are remembered at their last
+seen position, and a jaw blocked by a bin wall can be mistaken for a held cube.</li>
+<li>Planning runs on CPU: 167 ms mean / 346 ms p95 per decision in a single process; the evaluation tables are measured
+with 10 episodes running in parallel and are therefore slower.</li>
 <li>Training the object-centric ensemble on CPU took longer than the 20-minute target in round 0.</li>
 </ul>"""))
     S.append(("Path to hardware", """<ul>
