@@ -4,3 +4,8 @@ time,tag,backend,mode,ckpt_sha,n,success,cubes,mean_time_s,retries,estops,stalls
 2026-12-14 19:45,r1_none,sim,full,35f1f44691024eb2,14,3,25,54.9,26,9,114,127,touch=0 stall=0 conformal=0
 2026-12-14 19:56,r0_ACE,sim,full,dffaa10c422b627a,14,12,40,40.3,47,26,40,186,touch=1 stall=1 conformal=1 value=0
 2026-12-14 20:03,abl_none,sim,full,dffaa10c422b627a,14,6,33,49.1,48,15,91,224,touch=0 stall=0 conformal=0 value=0 ik_table=0
+2026-12-14 20:07,abl_noA,sim,full,dffaa10c422b627a,14,12,40,43.0,50,24,47,187,touch=0 stall=1 conformal=1 value=0 ik_table=0
+2026-12-14 20:11,abl_noC,sim,full,dffaa10c422b627a,14,9,36,39.3,40,24,56,186,touch=1 stall=0 conformal=1 value=0 ik_table=0
+2026-12-14 20:17,abl_noE,sim,full,dffaa10c422b627a,14,11,38,48.4,56,28,67,201,touch=1 stall=1 conformal=0 value=0 ik_table=0
+2026-12-14 20:20,abl_plusB,sim,full,dffaa10c422b627a,14,11,39,41.4,43,20,49,167,touch=1 stall=1 conformal=1 value=1 ik_table=0
+2026-12-14 20:25,abl_plusJ,sim,full,dffaa10c422b627a,14,10,37,52.7,57,24,77,204,touch=1 stall=1 conformal=1 value=0 ik_table=1

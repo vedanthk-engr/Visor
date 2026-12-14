@@ -1,0 +1,72 @@
+{
+ "run_id": "20261214_202038_mock_slow",
+ "args": {
+  "shadow": false,
+  "real": true,
+  "slow": true,
+  "backend": "mock",
+  "mock_seed": 0,
+  "episodes": 3,
+  "mode": "full",
+  "seed": 980030,
+  "shadow_steps": 12,
+  "config": "config.yaml",
+  "app": false
+ },
+ "episodes": [
+  {
+   "episode": 0,
+   "seed": 980030,
+   "tag": "slow",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 104.0,
+   "plan_steps": 36,
+   "latency_mean_ms": 589.7,
+   "safety": {
+    "clamp_speed": 204,
+    "clamp_accel": 110,
+    "clamp_limit": 116
+   },
+   "calib": "wiggle",
+   "unlock": "2/3"
+  },
+  {
+   "episode": 1,
+   "seed": 980031,
+   "tag": "slow",
+   "backend": "mock",
+   "success": false,
+   "cubes_correct": 2,
+   "wall_s": 261.9,
+   "plan_steps": 120,
+   "latency_mean_ms": 524.4,
+   "safety": {
+    "clamp_speed": 534,
+    "clamp_accel": 345,
+    "clamp_limit": 1372
+   },
+   "calib": "wiggle",
+   "unlock": "0/3"
+  },
+  {
+   "episode": 2,
+   "seed": 980032,
+   "tag": "slow",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 155.6,
+   "plan_steps": 64,
+   "latency_mean_ms": 529.6,
+   "safety": {
+    "clamp_speed": 774,
+    "clamp_accel": 498,
+    "clamp_limit": 1489
+   },
+   "calib": "wiggle",
+   "unlock": "1/3"
+  }
+ ]
+}

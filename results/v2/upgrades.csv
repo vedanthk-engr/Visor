@@ -1,0 +1,13 @@
+upgrade,description,with_upgrade,without,delta_full_sorts,delta_cubes,other_metric,kept
+A,proprioceptive touch classifier gates the held inference,"12/14 (40/42 cubes, 40.3 s)","12/14 (40/42 cubes, 43.0 s)",0,0,contact-type acc 0.956; bin wall read as cube 14/575,yes
+B,learned value head (2-step beam not built),"11/14 (39/42 cubes, 41.4 s)","12/14 (40/42 cubes, 40.3 s)",-1,-1,value corr 0.66,no (not better)
+C,stall detector + boredom penalty,"12/14 (40/42 cubes, 40.3 s)","9/14 (36/42 cubes, 39.3 s)",3,4,stalls detected 40 on vs 56 off (loop rate),yes
+E,per-phase split-conformal surprise thresholds,"12/14 (40/42 cubes, 40.3 s)","11/14 (38/42 cubes, 48.4 s)",1,2,held-out false alarms per phase 4.6%–7.3% (pooled threshold: 0.2%–15.8%); overall 6.5%; detection 99.2%,yes
+I,explanations (score terms chosen vs runner-up + reason) in every decision record,,,,,no behaviour change by design,yes
+J,precomputed top-down IK table (latency),"10/14 (37/42 cubes, 52.7 s)","12/14 (40/42 cubes, 40.3 s)",-2,-3,latency 372 vs 922 ms,measured only (off in frozen config)
+K,residual world model (sim-to-real),,,,,not run,hardware path only
+F,self-reset (un-sort) for unattended practice,,,,,could not reliably pick cubes out of bins in sim,"no (experimental, manual reset used)"
+D,information-gain active perception,,,,,not implemented in the time available,no
+G,perception-aware world model,,,,,not implemented in the time available,no
+H,hindsight surprise replay,,,,,not implemented in the time available,no
+all,A + C + E vs everything off,"12/14 (40/42 cubes, 40.3 s)","6/14 (33/42 cubes, 49.1 s)",6,7,,

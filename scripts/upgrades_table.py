@@ -54,10 +54,13 @@ def main() -> None:
         f"stalls detected {ref['stalls'] if ref else ''} on vs {off_c['stalls'] if off_c else ''} off (loop rate)", "yes")
     cf = json.loads((R / "conformal.json").read_text()) if (R / "conformal.json").exists() else {}
     h = cf.get("heldout", {})
+    def rng(d):
+        v = [d[p]["false_alarm"] for p in ("reach", "grasp", "carry", "place") if p in d]
+        return f"{min(v):.1%}–{max(v):.1%}" if v else "?"
+    cp, pp = h.get("conformal_per_phase", {}), h.get("pooled_p95", {})
     add("E", "per-phase split-conformal surprise thresholds", ref, val("abl_noE"),
-        f"held-out false alarms {h.get('conformal_per_phase', {}).get('false_alarm', 0):.3f} vs pooled "
-        f"{h.get('pooled_p95', {}).get('false_alarm', 0):.3f}; detection {h.get('conformal_per_phase', {}).get('detection', 0):.3f}",
-        "yes")
+        f"held-out false alarms per phase {rng(cp)} (pooled threshold: {rng(pp)}); overall "
+        f"{cp.get('false_alarm', 0):.1%}; detection {cp.get('detection', 0):.1%}", "yes")
     add("I", "explanations (score terms chosen vs runner-up + reason) in every decision record", None, None,
         "no behaviour change by design", "yes")
     on_j = val("abl_plusJ")

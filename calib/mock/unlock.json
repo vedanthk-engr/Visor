@@ -21,6 +21,55 @@
    "cubes": 3,
    "hard_safety": {},
    "clean": true
+  },
+  {
+   "time": "2026-12-14 20:09:47",
+   "success": true,
+   "cubes": 3,
+   "hard_safety": {},
+   "clean": true
+  },
+  {
+   "time": "2026-12-14 20:12:34",
+   "success": true,
+   "cubes": 3,
+   "hard_safety": {},
+   "clean": true
+  },
+  {
+   "time": "2026-12-14 20:17:17",
+   "success": false,
+   "cubes": 2,
+   "hard_safety": {},
+   "clean": false
+  },
+  {
+   "time": "2026-12-14 20:17:58",
+   "success": true,
+   "cubes": 3,
+   "hard_safety": {},
+   "clean": true
+  },
+  {
+   "time": "2026-12-14 20:22:22",
+   "success": true,
+   "cubes": 3,
+   "hard_safety": {},
+   "clean": true
+  },
+  {
+   "time": "2026-12-14 20:26:44",
+   "success": false,
+   "cubes": 2,
+   "hard_safety": {},
+   "clean": false
+  },
+  {
+   "time": "2026-12-14 20:29:20",
+   "success": true,
+   "cubes": 3,
+   "hard_safety": {},
+   "clean": true
   }
  ],
  "unlocked": false
