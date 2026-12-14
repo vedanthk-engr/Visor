@@ -71,7 +71,8 @@ def jobs_all(run_id: str) -> list[dict]:
     jobs = []
 
     def add(**kw):
-        jobs.append(dict(run_id=run_id, episode_id=len(jobs), wm="default", **kw))
+        kw.setdefault("wm", "default")
+        jobs.append(dict(run_id=run_id, episode_id=len(jobs), **kw))
     k = 0
     for cond, n in GEN:
         for _ in range(n):

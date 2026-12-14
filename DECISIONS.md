@@ -135,3 +135,6 @@ One line each: decision — why.
 
 ### Stage 8 — disturbance validation (seeds 960000+, 2 per type × 3 modes; `results/v2/disturbance_val.csv`)
 - Full planner 10/16 full sorts (38/48 cubes), scripted controller 15/16 (47/48), random 0/16 (1/48). Weakest for the planner: `lighting_change` (0/2, many stalls after the light changes mid-episode) and `wrong_bin` (3/6 cubes; the cube already in a wrong bin must be picked out of a bin, which runs into the same bin-wall problem as F). The scripted controller is more robust to these disturbances. This is reported as is: 2 seeds per type is too few to validate a targeted fix before the freeze, so no fix was attempted.
+
+### Stage 14 — test run
+- The first `evaluate_v2.py --run` crashed while building the job list (a duplicate `wm` keyword), before any scene was sampled or any episode ran. Fixed with no other change and re-run. The frozen files and the hashes in `freeze.json` are unchanged.
