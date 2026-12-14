@@ -112,10 +112,17 @@ class VisorAgent:
         if up.get("touch", False):
             from visor.perception.touch import TouchSensor
             self.touch = TouchSensor.load(up.get("touch_ckpt", "checkpoints/v2/touch.pt"))
+        if up.get("ik_table", False):     # upgrade J: precomputed top-down IK table (latency)
+            from visor.control.ik import IKSolver
+            IKSolver.enable_table(True)
         self.conformal = None
         if up.get("conformal", False):   # upgrade E: per-phase conformal surprise thresholds
             from visor.planning.conformal import ConformalThresholds
             self.conformal = ConformalThresholds.load()
+        self.value, self.value_w = None, float(up.get("value_weight", 1.0))
+        if up.get("value", False):        # upgrade B: learned value of the predicted +16 state
+            from visor.models.value_head import ValueHead
+            self.value = ValueHead.load(up.get("value_ckpt", "checkpoints/v2/value.pt"))
         from visor.planning.stall import StallDetector
         self.stall = StallDetector(active=bool(up.get("stall", False)))
         if mode == "scripted":
@@ -247,6 +254,11 @@ class VisorAgent:
                 commit = np.array([1.0 if (c.cube == prev_best.cube and (c.bin == prev_best.bin or c.bin < 0
                                                                           or prev_best.bin < 0)) else 0.0 for c in cs])
             sc_ = score(s_now, pred, self.pc["weights"], unsorted_now, self.use_uncertainty, commit)
+            if self.value is not None:
+                v = self.value(pred["state16"]) - self.value(s_now[None])[0]
+                sc_["value"] = v
+                sc_["score"] = sc_["score"] + self.value_w * v
+                sc_["terms"]["value"] = self.value_w * v
             pen = self.stall.penalties(cs)
             if pen.any():   # upgrade C: boredom penalty on the (kind, cube) that stalled
                 sc_["score"] = sc_["score"] - pen
@@ -342,7 +354,7 @@ class VisorAgent:
                     (prev_best.kind, prev_best.cube, prev_best.bin) if prev_best is not None else None):
                 history.append(dict(step=step, kind="stall", cube=-1, bin=-1, surprise=0.0, surprise_flag=False,
                                     latency_ms=0.0))
-                force_look = self.stall.active and not obs.held.any()  # never fold away with a cube in hand
+                force_look = self.stall.active and not obs.held.any() and self.stall.want_look()
             if (self.unseen_count >= 10).any() or (failed_grasp and unseen.any()) or force_look:
                 force_look = False
                 n_observe += 1

@@ -97,3 +97,7 @@ upgrades:                  # v2 upgrades A-K; each can be switched off for the o
   stall: true              # C: stall detector + boredom penalty (detector always counts stalls; this makes it act)
   conformal: true          # E: per-phase split-conformal surprise thresholds (results/v2/conformal.json)
   conformal_alpha: 0.05
+  value: false             # B: learned value head (checkpoints/v2/value.pt): score += w * (V(s+16) - V(s))
+  value_ckpt: checkpoints/v2/value.pt
+  value_weight: 1.0
+  ik_table: false          # J: precomputed top-down IK table (checkpoints/v2/ik_table_so101.npz) for latency

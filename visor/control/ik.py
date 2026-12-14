@@ -169,6 +169,15 @@ class IKSolver:
         return float(math.acos(np.clip(R[2, 1], -1, 1)))
 
     _SEEDS = [np.array(q, float) for q in SPEC.ik_seeds]
+    table = None          # upgrade J: visor.control.ik_table.IKTable (set via IKSolver.enable_table())
+
+    @classmethod
+    def enable_table(cls, on: bool = True) -> None:
+        if on and cls.table is None:
+            from visor.control.ik_table import IKTable
+            cls.table = IKTable.load()
+        elif not on:
+            cls.table = None
 
     def solve_robust(self, pos: np.ndarray, yaw: float, q_init: np.ndarray | None = None,
                      allow_tilt: bool = True, tol: float = 0.003) -> tuple[np.ndarray, float, bool]:
@@ -197,6 +206,19 @@ class IKSolver:
                     # neighbour was not top-down feasible either: best-effort tilted solve from its solution
                     q2, e2 = self.solve(pos, yaw, rq, iters=40, rot_weight=0.02)
                     res = (q2, e2, False)
+        if res is None and self.table is not None:
+            q_t, feasible = self.table.lookup(self, np.asarray(pos, float), float(yaw))
+            if q_t is not None:
+                q, e = self.solve(pos, yaw, q_t, iters=30)
+                if e < tol and self.tilt(q) < 0.12:
+                    res = (q, e, True)
+            if res is None and not feasible and allow_tilt:
+                # outside the top-down reachable region: skip the multi-start, position-priority solve
+                init = q_t if q_t is not None else (q_init if q_init is not None else self._SEEDS[0])
+                init = np.asarray(init, float)[:5].copy()
+                init[0] = SPEC.pan_sign * wrap(math.atan2(pos[1], pos[0]) + math.pi / 2)
+                q2, e2 = self.solve(pos, yaw, init, iters=80, rot_weight=0.02)
+                res = (q2, e2, False)
         if res is None:
             res = self._solve_robust(pos, yaw, q_init, allow_tilt, tol)
         if res[2] or allow_tilt:

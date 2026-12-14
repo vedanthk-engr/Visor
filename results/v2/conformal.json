@@ -1,16 +1,16 @@
 {
- "checkpoint_id": "35f1f44691024eb2",
+ "checkpoint_id": "dffaa10c422b627a",
  "alpha": 0.05,
  "n_cal": 4178,
  "n_heldout": 4177,
  "calibration": {
   "alpha": 0.05,
-  "pooled": 0.014921747148036957,
+  "pooled": 0.016263453289866447,
   "thresholds": {
-   "reach": 0.004865197464823723,
-   "grasp": 0.018966715782880783,
-   "carry": 0.013311867602169514,
-   "place": 0.022071493789553642
+   "reach": 0.004948773887008429,
+   "grasp": 0.01917308196425438,
+   "carry": 0.01649521104991436,
+   "place": 0.022967347875237465
   },
   "n": {
    "reach": 1259,
@@ -21,9 +21,9 @@
  },
  "heldout": {
   "pooled_p95": {
-   "threshold": 0.014866147190332413,
-   "false_alarm": 0.06703375628441466,
-   "detection": 0.9997605937275557,
+   "threshold": 0.016159240156412125,
+   "false_alarm": 0.06511850610485995,
+   "detection": 0.9995211874551113,
    "reach": {
     "n": 1284,
     "false_alarm": 0.001557632398753894,
@@ -31,42 +31,42 @@
    },
    "grasp": {
     "n": 1849,
-    "false_alarm": 0.09626825310978908,
+    "false_alarm": 0.09194159004867496,
     "detection": 0.9994591671173607
    },
    "carry": {
     "n": 715,
-    "false_alarm": 0.05874125874125874,
-    "detection": 1.0
+    "false_alarm": 0.06713286713286713,
+    "detection": 0.9986013986013986
    },
    "place": {
     "n": 329,
-    "false_alarm": 0.1762917933130699,
+    "false_alarm": 0.1580547112462006,
     "detection": 1.0
    }
   },
   "conformal_per_phase": {
-   "false_alarm": 0.06320325592530525,
-   "detection": 0.9944936557337802,
+   "false_alarm": 0.0648790998324156,
+   "detection": 0.9920995930093368,
    "reach": {
     "n": 1284,
-    "false_alarm": 0.06074766355140187,
+    "false_alarm": 0.05763239875389408,
     "detection": 1.0
    },
    "grasp": {
     "n": 1849,
-    "false_alarm": 0.06327744726879395,
-    "detection": 0.9951325040562466
+    "false_alarm": 0.0730124391563007,
+    "detection": 0.9935100054083288
    },
    "carry": {
     "n": 715,
-    "false_alarm": 0.07552447552447553,
-    "detection": 1.0
+    "false_alarm": 0.06573426573426573,
+    "detection": 0.9972027972027973
    },
    "place": {
     "n": 329,
     "false_alarm": 0.04559270516717325,
-    "detection": 0.9574468085106383
+    "detection": 0.9422492401215805
    }
   }
  },
