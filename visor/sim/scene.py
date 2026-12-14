@@ -13,16 +13,22 @@ import mujoco
 import numpy as np
 
 from visor.control.ik import HOME_Q, IKSolver
+from visor.robot_spec import SPEC
 from visor.sim.randomize import COLORS, SceneConfig
 
 ROOT = Path(__file__).resolve().parents[2]
-SCENE_XML = ROOT / "assets" / "visor_scene.xml"
+SCENE_XML = SPEC.scene_xml
 
-JAW_OPEN = 0.42
-JAW_CLOSED = -0.17
+JAW_OPEN = SPEC.jaw_open
+JAW_CLOSED = SPEC.jaw_closed
 TABLE_Z = 0.0
 CUBE_HALF = 0.0125
 BIN_HALF_INNER = 0.040
+# v2 sorted rule (v1 counted a cube resting ON a bin rim as sorted): the cube's top face must be below the rim
+# (+5 mm tolerance) AND its centre at least 8 mm inside the inner footprint. Kept off for the frozen v1 system.
+STRICT_SORTED = SPEC.name != "so100"
+SORT_FOOTPRINT = 0.032       # |centre - bin centre| per axis (cube lying flat inside: <= 0.0275)
+SORT_MAX_Z = 0.0225          # centre height: top face (centre + 12.5 mm) below the 30 mm rim + 5 mm
 
 
 def yaw_quat(yaw: float) -> np.ndarray:
@@ -35,7 +41,7 @@ def quat_yaw(q: np.ndarray) -> float:
 
 
 class Scene:
-    """One simulated sorting workspace."""
+    """One simulated sorting workspace (arm model from :mod:`visor.robot_spec`)."""
 
     def __init__(self, timestep: float = 0.002, control_hz: int = 20, simplified_grasp: bool = False):
         self.m = mujoco.MjModel.from_xml_path(str(SCENE_XML))
@@ -54,9 +60,9 @@ class Scene:
         self.weld_ids = [m.equality(f"grip_{c}").id for c in COLORS]
         self.table_gid = m.geom("table").id
         self.site_grasp = m.site("grasp_site").id
-        self.fixed_jaw_bid = m.body("Fixed_Jaw").id
-        self.moving_jaw_bid = m.body("Moving_Jaw").id
-        arm_bodies = {m.body(n).id for n in ["Base", "Rotation_Pitch", "Upper_Arm", "Lower_Arm", "Wrist_Pitch_Roll", "Fixed_Jaw", "Moving_Jaw"]}
+        self.fixed_jaw_bid = m.body(SPEC.fixed_jaw_body).id
+        self.moving_jaw_bid = m.body(SPEC.moving_jaw_body).id
+        arm_bodies = {m.body(n).id for n in SPEC.arm_bodies}
         self.arm_geom = np.array([m.geom_bodyid[g] in arm_bodies for g in range(m.ngeom)])
         self.jaw_geom = np.array([m.geom_bodyid[g] in (self.fixed_jaw_bid, self.moving_jaw_bid) for g in range(m.ngeom)])
         self.bin_geom = np.array([m.geom_bodyid[g] in self.bin_bids for g in range(m.ngeom)])
@@ -159,6 +165,28 @@ class Scene:
             mv |= b == self.moving_jaw_bid
         return f, mv
 
+    CONTACT_TYPES = ("none", "cube", "bin_wall", "table")
+
+    def jaw_contact_type(self) -> int:
+        """What the gripper's finger pads touch (index into CONTACT_TYPES; cube > bin wall > table > none).
+
+        Label for the v2 proprioceptive-touch head: a jaw stopped by a bin wall must not be read as a held cube.
+        """
+        cube_g = set(self.cube_gids)
+        best = 0
+        for g1, g2 in self.contacts():
+            for a, b in ((g1, g2), (g2, g1)):
+                if not self.jaw_geom[a] or self.arm_geom[b]:
+                    continue
+                t = 1 if b in cube_g else 2 if self.bin_geom[b] else 3 if b == self.table_gid else 0
+                if t and (best == 0 or t < best):
+                    best = t
+        return best
+
+    def actuator_force(self) -> np.ndarray:
+        """Actuator forces (N*m) of the 6 servos — the simulated counterpart of STS3215 'present load'."""
+        return self.d.actuator_force[:6].copy()
+
     def _update_welds(self) -> None:
         """Simplified grasp: weld a cube to the jaw while the gripper is closed on it."""
         closing = self.ctrl[5] < 0.1
@@ -243,7 +271,10 @@ class Scene:
         for i in range(3):
             for j in range(3):
                 dx = np.abs(cp[i, :2] - bx[j])
-                out[i, j] = (dx < BIN_HALF_INNER).all() and cp[i, 2] < 0.045 and not held[i]
+                if STRICT_SORTED:
+                    out[i, j] = (dx < SORT_FOOTPRINT).all() and cp[i, 2] < SORT_MAX_Z and not held[i]
+                else:
+                    out[i, j] = (dx < BIN_HALF_INNER).all() and cp[i, 2] < 0.045 and not held[i]
         return out
 
     def sorted_mask(self) -> np.ndarray:
@@ -272,7 +303,8 @@ class Scene:
         mujoco.mj_forward(self.m, self.d)
 
     # ------------------------------------------------------------------ rendering
-    def _renderer(self, h: int, w: int, depth: bool) -> mujoco.Renderer:
+    def _renderer(self, h: int, w: int, depth: bool = False) -> mujoco.Renderer:
+        """One GL context per (size, depth) — each costs ~200 MB of committed memory."""
         key = (h, w, depth)
         if key not in self._renderers:
             r = mujoco.Renderer(self.m, h, w)
@@ -282,6 +314,10 @@ class Scene:
         return self._renderers[key]
 
     def render(self, camera: str = "overhead", w: int = 640, h: int = 480, depth: bool = False, scene_cb=None) -> np.ndarray:
+        if not depth and (w, h) in ((128, 96), (160, 120), (320, 240)) and (w, h) != (320, 240) and camera == "overhead":
+            # small dataset frames: downsample the full-size render instead of opening another GL context
+            import cv2
+            return cv2.resize(self.render(camera, 640, 480, scene_cb=scene_cb), (w, h), interpolation=cv2.INTER_AREA)
         r = self._renderer(h, w, depth)
         r.update_scene(self.d, camera=camera)
         if scene_cb is not None and not depth:
@@ -301,6 +337,7 @@ class Scene:
         """Intrinsics + extrinsics (world <- camera) of a fixed camera."""
         cid = self.m.camera(camera).id
         mujoco.mj_kinematics(self.m, self.d)
+        mujoco.mj_camlight(self.m, self.d)      # camera poses are computed here, not in mj_kinematics
         fovy = math.radians(self.m.cam_fovy[cid])
         f = 0.5 * h / math.tan(fovy / 2)
         return dict(fx=f, fy=f, cx=w / 2, cy=h / 2, pos=self.d.cam_xpos[cid].copy(),
@@ -325,7 +362,9 @@ def make_reach_check(scene: "Scene"):
         to_b = lambda x, y: scene.world_to_base(np.array([x, y, 0.0]), cfg.base)[:2]
         for i in range(3):
             x, y = to_b(*cfg.cube_xy[i])
-            yaw = ik.best_yaw(np.array([x, y]), cfg.cube_yaw[i] - byaw)
+            bins_b = [to_b(*cfg.bin_xy[j]) for j in range(3)]
+            others = [to_b(*cfg.cube_xy[j]) for j in range(3) if j != i]
+            yaw = ik.clear_yaw(np.array([x, y]), cfg.cube_yaw[i] - byaw, bins_b, others)
             for z in (GRASP_Z, HOVER_Z):
                 _, e, ok = ik.solve_robust(np.array([x, y, z]), yaw, None, allow_tilt=False)
                 if not ok:

@@ -54,11 +54,11 @@ class CandidateGenerator:
         flip = (math.pi / 2) if p.get("yaw_flip", 0) > 0.5 else 0.0
         if c.kind in ("reach", "look"):
             xy = obs.cube_pos[c.cube][:2]
-            yaw = b.ik.best_yaw(xy, obs.cube_yaw[c.cube]) + flip
+            yaw = self.grasp_yaw(obs, c.cube) + flip
             c.chunk = b.approach(q, xy, yaw, dz=dz + (0.03 if c.kind == "look" else 0.0), dxy=dxy, speed=sp)
         elif c.kind == "descend":
             xy = obs.cube_pos[c.cube][:2]
-            yaw = b.ik.best_yaw(xy, obs.cube_yaw[c.cube]) + flip
+            yaw = self.grasp_yaw(obs, c.cube) + flip
             c.chunk = b.descend(q, xy, yaw, dz=dz, dxy=dxy, speed=sp)
         elif c.kind == "grasp":
             c.chunk = b.close_gripper(q)
@@ -77,6 +77,11 @@ class CandidateGenerator:
         else:
             raise ValueError(c.kind)
         return c
+
+    def grasp_yaw(self, obs, i: int) -> float:
+        """Obstacle-aware grasp yaw for cube ``i`` (bin walls and the other cubes, from the observation)."""
+        others = [obs.cube_pos[j][:2] for j in range(3) if j != i and not obs.held[j]]
+        return self.b.ik.clear_yaw(obs.cube_pos[i][:2], obs.cube_yaw[i], obs.bin_xy, others)
 
     def _off(self, rng) -> tuple[float, float]:
         d = np.clip(rng.normal(0, self.offset_std, 2), -self.offset_max, self.offset_max)

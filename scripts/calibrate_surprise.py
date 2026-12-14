@@ -4,14 +4,15 @@ import json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np, yaml
+from visor.paths import load_config, paths
 from visor.data.dataset import CUBE_DIM, ROBOT_DIM
 from visor.eval.wm_eval import collect_test_windows
 from visor.models.ensemble import WorldModelEnsemble
 
 def main():
-    cfg = yaml.safe_load(open("config.yaml"))
-    index = json.load(open("data/index.json"))
-    ens = WorldModelEnsemble.load("checkpoints/default.pt")
+    cfg = load_config(sys.argv[1] if len(sys.argv) > 1 else "config.yaml"); P = paths(cfg)
+    index = json.load(open(P["data"] / "index.json"))
+    ens = WorldModelEnsemble.load(str(P["checkpoints"] / "default.pt"))
     W = collect_test_windows(index, "val", stride=4)
     p = ens.predict(W["S"], W["ch1"] - W["q"][:, None])
     pc = p["state8"][:, ROBOT_DIM:ROBOT_DIM + 21].reshape(-1, 3, CUBE_DIM)
@@ -24,8 +25,7 @@ def main():
     thr = float(np.percentile(err, q))
     out = dict(threshold_m=thr, percentile=q, n_windows=int(len(err)), median_m=float(np.median(err)),
                checkpoint_id=ens.checkpoint_id)
-    Path("results").mkdir(exist_ok=True)
-    json.dump(out, open("results/surprise_threshold.json", "w"), indent=1)
+    json.dump(out, open(P["results"] / "surprise_threshold.json", "w"), indent=1)
     print(out)
 
 if __name__ == "__main__":

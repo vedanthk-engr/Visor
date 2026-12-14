@@ -14,9 +14,10 @@ import math
 import numpy as np
 
 from visor.control.primitives import JAW_OPEN, ChunkBuilder
+from visor.robot_spec import SPEC
 
-MARKER_BODY = "Wrist_Pitch_Roll"
-MARKER_LOCAL = np.array([0.0, 0.03, 0.0])
+MARKER_BODY = SPEC.marker_body
+MARKER_LOCAL = np.array(SPEC.marker_local)
 
 
 def kabsch_2d(B: np.ndarray, W: np.ndarray) -> tuple[float, float, float, float]:

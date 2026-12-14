@@ -13,16 +13,17 @@ import math
 import numpy as np
 
 from visor.control.ik import IKSolver
+from visor.robot_spec import SPEC
 
-JAW_OPEN = 0.42
-JAW_CLOSED = -0.17
-PARK_Q = np.array([0.0, -3.149, 1.413, 0.45, -1.57, JAW_OPEN])
+JAW_OPEN = SPEC.jaw_open
+JAW_CLOSED = SPEC.jaw_closed
+PARK_Q = np.r_[SPEC.park_q[:5], JAW_OPEN]
 
 GRASP_Z = 0.020   # grasp-site height when grasping a cube on the table (fingertips ~5 mm above table)
 HOVER_Z = 0.065   # hover above a cube before descending
 CARRY_Z = 0.075   # carrying height (cube bottom clears 3 cm bin walls)
-PLACE_Z = 0.055   # release height above a bin
-TIP_BELOW_SITE = 0.0145  # fingertip is this far below grasp_site when top-down
+PLACE_Z = SPEC.place_z   # release height above a bin (SO-ARM100 0.055, SO-101 0.065)
+TIP_BELOW_SITE = SPEC.tip_below_site  # fingertip is this far below grasp_site when top-down
 
 
 _T1 = 0.7
@@ -43,7 +44,7 @@ def _profile(t: float) -> float:
 
 def jaw_state(q_jaw: float) -> float:
     """Snap a measured jaw angle to a command: a jaw blocked by a cube (or shut) stays CLOSED."""
-    return JAW_CLOSED if q_jaw < 0.3 else JAW_OPEN
+    return JAW_CLOSED if q_jaw < SPEC.jaw_snap else JAW_OPEN
 
 
 class ChunkBuilder:

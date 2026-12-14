@@ -1,7 +1,14 @@
-# V.I.S.O.R. — Vision-Informed Sorting via Outcome Reasoning
-# Single source of configuration for every script.
+# V.I.S.O.R. v2 — Vision-Informed Sorting via Outcome Reasoning (SO-101 digital twin, sim-to-real).
+# Single source of configuration for every v2 script. The frozen v1 configuration is config_v1.yaml (VISOR_ROBOT=so100).
 
 seed: 0
+robot: so101               # informational: the arm is selected by the VISOR_ROBOT env var (default so101)
+
+paths:                     # v2 artifacts never overwrite v1 (results/v1, checkpoints/frozen/v1)
+  data: data/v2
+  checkpoints: checkpoints/v2
+  results: results/v2
+  frozen: checkpoints/frozen/v2
 
 sim:
   timestep: 0.002          # physics step (s)
@@ -22,12 +29,14 @@ randomize:
   light_scale: [0.4, 1.6]
 
 control:
-  max_joint_speed: 2.0     # rad/s cap enforced by safety.py
+  max_joint_speed: 1.5     # rad/s cap enforced by safety.py (= the real safety layer's default, all modes)
+  max_joint_accel: 10.0    # rad/s^2 (v2): same motion limits in sim, data collection and on the real arm
+  chunk_vmax: 1.4          # rad/s peak joint speed of planned chunks (below the cap: no clamping on hardware)
   min_tip_z: 0.005         # m above table (outside bins)
-  workspace: {xmin: -0.30, xmax: 0.30, ymin: -0.42, ymax: 0.05, zmax: 0.45}
+  workspace: {xmin: -0.30, xmax: 0.30, ymin: -0.42, ymax: 0.05, zmax: 0.55}   # SO-101: folded park pose reaches z 0.52 (camera at 0.65)
 
 data:
-  sources: [data/episodes, data/episodes_onpolicy]   # expert demos + DAgger-style on-policy round
+  sources: [data/v2/episodes, data/v2/episodes_onpolicy]   # expert demos + DAgger-style on-policy rounds
   n_episodes: 300
   failure_rate: 0.18       # injected grasp failures
   explore_rate: 0.15       # fraction of chunks replaced by a random candidate

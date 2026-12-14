@@ -1,4 +1,4 @@
-"""Damped-least-squares inverse kinematics for the SO-ARM100 gripper site.
+"""Damped-least-squares inverse kinematics for the gripper site (SO-101 in v2, SO-ARM100 in v1; see robot_spec).
 
 The arm has 5 arm DoF (Rotation, Pitch, Elbow, Wrist_Pitch, Wrist_Roll) + jaw.
 We solve for a full top-down gripper pose: position of ``grasp_site`` plus an
@@ -13,9 +13,22 @@ import math
 import mujoco
 import numpy as np
 
-ARM_JOINTS = ["Rotation", "Pitch", "Elbow", "Wrist_Pitch", "Wrist_Roll"]
+from visor.robot_spec import SPEC
+
+ARM_JOINTS = list(SPEC.arm_joints)
 N_ARM = 5
-HOME_Q = np.array([0.0, -1.57, 1.57, 1.57, -1.57, 0.0])
+HOME_Q = SPEC.home_q.copy()
+
+
+def kinematic_model(xml_path: str) -> mujoco.MjModel:
+    """The scene without mesh geometry (IK needs kinematics only): ~10x less memory per process."""
+    spec = mujoco.MjSpec.from_file(str(xml_path))
+    for g in list(spec.geoms):
+        if g.type == mujoco.mjtGeom.mjGEOM_MESH:
+            spec.delete(g)
+    for m in list(spec.meshes):
+        spec.delete(m)
+    return spec.compile()
 
 
 def wrap(a: float) -> float:
@@ -43,9 +56,8 @@ class IKSolver:
     def __init__(self, xml_path: str | None = None, site: str = "grasp_site"):
         """Loads a private copy of the model with the base at the origin: IK works in the ROBOT BASE frame."""
         if xml_path is None:
-            from pathlib import Path
-            xml_path = str(Path(__file__).resolve().parents[2] / "assets" / "visor_scene.xml")
-        model = mujoco.MjModel.from_xml_path(xml_path)
+            xml_path = str(SPEC.scene_xml)
+        model = kinematic_model(xml_path)
         bid = model.body("Base").id
         model.body_pos[bid] = 0.0
         model.body_quat[bid] = [1, 0, 0, 0]
@@ -85,6 +97,39 @@ class IKSolver:
         k = round(wrap(nat - cube_yaw) / (math.pi / 2))
         return wrap(cube_yaw + k * math.pi / 2)
 
+    # open-gripper fingertip offsets along the site x axis (jaw-closing axis): moving jaw on +x, fixed finger on -x
+    MOVING_TIP, FIXED_TIP = (0.040, -0.022) if SPEC.name == "so101" else (0.030, -0.020)
+
+    def clear_yaw(self, target_xy: np.ndarray, cube_yaw: float, bins_xy=None, others_xy=None,
+                  bin_half: float = 0.044, want: float = 0.02) -> float:
+        """Grasp yaw among the cube's 4 symmetric yaws: the natural one unless an open fingertip would come within
+        ``want`` of a bin wall or another cube (v2: the SO-101's long moving jaw landed on bin walls, and a jaw
+        blocked by a wall was then read as a held cube). Wrist-roll feasibility is left to IK (roll range ~ +-160 deg).
+        """
+        nat = self.natural_yaw(target_xy)
+        p = np.asarray(target_xy, float)[:2]
+        best, best_cost = None, None
+        for k in range(4):
+            y = wrap(cube_yaw + k * math.pi / 2)
+            u = np.array([math.cos(y), math.sin(y)])
+            clear = want
+            for tip in (p + self.MOVING_TIP * u, p + self.FIXED_TIP * u):
+                if bins_xy is not None:
+                    for b in np.asarray(bins_xy, float):
+                        d_in = bin_half - np.max(np.abs(tip - b))          # >0: inside the bin square
+                        # distance to the wall ring (4 mm thick): inside -> distance to inner face; outside -> to outer face
+                        dw = abs(d_in) - (0.004 if d_in > 0 else 0.0)
+                        if np.max(np.abs(p - b)) < bin_half:              # target inside this bin: walls only matter
+                            dw = (bin_half - 0.004) - np.max(np.abs(tip - b))
+                        clear = min(clear, dw)
+                if others_xy is not None:
+                    for o in np.asarray(others_xy, float):
+                        clear = min(clear, float(np.linalg.norm(tip - o)) - 0.018)
+            cost = -10.0 * min(clear, want) + 0.05 * abs(wrap(nat - y))
+            if best_cost is None or cost < best_cost:
+                best, best_cost = y, cost
+        return best
+
     def solve(
         self,
         pos: np.ndarray,
@@ -123,7 +168,7 @@ class IKSolver:
         _, R = self.fk(q5)
         return float(math.acos(np.clip(R[2, 1], -1, 1)))
 
-    _SEEDS = [HOME_Q[:5], np.array([0.0, -2.5, 2.5, 1.2, -1.57]), np.array([0.0, -1.0, 1.0, 1.5, -1.57])]
+    _SEEDS = [np.array(q, float) for q in SPEC.ik_seeds]
 
     def solve_robust(self, pos: np.ndarray, yaw: float, q_init: np.ndarray | None = None,
                      allow_tilt: bool = True, tol: float = 0.003) -> tuple[np.ndarray, float, bool]:
@@ -169,7 +214,7 @@ class IKSolver:
         for k, init in enumerate(inits):
             init = init.copy()
             if k > 0 or q_init is None:  # aim the base rotation at the target (base frame)
-                init[0] = wrap(math.atan2(pos[1], pos[0]) + math.pi / 2)
+                init[0] = SPEC.pan_sign * wrap(math.atan2(pos[1], pos[0]) + math.pi / 2)
             q, e = self.solve(pos, yaw, init)
             ok = e < tol and self.tilt(q) < 0.12
             if ok:

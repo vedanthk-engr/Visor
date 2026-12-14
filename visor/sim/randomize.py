@@ -22,8 +22,17 @@ COLORS = ["red", "green", "blue"]
 TABLE_MATERIALS = ["table_nominal", "table_dark", "table_light", "table_checker", "table_wood", "table_noise"]
 NOMINAL_BASE = (0.0, 0.22, 0.0)  # x, y (world), yaw (rad)
 
-# placement limits (robot base frame, polar: r from base axis, phi from the forward (-y) direction)
-R_MIN, R_MAX = 0.145, 0.255
+# placement limits (robot base frame, polar: r from the shoulder-pan axis, phi from the forward (-y) direction).
+# From the top-down IK reachability sweep of each arm (v2: scripts/so101_reach_sweep.py -> results/v2/reach_sweep.json:
+# SO-101 feasible for r 0.10-0.24 m at grasp/hover/carry/place heights, |phi| <= 90 deg).
+from visor.robot_spec import SPEC  # noqa: E402
+
+_RING = {
+    # R_MIN, R_MAX, standard bins (r lo, hi), standard cubes r max, wide bins r lo
+    "so100": (0.145, 0.255, (0.205, 0.245), 0.20, 0.165),
+    "so101": (0.120, 0.235, (0.185, 0.225), 0.185, 0.150),
+}
+R_MIN, R_MAX, _BIN_STD, _CUBE_STD_MAX, _BIN_WIDE_MIN = _RING[SPEC.name]
 PHI_MAX = math.radians(78)
 
 
@@ -80,10 +89,10 @@ def sample_layout(rng: np.random.Generator, base: list, wide: bool) -> tuple[np.
     for idx, b in enumerate(order):
         for _ in range(200):
             if wide:
-                r = rng.uniform(0.165, R_MAX - 0.005)
+                r = rng.uniform(_BIN_WIDE_MIN, R_MAX - 0.005)
                 phi = rng.uniform(-PHI_MAX, PHI_MAX)
             else:  # standard: bins on the outer ring in three sectors, colour order random
-                r = rng.uniform(0.205, 0.245)
+                r = rng.uniform(*_BIN_STD)
                 phi = math.radians([-62, 0, 62][idx] + rng.uniform(-6, 6))
             p = _base_frame_to_world(base, r, phi)
             if _in_table_and_view(p, 0.05) and _min_dist_ok(p, placed, "bin"):
@@ -98,7 +107,7 @@ def sample_layout(rng: np.random.Generator, base: list, wide: bool) -> tuple[np.
                 r = rng.uniform(R_MIN, R_MAX - 0.01)
                 phi = rng.uniform(-PHI_MAX, PHI_MAX)
             else:
-                r = rng.uniform(R_MIN, 0.20)
+                r = rng.uniform(R_MIN, _CUBE_STD_MAX)
                 phi = rng.uniform(-PHI_MAX, PHI_MAX)
             p = _base_frame_to_world(base, r, phi)
             if _in_table_and_view(p, 0.02) and _min_dist_ok(p, placed, "cube"):

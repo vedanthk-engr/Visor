@@ -24,8 +24,11 @@ from dataclasses import dataclass, field
 import cv2
 import numpy as np
 
+from visor.robot_spec import SPEC
+
 COLORS = ["red", "green", "blue"]
 CUBE_HALF = 0.0125
+PARTIAL_FRAC = 0.55     # visible top-face area / expected area below which a detection counts as partial (occluded)
 BIN_INNER_HALF = 0.040
 
 
@@ -156,7 +159,12 @@ class StateEstimator:
         return np.array([xy[0], xy[1], ztop - 0.009])
 
     def detect_cubes(self, rgb: np.ndarray, depth: np.ndarray, P: np.ndarray | None = None):
-        """Returns world positions (3,3) (nan if unseen), yaws (3,), visible (3,)."""
+        """Returns world positions (3,3) (nan if unseen), yaws (3,), visible (3,).
+
+        Also sets ``self.last_partial`` (3,) bool: the cube was seen but its top face is < ``PARTIAL_FRAC`` of the
+        expected pixel area at that depth (typically occluded by the jaw hovering over it): its centroid is biased
+        towards the visible sliver, so :meth:`observe` keeps the remembered pose instead.
+        """
         P = self.backproject(depth) if P is None else P
         hgt = P[..., 2]
         masks = chroma_masks(rgb)
@@ -164,6 +172,8 @@ class StateEstimator:
         pos = np.full((3, 3), np.nan)
         yaw = np.zeros(3)
         vis = np.zeros(3, bool)
+        self.last_partial = np.zeros(3, bool)
+        self.last_top_xy: list = [None, None, None]
         for i, c in enumerate(COLORS):
             m = masks[c] & (hgt > 0.008) & ~walls
             m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)).astype(bool)
@@ -183,11 +193,38 @@ class StateEstimator:
                 top = best
             xy = top[:, :2].mean(0)
             pos[i] = [xy[0], xy[1], np.median(top[:, 2]) - CUBE_HALF]
+            rng_cam = float(np.linalg.norm(np.r_[xy, np.median(top[:, 2])] - self.cam["pos"]))
+            full_px = (2 * CUBE_HALF * self.cam["fx"] / max(rng_cam, 0.05)) ** 2
+            self.last_partial[i] = len(top) < PARTIAL_FRAC * full_px
+            self.last_top_xy[i] = top[:, :2]
             if len(top) >= 5:
                 (cx, cy), (w, h), ang = cv2.minAreaRect(top[:, :2].astype(np.float32))
                 yaw[i] = ((math.radians(ang) + math.pi / 4) % (math.pi / 2)) - math.pi / 4
             vis[i] = True
         return pos, yaw, vis
+
+    def seed_cubes(self, rgb: np.ndarray, depth: np.ndarray) -> np.ndarray:
+        """Initialise the cube memory from a frame taken with the arm parked (nothing occludes the workspace), so a
+        later partial view (jaw over a cube) is never the first estimate. Returns the (3,) mask of seeded cubes."""
+        cw, yaw, vis = self.detect_cubes(rgb, depth)
+        ok = vis & ~self.last_partial
+        for i in np.flatnonzero(ok):
+            self.last_cube_world[i] = cw[i]
+            self.last_yaw[i] = yaw[i]
+        return ok
+
+    def _inside_memory(self, i: int, tol: float = 0.003, frac: float = 0.85) -> bool:
+        """True if >= ``frac`` of the visible top-face points of cube i fall inside its remembered (world) footprint."""
+        mem = self.last_cube_world[i]
+        pts = self.last_top_xy[i]
+        if pts is None or np.isnan(mem).any():
+            return False
+        # remembered yaw is base-frame-relative only through the observation; the footprint test uses world yaw
+        c, s_ = math.cos(self.last_yaw[i]), math.sin(self.last_yaw[i])
+        d = pts - mem[:2]
+        u = np.abs(d @ np.array([c, s_]))
+        v = np.abs(d @ np.array([-s_, c]))
+        return float(np.mean((u < CUBE_HALF + tol) & (v < CUBE_HALF + tol))) >= frac
 
     # ------------------------------------------------------------------ full observation
     def observe(self, rgb: np.ndarray, depth: np.ndarray, joints: np.ndarray, jaw_cmd: float,
@@ -200,12 +237,17 @@ class StateEstimator:
         bins_b = self.world_to_base(np.c_[self.bins_world, np.zeros(3)])[:, :2] if self.bins_world is not None \
             else np.zeros((3, 2))
         # jaw blocked open while commanded closed => something is between the fingers
-        jaw_blocked = jaw_cmd < 0.0 and joints[5] > -0.08
+        jaw_blocked = jaw_cmd < 0.0 and joints[5] > SPEC.jaw_blocked
         held = np.zeros(3, bool)
         cube_b = np.full((3, 3), np.nan)
         for i in range(3):
             if vis[i]:
                 cube_b[i] = self.world_to_base(cw[i])
+                if self.last_partial[i] and self._inside_memory(i):
+                    # partial view (jaw over the cube) and the visible sliver lies inside the remembered footprint:
+                    # the cube has not moved, keep the full-view estimate (the sliver centroid is biased)
+                    cube_b[i] = self.world_to_base(self.last_cube_world[i])
+                    yaw[i] = self.last_yaw[i]
         if jaw_blocked and self.last_held >= 0:
             # the jaw has stayed blocked since the grasp: the cube in it cannot have changed identity
             # (re-associating by distance swapped identities when carrying over another cube)
@@ -242,8 +284,12 @@ class StateEstimator:
         in_bin = np.zeros((3, 3), bool)
         for i in range(3):
             for j in range(3):
-                in_bin[i, j] = (not held[i]) and np.all(np.abs(cube_b[i, :2] - bins_b[j]) < BIN_INNER_HALF) \
-                    and cube_b[i, 2] < 0.045
+                if SPEC.name != "so100":  # v2 sorted rule: inside the footprint and below the rim (not on it)
+                    in_bin[i, j] = (not held[i]) and np.all(np.abs(cube_b[i, :2] - bins_b[j]) < 0.032) \
+                        and cube_b[i, 2] < 0.03
+                else:
+                    in_bin[i, j] = (not held[i]) and np.all(np.abs(cube_b[i, :2] - bins_b[j]) < BIN_INNER_HALF) \
+                        and cube_b[i, 2] < 0.045
         marker = self.detect_marker(rgb, depth, P)
         return Observation(joints=np.asarray(joints, float).copy(), cube_pos=cube_b,
                            cube_yaw=yaw - self.base[2], cube_visible=vis, held=held, in_bin=in_bin,

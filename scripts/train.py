@@ -19,23 +19,24 @@ from visor.data.dataset import Normalizer, build_index, load_split
 from visor.eval.wm_eval import collect_test_windows, evaluate, score_for_selection
 from visor.models.ensemble import WorldModelEnsemble
 from visor.train.train_wm import train_ensemble
+from visor.paths import load_config, paths
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--kinds", nargs="+", default=["flat_mlp", "object_centric"])
     ap.add_argument("--skip_train", action="store_true", help="re-evaluate existing checkpoints")
+    ap.add_argument("--config", default="config.yaml")
     a = ap.parse_args()
-    cfg = yaml.safe_load(open("config.yaml"))
+    cfg = load_config(a.config)
+    P = paths(cfg)
     mcfg = dict(cfg["model"])
     torch.set_num_threads(max(1, torch.get_num_threads()))
-    Path("results/plots").mkdir(parents=True, exist_ok=True)
-    Path("checkpoints").mkdir(exist_ok=True)
 
     sources = [d for d in cfg["data"].get("sources", ["data/episodes"]) if Path(d).exists() and any(Path(d).glob("ep_*.npz"))]
     print("data sources:", sources)
     index = build_index(sources, tuple(cfg["data"]["split"]), seed=cfg["seed"])
-    json.dump(index, open("data/index.json", "w"), indent=1)
+    json.dump(index, open(P["data"] / "index.json", "w"), indent=1)
     print("split counts (episodes):", index["counts"], index["counts_by_source"])
     t0 = time.time()
     tr = load_split(index, "train")
@@ -52,7 +53,7 @@ def main():
     Wte_src = {s: collect_test_windows(index, "test", source=s) for s in srcs} if len(srcs) > 1 else {}
     results, val_results = {}, {}
     for kind in a.kinds:
-        path = f"checkpoints/{kind}.pt"
+        path = str(P["checkpoints"] / f"{kind}.pt")
         if not a.skip_train:
             print(f"\n=== training {kind} ensemble ({mcfg['ensemble']} members) ===")
             ens = train_ensemble(kind, mcfg, tr, va, norm)
@@ -82,7 +83,7 @@ def main():
               + ", ".join(f"{k}={v:.2f}" for k, v in sel.items()))
     print(f"\nchosen model for planning: {chosen} ({reason})")
     import shutil
-    shutil.copy(f"checkpoints/{chosen}.pt", "checkpoints/default.pt")
+    shutil.copy(P["checkpoints"] / f"{chosen}.pt", P["checkpoints"] / "default.pt")
     out = dict(chosen=chosen, selection_reason=reason, split=index["counts"], n_train_samples=len(tr["X"]),
                n_val_samples=len(va["X"]), test=results, val={k: {kk: vv for kk, vv in v.items() if kk != "_scatter"}
                                                             for k, v in val_results.items()},
@@ -94,11 +95,11 @@ def main():
                              "targets: deltas divided by dataset delta std",
                horizon=dict(chunk=16, mid=8, chained=32))
     scat = {k: v.pop("_scatter") for k, v in results.items()}
-    json.dump(out, open("results/world_model_eval.json", "w"), indent=1)
-    make_plots(results, scat)
+    json.dump(out, open(P["results"] / "world_model_eval.json", "w"), indent=1)
+    make_plots(results, scat, P["results"] / "plots")
 
 
-def make_plots(results, scat):
+def make_plots(results, scat, out_dir="results/plots"):
     fig, ax = plt.subplots(figsize=(7, 4))
     hs = [8, 16, 32]
     w = 0.2
@@ -115,7 +116,7 @@ def make_plots(results, scat):
     ax.set_title("Held-out prediction error vs horizon (test episodes)")
     ax.legend(frameon=False)
     fig.tight_layout()
-    fig.savefig("results/plots/prediction_error_vs_horizon.png", dpi=130)
+    fig.savefig(f"{out_dir}/prediction_error_vs_horizon.png", dpi=130)
     plt.close(fig)
     fig, axs = plt.subplots(1, len(scat), figsize=(5 * len(scat), 4), squeeze=False)
     for ax, (k, s) in zip(axs[0], scat.items()):
@@ -127,7 +128,7 @@ def make_plots(results, scat):
         ax.set_ylabel("actual error at H=16 (mm)")
         ax.set_title(f"{k}: rho={results[k]['calibration']['spearman_uncertainty_vs_error']:.2f}")
     fig.tight_layout()
-    fig.savefig("results/plots/uncertainty_vs_error.png", dpi=130)
+    fig.savefig(f"{out_dir}/uncertainty_vs_error.png", dpi=130)
     plt.close(fig)
 
 

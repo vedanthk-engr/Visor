@@ -24,8 +24,10 @@ from visor.perception.state_estimator import StateEstimator
 from visor.perception.wiggle_calib import run_wiggle
 from visor.planning.candidates import Candidate, CandidateGenerator
 from visor.planning.scorer import score
+from visor.robot_spec import SPEC
 from visor.sim.randomize import NOMINAL_BASE, SceneConfig
 from visor.sim.scene import Scene
+from visor.hw.backend import SimBackend
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -58,10 +60,12 @@ class StepRecord:
 
 
 class VisorAgent:
-    def __init__(self, scene: Scene, cfg: dict, wm=None, mode: str = "full", logger=None,
+    def __init__(self, scene, cfg: dict, wm=None, mode: str = "full", logger=None,
                  use_surprise: bool = True, use_uncertainty: bool = True, gt_state: bool = False,
                  seed: int = 0, nominal_base: bool = False):
-        self.sc = scene
+        """``scene``: a :class:`Scene` (pure sim, wrapped in a SimBackend) or any backend from :mod:`visor.hw.backend`
+        (Mock hardware, real SO-101) — the agent code is identical for all of them."""
+        self.sc = SimBackend(scene) if isinstance(scene, Scene) else scene
         self.cfg = cfg
         self.wm = wm
         self.mode = mode
@@ -73,10 +77,11 @@ class VisorAgent:
         self.rng = np.random.default_rng(seed)
         pc = cfg["planner"]
         self.pc = pc
-        self.builder = ChunkBuilder(scene.ik, H=cfg["model"]["horizon"])
+        self.builder = ChunkBuilder(self.sc.ik, H=cfg["model"]["horizon"], vmax=cfg["control"].get("chunk_vmax", 1.6))
         self.gen = CandidateGenerator(self.builder, n=pc["n_candidates"])
-        self.safety = SafetyFilter(scene.ik, max_joint_speed=cfg["control"]["max_joint_speed"],
-                                   min_tip_z=cfg["control"]["min_tip_z"], workspace=cfg["control"]["workspace"])
+        self.safety = SafetyFilter(self.sc.ik, max_joint_speed=cfg["control"]["max_joint_speed"],
+                                   min_tip_z=cfg["control"]["min_tip_z"], workspace=cfg["control"]["workspace"],
+                                   max_joint_accel=cfg["control"].get("max_joint_accel"))
         self.threshold = load_surprise_threshold()
         self.on_control_step = None   # callback(agent) after every control step
         self.on_plan = None           # callback(agent, StepRecord) after every decision
@@ -96,7 +101,7 @@ class VisorAgent:
         g = sc.ik.fk(q[:5])[0]
         if self.gt_state:
             from visor.data.expert import gt_observation
-            return gt_observation(sc), g
+            return gt_observation(sc.scene), g
         rgb, depth = sc.observe_camera()  # always a fresh camera frame (``fresh`` kept for logging clarity)
         obs = self.est.observe(rgb, depth, q, sc.ctrl[5], g)
         return obs, g
@@ -107,7 +112,7 @@ class VisorAgent:
             safe, ev = self.safety.filter(self.sc.ctrl, t)
             events += ev
             if self.recorder is not None:
-                self.recorder.before(self.sc)
+                self.recorder.before(self.sc.scene)
             info = self.sc.step(safe)
             if self.recorder is not None:
                 self.recorder.after(safe, info)
@@ -121,9 +126,9 @@ class VisorAgent:
     def _maybe_perturb(self) -> None:
         """Demo: when the gripper is descending onto a cube, push that cube 4 cm away."""
         p = self.perturb
-        if p.get("done"):
+        if p.get("done") or self.sc.scene is None:
             return
-        sc = self.sc
+        sc = self.sc.scene
         g = sc.grasp_pos()
         cp = sc.cube_pos()
         d = np.linalg.norm(cp[:, :2] - g[:2], axis=1)
@@ -142,16 +147,13 @@ class VisorAgent:
     # ------------------------------------------------------------------ episode
     def reset(self, scfg: SceneConfig) -> dict:
         sc = self.sc
-        sc.reset(scfg)
-        sc.d.qpos[:6] = PARK_Q
-        sc.ctrl = PARK_Q.copy()
-        sc.d.ctrl[:] = PARK_Q
-        mujoco.mj_forward(sc.m, sc.d)
+        sc.reset_episode(scfg, PARK_Q)
         self.safety.reset()
         self.ctrl_steps = 0
         self.est = StateEstimator(sc.camera_params(), NOMINAL_BASE)
         rgb, depth = sc.observe_camera()
         self.est.detect_bins(rgb, depth)
+        self.est.seed_cubes(rgb, depth)      # arm parked: full views of every cube before anything occludes them
         cal = dict(ok=False)
         if not self.nominal_base and not self.gt_state:
             cal = run_wiggle(sc, self.est, self.safety, self.builder,
@@ -164,7 +166,7 @@ class VisorAgent:
             cal["yaw_err_deg"] = abs(math.degrees(cal["base"][2] - scfg.base[2]))
         self.calib = cal
         # work pose above the middle of the workspace (~ where the wiggle ends: well covered by the data)
-        self.work_q = np.r_[sc.ik.solve_robust(np.array([0.0, -0.19, 0.09]), 0.0, None)[0], 0.42]
+        self.work_q = np.r_[sc.ik.solve_robust(np.array([0.0, -0.19, 0.09]), 0.0, None)[0], SPEC.jaw_open]
         self.safety.set_bins(self.est.world_to_base(np.c_[self.est.bins_world, np.zeros(3)])[:, :2]
                              if self.est.bins_world is not None else np.zeros((3, 2)))
         if self.mode == "scripted":
@@ -176,7 +178,7 @@ class VisorAgent:
         q_cmd = self.sc.ctrl.copy()
         s_now = state_from_obs(obs, g)
         if self.mode == "scripted":
-            c, _ = self.expert.act(obs, q_cmd)
+            c, _ = self.expert.act(obs, q_cmd, q_meas=obs.joints)
             c.id = 0
             return c, dict(cands=[c], scores=None, pred8=None, pred16=None, top=[])
         cands = self.gen.generate(obs, q_cmd, self.rng, prev_best)
@@ -273,7 +275,7 @@ class VisorAgent:
             # the camera view, look again, and come back to the work pose instead of acting on a stale memory.
             unseen = (~obs.cube_visible) & (~obs.held) & (~obs.sorted_mask)
             self.unseen_count = np.where(unseen, self.unseen_count + 1, 0)
-            failed_grasp = (self.sc.ctrl[5] < 0 and self.sc.joints()[5] < -0.1 and not obs.held.any())
+            failed_grasp = (self.sc.ctrl[5] < 0 and self.sc.joints()[5] < SPEC.jaw_empty and not obs.held.any())
             if (self.unseen_count >= 10).any() or (failed_grasp and unseen.any()):
                 n_observe += 1
                 if n_observe <= 12:
@@ -322,12 +324,14 @@ class VisorAgent:
         # finish: go home
         if not self.cfg.get("_skip_home"):
             self._exec(self.builder.home(sc.ctrl.copy())[:16])
-        gt_sorted = sc.sorted_mask()
+        gt_sorted = sc.gt_sorted()
+        if gt_sorted is None:   # real hardware: final perceived state (confirmed by the operator in eval_real.py)
+            gt_sorted = self.observe(fresh=True)[0].sorted_mask
         summary = dict(type="episode_summary", episode_id=episode_id, seed=scfg.seed, condition=scfg.condition,
                        scene_config_id=scfg.config_id(), mode=self.mode, checkpoint_id=ckpt,
                        success=bool(gt_sorted.all()), cubes_correct=int(gt_sorted.sum()),
-                       plan_steps=steps_done, sim_time_s=float(sc.d.time), retries=retries,
-                       estops=int(self.safety.counts["estop"]), collisions=int(sc.events["collision"]),
+                       plan_steps=steps_done, sim_time_s=float(sc.time), retries=retries,
+                       estops=int(self.safety.counts["estop"]), collisions=sc.n_collisions(),
                        surprises=n_surprise, observe_actions=n_observe, latency_mean_ms=float(np.mean(latencies)) if latencies else 0.0,
                        latency_p95_ms=float(np.percentile(latencies, 95)) if latencies else 0.0,
                        calib=cal, wall_s=time.time() - t_wall, history=history)
@@ -355,7 +359,7 @@ class VisorAgent:
                         gripper_16=rec.pred_state16[6:9])
         after_obs, g = self.observe()
         return dict(episode_id=episode_id, scene_config_id=scfg.config_id(), condition=scfg.condition,
-                    checkpoint_id=ckpt, mode=self.mode, step=rec.step, sim_time=sc.d.time,
+                    checkpoint_id=ckpt, mode=self.mode, step=rec.step, sim_time=sc.time,
                     observed_state=dict(joints=obs.joints, cube_pos=obs.cube_pos, held=obs.held,
                                         visible=obs.cube_visible, sorted=obs.sorted_mask, bins=obs.bin_xy),
                     candidates=cands, chosen_candidate_id=rec.chosen.id, chosen=rec.chosen.to_log(),

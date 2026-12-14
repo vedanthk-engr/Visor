@@ -10,23 +10,28 @@ import numpy as np
 from visor.control.ik import IKSolver
 from visor.control.primitives import TIP_BELOW_SITE
 
-JAW_LIMITS = (-0.174, 1.75)
 
 
 class SafetyFilter:
     def __init__(self, ik: IKSolver, dt: float = 0.05, max_joint_speed: float = 2.0, min_tip_z: float = 0.005,
-                 workspace: dict | None = None, bin_half: float = 0.044):
+                 workspace: dict | None = None, bin_half: float = 0.044, max_joint_accel: float | None = None):
+        """``max_joint_accel`` (rad/s^2, v2): the same acceleration cap as the real safety layer, applied in every
+        mode (data collection included) so the world model learns the motion the real arm actually performs."""
         self.ik = ik
         self.dt = dt
         self.vmax = max_joint_speed
         self.min_tip_z = min_tip_z
-        self.ws = workspace or dict(xmin=-0.30, xmax=0.30, ymin=-0.42, ymax=0.05, zmax=0.45)
-        self.lo = np.r_[ik.lo, JAW_LIMITS[0]]
-        self.hi = np.r_[ik.hi, JAW_LIMITS[1]]
+        self.ws = workspace or dict(xmin=-0.30, xmax=0.30, ymin=-0.42, ymax=0.05, zmax=0.55)
+        from visor.robot_spec import SPEC
+        jr = ik.m.jnt_range[ik.m.joint(SPEC.jaw_joint).id]
+        self.lo = np.r_[ik.lo, jr[0]]
+        self.hi = np.r_[ik.hi, jr[1]]
         self.bin_half = bin_half
         self.bins_xy: np.ndarray | None = None  # base frame, set by the planner from perception
         self.estop = False
         self.counts = {"clamped_limit": 0, "clamped_speed": 0, "estop": 0}
+        self.amax = max_joint_accel
+        self.v_prev = np.zeros(5)
 
     def set_bins(self, bins_xy: np.ndarray) -> None:
         self.bins_xy = np.asarray(bins_xy, float)
@@ -34,6 +39,7 @@ class SafetyFilter:
     def reset(self) -> None:
         self.estop = False
         self.counts = {"clamped_limit": 0, "clamped_speed": 0, "estop": 0}
+        self.v_prev = np.zeros(5)
 
     def _inside_bin(self, xy: np.ndarray) -> bool:
         if self.bins_xy is None:
@@ -69,10 +75,16 @@ class SafetyFilter:
             q[:5] = q_prev_cmd[:5] + np.clip(dq, -step, step)
             self.counts["clamped_speed"] += 1
             events.append("clamped_speed")
+        if self.amax is not None:
+            v_new = (q[:5] - q_prev_cmd[:5]) / self.dt
+            dv = np.clip(v_new - self.v_prev, -self.amax * self.dt, self.amax * self.dt)
+            q[:5] = q_prev_cmd[:5] + (self.v_prev + dv) * self.dt
+            self.v_prev = self.v_prev + dv
         v = self.check_pose(q)
         if v is not None:
             self.estop = True
             self.counts["estop"] += 1
             events.append(f"estop:{v}")
+            self.v_prev = np.zeros(5)
             return np.asarray(q_prev_cmd, float).copy(), events
         return q, events
