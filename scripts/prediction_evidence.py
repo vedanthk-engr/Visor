@@ -105,6 +105,10 @@ def main():
             saf = (ag.safety.estop, dict(ag.safety.counts))  # the only mutable safety-filter state
             img = sc.render("overhead", 640, 480)
             true_now = state_from_obs(gt_observation(sc), sc.ik.fk(sc.joints()[:5])[0])
+            # same candidates predicted from the TRUE simulator state: isolates dynamics error from perception error
+            pred_gt = wm.predict(np.repeat(true_now[None], len(picks), 0), np.stack([c.chunk for c in picks]) - true_now[None, None, :6])
+            perc_err_mm = float(1000 * np.linalg.norm(cubes(s_now)[:, :3] - cubes(true_now)[:, :3], axis=1).max())
+            held_mismatch = bool((cubes(s_now)[:, 3] > 0.5).tolist() != (cubes(true_now)[:, 3] > 0.5).tolist())
             dec = dict(scene=n, seed=seed, condition=scfg.condition, step=counter["k"], img=img, rows=[],
                        est=copy.deepcopy(ag.est), base_true=scfg.base)
             for j, c in enumerate(picks):
@@ -116,12 +120,18 @@ def main():
                         (np.linalg.norm(pc[:, :3] - c0[:, :3], axis=1) > 0.005)
                 err = np.linalg.norm(pc[:, :3] - tc[:, :3], axis=1)
                 p_ev = pred["events"][j]
+                tmov = np.linalg.norm(tc[:, :3] - c0[:, :3], axis=1) > 0.005  # truly moving (test-set definition)
+                err_gt = np.linalg.norm(cubes(pred_gt["state16"][j])[:, :3] - tc[:, :3], axis=1)
                 row = dict(scene=n, step=counter["k"], chosen=j == 0, kind=c.kind, cube=c.cube, bin=c.bin,
                            label=c.describe(), score=float(info["scores"]["score"][idx[id(c)]]),
                            err16_all_mm=float(1000 * err.max()),
                            err16_moving_mm=float(1000 * err[moved].max()) if moved.any() else None,
                            err8_all_mm=float(1000 * np.linalg.norm(cubes(pred["state8"][j])[:, :3] - cubes(true[8])[:, :3], axis=1).max()),
                            p_events=[float(x) for x in p_ev], true_events=[int(x) for x in ev],
+                           p_events_from_true_state=[float(x) for x in pred_gt["events"][j]],
+                           err16_truly_moving_mean_mm=[float(1000 * x) for x in err[tmov]],
+                           err16_truly_moving_mean_mm_from_true_state=[float(1000 * x) for x in err_gt[tmov]],
+                           perception_err_mm=perc_err_mm, perceived_held_mismatch=held_mismatch,
                            unc=float(pred["uncertainty"][j]),
                            pred_cubes=pc[:, :3].tolist(), true_cubes=tc[:, :3].tolist(), now_cubes=c0[:, :3].tolist(),
                            chunk=c.chunk.tolist())
@@ -149,7 +159,15 @@ def main():
 
     def err_stats(rows):
         m = [r["err16_moving_mm"] for r in rows if r["err16_moving_mm"] is not None]
+        tm = [x for r in rows for x in r["err16_truly_moving_mean_mm"]]
+        tg = [x for r in rows for x in r["err16_truly_moving_mean_mm_from_true_state"]]
         return dict(n=len(rows), n_with_moving_cube=len(m),
+                    truly_moving_cube_err16_mm_mean=float(np.mean(tm)) if tm else None,
+                    truly_moving_cube_err16_mm_mean_from_true_state=float(np.mean(tg)) if tg else None,
+                    truly_moving_cube_err16_mm_median=float(np.median(tm)) if tm else None,
+                    truly_moving_cube_err16_mm_median_from_true_state=float(np.median(tg)) if tg else None,
+                    n_truly_moving_cubes=len(tm),
+                    decisions_with_held_mismatch=int(sum(r["perceived_held_mismatch"] for r in rows)),
                     moving_err16_mm_median=float(np.median(m)) if m else None,
                     moving_err16_mm_p90=float(np.percentile(m, 90)) if m else None,
                     frac_moving_err16_below_10mm=float(np.mean(np.array(m) < 10)) if m else None)
@@ -199,6 +217,8 @@ def main():
         agg["example_incorrect"] = {k: v for k, v in worst.items() if k != "chunk"}
     agg["n_good_decisions"] = len(good)
     json.dump(agg, open("results/prediction_evidence.json", "w"), indent=1)
+    json.dump([{k: v for k, v in r.items() if k != "chunk"} for r in cases],
+              open("results/prediction_evidence_cases.json", "w"))
     print(json.dumps({k: v for k, v in agg.items() if not k.startswith("example")}, indent=1))
 
 
