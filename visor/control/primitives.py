@@ -17,6 +17,7 @@ from visor.robot_spec import SPEC
 
 JAW_OPEN = SPEC.jaw_open
 JAW_CLOSED = SPEC.jaw_closed
+JAW_IN_BIN = 0.30                     # widest opening whose finger footprint (+-33 mm) fits inside a bin (+-40 mm)
 PARK_Q = np.r_[SPEC.park_q[:5], JAW_OPEN]
 
 GRASP_Z = 0.020   # grasp-site height when grasping a cube on the table (fingertips ~5 mm above table)
@@ -43,8 +44,9 @@ def _profile(t: float) -> float:
 
 
 def jaw_state(q_jaw: float) -> float:
-    """Snap a measured jaw angle to a command: a jaw blocked by a cube (or shut) stays CLOSED."""
-    return JAW_CLOSED if q_jaw < SPEC.jaw_snap else JAW_OPEN
+    """Snap a jaw angle to a command: a jaw blocked by a cube (or shut) stays CLOSED; an open jaw keeps its opening
+    (v3: a partly open jaw inside a bin must not open into the walls while lifting)."""
+    return JAW_CLOSED if q_jaw < SPEC.jaw_snap else min(float(q_jaw), JAW_OPEN)
 
 
 class ChunkBuilder:
@@ -112,8 +114,8 @@ class ChunkBuilder:
         qh = q0[:5] if q_hold is None else q_hold[:5]
         return self.build(q0, [(np.r_[qh, JAW_CLOSED], 6)])
 
-    def open_gripper(self, q0):
-        return self.build(q0, [(np.r_[q0[:5], JAW_OPEN], 6)])
+    def open_gripper(self, q0, jaw: float = JAW_OPEN):
+        return self.build(q0, [(np.r_[q0[:5], jaw], 6)])
 
     def lift(self, q0, z=CARRY_Z, speed=1.0):
         p = self.site_pos(q0)

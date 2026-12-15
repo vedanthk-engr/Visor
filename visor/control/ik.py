@@ -13,6 +13,7 @@ import math
 import mujoco
 import numpy as np
 
+from visor.control import fast_ik
 from visor.robot_spec import SPEC
 
 ARM_JOINTS = list(SPEC.arm_joints)
@@ -72,10 +73,23 @@ class IKSolver:
         self._recent: list = []  # (pos, yaw, q5) of recent top-down solutions, for warm starts
         self.jacp = np.zeros((3, model.nv))
         self.jacr = np.zeros((3, model.nv))
+        # v3: compiled kinematics (visor.control.fast_ik); ``compiled = False`` runs the v2 MuJoCo/numpy solver
+        c = fast_ik.chain_of(model, self.site, [model.joint(j).id for j in ARM_JOINTS])
+        self._chain = tuple(np.ascontiguousarray(c[k], float) for k in ("Rf", "pf", "axis", "anchor", "Re", "pe"))
+        self.compiled = True
+
+    def reset_history(self) -> None:
+        """Forget cached solutions and warm starts (they make results depend on call history)."""
+        self._cache.clear()
+        self._recent.clear()
 
     # ------------------------------------------------------------------
     def fk(self, q5: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Site position and rotation (world frame) for arm joints ``q5``."""
+        if self.compiled:
+            p, R, J = np.empty(3), np.empty((3, 3)), np.empty((6, N_ARM))
+            fast_ik.fk_jac(*self._chain, np.ascontiguousarray(q5, float)[:N_ARM], p, R, J)
+            return p, R
         self.d.qpos[self.qadr] = q5
         mujoco.mj_kinematics(self.m, self.d)
         return self.d.site_xpos[self.site].copy(), self.d.site_xmat[self.site].reshape(3, 3).copy()
@@ -106,6 +120,12 @@ class IKSolver:
         ``want`` of a bin wall or another cube (v2: the SO-101's long moving jaw landed on bin walls, and a jaw
         blocked by a wall was then read as a held cube). Wrist-roll feasibility is left to IK (roll range ~ +-160 deg).
         """
+        if self.compiled:
+            e = np.zeros((0, 2))
+            b = e if bins_xy is None else np.ascontiguousarray(bins_xy, float).reshape(-1, 2)
+            o = e if others_xy is None or len(others_xy) == 0 else np.ascontiguousarray(others_xy, float).reshape(-1, 2)
+            return fast_ik.clear_yaw(float(target_xy[0]), float(target_xy[1]), float(cube_yaw), b, o, self.MOVING_TIP,
+                                     self.FIXED_TIP, bin_half, want)
         nat = self.natural_yaw(target_xy)
         p = np.asarray(target_xy, float)[:2]
         best, best_cost = None, None
@@ -130,6 +150,24 @@ class IKSolver:
                 best, best_cost = y, cost
         return best
 
+    # finger footprints at grasp height, measured from the SO-101 collision meshes (site frame, jaw axis): fixed finger
+    # [-32.1, -17.5] mm, moving finger [inner, outer] as a function of the jaw angle; both +-8 mm wide
+    JAWS = np.array([0.45, 0.36, 0.30, 0.26])
+    JAW_IN = np.array([0.0272, 0.0215, 0.0176, 0.0150])
+    JAW_OUT = np.array([0.0438, 0.0368, 0.0330, 0.0306])
+    FIXED_IN, FIXED_OUT, FINGER_HALF_W = 0.0175, 0.0321, 0.008
+
+    def grasp_options(self, target_xy, cube_yaw: float, bins_xy=None, others_xy=None, bin_yaw: float = 0.0,
+                      want: float = 0.006) -> np.ndarray:
+        """Ranked grasps (rows: cost, yaw, jaw opening, shift along the jaw axis, clearance), best first."""
+        e = np.zeros((0, 2))
+        b = e if bins_xy is None else np.ascontiguousarray(bins_xy, float).reshape(-1, 2)
+        o = e if others_xy is None or len(others_xy) == 0 else np.ascontiguousarray(others_xy, float).reshape(-1, 2)
+        G = fast_ik.grasp_options(float(target_xy[0]), float(target_xy[1]), float(cube_yaw), float(bin_yaw), b, o,
+                                  self.JAWS, self.JAW_IN, self.JAW_OUT, self.FIXED_IN, self.FIXED_OUT,
+                                  self.FINGER_HALF_W, 0.0125, want)
+        return G[np.argsort(G[:, 0], kind="stable")]
+
     def solve(
         self,
         pos: np.ndarray,
@@ -142,6 +180,10 @@ class IKSolver:
     ) -> tuple[np.ndarray, float]:
         """Return (q5, position error in m). The orientation is weighted lower than position."""
         q = (HOME_Q[:N_ARM] if q_init is None else np.asarray(q_init, float)[:N_ARM]).copy()
+        if self.compiled:
+            q, err, self._last_tilt = fast_ik.solve(*self._chain, self.lo, self.hi, np.ascontiguousarray(pos, float),
+                                                    float(yaw), np.ascontiguousarray(q), iters, tol, rot_weight, damping)
+            return q, err
         Rt = target_rotation(yaw)
         err_p = 1.0
         for _ in range(iters):

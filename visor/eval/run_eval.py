@@ -82,7 +82,8 @@ def run_jobs(jobs: list[dict], cfg: dict, ckpts: dict, workers: int | None = Non
     with Pool(workers, initializer=_init_worker, initargs=(cfg, ckpts)) as pool:
         for k, r in enumerate(pool.imap_unordered(run_job, jobs)):
             out.append(r)
-            print(f"[eval] {k + 1}/{len(jobs)} {r.get('tag', '')} {r['condition']:15s} mode={r['mode']:8s} "
+            if not os.environ.get("VISOR_QUIET"):
+                print(f"[eval] {k + 1}/{len(jobs)} {r.get('tag', '')} {r['condition']:15s} mode={r['mode']:8s} "
                   f"success={r['success']} cubes={r['cubes_correct']} steps={r['plan_steps']} "
                   f"({time.time() - t0:.0f}s)", flush=True)
     out.sort(key=lambda r: (r.get("tag", ""), r["episode_id"]))

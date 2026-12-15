@@ -24,12 +24,14 @@ from dataclasses import dataclass, field
 import cv2
 import numpy as np
 
+from visor.perception.fast import FrontEnd
 from visor.robot_spec import SPEC
 
 COLORS = ["red", "green", "blue"]
 CUBE_HALF = 0.0125
 PARTIAL_FRAC = 0.55     # visible top-face area / expected area below which a detection counts as partial (occluded)
 BIN_INNER_HALF = 0.040
+MAX_REST_TOP = 0.062    # m: highest possible top face of a cube that is not in the gripper (rim 30 mm + cube 25 mm + noise)
 
 
 @dataclass
@@ -72,6 +74,7 @@ class StateEstimator:
         off = float(cam.get("px_offset", 0.5))      # 0.5: MuJoCo/nominal cameras; 0: OpenCV-calibrated cameras
         self._xn = (u - cam["cx"] + off) / cam["fx"]
         self._yn = -(v - cam["cy"] + off) / cam["fy"]
+        self.front = FrontEnd(cam, self._xn, self._yn)     # v3: one compiled pass per frame
         self.bins_world: np.ndarray | None = None
         self.last_cube_world = np.full((3, 3), np.nan)
         self.last_yaw = np.zeros(3)
@@ -114,23 +117,35 @@ class StateEstimator:
         n, lab, stats, _ = cv2.connectedComponentsWithStats(mask.astype(np.uint8), connectivity=8)
         return [(lab == k) for k in range(1, n) if stats[k, cv2.CC_STAT_AREA] >= min_px]
 
+    @staticmethod
+    def _blobs(mask: np.ndarray, P: np.ndarray, min_px: int) -> list[np.ndarray]:
+        """World points (n, 3) of every connected component with at least ``min_px`` pixels (v3: bounding-box access)."""
+        n, lab, st, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
+        out = []
+        for k in range(1, n):
+            x, y, w, h, area = st[k]
+            if area >= min_px:
+                s = np.s_[y:y + h, x:x + w]
+                out.append(P[s][lab[s] == k])
+        return out
+
     def detect_bins(self, rgb: np.ndarray, depth: np.ndarray) -> np.ndarray | None:
         """Detect the 3 bin rims (world xy). Returns (3,2) or None if any is missing."""
-        P = self.backproject(depth)
+        P, lab, _ = self.front(rgb, depth, self.bins_world)
         hgt = P[..., 2]
-        masks = chroma_masks(rgb)
+        band = (hgt > 0.012) & (hgt < 0.045)
         out = np.full((3, 2), np.nan)
         self.bin_px_new = np.zeros(3)
         for j, c in enumerate(COLORS):
-            m = masks[c] & (hgt > 0.012) & (hgt < 0.045)
+            m = (((lab >> j) & 1).astype(bool) & band).astype(np.uint8)
             best = None
-            for comp in self._components(m, 40):
-                xy = P[comp][:, :2]
+            for pts in self._blobs(m, P, 40):
+                xy = pts[:, :2]
                 ext = xy.max(0) - xy.min(0)
                 if ext.max() > 0.06:  # ring-sized
-                    if best is None or comp.sum() > best[0]:
+                    if best is None or len(xy) > best[0]:
                         rect = cv2.minAreaRect(xy.astype(np.float32))
-                        best = (comp.sum(), np.array(rect[0]))
+                        best = (len(xy), np.array(rect[0]))
             if best is not None:
                 out[j] = best[1]
                 self.bin_px_new[j] = best[0]
@@ -178,13 +193,14 @@ class StateEstimator:
 
     def detect_marker(self, rgb: np.ndarray, depth: np.ndarray, P: np.ndarray | None = None) -> np.ndarray | None:
         """World position of the magenta wrist marker centre (top surface - radius)."""
-        P = self.backproject(depth) if P is None else P
-        m = chroma_masks(rgb)["magenta"] & (P[..., 2] > 0.02)
-        comps = self._components(m, 15)
+        P, lab, _ = self.front(rgb, depth, self.bins_world)
+        m = cv2.bitwise_and(lab, 8)
+        if not m.any():
+            return None
+        comps = self._blobs((m.astype(bool) & (P[..., 2] > 0.02)).astype(np.uint8), P, 15)
         if not comps:
             return None
-        comp = max(comps, key=lambda c: c.sum())
-        pts = P[comp]
+        pts = max(comps, key=len)
         ztop = np.percentile(pts[:, 2], 90)
         top = pts[pts[:, 2] > ztop - 0.004]
         xy = np.median(top[:, :2], axis=0) if len(top) else np.median(pts[:, :2], 0)
@@ -197,21 +213,20 @@ class StateEstimator:
         expected pixel area at that depth (typically occluded by the jaw hovering over it): its centroid is biased
         towards the visible sliver, so :meth:`observe` keeps the remembered pose instead.
         """
-        P = self.backproject(depth) if P is None else P
-        hgt = P[..., 2]
-        masks = chroma_masks(rgb)
-        walls = self._bin_wall_mask(P)
+        P, lab, walls = self.front(rgb, depth, self.bins_world)
+        # v3: a resting cube's top is at most at 57 mm (on a bin rim). Anything higher is in the gripper (tracked by
+        # forward kinematics) or a mixed arm/cube edge pixel, which used to create phantom cubes 10 cm up.
+        ok = (P[..., 2] > 0.008) & (P[..., 2] < MAX_REST_TOP) & (walls == 0)
         pos = np.full((3, 3), np.nan)
         yaw = np.zeros(3)
         vis = np.zeros(3, bool)
         self.last_partial = np.zeros(3, bool)
         self.last_top_xy: list = [None, None, None]
         for i, c in enumerate(COLORS):
-            m = masks[c] & (hgt > 0.008) & ~walls
-            m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)).astype(bool)
+            m = (((lab >> i) & 1).astype(bool) & ok).astype(np.uint8)
+            m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
             best = None
-            for comp in self._components(m, 10):
-                pts = P[comp]
+            for pts in self._blobs(m, P, 10):
                 ext = pts[:, :2].max(0) - pts[:, :2].min(0)
                 if ext.max() > 0.05:  # a rim fragment, not a cube
                     continue
@@ -267,7 +282,7 @@ class StateEstimator:
         ``touch`` (upgrade A) is the proprioceptive contact distribution {none, cube, bin_wall, table}: a jaw blocked
         open by a bin wall or the table is then not mistaken for a held cube.
         """
-        P = self.backproject(depth)
+        P = None            # v3: the compiled front end is shared by every detector (one pass per frame)
         if self.bins_world is None:
             self.detect_bins(rgb, depth)
         cw, yaw, vis = self.detect_cubes(rgb, depth, P)
@@ -312,6 +327,13 @@ class StateEstimator:
                 cube_b[i] = grasp_pos_base - np.array([0, 0, 0.0075])
             elif not vis[i]:
                 if not np.isnan(self.last_cube_world[i]).any():
+                    if self.last_held == i:
+                        # v3: just released and hidden under the open gripper: it fell straight down. Keeping the
+                        # carried height made a correctly placed cube look unsorted, and it was picked out again.
+                        w = self.last_cube_world[i]
+                        over = self.bins_world is not None and bool(
+                            np.any(np.max(np.abs(self.bins_world - w[:2]), axis=1) < 0.036))
+                        w[2] = CUBE_HALF + (0.002 if over else 0.0)
                     cube_b[i] = self.world_to_base(self.last_cube_world[i])
                     yaw[i] = self.last_yaw[i]
                 else:
@@ -334,7 +356,7 @@ class StateEstimator:
         marker = self.detect_marker(rgb, depth, P)
         return Observation(joints=np.asarray(joints, float).copy(), cube_pos=cube_b,
                            cube_yaw=yaw - self.base[2], cube_visible=vis, held=held, in_bin=in_bin,
-                           bin_xy=bins_b, marker_world=marker)
+                           bin_xy=bins_b, marker_world=marker, extra=dict(bin_yaw=-float(self.base[2])))
 
     def reset(self) -> None:
         self.last_held = -1
