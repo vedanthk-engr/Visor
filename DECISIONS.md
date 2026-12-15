@@ -169,3 +169,5 @@ One line each: decision — why.
 - The one-time test also runs the scripted controller on the 10 Mock episodes - without it the Mock number has nothing to be compared with. Added before the freeze.
 - Fine-tuning for v3 is `scripts/finetune_v3.py`: whole episodes split 70/15/15, choice on validation, error reported on the separate test episodes (v2 chose and reported on the same ones).
 - The model fine-tuned on Mock is not used: it predicts slightly better (33.6 vs 36.4 mm) but sorted 7/10 against 9/10 trials.
+- Contact steps are reported with all test parts side by side: zero on the 25 unseen scenes alone would suggest a general ability that the disturbed scenes (427 against 452) and Mock (31 against 3) do not show.
+- The model's collision probability is far too low (0 of 19 collisions above 50 %). It was found after the freeze, so it is reported and not fixed.

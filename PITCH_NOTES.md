@@ -1,3 +1,80 @@
+# V.I.S.O.R. v3: pitch notes
+
+Numbers come from `results/v3/`. v2's and v1's notes follow unchanged below.
+
+## 2-minute pitch
+
+Most robots that sort things follow rules: see a red cube, go to the red bin. V.I.S.O.R. asks a different question before every
+move: *what would happen if I did this?*
+
+[Start a live scene.] Every 0.4 seconds it considers about 80 moves. A learned world model predicts where the cubes will be after each
+one and how likely a grasp, a place or a drop is. The faint arm you see is the future it picked. The panel on the right says why
+that one won.
+
+Then it checks itself. [Click "Push the cube during the grasp".] The cube is not where the model said it would be. The meter turns red:
+that is a surprise. The robot throws the plan away, looks again and carries on.
+
+Does it work? We froze the system and tested it once, on 25 scenes it had never seen: new layouts, lights, tables, even a moved robot
+base. It sorted all 25. Our previous version sorted 20 of the same scenes. If we switch the prediction off and let it choose at random, it
+sorts none.
+
+We also built the strongest rule-based opponent we could. It sorted 24 of 25, and one scene more than us when we disturbed the scene on
+purpose. That is a tie, and we say so. What the rules cannot do is tell you what they expect to happen, or notice that they were wrong.
+
+A decision takes 34 milliseconds on a laptop without a graphics card. The whole path to the real SO-101 arm, with calibration, safety
+limits and a slow mode that has to be earned, has been rehearsed on simulated hardware. The physical arm is the next step.
+
+## 25 judge questions
+
+1. **Has it run on a real arm?** No. Everything is simulation or Mock, a second simulation with hidden errors behind the real arm's
+   interface. `HARDWARE_TODO.md` lists each remaining step and the value it must reach.
+2. **Do you beat the scripted controller?** No, it is a tie: 25 to 24 scenes on unseen scenes, 22 to 23 under disturbance, p = 1.0 in both.
+3. **Then why use a world model?** It gives an expectation that can be checked, a reason for each choice and a measure of doubt. On this
+   task good rules are already nearly perfect, so the score cannot show an advantage.
+4. **The scripted move is one of your proposals. Why is this not a scripted system?** We took it away on 84 validation scenes: 83 sorted with
+   it, 83 without it. In the test the planner chose something else in a third of the decisions where it was available.
+5. **So what is the proposal for?** Very little, it turned out. With the proposal but without its 0.5-point bonus, v3 sorted 80 of 84, which is
+   within chance (p = 0.25).
+6. **How do you know predictions changed the action?** With random choice among the same proposals it sorts 0 of 10 scenes instead of 10 of
+   10. Every decision is also stored with the score of each proposal.
+7. **Isn't random choice too weak an opponent?** Yes, it only shows that the proposals do not solve the task by themselves. The strong opponent
+   is the scripted controller, and there it is a tie.
+8. **What is still written by hand?** The kinds of move (reach, lower, lift, carry, release), the score weights, and a few reactions such as
+   freeing a jammed gripper. The model predicts the results and the score picks the move.
+9. **How accurate are the predictions?** On held-out episodes a moving cube is 10 mm off after 0.8 s, when it moved 76 mm. After 1.6 s it is
+   32 mm off, so we plan only 0.8 s ahead.
+10. **Were the rejected futures right too?** Yes. We executed 1,238 rejected moves from the same simulator state: 7.3 mm error, against 8.1 mm for
+    chosen moves.
+11. **What does the model predict badly?** Collisions and drops. It gave none of 19 real collisions a probability above 50 %, and found 13 of 27
+    drops. It does rank risky moves higher, which is what the planner uses.
+12. **Then how is it safe?** Safety does not depend on the model. A fixed filter limits joints, speed, acceleration and workspace for every
+    command. On the real arm, load, temperature and lost-connection checks and the emergency stop are added.
+13. **What is a surprise?** The cube is further from its predicted place than the limit for that phase, 17 to 36 mm. The limits were set for 5 %
+    false alarms. Measured on held-out data: 4.8 % false alarms and 87 % of injected pushes found.
+14. **What is the world model?** A small network that treats the gripper, each cube and each bin as an object. Five copies with 287,552 parameters
+    each; their disagreement measures doubt.
+15. **Why not video prediction?** Object positions are what the decision needs. They are cheap enough for 80 futures in milliseconds, and the
+    errors can be read in millimetres.
+16. **Does this type of model matter?** Not measurably. A simple network sorted the same 25 test scenes.
+17. **Where does the training data come from?** Our own simulation. At each decision we saved the simulator, executed the chosen move and six
+    others, and restored it, so the model sees what else could have happened.
+18. **How do you avoid testing on training data?** Training, validation and test scenes have separate number ranges. The system was frozen in a
+    commit before the test, and the test script refuses a second run.
+19. **Is the gain over v2 real?** Five scenes more on the same 25, in half the time. p = 0.06, so it is likely but not proven by the usual
+    5 % limit.
+20. **How fast is it?** 34 ms per decision on average, 38 ms at the 95th percentile, v2 needed 154 and 291. One target was missed: pauses
+    between moves reach 72–81 ms instead of 50.
+21. **What made it faster?** Merging the five copies into one optimised graph, and planning the next move while the current one still runs.
+22. **How will you cross from simulation to reality?** Calibration of camera, table, base and joints; training with varied physics and light;
+    then fine-tuning on recorded episodes, kept only if it sorts better. On Mock it did not (7 of 10 against 9), so we did not keep it.
+23. **What fails most?** A cube left on a bin rim: one of three sorted, the scripted controller two of three.
+24. **What did not help?** A learned estimate of the remaining work, and training on the planner's own runs: the predictions improved slightly, the
+    sorting did not. Both were left out.
+25. **What comes next?** The physical arm: unpowered checks, calibration, shadow mode, then slow mode. In the model, collision probabilities
+    that mean what they say.
+
+---
+
 # V.I.S.O.R. v2 — pitch notes
 
 **Pitch line:** *Other robots act on predictions. V.I.S.O.R. checks them — it feels its grasps, looks ahead, notices

@@ -1,26 +1,75 @@
 # V.I.S.O.R. — Vision-Informed Sorting via Outcome Reasoning
 
-**A robot arm that sorts cubes by imagining the future, and checks what it imagined.** v2 moves V.I.S.O.R. to the
-**SO-101** follower arm: a calibrated MuJoCo digital twin, a real-arm code path (LeRobot driver, USB camera,
-hardware safety layer, shadow → slow → normal-speed unlock), ten upgrades measured one at a time, and
-**VISOR Mission Control**, a local desktop app that shows every decision live.
+**A robot arm that sorts cubes by imagining the future, and checks what it imagined.** Before each move, V.I.S.O.R. predicts
+what about 80 possible moves would do, makes the best one, and compares the result with the prediction.
 
 CodeRed26 · Track 4 · PS-1 *World-Model-Based Robotic Sorting*.
 
-> **Other robots act on predictions. V.I.S.O.R. checks them — it feels its grasps, looks ahead, notices when the
-> world surprises it, and recalibrates itself.**
+<p align="center"><img src="docs/images/v3/ui_rounds/round_3/operate_1920x1080.png" width="900" alt="Mission Control: live twin, cameras, surprise meter and the reason for the current decision"></p>
 
-<p align="center">
-  <img src="docs/images/app_overview.png" width="900" alt="VISOR Mission Control: digital twin, cameras, decision inspector, prediction vs reality">
-</p>
+**Everything here ran in simulation or on Mock hardware**, a second simulation with hidden errors behind the real arm's
+interface. Nothing has run on a physical SO-101 yet. [`HARDWARE_TODO.md`](HARDWARE_TODO.md) lists the steps for that.
 
-**What is and is not real.** Everything below ran in simulation or on **Mock hardware**: a hidden MuJoCo world with
-randomized sim-to-real gaps (encoder offsets, backlash, latency, friction, mass, camera pose and focal error,
-lighting) behind the exact interfaces of the real arm and camera. **Nothing has run on a physical SO-101 yet.**
-[`HARDWARE_TODO.md`](HARDWARE_TODO.md) lists every step that needs the arm, each with a command and a pass number.
-The v1 prototype (SO-ARM100) and its frozen results are kept unchanged below, from [v1](#v1--simulation-prototype-so-arm100) on.
+## v3 results
+
+The system was frozen before the test, and the test ran once on scenes nobody had used before.
+
+| Test | V.I.S.O.R. v3 | Scripted controller | Others |
+|---|---|---|---|
+| 25 unseen scenes | **25 sorted, 75/75 cubes, 20.8 s** | 24 sorted, 74/75, 23.2 s | v2: 20 sorted, 70/75, 41.7 s |
+| 24 scenes disturbed on purpose | 22 sorted, 70/72, 28.4 s | **23 sorted**, 70/72, **24.7 s** | random choice: 0 sorted |
+| 10 scenes, prediction on and off | **10 sorted, 30/30** | not run | random choice: 0 sorted, 1/30 |
+| 10 scenes on Mock hardware | 10 sorted, 30/30 | 9 sorted, 29/30 | |
+
+- **v3 is level with the hand-written scripted controller.** Both differences are within chance (p = 1.0).
+- **The prediction is what makes the planner work.** With random choice among the same proposals it sorts nothing (p = 0.002).
+- **v3 is better than v2** on the same scenes, by five scenes (p = 0.06, just short of the usual limit).
+- The scripted controller's next move is one of the proposals the planner scores. Without it, v3 sorts just as many validation
+  scenes (83 of 84).
+
+<p align="center"><img src="results/v3/plots/test_overview.png" width="800" alt="Cubes in the right bin for each system"></p>
+
+| Speed on a laptop without a graphics card | v2 | v3 |
+|---|---|---|
+| Decision time, mean / 95th percentile | 154 / 291 ms | 34 / 38 ms |
+| Simulation speed with the app open | 0.88 × real time | 1.00 × |
+| Camera pictures in the app | 8.7 fps | 30 fps |
+
+One speed target was missed: the pause between moves is 72–81 ms at the 95th percentile, and the target was 50 ms.
+
+## Quick start
+
+```bash
+python -m venv .venv && .venv\Scripts\activate && pip install -r requirements.txt
+python scripts/launch_v3.py          # Mission Control, the MuJoCo viewer and the report
+python -m visor.app                  # Mission Control alone (--browser for a browser tab)
+```
+
+The trained models in `checkpoints/` are not part of the repository, so a fresh clone needs a copy of them or a training run.
+
+| Task | Command |
+|---|---|
+| Tests | `python -m pytest -q tests` |
+| Evidence for the predictions | `python scripts/prediction_evidence.py` |
+| Test tables and plots from the stored test run | `python scripts/evaluate_v3.py --tables_only` |
+| Videos, report | `python scripts/make_videos_v3.py`, `python scripts/make_report_v3.py` |
+
+Design and code: [`docs/ARCHITECTURE_V3.md`](docs/ARCHITECTURE_V3.md), [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md). Reasons for
+decisions: [`DECISIONS.md`](DECISIONS.md). Real arm: follow [`HARDWARE_TODO.md`](HARDWARE_TODO.md) in order.
+
+## Limitations
+
+- No result from a physical arm.
+- A cube left on a bin rim is the open weakness: one of three such scenes sorted.
+- The model ranks risky moves above safe ones but gave none of 19 real collisions a probability above 50 %. The safety filter
+  protects the arm, not the model.
+- On the 25 unseen scenes v3 never touched the table or a bin. Under disturbance it did, about as much as the scripted controller.
+- Simulation and Mock runs also use camera depth. The real camera has colour only.
+- The robot empties its own bins in only 7 of 10 tries, so practice scenes are reset by hand.
 
 ---
+
+# v2 (kept as published)
 
 ## v2 results
 

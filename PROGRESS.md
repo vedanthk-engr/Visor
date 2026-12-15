@@ -16,6 +16,6 @@ v1 and v2 are complete and frozen in `results/v1/`, `results/v2/`.
 | 9 UI review rounds | done | `reviews/ui_round_1..3.md` |
 | 10 Performance, soak, slow CPU | done, one budget missed | `results/v3/perf/BEFORE_AFTER.md` |
 | 11 Real path on Mock | done | `reviews/stage_11.md`, `HARDWARE_TODO.md` |
-| 12 Freeze and test once | pending | `scripts/evaluate_v3.py --freeze`, then `--run` |
-| 13 Report and docs | pending | architecture doc written |
+| 12 Freeze and test once | done, run once | `reviews/stage_12.md`, `results/v3/summary.json` |
+| 13 Report and docs | done | `scripts/make_report_v3.py`, `README.md`, `PITCH_NOTES.md` |
 | 14 Launcher, videos, launch | pending | launcher written, not tested |
