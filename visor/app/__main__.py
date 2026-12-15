@@ -46,7 +46,7 @@ def main() -> None:
     if not a.browser:
         try:
             import webview
-            webview.create_window("VISOR Mission Control", url, width=1600, height=960, min_size=(1100, 700))
+            webview.create_window("VISOR Mission Control", url, width=1600, height=960, min_size=(1100, 700), maximized=True)
             webview.start()
             server.should_exit = True
             return

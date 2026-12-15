@@ -35,7 +35,8 @@ The system was frozen before the test, and the test ran once on scenes nobody ha
 | Simulation speed with the app open | 0.88 × real time | 1.00 × |
 | Camera pictures in the app | 8.7 fps | 30 fps |
 
-One speed target was missed: the pause between moves is 72–81 ms at the 95th percentile, and the target was 50 ms.
+The decision times are for the planner alone. With Mission Control and the MuJoCo viewer running side by side, as `launch_v3.py`
+starts them, a decision took about 100 ms; use `--no-viewer` for a faster display. One speed target was missed: the pause between moves is 72–81 ms at the 95th percentile, and the target was 50 ms.
 
 ## Quick start
 
@@ -45,7 +46,8 @@ python scripts/launch_v3.py          # Mission Control, the MuJoCo viewer and th
 python -m visor.app                  # Mission Control alone (--browser for a browser tab)
 ```
 
-The trained models in `checkpoints/` are not part of the repository, so a fresh clone needs a copy of them or a training run.
+In a fresh clone, copy the frozen models to the working folder first: copy `checkpoints/frozen/v3/*.pt` to `checkpoints/v3/`, and
+`visor_wm.pt` there once more as `default.pt`.
 
 | Task | Command |
 |---|---|
@@ -63,7 +65,8 @@ decisions: [`DECISIONS.md`](DECISIONS.md). Real arm: follow [`HARDWARE_TODO.md`]
 - A cube left on a bin rim is the open weakness: one of three such scenes sorted.
 - The model ranks risky moves above safe ones but gave none of 19 real collisions a probability above 50 %. The safety filter
   protects the arm, not the model.
-- On the 25 unseen scenes v3 never touched the table or a bin. Under disturbance it did, about as much as the scripted controller.
+- On the 25 unseen scenes v3 had no unwanted contact with bins, table or cubes. Under disturbance it had about as much as the
+  scripted controller.
 - Simulation and Mock runs also use camera depth. The real camera has colour only.
 - The robot empties its own bins in only 7 of 10 tries, so practice scenes are reset by hand.
 

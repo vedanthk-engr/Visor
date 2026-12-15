@@ -53,6 +53,9 @@ def main() -> None:
     port = free_port(a.port)
     url = f"http://127.0.0.1:{port}"
     report = ROOT / "outputs" / "report_v3.html"
+    # first, so that Mission Control opens in front of the browser
+    if not a.no_report:
+        webbrowser.open(report.as_uri()) if report.exists() else print("[launch] no report yet: python scripts/make_report_v3.py")
     app = subprocess.Popen([sys.executable, "-m", "visor.app", "--port", str(port)] + (["--browser"] if a.browser else []), cwd=ROOT)
     viewer = None
     try:
@@ -74,8 +77,6 @@ def main() -> None:
         if not a.no_viewer:
             py = "mjpython" if sys.platform == "darwin" else sys.executable
             viewer = subprocess.Popen([py, "scripts/run_demo.py", "--viewer", "--condition", "random"], cwd=ROOT)
-        if not a.no_report:
-            webbrowser.open(report.as_uri()) if report.exists() else print("[launch] no report yet: python scripts/make_report_v3.py")
         app.wait()
     except KeyboardInterrupt:
         pass

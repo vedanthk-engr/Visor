@@ -18,8 +18,8 @@ Does it work? We froze the system and tested it once, on 25 scenes it had never 
 base. It sorted all 25. Our previous version sorted 20 of the same scenes. If we switch the prediction off and let it choose at random, it
 sorts none.
 
-We also built the strongest rule-based opponent we could. It sorted 24 of 25, and one scene more than us when we disturbed the scene on
-purpose. That is a tie, and we say so. What the rules cannot do is tell you what they expect to happen, or notice that they were wrong.
+We also wrote a rule-based controller by hand, with the same camera processing. It sorted 24 of 25, and one scene more than us when we
+disturbed the scenes on purpose. That is a tie, and we say so. What the rules don't give you is an expectation that can be checked.
 
 A decision takes 34 milliseconds on a laptop without a graphics card. The whole path to the real SO-101 arm, with calibration, safety
 limits and a slow mode that has to be earned, has been rehearsed on simulated hardware. The physical arm is the next step.
@@ -62,9 +62,11 @@ limits and a slow mode that has to be earned, has been rehearsed on simulated ha
     commit before the test, and the test script refuses a second run.
 19. **Is the gain over v2 real?** Five scenes more on the same 25, in half the time. p = 0.06, so it is likely but not proven by the usual
     5 % limit.
-20. **How fast is it?** 34 ms per decision on average, 38 ms at the 95th percentile, v2 needed 154 and 291. One target was missed: pauses
+20. **How fast is it?** 34 ms per decision on average, 38 ms at the 95th percentile, v2 needed 154 and 291. That is the
+    planner alone; with the MuJoCo viewer open beside the app the screen shows about 100 ms (start with `--no-viewer` to avoid it). One target was missed: pauses
     between moves reach 72–81 ms instead of 50.
-21. **What made it faster?** Merging the five copies into one optimised graph, and planning the next move while the current one still runs.
+21. **What made it faster?** Merging the five copies into one optimised graph and a faster arm-position solver. Planning the next move while the
+    current one still runs also removes most stops between moves.
 22. **How will you cross from simulation to reality?** Calibration of camera, table, base and joints; training with varied physics and light;
     then fine-tuning on recorded episodes, kept only if it sorts better. On Mock it did not (7 of 10 against 9), so we did not keep it.
 23. **What fails most?** A cube left on a bin rim: one of three sorted, the scripted controller two of three.

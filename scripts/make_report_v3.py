@@ -85,7 +85,7 @@ had used before. Every system got the same scenes. A scene counts as sorted when
         ["System", "Scenes sorted", "Cubes", "Mean time", "Contact steps", "Scenes with contact"],
         [[NAMES[k], of(g[k]), of(g[k], "c"), f"{g[k]['mean_time_s']:.1f} s", g[k]["collisions"],
           sum(r["collisions"] > 0 for r in raw if r["tag"] == "gen" and r["variant"] == k)] for k in NAMES if k in g], 1) +
-        "<p class=n>A contact step is one control step (0.05 s) in which the arm touches the table or a bin.</p>" +
+        "<p class=n>A contact step is one control step (0.05 s) in which the arm touches something it should not: a bin wall, or the table or a cube with anything but the jaws.</p>" +
         table(["v3 compared with", "Scenes", "Cubes per scene (95 % interval)", "p, scenes"],
               [[NAMES[k], f"{v['success_diff']:+d}", ci(v), pv(v["sign_test_p_success"])] for k, v in pg.items()]) +
         img(R3 / "plots/test_overview.png", "Cubes in the right bin, unseen scenes and disturbed scenes") +
@@ -163,7 +163,8 @@ move at half speed.</li></ol>
 
     # ------------------------------------------------------------------ speed
     sec("speed", "Speed", f"""
-<p>Laptop with 12 logical cores and integrated graphics. Decision time is {b['decision_latency_ms']['mean']:.0f} ms on average when the planner runs alone.</p>""" + table(
+<p>Laptop with 12 logical cores and integrated graphics. Decision time is {b['decision_latency_ms']['mean']:.0f} ms on average when the planner runs alone. With Mission Control
+and the MuJoCo viewer open side by side, each with its own simulation and planner, it was about 100 ms.</p>""" + table(
         ["Measure", "v2", "v3", "Target", "Met"],
         [["Decision time, mean / 95th percentile", "154 / 291 ms", "34 / 38 ms", "100 / 200 ms", "yes"],
          ["Pause between moves, 95th percentile", "not measured", "72–81 ms", "50 ms", "<b>no</b>"],
@@ -223,10 +224,11 @@ estimate of the remaining work was also tried; with it v3 sorted {up['value']['s
     # ------------------------------------------------------------------ app
     shots = [("operate", "Operate: the live run"), ("twin", "Twin: the 3-D model with imagined futures"), ("planner", "Planner: every proposal and its score"),
              ("model", "World model: prediction against reality"), ("telemetry", "Telemetry"), ("perception", "Perception"), ("safety", "Safety"),
-             ("hardware", "Hardware"), ("replay", "Replay"), ("results", "Results"), ("present", "Present: the guided tour")]
-    sec("app", "Mission Control", "<p>The app shows the live run, the imagined futures and the reason for every decision. The screenshots were taken before the final "
-        "test, so the Results page shows validation data here.</p><div class=g>" +
-        "".join(img(IMG / f"ui_rounds/round_3/{n}_1920x1080.png", c, 1100) for n, c in shots) + "</div>")
+             ("hardware", "Hardware"), ("replay", "Replay"), ("present", "Present: the guided tour")]
+    sec("app", "Mission Control", "<p>The app shows the live run, the imagined futures and the reason for every decision. "
+        "</p><div class=g>" +
+        "".join(img(IMG / f"ui_rounds/round_3/{n}_1920x1080.png", c, 1100) for n, c in shots) +
+        img(IMG / "results_test.png", "Results: the final test", 1100) + "</div>")
 
     # ------------------------------------------------------------------ limits
     sec("limits", "Limitations", """<ul>

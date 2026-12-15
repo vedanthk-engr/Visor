@@ -4,7 +4,7 @@ import { CONDITIONS } from "../shell/labels";
 import { useApi } from "./api";
 
 type Row = Record<string, string>;
-export const VARIANT: Record<string, string> = { full: "World model", scripted: "Scripted rules", random: "No prediction", v2: "v2 system", v2_frozen: "v2 system", v1: "v1 system", v1_method: "v1 method", flat_mlp: "Flat model", full_flat: "Flat model", object_centric: "Object-centric model", norecal: "World model, base not recalibrated" };
+export const VARIANT: Record<string, string> = { full: "World model", scripted: "Scripted rules", random: "No prediction", v2: "v2 system", alt_model: "Simpler model", v2_frozen: "v2 system", v1: "v1 system", v1_method: "v1 method", flat_mlp: "Flat model", full_flat: "Flat model", object_centric: "Object-centric model", norecal: "World model, base not recalibrated" };
 const UPGRADE: Record<string, string> = { base: "Full system", no_expert: "Without the scripted rule's proposal", no_prior: "Without the bonus for the rule's proposal", no_touch: "Without finger touch sensing", no_conformal: "One surprise limit for all phases", no_stall: "Without stall detection", no_switch: "Without putting a stalled cube aside", no_unjam: "Without the un-jam reflex", no_early: "Without the early look", value: "With a learned value function" };
 const label = (v: string) => VARIANT[v] ?? v.replaceAll("_", " ");
 const yes = (x: string) => x === "True" || x === "true" || x === "1";

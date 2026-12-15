@@ -18,4 +18,4 @@ v1 and v2 are complete and frozen in `results/v1/`, `results/v2/`.
 | 11 Real path on Mock | done | `reviews/stage_11.md`, `HARDWARE_TODO.md` |
 | 12 Freeze and test once | done, run once | `reviews/stage_12.md`, `results/v3/summary.json` |
 | 13 Report and docs | done | `scripts/make_report_v3.py`, `README.md`, `PITCH_NOTES.md` |
-| 14 Launcher, videos, launch | pending | launcher written, not tested |
+| 14 Launcher, videos, launch | done | `scripts/launch_v3.py`, `outputs/demo_v3_*.mp4`, `FINAL_SUMMARY.md` |
