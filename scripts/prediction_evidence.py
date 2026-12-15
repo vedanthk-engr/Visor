@@ -11,10 +11,10 @@ true +16 state.
 
 Outputs:
   results/v3/prediction_evidence.json                 aggregate counterfactual accuracy
-  docs/images/v2_prediction_evidence_correct.png      a decision where divergent futures were predicted correctly
-  docs/images/v2_prediction_evidence_incorrect.png    the worst miss (largest error / confident wrong event)
+  docs/images/v3/prediction_correct.png      a decision where divergent futures were predicted correctly
+  docs/images/v3/prediction_incorrect.png    the worst miss (largest error / confident wrong event)
 
-python scripts/prediction_evidence.py [--scenes 8]
+python scripts/prediction_evidence.py [--scenes 14]
 """
 import argparse
 import copy
@@ -30,7 +30,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import yaml
 
-from visor.data.dataset import CUBE_DIM, ROBOT_DIM, events_in_window, state_from_obs
+from visor.data.dataset import CUBE_DIM, ROBOT_DIM, events_in_window, state_ext, state_from_obs
 from visor.data.expert import gt_observation
 from visor.models.ensemble import WorldModelEnsemble
 from visor.planning.mpc import VisorAgent
@@ -39,7 +39,7 @@ from visor.sim.scene import Scene, make_reach_check
 
 EV = ["grasp", "place", "collision", "drop"]
 COLORS = ["#ffffff", "#36c5f0", "#f2a33a", "#b07cff", "#7bd88f"]
-SEED0 = 870000  # validation-range seeds (v2 test seeds start at 950000)
+SEED0 = 870000  # validation range, never a test seed
 
 
 TOUCH = {"model": None, "cm": np.zeros((4, 4), int)}
@@ -73,20 +73,19 @@ def cubes(S):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--scenes", type=int, default=8)
+    ap.add_argument("--scenes", type=int, default=14)
     ap.add_argument("--per_decision", type=int, default=4, help="candidates executed per decision")
-    ap.add_argument("--every", type=int, default=2, help="analyse every n-th decision")
+    ap.add_argument("--every", type=int, default=1, help="analyse every n-th decision")
     a = ap.parse_args()
-    from visor.models.value_head import ValueHead
     from visor.paths import load_config
     from visor.perception.touch import TouchSensor
     cfg = load_config("config.yaml")
     cfg["_skip_home"] = True
-    ck = "checkpoints/frozen/v2/visor_wm.pt" if Path("checkpoints/frozen/v2/visor_wm.pt").exists() \
-        else "checkpoints/v3/default.pt"
+    fz = Path("checkpoints/frozen/v3/visor_wm.pt")
+    ck = str(fz) if fz.exists() else "checkpoints/v3/default.pt"
     wm = WorldModelEnsemble.load(ck)
     TOUCH["model"] = TouchSensor.load("checkpoints/v3/touch.pt")
-    vh = ValueHead.load("checkpoints/v3/value.pt")
+    vh = None                                            # the value head is switched off in v3
     sc = Scene()
     rc = make_reach_check(sc)
     conds = ["standard", "layout", "lighting", "surface", "base_relocation", "combined"]
@@ -117,7 +116,8 @@ def main():
                     break
             s_now = state_from_obs(obs, g)
             A = np.stack([c.chunk for c in picks]) - obs.joints[None, None, :]
-            pred = wm.predict(np.repeat(s_now[None], len(picks), 0), A)
+            s_in = state_ext(obs, g) if wm.mcfg.get("perc_feats") else s_now      # what the planner feeds the model
+            pred = wm.predict(np.repeat(s_in[None], len(picks), 0), A)
             idx = {id(c): int(np.flatnonzero([cc is c for cc in info["cands"]])[0]) for c in picks}
             snap = sc.snapshot()
             saf = (ag.safety.estop, dict(ag.safety.counts))  # the only mutable safety-filter state
@@ -223,16 +223,16 @@ def main():
         return r["err16_all_mm"] + 60.0 * float((wrong * conf).max())
 
     worst = max(cases, key=badness) if cases else None
-    out_dir = Path("docs/images")
+    out_dir = Path("docs/images/v3")
     out_dir.mkdir(parents=True, exist_ok=True)
     if good:
-        figure(good[0], out_dir / "v2_prediction_evidence_correct.png",
+        figure(good[0], out_dir / "prediction_correct.png",
                "Correct: divergent imagined futures match what happened")
         agg["example_correct"] = {k: v for k, v in good[0].items() if k not in ("img", "est", "rows")}
         agg["example_correct"]["rows"] = [{k: v for k, v in r.items() if k != "chunk"} for r in good[0]["rows"]]
     if worst is not None:
         d = next(d for d in decisions if any(r is worst for r in d["rows"]))
-        figure(d, out_dir / "v2_prediction_evidence_incorrect.png",
+        figure(d, out_dir / "prediction_incorrect.png",
                "Incorrect: the model's worst miss in these scenes", highlight=worst)
         agg["example_incorrect"] = {k: v for k, v in worst.items() if k != "chunk"}
     agg["n_good_decisions"] = len(good)

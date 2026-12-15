@@ -9,7 +9,7 @@ change the code.
 ```
                 ring buffer (shared memory, newest state always readable)
   world ────────────────┬──────────────────────┬─────────────────────────┐
-  MuJoCo 1 kHz, control │                      │                         │
+  MuJoCo 500 Hz, control │                      │                         │
   20 Hz, safety filter  ▼                      ▼                         ▼
     ▲   ▲            render                 planner                   gateway ──WebSocket──▶ Mission Control
     │   │            2 cameras, 30 fps      perception, world model   60 Hz state,           (React + three.js,

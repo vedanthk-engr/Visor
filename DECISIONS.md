@@ -165,3 +165,6 @@ One line each: decision — why.
 - Upgrades: all v3 switches stay on (none sorted more scenes when switched off), value head stays off (82 vs 83 of 84 scenes) - only the stall detector's effect is larger than chance; see `results/v3/reviews/stage_4.md`.
 - Mock worlds park the arm before the camera calibration - a new world starts with the arm stretched out over the boards, so the first episode of every worker ran uncalibrated (also when v2's Mock result was measured; that published number is left alone).
 - P7 self-reset empties the bins in 7/10 validation scenes: not reliable enough for unattended practice, manual reset stays the default.
+- `collect_real.py` practises on layout seeds 941000+ (its old default 981000 lies in the v3 test range; no v3 model was trained on that data) and `eval_real.py` measures the base in every trial - it still used the stored pose, which earlier failed on Mock.
+- The one-time test also runs the scripted controller on the 10 Mock episodes - without it the Mock number has nothing to be compared with. Added before the freeze.
+- Fine-tuning for v3 is `scripts/finetune_v3.py`: whole episodes split 70/15/15, choice on validation, error reported on the separate test episodes (v2 chose and reported on the same ones).

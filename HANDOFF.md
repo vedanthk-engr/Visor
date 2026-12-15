@@ -48,9 +48,9 @@ and an edit to `scripts/model_table_v3.py`: read both before using them, nothing
 - [x] `pytest -q tests --ignore tests/e2e`, then `tests/e2e`.
 - [x] Stage 9: round 1 screenshots exist without a review file. Three rounds at 1920x1080, 2560x1440, 1366x768; write `results/v3/reviews/ui_round_{1,2,3}.md`, fix what is found, rebuild `visor/app/frontend` (npm run build). Look at Present and Replay with a real recorded run.
 ## Part B: stages 2, 10, 11
-- [ ] Fix `docs/ARCHITECTURE_V3.md`: the physics step is 2 ms (500 Hz), not 1 kHz.
+- [x] Fix `docs/ARCHITECTURE_V3.md`: the physics step is 2 ms (500 Hz), not 1 kHz.
 - [ ] `scripts/bench_runtime.py`; UI frame rate -> `results/v3/perf/app_v3.json` (the Results page reads it); 30-min soak with the app open; 4x CPU throttle; `results/v3/perf/BEFORE_AFTER.md`. Nothing else may run meanwhile. Known miss: pauses p95 66-77 ms against a 50 ms budget.
-- [ ] Runtime children now exit when the app is killed (`_die_with_parent` in `visor/runtime/supervisor.py`): test it.
+- [x] Runtime children now exit when the app is killed (`_die_with_parent` in `visor/runtime/supervisor.py`): test it.
 - [ ] Stage 11 on Mock: 20 episodes (`collect_real.py`), fine-tune with v3 models, 10-episode check, HARDWARE_TODO.md.
 ## Part C: stages 12-14
 - [ ] Commit, `evaluate_v3.py --freeze`, then `--run` once. v2 code path verified: it reproduces two recorded v2 episodes exactly. Single-process latency with `profile_decision.py`; `prediction_evidence.py` with at least 200 decisions (it still writes v2 image names).

@@ -35,7 +35,8 @@ def main() -> None:
     ap.add_argument("--backend", choices=["real", "mock"], default="real")
     ap.add_argument("--mock_seed", type=int, default=0)
     ap.add_argument("--n", type=int, default=60)
-    ap.add_argument("--seed", type=int, default=981000, help="layout seeds (real protocol practice range)")
+    ap.add_argument("--seed", type=int, default=941000, help="layout seeds (practice; 940000-940999 are the real test protocol)")
+    ap.add_argument("--out", default=None, help="data folder (default: data/real or data/mock_real)")
     ap.add_argument("--explore", type=float, default=0.2)
     ap.add_argument("--failure_rate", type=float, default=0.18)
     ap.add_argument("--self_reset", action="store_true", help="experimental un-sort routine instead of manual reset")
@@ -61,7 +62,7 @@ def main() -> None:
 
     be, calib_dir = build_backend(a, cfg)
     wm = WorldModelEnsemble.load(str(P["checkpoints"] / "default.pt"))
-    out_dir = Path("data") / ("mock_real" if a.backend == "mock" else "real") / "episodes"
+    out_dir = Path(a.out or ("data/mock_real" if a.backend == "mock" else "data/real")) / "episodes"
     out_dir.mkdir(parents=True, exist_ok=True)
     log_path = out_dir.parent / "collection.json"
     log = json.loads(log_path.read_text()) if log_path.exists() else []

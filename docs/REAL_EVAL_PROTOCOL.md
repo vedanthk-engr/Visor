@@ -17,7 +17,7 @@ HARDWARE_TODO §1–§4 pass. Normal speed must be unlocked: 3 consecutive clean
 | ablation | `python scripts/eval_real.py --part ablation` | 10 scenes × {full, prediction-disabled} | same scene, same budget, same candidate generator, same perception |
 | no-recalibration | `python scripts/eval_real.py --part norecal` | 5 | base moved 2–4 cm; only the wiggle self-calibration |
 
-Seeds: generalization 980100+, ablation 980300+, no-recalibration 980500+. This real-protocol range is never used
+Seeds: generalization 940100+, ablation 940300+, no-recalibration 940500+. This real-protocol range is never used
 for training or tuning. The script prints every object position in table-frame millimetres. The table origin is
 the centre of the ArUco board's position during calibration (mark it with tape).
 

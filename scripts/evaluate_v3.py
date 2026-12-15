@@ -8,7 +8,7 @@ Test scenes (never sampled before the freeze):
   gen       980000 + 100 k         25 scenes (5 standard, 5 layout, 5 lighting, 5 surface, 3 base relocation, 2 combined)
             full | scripted | alternative world model | v2 (v2's own code and frozen checkpoint, in a git worktree)
   ablation  983000 + 100 k         10 paired scenes, full vs prediction-disabled (same candidates, same budget)
-  mock      984000 + 100 k         10 episodes through the hardware code path on Mock with random gaps
+  mock      984000 + 100 k         10 episodes through the hardware code path on Mock with random gaps, full | scripted
   disturb   985000 + 300 t + 100 k 8 types x 3 scenes, full | scripted | prediction-disabled
   no recalibration: the 5 gen scenes with a moved base (wiggle calibration only), reported separately.
 """
@@ -89,7 +89,8 @@ def jobs_v3(run_id: str, alt: bool) -> list[dict]:
             for m in ("full", "scripted", "random"):
                 add(seed=985000 + 300 * ti + 100 * j, condition="standard", mode=m, tag="disturb", variant=m, disturb=t)
     for i in range(10):
-        add(seed=984000 + 100 * i, condition="standard", mode="full", tag="mock", variant="full", backend="mock", gaps_level=1.0)
+        for m in ("full", "scripted"):
+            add(seed=984000 + 100 * i, condition="standard", mode=m, tag="mock", variant=m, backend="mock", gaps_level=1.0)
     return J
 
 
@@ -170,7 +171,8 @@ def tables(res: list[dict], info: dict) -> dict:
                               all={v: agg3(by(T["disturb"], v)) for v in ("full", "scripted", "random")},
                               paired_full_vs_scripted=paired(T["disturb"], "full", "scripted"),
                               paired_full_vs_random=paired(T["disturb"], "full", "random")),
-             no_recalibration={v: agg3(by(moved, v)) for v in V}, mock=agg3(T["mock"]))
+             no_recalibration={v: agg3(by(moved, v)) for v in V}, mock={v: agg3(by(T["mock"], v)) for v in ("full", "scripted")},
+             paired_mock=paired(T["mock"], "full", "scripted"))
     (OUT / "summary.json").write_text(json.dumps(S, indent=1, default=float))
     plots(S, V)
     return S

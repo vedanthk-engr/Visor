@@ -55,6 +55,7 @@ def main() -> None:
     ap.add_argument("--backend", choices=["real", "mock"], default="real")
     ap.add_argument("--mock_seed", type=int, default=0)
     ap.add_argument("--config", default="config.yaml")
+    ap.add_argument("--ckpt", default=None, help="world model (default: checkpoints/v3/default.pt)")
     ap.add_argument("--max_trials", type=int, default=None)
     a = ap.parse_args()
     cfg = load_config(a.config)
@@ -71,7 +72,7 @@ def main() -> None:
     from visor.sim.scene import make_reach_check
 
     be, calib_dir = build_backend(a, cfg)
-    wm = WorldModelEnsemble.load(str(P["checkpoints"] / "default.pt"))
+    wm = WorldModelEnsemble.load(a.ckpt or str(P["checkpoints"] / "default.pt"))
     out = P["results"] / "real_eval" / f"{time.strftime('%Y%m%d_%H%M%S')}_{a.backend}_{a.part}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     trials = []
@@ -86,7 +87,6 @@ def main() -> None:
             k += 1
     if a.max_trials:
         jobs = jobs[:a.max_trials]
-    base_file = calib_dir / "base_pose.json"
     try:
         if a.backend == "real":
             be.safety.connect()
@@ -99,9 +99,7 @@ def main() -> None:
             if a.backend == "real":
                 input("Set the scene exactly as listed, step back, press Enter (hands off until the arm parks)...")
             agent = VisorAgent(be, cfg, wm if mode == "full" else None, mode=mode, seed=seed)
-            # calibrated base for standard scenes; relocated-base trials rely on the automatic wiggle calibration only
-            if cond in ("standard", "layout", "lighting", "surface") and base_file.exists():
-                agent.base_override = json.loads(base_file.read_text())["base"]
+            # every trial measures the base with the wiggle: a stored pose misses the joint zero errors (DECISIONS.md)
             s = agent.run_episode(scfg, episode_id=t)
             auto = int(s["cubes_correct"]) if be.world is not None else int(agent.observe(fresh=True)[0].sorted_mask.sum())
             if a.backend == "real":
@@ -117,7 +115,7 @@ def main() -> None:
                        latency_mean_ms=round(s["latency_mean_ms"], 1), latency_p95_ms=round(s["latency_p95_ms"], 1),
                        calib=s.get("calib", {}))
             trials.append(row)
-            out.write_text(json.dumps(dict(part=a.part, backend=a.backend, trials=trials), indent=1, default=float))
+            out.write_text(json.dumps(dict(part=a.part, backend=a.backend, checkpoint=wm.checkpoint_id, trials=trials), indent=1, default=float))
             print("[eval_real]", {k: row[k] for k in ("seed", "condition", "mode", "cubes", "time_s", "valid")})
     finally:
         if be.safety is not None:
