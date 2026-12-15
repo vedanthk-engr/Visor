@@ -418,6 +418,10 @@ def load_camera(out_dir: Path) -> dict | None:
 def calibrate_camera_mock(world, camera, seed: int = 0) -> dict | None:
     """Intrinsics + table calibration of a Mock world's (hidden, gap-shifted) camera, as the operator would do on the
     real rig before running episodes. Returns estimator camera parameters, or None if calibration failed."""
+    d = world.scene.d
+    d.qpos[:6] = SPEC.park_q              # a new world starts with the arm stretched out in front of the boards
+    d.qvel[:6] = 0
+    mujoco.mj_forward(world.scene.m, d)
     op = MockOperator(world, seed)
     intr = cal_intrinsics(camera, op, n_views=12)
     if not intr.get("ok"):

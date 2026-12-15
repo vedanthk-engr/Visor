@@ -1,0 +1,138 @@
+{
+ "scenes": 10,
+ "bins_emptied": 7,
+ "cubes_sorted": 30,
+ "cubes_taken_out": 23,
+ "results": [
+  {
+   "seed": 990000,
+   "sorted": 3,
+   "cubes_left_in_bins": 0,
+   "held": false,
+   "emptied": true,
+   "routine": {
+    "steps": 31,
+    "cubes_in_bins": 0,
+    "held": false,
+    "ok": true
+   }
+  },
+  {
+   "seed": 990010,
+   "sorted": 3,
+   "cubes_left_in_bins": 0,
+   "held": false,
+   "emptied": true,
+   "routine": {
+    "steps": 31,
+    "cubes_in_bins": 0,
+    "held": false,
+    "ok": true
+   }
+  },
+  {
+   "seed": 990020,
+   "sorted": 3,
+   "cubes_left_in_bins": 0,
+   "held": false,
+   "emptied": true,
+   "routine": {
+    "steps": 36,
+    "cubes_in_bins": 0,
+    "held": false,
+    "ok": true
+   }
+  },
+  {
+   "seed": 990030,
+   "sorted": 3,
+   "cubes_left_in_bins": 3,
+   "held": false,
+   "emptied": false,
+   "routine": {
+    "steps": 120,
+    "cubes_in_bins": 3,
+    "held": false,
+    "ok": false
+   }
+  },
+  {
+   "seed": 990040,
+   "sorted": 3,
+   "cubes_left_in_bins": 0,
+   "held": false,
+   "emptied": true,
+   "routine": {
+    "steps": 31,
+    "cubes_in_bins": 0,
+    "held": false,
+    "ok": true
+   }
+  },
+  {
+   "seed": 990050,
+   "sorted": 3,
+   "cubes_left_in_bins": 3,
+   "held": false,
+   "emptied": false,
+   "routine": {
+    "steps": 120,
+    "cubes_in_bins": 3,
+    "held": false,
+    "ok": false
+   }
+  },
+  {
+   "seed": 990060,
+   "sorted": 3,
+   "cubes_left_in_bins": 0,
+   "held": false,
+   "emptied": true,
+   "routine": {
+    "steps": 35,
+    "cubes_in_bins": 0,
+    "held": false,
+    "ok": true
+   }
+  },
+  {
+   "seed": 990070,
+   "sorted": 3,
+   "cubes_left_in_bins": 1,
+   "held": false,
+   "emptied": false,
+   "routine": {
+    "steps": 120,
+    "cubes_in_bins": 1,
+    "held": false,
+    "ok": false
+   }
+  },
+  {
+   "seed": 990080,
+   "sorted": 3,
+   "cubes_left_in_bins": 0,
+   "held": false,
+   "emptied": true,
+   "routine": {
+    "steps": 29,
+    "cubes_in_bins": 0,
+    "held": false,
+    "ok": true
+   }
+  },
+  {
+   "seed": 990090,
+   "sorted": 3,
+   "cubes_left_in_bins": 0,
+   "held": false,
+   "emptied": true,
+   "routine": {
+    "steps": 36,
+    "cubes_in_bins": 0,
+    "held": false,
+    "ok": true
+   }
+  }
+ ]
+}

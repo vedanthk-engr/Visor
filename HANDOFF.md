@@ -1,6 +1,6 @@
 # Handoff for the v3 build (working file; delete it in Stage 14)
 
-Claimed by: nobody
+Claimed by: overnight session, 2026-12-16 00:05 (Parts A, B, C)
 (First thing a new session does: write its part and the time here, so no other session does the same work.)
 
 Full spec: `VISOR_V3_BUILD_PROMPT.md`. Read only the stage you work on (grep `^## `). Status: `PROGRESS.md`. Reasons: `DECISIONS.md`.
@@ -43,9 +43,9 @@ and an edit to `scripts/model_table_v3.py`: read both before using them, nothing
 2. `scripts/model_table_v3.py` -> `world_model_eval.json`, `model_selection.csv`, after re-scoring the round 0 models (`results/v3/wm_eval/*_on_all.json`). If those four files are missing, run: `.venv_gpu/Scripts/python -W ignore scripts/train_v3.py --dirs data/v3/branch_r0 data/v3/branch_r1 --tag all --eval checkpoints/v3/{flat256_r0,flat512_r0,oc96_r0,oc128_r0}.pt`, then the table script.
 
 ## Part A: stages 3-5 wrap-up and 9
-- [ ] `results/v3/upgrades_v3.csv` from up_*.json (scenes, cubes, collision steps, time, stalls per switch). Keep a switch only if it does not hurt; change `config.yaml` accordingly. Value head: train r0+r1 version only if up_value helps. Not built, to be stated: P4 information-gain look (a fixed look rule exists), 2-step beam, distilled student (latency is already in budget), P3 nudge. P7 self-reset: check or say not verified.
-- [ ] Reviews `results/v3/reviews/stage_3.md`, `stage_4.md`, `stage_5.md` (short, honest, what changed).
-- [ ] `pytest -q tests --ignore tests/e2e`, then `tests/e2e`.
+- [x] `results/v3/upgrades_v3.csv` from up_*.json (scenes, cubes, collision steps, time, stalls per switch). Keep a switch only if it does not hurt; change `config.yaml` accordingly. Value head: train r0+r1 version only if up_value helps. Not built, to be stated: P4 information-gain look (a fixed look rule exists), 2-step beam, distilled student (latency is already in budget), P3 nudge. P7 self-reset: check or say not verified.
+- [x] Reviews `results/v3/reviews/stage_3.md`, `stage_4.md`, `stage_5.md` (short, honest, what changed).
+- [x] `pytest -q tests --ignore tests/e2e`, then `tests/e2e`.
 - [ ] Stage 9: round 1 screenshots exist without a review file. Three rounds at 1920x1080, 2560x1440, 1366x768; write `results/v3/reviews/ui_round_{1,2,3}.md`, fix what is found, rebuild `visor/app/frontend` (npm run build). Look at Present and Replay with a real recorded run.
 ## Part B: stages 2, 10, 11
 - [ ] Fix `docs/ARCHITECTURE_V3.md`: the physics step is 2 ms (500 Hz), not 1 kHz.

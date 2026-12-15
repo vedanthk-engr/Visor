@@ -10,11 +10,22 @@ from visor.planning.stall import StallDetector  # noqa: E402
 
 
 def test_repeat_without_progress_stalls_and_penalises():
-    d = StallDetector(k_repeat=4, n_no_progress=50)
+    d = StallDetector(k_repeat=4, n_no_progress=50, cube_steps=0)
     fired = [d.update(0.0, ("grasp", 1, -1)) for _ in range(6)]
     assert any(fired) and d.n_stalls == 1
     c = [SimpleNamespace(kind="grasp", cube=1), SimpleNamespace(kind="reach", cube=1)]
     assert list(d.penalties(c)) == [d.penalty, 0.0]
+
+
+def test_stalled_cube_is_put_aside():
+    d = StallDetector(k_repeat=4, n_no_progress=50, cube_steps=3)
+    for _ in range(4):
+        d.update(0.0, ("reach", 1, -1))
+    c = [SimpleNamespace(kind=k, cube=i) for k, i in (("reach", 1), ("descend", 1), ("descend", 2))]
+    assert list(d.penalties(c)) == [d.penalty + d.cube_penalty, d.cube_penalty, 0.0]
+    for _ in range(3):
+        d.update(0.0, None)
+    assert d.penalties(c)[1] == 0.0                       # the cube comes back after cube_steps decisions
 
 
 def test_progress_prevents_stall():

@@ -162,3 +162,6 @@ One line each: decision — why.
 - Phantom cubes 8-13 cm up came from OpenCV's MORPH_OPEN with a 2x2 kernel (shifts the mask one pixel, past the height filter) - replaced by a true opening.
 - Un-jam reflex (gripper > 15 mm off its commanded height for two decisions: let go, rise, grasp from another side) runs in every mode, the scripted baseline included - it is a robustness rule, not part of what is being compared.
 - Corner grasps (jaw across the cube's diagonal) are offered at an extra cost - the only collision-free grasp when a cube lies at 45 deg against a bin wall.
+- Upgrades: all v3 switches stay on (none sorted more scenes when switched off), value head stays off (82 vs 83 of 84 scenes) - only the stall detector's effect is larger than chance; see `results/v3/reviews/stage_4.md`.
+- Mock worlds park the arm before the camera calibration - a new world starts with the arm stretched out over the boards, so the first episode of every worker ran uncalibrated (also when v2's Mock result was measured; that published number is left alone).
+- P7 self-reset empties the bins in 7/10 validation scenes: not reliable enough for unattended practice, manual reset stays the default.

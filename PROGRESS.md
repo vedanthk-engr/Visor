@@ -7,9 +7,9 @@ v1 and v2 are complete and frozen in `results/v1/`, `results/v2/`.
 | 0 Safeguard, baseline | done | `results/v3/perf/baseline/` |
 | 1 Planner speed | done | `results/v3/perf/latency/` |
 | 2 Multi-process runtime | done, soak pending | `results/v3/perf/runtime/bench.json` |
-| 3 Models | in progress | choose, calibrate, write `model_selection.csv`, `world_model_eval.json`, review |
-| 4 Planner upgrades on/off | pending | `results/v3/upgrades_v3.csv` |
-| 5 Improvement rounds | in progress | 3 of at least 4 logged in `results/v3/rounds/` |
+| 3 Models | done | `model_selection.csv`, `reviews/stage_3.md` |
+| 4 Planner upgrades on/off | done | `results/v3/upgrades_v3.csv`, `reviews/stage_4.md` |
+| 5 Improvement rounds | done | 5 rounds in `results/v3/rounds/`, `reviews/stage_5.md` |
 | 6 Design system | done | `docs/DESIGN_SYSTEM.md` |
 | 7 Twin fidelity | done | `docs/images/v3/twin_vs_mujoco.png` |
 | 8 Workspaces, Present, palette | done | e2e to re-run |
