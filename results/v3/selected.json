@@ -1,0 +1,5 @@
+{
+ "planner": "oc96_r0",
+ "alternative": "flat512_r1",
+ "rule": "most scenes fully sorted over the three closed-loop validation sets (98 scenes), then most cubes"
+}

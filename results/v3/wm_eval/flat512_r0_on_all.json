@@ -1,0 +1,80 @@
+{
+ "name": "flat512_r0_on_all",
+ "data": [
+  "data/v3/branch_r0",
+  "data/v3/branch_r1"
+ ],
+ "checkpoint_id": "f8a225251cc7f3ac",
+ "val": {
+  "n": 36813,
+  "kind": "flat_mlp",
+  "params": 633908,
+  "members": 5,
+  "H8": {
+   "moving_mm": 11.784680366516113,
+   "moving_median_mm": 8.79570198059082,
+   "resting_mm": 3.4341509342193604,
+   "nothing_moves_mm": 45.76764678955078,
+   "n_moving": 12390,
+   "gripper_mm": 6.2960429191589355
+  },
+  "H16": {
+   "moving_mm": 11.478941917419434,
+   "moving_median_mm": 8.176572799682617,
+   "resting_mm": 3.5057475566864014,
+   "nothing_moves_mm": 75.36445617675781,
+   "n_moving": 12747,
+   "gripper_mm": 5.736388206481934
+  },
+  "auroc": {
+   "grasp": 0.9852756048222673,
+   "place": 0.9965457858643773,
+   "collision": 0.9525491815013639,
+   "drop": 0.9424487607574589
+  },
+  "held_acc16": 0.9917692119631651,
+  "rho_uncertainty_error": 0.47903047282833155,
+  "ranking": {
+   "decisions": 5171,
+   "regret": 0.013055027462542057,
+   "random_regret": 0.2220245748758316,
+   "picks_best": 0.9348288532198801
+  }
+ },
+ "test": {
+  "n": 41790,
+  "kind": "flat_mlp",
+  "params": 633908,
+  "members": 5,
+  "H8": {
+   "moving_mm": 11.949954986572266,
+   "moving_median_mm": 8.850079536437988,
+   "resting_mm": 3.6807093620300293,
+   "nothing_moves_mm": 47.09251022338867,
+   "n_moving": 13589,
+   "gripper_mm": 6.057408809661865
+  },
+  "H16": {
+   "moving_mm": 11.610063552856445,
+   "moving_median_mm": 8.337959289550781,
+   "resting_mm": 3.732184648513794,
+   "nothing_moves_mm": 76.19001007080078,
+   "n_moving": 14072,
+   "gripper_mm": 5.473031520843506
+  },
+  "auroc": {
+   "grasp": 0.9856223244815795,
+   "place": 0.9963899761493858,
+   "collision": 0.9541146066065008,
+   "drop": 0.9640429586899321
+  },
+  "held_acc16": 0.9911382308367233,
+  "rho_uncertainty_error": 0.46818866054998465,
+  "ranking": {
+   "decisions": 5864,
+   "regret": 0.012176497839391232,
+   "random_regret": 0.2188127040863037,
+   "picks_best": 0.9304229195088677
+  }
+ }
+}
