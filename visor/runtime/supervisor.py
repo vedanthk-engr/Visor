@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import multiprocessing as mp
+import os
+import threading
 import time
 
 import zmq
@@ -10,17 +12,32 @@ from visor.runtime import wire
 from visor.runtime.ring import Ring
 
 
+def _die_with_parent() -> None:
+    """A killed app must not leave the simulation, renderer or planner running without a supervisor."""
+    parent = mp.parent_process()
+
+    def wait():
+        parent.join()
+        time.sleep(1.0)                  # a normal shutdown has already ended this process by now
+        os._exit(0)
+    if parent is not None:
+        threading.Thread(target=wait, daemon=True, name="parent-watch").start()
+
+
 def _world(*a):
+    _die_with_parent()
     from visor.runtime.world_proc import run
     run(*a)
 
 
 def _render(*a):
+    _die_with_parent()
     from visor.runtime.render_proc import run
     run(*a)
 
 
 def _planner(*a):
+    _die_with_parent()
     from visor.runtime.planner_proc import run
     run(*a)
 

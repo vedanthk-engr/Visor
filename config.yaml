@@ -104,6 +104,8 @@ upgrades:                  # v2 upgrades A-K; each can be switched off for the o
   ik_table: false          # J: precomputed top-down IK table (checkpoints/v3/ik_table_so101.npz) for latency
   # ---- v3
   pipeline: true           # plan decision k+1 from the predicted +8 state while chunk k executes
+  stall_cube_steps: 15     # a cube the planner loops on is put aside for this many decisions (0 = off)
+  stall_contact_relax: 0.2 # every cube left has stalled: predicted contact counts this much of its normal cost (1 = off)
   unjam: true              # gripper > 15 mm off its commanded height for 2 decisions: let go, rise, grasp from another side
   expert_proposals: true   # P1: scripted controller's chunk (+ 2 perturbations) as extra candidates
   expert_weight: 0.5       # P1: score prior for the expert's proposal (0 = none); chosen on validation, see results/v3/val

@@ -1,0 +1,88 @@
+{
+ "name": "oc128_r1",
+ "data": [
+  "data/v3/branch_r0",
+  "data/v3/branch_r1"
+ ],
+ "checkpoint_id": "8256af16b40b5835",
+ "val": {
+  "n": 36813,
+  "kind": "object_centric",
+  "params": 630560,
+  "members": 5,
+  "H8": {
+   "moving_mm": 9.889920234680176,
+   "moving_median_mm": 7.158938407897949,
+   "resting_mm": 2.9138312339782715,
+   "nothing_moves_mm": 45.76764678955078,
+   "n_moving": 12390,
+   "gripper_mm": 5.1581220626831055
+  },
+  "H16": {
+   "moving_mm": 9.337727546691895,
+   "moving_median_mm": 6.50393533706665,
+   "resting_mm": 2.9233624935150146,
+   "nothing_moves_mm": 75.36445617675781,
+   "n_moving": 12747,
+   "gripper_mm": 4.153989791870117
+  },
+  "auroc": {
+   "grasp": 0.9910949762091876,
+   "place": 0.9984194351370816,
+   "collision": 0.9841062181018555,
+   "drop": 0.9711368187317921
+  },
+  "held_acc16": 0.9943679316183595,
+  "rho_uncertainty_error": 0.5378037756864956,
+  "ranking": {
+   "decisions": 5171,
+   "regret": 0.013633117079734802,
+   "random_regret": 0.2220245748758316,
+   "picks_best": 0.944304776638948
+  }
+ },
+ "test": {
+  "n": 41790,
+  "kind": "object_centric",
+  "params": 630560,
+  "members": 5,
+  "H8": {
+   "moving_mm": 10.179702758789062,
+   "moving_median_mm": 7.2203168869018555,
+   "resting_mm": 3.055990695953369,
+   "nothing_moves_mm": 47.09251022338867,
+   "n_moving": 13589,
+   "gripper_mm": 4.891702175140381
+  },
+  "H16": {
+   "moving_mm": 9.688797950744629,
+   "moving_median_mm": 6.638330936431885,
+   "resting_mm": 3.0541365146636963,
+   "nothing_moves_mm": 76.19001007080078,
+   "n_moving": 14072,
+   "gripper_mm": 3.8570187091827393
+  },
+  "auroc": {
+   "grasp": 0.9911205221636826,
+   "place": 0.999291410736026,
+   "collision": 0.9890230425695189,
+   "drop": 0.9818909264254017
+  },
+  "held_acc16": 0.9935550769721624,
+  "rho_uncertainty_error": 0.5014128910004738,
+  "ranking": {
+   "decisions": 5864,
+   "regret": 0.00799030065536499,
+   "random_regret": 0.2188127040863037,
+   "picks_best": 0.9513983628922238
+  }
+ },
+ "train_seconds": 987.8717608451843,
+ "best_epochs": [
+  9,
+  9,
+  8,
+  8,
+  8
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "round": 4,
+ "val": "results/v3/val/r4_oc96_r0.json",
+ "ckpt_sha": "6806a3612796ecbb",
+ "sets": {
+  "val60": {
+   "n": 60,
+   "success": 60,
+   "cubes": 180,
+   "time_s": 21.6,
+   "retries": 91,
+   "estops": 48,
+   "collisions": 191,
+   "stalls": 30,
+   "surprises": 164,
+   "pipe_used": 0,
+   "pipe_discarded": 0,
+   "expert": {
+    "available": 1938,
+    "chosen": 1214,
+    "variant": 4,
+    "overridden": 720
+   }
+  },
+  "std14": {
+   "n": 14,
+   "success": 14,
+   "cubes": 42,
+   "time_s": 21.6,
+   "retries": 19,
+   "estops": 16,
+   "collisions": 66,
+   "stalls": 5,
+   "surprises": 32,
+   "pipe_used": 0,
+   "pipe_discarded": 0,
+   "expert": {
+    "available": 448,
+    "chosen": 283,
+    "variant": 1,
+    "overridden": 164
+   }
+  },
+  "dist": {
+   "n": 24,
+   "success": 23,
+   "cubes": 71,
+   "time_s": 26.4,
+   "retries": 50,
+   "estops": 33,
+   "collisions": 91,
+   "stalls": 31,
+   "surprises": 90,
+   "pipe_used": 0,
+   "pipe_discarded": 0,
+   "expert": {
+    "available": 982,
+    "chosen": 556,
+    "variant": 0,
+    "overridden": 426
+   }
+  }
+ },
+ "success": 97,
+ "n": 98,
+ "cubes": 293,
+ "collisions": 348,
+ "categories": {
+  "stall/loop": 1
+ },
+ "hypothesis": "The planner hovers for ever over a hard cube: the model rightly predicts contact for the only grasps left, and nothing makes it try another cube.",
+ "fix": "A stalled cube is put aside for 15 decisions; when every cube left has stalled, predicted contact costs 20 % of normal.",
+ "accepted": true
+}

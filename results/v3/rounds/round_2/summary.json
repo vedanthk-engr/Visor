@@ -1,0 +1,75 @@
+{
+ "round": 2,
+ "val": "results/v3/val/r2fix_flat512_r0.json",
+ "ckpt_sha": "f8a225251cc7f3ac",
+ "sets": {
+  "val60": {
+   "n": 60,
+   "success": 58,
+   "cubes": 178,
+   "time_s": 23.1,
+   "retries": 77,
+   "estops": 34,
+   "collisions": 495,
+   "stalls": 47,
+   "surprises": 172,
+   "pipe_used": 0,
+   "pipe_discarded": 0,
+   "expert": {
+    "available": 2100,
+    "chosen": 1327,
+    "variant": 2,
+    "overridden": 771
+   }
+  },
+  "std14": {
+   "n": 14,
+   "success": 14,
+   "cubes": 42,
+   "time_s": 20.7,
+   "retries": 18,
+   "estops": 4,
+   "collisions": 0,
+   "stalls": 4,
+   "surprises": 39,
+   "pipe_used": 0,
+   "pipe_discarded": 0,
+   "expert": {
+    "available": 439,
+    "chosen": 292,
+    "variant": 0,
+    "overridden": 147
+   }
+  },
+  "dist": {
+   "n": 24,
+   "success": 23,
+   "cubes": 71,
+   "time_s": 26.5,
+   "retries": 49,
+   "estops": 45,
+   "collisions": 199,
+   "stalls": 31,
+   "surprises": 92,
+   "pipe_used": 0,
+   "pipe_discarded": 0,
+   "expert": {
+    "available": 1006,
+    "chosen": 597,
+    "variant": 1,
+    "overridden": 408
+   }
+  }
+ },
+ "success": 95,
+ "n": 98,
+ "cubes": 291,
+ "collisions": 694,
+ "categories": {
+  "collision": 2,
+  "stall/loop": 1
+ },
+ "hypothesis": "The four failed disturbance scenes have mechanical causes: a wall clamped together with the cube, cubes seen 8-13 cm up in the air, and grasps with a finger inside a wall.",
+ "fix": "True morphological opening in cube detection, un-jam reflex in every mode, corner grasps, hysteresis on the grasp side.",
+ "accepted": true
+}

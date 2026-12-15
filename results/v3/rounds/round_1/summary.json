@@ -1,0 +1,75 @@
+{
+ "round": 1,
+ "val": "results/v3/val/f512r0_early_w0.5.json",
+ "ckpt_sha": "f8a225251cc7f3ac",
+ "sets": {
+  "val60": {
+   "n": 60,
+   "success": 60,
+   "cubes": 180,
+   "time_s": 25.1,
+   "retries": 87,
+   "estops": 36,
+   "collisions": 415,
+   "stalls": 62,
+   "surprises": 254,
+   "pipe_used": 0,
+   "pipe_discarded": 0,
+   "expert": {
+    "available": 2247,
+    "chosen": 1344,
+    "variant": 3,
+    "overridden": 900
+   }
+  },
+  "std14": {
+   "n": 14,
+   "success": 14,
+   "cubes": 42,
+   "time_s": 19.9,
+   "retries": 15,
+   "estops": 2,
+   "collisions": 31,
+   "stalls": 3,
+   "surprises": 32,
+   "pipe_used": 0,
+   "pipe_discarded": 0,
+   "expert": {
+    "available": 414,
+    "chosen": 291,
+    "variant": 0,
+    "overridden": 123
+   }
+  },
+  "dist": {
+   "n": 24,
+   "success": 20,
+   "cubes": 66,
+   "time_s": 33.5,
+   "retries": 51,
+   "estops": 22,
+   "collisions": 1350,
+   "stalls": 66,
+   "surprises": 163,
+   "pipe_used": 0,
+   "pipe_discarded": 0,
+   "expert": {
+    "available": 1225,
+    "chosen": 620,
+    "variant": 0,
+    "overridden": 605
+   }
+  }
+ },
+ "success": 94,
+ "n": 98,
+ "cubes": 288,
+ "collisions": 1796,
+ "categories": {
+  "collision": 6,
+  "stall/loop": 1
+ },
+ "hypothesis": "The arm stops between chunks and misses moving cubes; the expert's proposal needs a prior to beat noise in the scores.",
+ "fix": "Early look (decide during the last 100 ms of the running chunk) and an expert prior of 0.5. Flat 512 model, round 0 data.",
+ "accepted": true
+}

@@ -142,6 +142,8 @@ class VisorAgent:
         self.stall = StallDetector(active=bool(up.get("stall", False)))
         self.expert_w = float(up.get("expert_weight", 0.0))
         self.expert_on = mode == "scripted" or bool(up.get("expert_proposals", False))     # P1
+        self.stall.cube_steps = int(up.get("stall_cube_steps", 15))
+        self.relax = float(up.get("stall_contact_relax", 0.2))
         self.unjam_on = bool(up.get("unjam", True))
         self.pipeline = bool(up.get("pipeline", False)) and mode == "full" and not self.early
         self.realtime = False         # True in the live runtime: plan ahead on a thread while the chunk executes
@@ -297,7 +299,13 @@ class VisorAgent:
         if prev_best is not None and prev_best.cube >= 0:
             commit = np.array([1.0 if (c.cube == prev_best.cube and (c.bin == prev_best.bin or c.bin < 0
                                                                       or prev_best.bin < 0)) else 0.0 for c in cs])
-        sc_ = score(s_now, pred, self.pc["weights"], ~obs.sorted_mask, self.use_uncertainty, commit)
+        W = self.pc["weights"]
+        left = np.flatnonzero(~obs.sorted_mask)
+        if self.stall.active and len(left) and not obs.held.any() and all(i in self.stall.bored_cube for i in left):
+            # every cube that is left has stalled: the model predicts a wall contact for the only grasps there are. A
+            # light contact beats hovering for ever, so it counts less for a while (the safety filter is unchanged).
+            W = dict(W, collision=W["collision"] * self.relax)
+        sc_ = score(s_now, pred, W, ~obs.sorted_mask, self.use_uncertainty, commit)
         if self.value is not None:
             v = self.value(pred["state16"]) - self.value(s_now[None])[0]
             sc_["value"] = v
@@ -520,6 +528,11 @@ class VisorAgent:
                     (prev_best.kind, prev_best.cube, prev_best.bin) if prev_best is not None else None):
                 history.append(dict(step=step, kind="stall", cube=-1, bin=-1, surprise=0.0, surprise_flag=False,
                                     latency_ms=0.0))
+                if self.expert_on and self.stall.active and self.expert.target in self.stall.bored_cube:
+                    free = [i for i in range(3) if not obs.sorted_mask[i] and i not in self.stall.bored_cube]
+                    if free:            # the expert's proposal turns to another cube as well
+                        self.expert.target = min(free, key=lambda i: np.linalg.norm(obs.cube_pos[i][:2] - g[:2]))
+                        self.expert.attempt_open = False
                 force_look = self.stall.active and not obs.held.any() and self.stall.want_look()
             if (self.unseen_count >= 10).any() or (failed_grasp and unseen.any()) or force_look:
                 force_look = False

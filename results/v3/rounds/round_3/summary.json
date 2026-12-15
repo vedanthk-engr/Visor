@@ -1,0 +1,74 @@
+{
+ "round": 3,
+ "val": "results/v3/val/r2fix_oc96_r0.json",
+ "ckpt_sha": "6806a3612796ecbb",
+ "sets": {
+  "val60": {
+   "n": 60,
+   "success": 60,
+   "cubes": 180,
+   "time_s": 21.0,
+   "retries": 83,
+   "estops": 44,
+   "collisions": 109,
+   "stalls": 27,
+   "surprises": 155,
+   "pipe_used": 0,
+   "pipe_discarded": 0,
+   "expert": {
+    "available": 1877,
+    "chosen": 1195,
+    "variant": 4,
+    "overridden": 678
+   }
+  },
+  "std14": {
+   "n": 14,
+   "success": 14,
+   "cubes": 42,
+   "time_s": 21.5,
+   "retries": 19,
+   "estops": 15,
+   "collisions": 48,
+   "stalls": 6,
+   "surprises": 32,
+   "pipe_used": 0,
+   "pipe_discarded": 0,
+   "expert": {
+    "available": 447,
+    "chosen": 285,
+    "variant": 1,
+    "overridden": 161
+   }
+  },
+  "dist": {
+   "n": 24,
+   "success": 23,
+   "cubes": 69,
+   "time_s": 27.2,
+   "retries": 48,
+   "estops": 35,
+   "collisions": 118,
+   "stalls": 29,
+   "surprises": 96,
+   "pipe_used": 0,
+   "pipe_discarded": 0,
+   "expert": {
+    "available": 997,
+    "chosen": 543,
+    "variant": 1,
+    "overridden": 453
+   }
+  }
+ },
+ "success": 97,
+ "n": 98,
+ "cubes": 291,
+ "collisions": 275,
+ "categories": {
+  "collision": 1
+ },
+ "hypothesis": "On the same data the object-centric model predicts cubes better (9.5 vs 11.3 mm at +16) and drops and collisions better, so it should choose better.",
+ "fix": "Object-centric model (width 96, 2 layers), same round 0 data.",
+ "accepted": true
+}

@@ -36,7 +36,7 @@ def pick_checkpoint() -> str:
 def headless(a, cfg):
     sc = Scene()
     wm = WorldModelEnsemble.load(pick_checkpoint()) if a.mode == "full" else None
-    seed = a.seed if a.seed is not None else int(time.time()) % 100000 + 950000
+    seed = a.seed if a.seed is not None else int(time.time()) % 10000 + 610000
     scfg = sample_scene(seed, a.condition, make_reach_check(sc))
     agent = VisorAgent(sc, cfg, wm, mode=a.mode, logger=JsonlLogger("demo_" + Path(a.out).stem), seed=seed)
     dash = Dashboard(every=2)
