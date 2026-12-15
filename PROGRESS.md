@@ -6,7 +6,7 @@ v1 and v2 are complete and frozen in `results/v1/`, `results/v2/`.
 |---|---|---|
 | 0 Safeguard, baseline | done | `results/v3/perf/baseline/` |
 | 1 Planner speed | done | `results/v3/perf/latency/` |
-| 2 Multi-process runtime | done, soak pending | `results/v3/perf/runtime/bench.json` |
+| 2 Multi-process runtime | done | `results/v3/perf/runtime/bench.json` |
 | 3 Models | done | `model_selection.csv`, `reviews/stage_3.md` |
 | 4 Planner upgrades on/off | done | `results/v3/upgrades_v3.csv`, `reviews/stage_4.md` |
 | 5 Improvement rounds | done | 5 rounds in `results/v3/rounds/`, `reviews/stage_5.md` |
@@ -14,8 +14,8 @@ v1 and v2 are complete and frozen in `results/v1/`, `results/v2/`.
 | 7 Twin fidelity | done | `docs/images/v3/twin_vs_mujoco.png` |
 | 8 Workspaces, Present, palette | done | 8 browser tests pass |
 | 9 UI review rounds | done | `reviews/ui_round_1..3.md` |
-| 10 Performance, soak, slow CPU | pending | `results/v3/perf/BEFORE_AFTER.md` |
-| 11 Real path on Mock | pending | 20 episodes, fine-tune, 10-episode check |
+| 10 Performance, soak, slow CPU | done, one budget missed | `results/v3/perf/BEFORE_AFTER.md` |
+| 11 Real path on Mock | done | `reviews/stage_11.md`, `HARDWARE_TODO.md` |
 | 12 Freeze and test once | pending | `scripts/evaluate_v3.py --freeze`, then `--run` |
 | 13 Report and docs | pending | architecture doc written |
 | 14 Launcher, videos, launch | pending | launcher written, not tested |

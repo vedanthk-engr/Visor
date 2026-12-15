@@ -52,7 +52,7 @@ export default function Results() {
   const heads = ["v1", "v2", "v3"].map((v) => { const g = (R[v]?.eval_trials ?? []).filter((x: Row) => (x.tag === "gen" || !x.tag) && (x.variant ?? "full") === "full"); return { v, ...agg(g) }; });
   const tags = [...new Set(val.map((x) => x.tag))], vk = (t: string, s: string, m: string) => val.filter((x) => x.tag === t && x.set === s && x.mode === m).at(-1);
   const full = tags.filter((t) => vk(t, "val60", "full"));
-  const base = P?.["baseline/decision_v2.json"], now = P?.["latency/decision_2_fused_pipe1.json"], rt = P?.["runtime/bench.json"]?.runs, app = P?.["app_v3.json"], old = P?.["baseline/app_v2.json"];
+  const base = P?.["baseline/decision_v2.json"], now = P?.["latency/decision_v3_final.json"], rt = P?.["runtime/bench.json"]?.runs, app = P?.["app_v3.json"], old = P?.["baseline/app_v2.json"];
   const num = (x: any, ...k: string[]) => k.reduce((a, b) => a?.[b], x);
   return (
     <div className="results">

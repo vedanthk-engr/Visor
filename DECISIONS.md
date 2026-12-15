@@ -168,3 +168,4 @@ One line each: decision — why.
 - `collect_real.py` practises on layout seeds 941000+ (its old default 981000 lies in the v3 test range; no v3 model was trained on that data) and `eval_real.py` measures the base in every trial - it still used the stored pose, which earlier failed on Mock.
 - The one-time test also runs the scripted controller on the 10 Mock episodes - without it the Mock number has nothing to be compared with. Added before the freeze.
 - Fine-tuning for v3 is `scripts/finetune_v3.py`: whole episodes split 70/15/15, choice on validation, error reported on the separate test episodes (v2 chose and reported on the same ones).
+- The model fine-tuned on Mock is not used: it predicts slightly better (33.6 vs 36.4 mm) but sorted 7/10 against 9/10 trials.

@@ -213,11 +213,13 @@ def plots(S: dict, V: list[str]) -> None:
 
 
 def main() -> None:
+    global OUT
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--freeze", action="store_true")
     ap.add_argument("--run", action="store_true")
     ap.add_argument("--tables_only", action="store_true")
     ap.add_argument("--smoke", action="store_true", help="check the v2 worktree on two VALIDATION scenes")
+    ap.add_argument("--rehearse", default=None, metavar="DIR", help="whole pipeline on a few VALIDATION scenes, results into DIR")
     ap.add_argument("--workers", type=int, default=8)
     a = ap.parse_args()
     os.chdir(ROOT)
@@ -228,6 +230,23 @@ def main() -> None:
         return
     if a.freeze:
         print(json.dumps(freeze(), indent=1))
+        return
+    if a.rehearse:
+        OUT = Path(a.rehearse)
+        OUT.mkdir(parents=True, exist_ok=True)
+        J, n = [], {}
+        for j in jobs_v3("rehearsal_v3", True):                 # two scenes per kind, 110000 below the test seeds
+            s = n.setdefault((j["tag"], j.get("disturb")), [])
+            if j["seed"] not in s and len(s) < 2:
+                s.append(j["seed"])
+            if j["seed"] in s:
+                J.append(dict(j, seed=j["seed"] - 110000, episode_id=len(J)))
+        assert all(870000 <= j["seed"] < 880000 for j in J)
+        res = run_jobs(J, load_config("config.yaml"), dict(default=FILES["visor_wm.pt"], alt=FILES["alt_wm.pt"]), a.workers)
+        v2j = [dict({k: j[k] for k in ("seed", "condition", "mode", "tag", "wm")}, run_id="rehearsal_v2", episode_id=i, variant="v2")
+               for i, j in enumerate(x for x in J if x["tag"] == "gen" and x["variant"] == "full")]
+        S = tables(res + run_v2(v2j, 2), {})
+        print({k: {v: (x["success"], x["n"]) for v, x in S[k].items()} for k in ("generalization", "mock")}, [r["error"] for r in res if r.get("error")])
         return
     info = json.loads((OUT / "freeze.json").read_text())
     raw = OUT / "eval_raw.json"

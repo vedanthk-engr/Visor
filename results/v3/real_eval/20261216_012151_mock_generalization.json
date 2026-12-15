@@ -1,0 +1,357 @@
+{
+ "part": "generalization",
+ "backend": "mock",
+ "checkpoint": "c534c6ef9697eff0",
+ "trials": [
+  {
+   "trial": 0,
+   "seed": 940100,
+   "condition": "standard",
+   "mode": "full",
+   "valid": true,
+   "cubes": 2,
+   "success": false,
+   "camera_cubes": 2,
+   "time_s": 55.1,
+   "retries": 1,
+   "estops": 4,
+   "surprises": 0,
+   "stalls": 0,
+   "latency_mean_ms": 33.6,
+   "latency_p95_ms": 38.4,
+   "calib": {
+    "ok": true,
+    "base": [
+     0.01500155910600643,
+     0.2279565214358084,
+     -0.014714530316131324
+    ],
+    "dz": 0.0,
+    "rms": 0.001184497562669716,
+    "n": 6,
+    "true_base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "trans_err_mm": 16.980960189856262,
+    "yaw_err_deg": 0.8430804846316259
+   }
+  },
+  {
+   "trial": 1,
+   "seed": 940101,
+   "condition": "standard",
+   "mode": "full",
+   "valid": true,
+   "cubes": 3,
+   "success": true,
+   "camera_cubes": 3,
+   "time_s": 79.1,
+   "retries": 1,
+   "estops": 6,
+   "surprises": 0,
+   "stalls": 2,
+   "latency_mean_ms": 33.1,
+   "latency_p95_ms": 38.0,
+   "calib": {
+    "ok": true,
+    "base": [
+     0.0157283961895452,
+     0.22805850645366682,
+     -0.019727997665775928
+    ],
+    "dz": 0.0,
+    "rms": 0.0015438171389728164,
+    "n": 6,
+    "true_base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "trans_err_mm": 17.672633447199935,
+    "yaw_err_deg": 1.1303310044929002
+   }
+  },
+  {
+   "trial": 2,
+   "seed": 940102,
+   "condition": "standard",
+   "mode": "full",
+   "valid": true,
+   "cubes": 2,
+   "success": false,
+   "camera_cubes": 2,
+   "time_s": 70.1,
+   "retries": 0,
+   "estops": 0,
+   "surprises": 0,
+   "stalls": 2,
+   "latency_mean_ms": 32.2,
+   "latency_p95_ms": 37.3,
+   "calib": {
+    "ok": true,
+    "base": [
+     0.015654944023973758,
+     0.22798658608061872,
+     -0.020056686243606056
+    ],
+    "dz": 0.0,
+    "rms": 0.0014263149236915405,
+    "n": 6,
+    "true_base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "trans_err_mm": 17.574493722918007,
+    "yaw_err_deg": 1.149163472776724
+   }
+  },
+  {
+   "trial": 3,
+   "seed": 940103,
+   "condition": "standard",
+   "mode": "full",
+   "valid": true,
+   "cubes": 3,
+   "success": true,
+   "camera_cubes": 3,
+   "time_s": 86.6,
+   "retries": 1,
+   "estops": 1,
+   "surprises": 0,
+   "stalls": 2,
+   "latency_mean_ms": 32.5,
+   "latency_p95_ms": 38.1,
+   "calib": {
+    "ok": true,
+    "base": [
+     0.016032188293804192,
+     0.22815132625631013,
+     -0.02097494005449329
+    ],
+    "dz": 0.0,
+    "rms": 0.001159761153478671,
+    "n": 6,
+    "true_base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "trans_err_mm": 17.98541579238031,
+    "yaw_err_deg": 1.2017755406623665
+   }
+  },
+  {
+   "trial": 4,
+   "seed": 940104,
+   "condition": "standard",
+   "mode": "full",
+   "valid": true,
+   "cubes": 3,
+   "success": true,
+   "camera_cubes": 3,
+   "time_s": 91.1,
+   "retries": 2,
+   "estops": 5,
+   "surprises": 0,
+   "stalls": 1,
+   "latency_mean_ms": 33.3,
+   "latency_p95_ms": 38.9,
+   "calib": {
+    "ok": true,
+    "base": [
+     0.014002630468198524,
+     0.22803146306473748,
+     -0.008578266324503906
+    ],
+    "dz": 0.0,
+    "rms": 0.001267086288480325,
+    "n": 6,
+    "true_base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "trans_err_mm": 16.142430392885824,
+    "yaw_err_deg": 0.4914984559332749
+   }
+  },
+  {
+   "trial": 5,
+   "seed": 940105,
+   "condition": "layout",
+   "mode": "full",
+   "valid": true,
+   "cubes": 3,
+   "success": true,
+   "camera_cubes": 3,
+   "time_s": 113.6,
+   "retries": 2,
+   "estops": 17,
+   "surprises": 0,
+   "stalls": 2,
+   "latency_mean_ms": 34.7,
+   "latency_p95_ms": 39.7,
+   "calib": {
+    "ok": true,
+    "base": [
+     0.01614168405069704,
+     0.2281673161005866,
+     -0.021699746070951865
+    ],
+    "dz": 0.0,
+    "rms": 0.0009496955238311698,
+    "n": 6,
+    "true_base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "trans_err_mm": 18.090301718861085,
+    "yaw_err_deg": 1.2433038663711324
+   }
+  },
+  {
+   "trial": 6,
+   "seed": 940106,
+   "condition": "layout",
+   "mode": "full",
+   "valid": true,
+   "cubes": 3,
+   "success": true,
+   "camera_cubes": 3,
+   "time_s": 70.1,
+   "retries": 1,
+   "estops": 6,
+   "surprises": 0,
+   "stalls": 1,
+   "latency_mean_ms": 32.6,
+   "latency_p95_ms": 37.0,
+   "calib": {
+    "ok": true,
+    "base": [
+     0.014347796501870583,
+     0.22797396162344225,
+     -0.012383275758706885
+    ],
+    "dz": 0.0,
+    "rms": 0.001313210893463852,
+    "n": 6,
+    "true_base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "trans_err_mm": 16.41472900876586,
+    "yaw_err_deg": 0.7095094375205668
+   }
+  },
+  {
+   "trial": 7,
+   "seed": 940107,
+   "condition": "layout",
+   "mode": "full",
+   "valid": true,
+   "cubes": 3,
+   "success": true,
+   "camera_cubes": 3,
+   "time_s": 68.6,
+   "retries": 2,
+   "estops": 2,
+   "surprises": 0,
+   "stalls": 0,
+   "latency_mean_ms": 33.1,
+   "latency_p95_ms": 39.1,
+   "calib": {
+    "ok": true,
+    "base": [
+     0.015453975601035487,
+     0.2279829903177783,
+     -0.01763094436851697
+    ],
+    "dz": 0.0,
+    "rms": 0.0010261188874759958,
+    "n": 6,
+    "true_base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "trans_err_mm": 17.39406497317813,
+    "yaw_err_deg": 1.0101787011459686
+   }
+  },
+  {
+   "trial": 8,
+   "seed": 940108,
+   "condition": "layout",
+   "mode": "full",
+   "valid": true,
+   "cubes": 3,
+   "success": true,
+   "camera_cubes": 3,
+   "time_s": 68.6,
+   "retries": 1,
+   "estops": 1,
+   "surprises": 0,
+   "stalls": 0,
+   "latency_mean_ms": 32.8,
+   "latency_p95_ms": 37.1,
+   "calib": {
+    "ok": true,
+    "base": [
+     0.015067120950435966,
+     0.2281856029758898,
+     -0.015477150084014617
+    ],
+    "dz": 0.0,
+    "rms": 0.0014561074431931025,
+    "n": 6,
+    "true_base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "trans_err_mm": 17.147076421768297,
+    "yaw_err_deg": 0.886775378704585
+   }
+  },
+  {
+   "trial": 9,
+   "seed": 940109,
+   "condition": "layout",
+   "mode": "full",
+   "valid": true,
+   "cubes": 2,
+   "success": false,
+   "camera_cubes": 2,
+   "time_s": 59.6,
+   "retries": 0,
+   "estops": 2,
+   "surprises": 0,
+   "stalls": 0,
+   "latency_mean_ms": 33.2,
+   "latency_p95_ms": 37.5,
+   "calib": {
+    "ok": true,
+    "base": [
+     0.014355139152608061,
+     0.22798398367674488,
+     -0.01226446880169937
+    ],
+    "dz": 0.0,
+    "rms": 0.0013633413128224725,
+    "n": 6,
+    "true_base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "trans_err_mm": 16.426016420339707,
+    "yaw_err_deg": 0.7027023003072441
+   }
+  }
+ ]
+}

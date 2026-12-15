@@ -1,4 +1,8 @@
-# HARDWARE_TODO — everything that can only be verified on the physical SO-101
+# HARDWARE_TODO: everything that can only be verified on the physical SO-101
+
+**Rehearsed on Mock with v3 (2026-12-16):** shadow, then 3 of 3 slow episodes (which unlocked normal speed), then 3 of 3 at
+normal speed. 20 practice episodes, 15 fully sorted with failures injected on purpose. Fine-tuning ran. The 10-trial
+protocol run gave 9 of 10 scenes, 29 of 30 cubes. Files: `results/v3/real/`, `results/v3/real_eval/`.
 
 Everything below was built and run end to end against **Mock hardware** (`--backend mock`: a hidden MuJoCo world
 with randomized sim-to-real gaps: encoder offsets, backlash, latency, friction, mass, camera pose and focal error,
@@ -65,19 +69,20 @@ E-stop: the space bar in Mission Control, Ctrl-C in the terminal, or the power s
       (manual reset). Every 10 episodes, follow the prompt to change lighting, surface or base (after a base move,
       re-run step 3 "base").
 - [ ] Pass: ≥ 60 episodes in `data/real/episodes`; no hard safety stops; ≥ 30 % full sorts (the expert ones).
-- [ ] Self-reset (`--self_reset`, upgrade F) is **experimental**. In sim it could not reliably pick cubes out of
-      bins, so manual reset is the default.
+- [ ] Self-reset (`--self_reset`) is **experimental**. In simulation it emptied the bins in 7 of 10 scenes
+      (`results/v3/self_reset.json`), which is not enough to leave the arm alone. Manual reset is the default.
 
 ## 6. Real fine-tuning
-- [ ] `python scripts/train_v2.py --real` compares sim-only, 1:1 fine-tune and the residual head (upgrade K) on
-      held-out real episodes. It picks by moving-cube error at +16 and re-fits the conformal thresholds
-      (`results/v2/conformal_real.json`).
-- [ ] Pass: the chosen variant's real-validation H16 moving-cube error is below sim-only's. Promote with `--promote`
-      only if the full validation in §7 does not regress.
+- [ ] `python scripts/finetune_v3.py --data data/real/episodes --tag real` compares the simulation model, a 1:1
+      fine-tune and a learned correction. It chooses on validation episodes and reports the error on separate test
+      episodes (`results/v3/real/finetune_real.json`). The simulation model is never overwritten.
+- [ ] Pass: the chosen variant's real-validation H16 moving-cube error is below sim-only's. Better predictions
+      are not enough: on Mock the fine-tuned model predicted better (33.6 against 36.4 mm) but sorted 7 of 10 scenes
+      against 9 of 10. Compare both with `eval_real.py --ckpt` before you copy one to `checkpoints/v3/default.pt`.
 
 ## 7. Real evaluation (see docs/REAL_EVAL_PROTOCOL.md)
 - [ ] `python scripts/eval_real.py`: 25 generalization + 10 paired ablation + no-recalibration trials from the
-      printed templates (seeds 940000–940009 and the protocol list). No human help during a trial.
+      printed templates (seeds 940100+, 940300+ and 940500+). No human help during a trial.
 - [ ] Report cube accuracy, full success, time, retries, safety holds, surprises, stalls and latency, alongside the
       sim numbers.
 
