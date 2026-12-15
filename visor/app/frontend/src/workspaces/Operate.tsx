@@ -1,0 +1,36 @@
+import { Zap } from "lucide-react";
+import { useRef } from "react";
+import { command, live, useUi } from "../core/store";
+import { Panel, Switch, Tip } from "../design/ui";
+import { LIVE_DISTURB } from "../shell/Shell";
+import { Split } from "../shell/Split";
+import type { TwinEngine } from "../twin/engine";
+import { TwinView } from "../twin/TwinView";
+import { ViewButtons } from "./Twin";
+import { CameraView, DecisionSummary, EventList, SurpriseMeter } from "./shared";
+
+export default function Operate() {
+  const eng = useRef<TwinEngine | null>(null), s = useUi((x) => x.status);
+  return (
+    <Split id="operate" sizes={[66, 34]}>
+      <Split id="operate-l" dir="col" sizes={[68, 32]}>
+        <Panel title="Twin" sub="double-click a part to focus, scroll to reveal detail" fit actions={<ViewButtons eng={eng} />}><TwinView feed={live} ref={eng} /></Panel>
+        <Split id="operate-b" sizes={[40, 30, 30]}>
+          <Panel title="Surprise" sub="prediction against reality" pad><SurpriseMeter feed={live} /></Panel>
+          <Panel title="Disturb the scene" pad>
+            <div className="stack">
+              <div className="chips">{LIVE_DISTURB.map(([k, l]) => <button key={k} className="btn sm" disabled={s.state !== "running"} onClick={() => command("disturb", { kind: k })}><Zap />{l}</button>)}</div>
+              <Tip text="After each episode a new random scene starts"><span><Switch on={s.autoplay} label="Keep running new scenes" onChange={(v) => command("autoplay", { value: v })} /></span></Tip>
+            </div>
+          </Panel>
+          <Panel title="Events"><EventList feed={live} /></Panel>
+        </Split>
+      </Split>
+      <Split id="operate-r" dir="col" sizes={[30, 24, 46]}>
+        <Panel title="Overhead camera" sub="with what the robot believes" fit><CameraView feed={live} camera="overhead" /></Panel>
+        <Panel title="Wrist camera" fit><CameraView feed={live} camera="wrist" /></Panel>
+        <Panel title="Decision" sub="why this action" pad><DecisionSummary feed={live} /></Panel>
+      </Split>
+    </Split>
+  );
+}

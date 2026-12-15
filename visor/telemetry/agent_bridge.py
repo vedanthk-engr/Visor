@@ -136,6 +136,7 @@ class TelemetryBridge:
         # ---- decision
         sc_ = rec.scores
         cands = []
+        g0 = _r(be.ik.fk(obs.joints[:5])[0])
         for k, c in enumerate(rec.cands):
             d = S.Candidate(id=int(c.id), kind=c.kind, cube=int(c.cube), bin=int(c.bin))
             if sc_ is not None:
@@ -144,6 +145,11 @@ class TelemetryBridge:
                 d.p_grasp, d.p_place = round(float(sc_["p_grasp"][k]), 3), round(float(sc_["p_place"][k]), 3)
                 d.p_collision, d.p_drop = round(float(sc_["p_collision"][k]), 3), round(float(sc_["p_drop"][k]), 3)
                 d.uncertainty = round(float(sc_["uncertainty"][k]), 5)
+                d.source = getattr(c, "source", "generator")
+                d.params = {k_: round(float(v_), 4) for k_, v_ in (c.params or {}).items()
+                            if isinstance(v_, (int, float, np.floating))}
+                if c.chunk is not None:
+                    d.path = [g0] + [_r(be.ik.fk(np.asarray(c.chunk[j])[:5])[0]) for j in (3, 7, 11, 15)]
                 if "value" in sc_:
                     d.value = round(float(sc_["value"][k]), 3)
             cands.append(d)
@@ -170,8 +176,9 @@ class TelemetryBridge:
                       drop=cands[kk].p_drop)
         self.bus.publish(S.Decision(t=t, step=rec.step, candidates=cands, chosen=chosen, runner_up=int(runner),
                                     reason=reason, futures=futures, events=ev,
-                                    uncertainty=round(float(getattr(rec, "unc", 0.0) or 0.0), 5),
-                                    latency_ms=round(float(rec.latency_ms), 1), mode=agent.mode, phase=rec.phase))
+                                    uncertainty=cands[kk].uncertainty if sc_ is not None else 0.0,
+                                    latency_ms=round(float(rec.latency_ms), 1), mode=agent.mode, phase=rec.phase,
+                                    pipelined=bool(rec.pipelined), timing=dict(getattr(agent, "timing", {}))))
         # ---- overlay for the camera panel: detections + projected imagined cube paths (pixel coords)
         self.last_overlay = self._overlay(agent, obs, futures)
         # ---- markers

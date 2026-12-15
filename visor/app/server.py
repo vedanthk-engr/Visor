@@ -1,37 +1,34 @@
-"""VISOR Mission Control server: FastAPI + WebSocket.
+"""VISOR Mission Control gateway (process D): FastAPI, two binary WebSockets, REST for recorded and computed results.
 
-  GET  /                       built frontend (visor/app/frontend/dist)
-  GET  /robot/...              SO-101 URDF + meshes for the 3-D twin
-  WS   /ws                     live telemetry (JSON) out; control commands in
-  GET  /api/status             session status
-  POST /api/control            {cmd: start|pause|resume|step|stop|estop, ...}
-  GET  /api/runs               recorded runs (logs/*/telemetry.jsonl)
-  GET  /api/replay/{run}       all messages of a run (frames as URLs) for client-side scrubbing
-  GET  /api/frame/{run}/{f}    one recorded JPEG frame
-  GET  /api/results            v1 / v2 result tables for the results browser
-  POST /api/calibrate/{name}   run a calibration sub-command on the Mock rig
-  GET  /api/label/frames, POST /api/label   labelling panel (real frames -> data/real_labels)
+  WS   /ws                     msgpack: state 60 Hz, decisions, perception, events, status; JSON commands in
+  WS   /ws/frames              msgpack: newest JPEG per camera (30 fps)
+  GET  /mjpeg/{camera}         multipart fallback for the cameras
+  POST /api/control            the same commands over HTTP
+  GET  /api/{status,runs,results,model,perf,hardware,doc/...}
+  GET  /api/runs/{run}/stream  a recorded run (length-prefixed wire messages)
+  POST /api/calibrate/{name}   calibration on the Mock rig; /api/label* labelling of real frames
 """
 from __future__ import annotations
 
 import asyncio
 import csv
 import json
-import queue
+import struct
+import time
+from contextlib import asynccontextmanager
 from pathlib import Path
 
-import msgspec
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from visor.paths import load_config, paths
+from visor.runtime import wire
 from visor.telemetry import schema as S
-from visor.telemetry.bus import Bus
 
 ROOT = Path(__file__).resolve().parents[2]
 DIST = Path(__file__).resolve().parent / "frontend" / "dist"
-_enc = msgspec.json.Encoder()
 
 
 def pick_checkpoint(cfg) -> str | None:
@@ -42,91 +39,207 @@ def pick_checkpoint(cfg) -> str | None:
     return None
 
 
-def create_app(cfg_path: str = "config.yaml", bus: Bus | None = None) -> FastAPI:
-    from visor.app.session import Session
+def _safe(base: Path, *parts: str) -> Path | None:
+    """Existing path below ``base`` or None (no traversal)."""
+    p = base.joinpath(*parts).resolve()
+    return p if p.is_relative_to(base.resolve()) and p.exists() else None
 
+
+def read_json(p: Path):
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def read_csv(p: Path) -> list[dict]:
+    if not p.exists():
+        return []
+    with open(p, encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def collect_results() -> dict:
+    """Every result table of v1, v2 and v3, straight from disk (nothing in the UI is typed in by hand)."""
+    out: dict = {}
+    for ver in ("v1", "v2", "v3"):
+        d = ROOT / "results" / ver
+        if not d.exists():
+            continue
+        r: dict = {p.stem: read_json(p) for p in sorted(d.glob("*.json"))
+                   if p.stat().st_size < 60_000}              # per-decision dumps (MBs) stay on disk
+        r.update({p.stem: read_csv(p) for p in sorted(d.glob("*.csv"))})
+        r["plots"] = [f"/results/{ver}/plots/{p.name}" for p in sorted((d / "plots").glob("*.png"))]
+        out[ver] = r
+    out["rounds"] = [dict(name=d.name, summary=read_json(d / "summary.json"),
+                          failures=(d / "failures.md").read_text(encoding="utf-8") if (d / "failures.md").exists() else "")
+                     for d in sorted((ROOT / "results" / "v3" / "rounds").glob("round_*"))]
+    out["validation"] = read_csv(ROOT / "results" / "v3" / "val" / "log.csv")
+    return out
+
+
+def create_app(cfg_path: str = "config.yaml", runtime: bool = True) -> FastAPI:
+    from visor.app.gateway import Client, Gateway
     cfg = load_config(ROOT / cfg_path)
-    bus = bus or Bus()
-    session = Session(bus, cfg, pick_checkpoint(cfg), ROOT)
-    app = FastAPI(title="VISOR Mission Control")
-    app.state.bus, app.state.session, app.state.cfg = bus, session, cfg
+    gw = Gateway(cfg, pick_checkpoint(cfg), ROOT)
 
-    # ------------------------------------------------------------------ static
-    app.mount("/robot", StaticFiles(directory=str(ROOT / "assets" / "so101")), name="robot")
+    @asynccontextmanager
+    async def life(app):
+        if runtime:
+            gw.start(asyncio.get_running_loop())
+        yield
+        if runtime:
+            await run_in_threadpool(gw.close)
+
+    app = FastAPI(title="VISOR Mission Control", lifespan=life)
+    app.state.gw, app.state.cfg = gw, cfg
     if (DIST / "assets").exists():
         app.mount("/assets", StaticFiles(directory=str(DIST / "assets")), name="assets")
+    (ROOT / "outputs").mkdir(exist_ok=True)
+    app.mount("/results", StaticFiles(directory=str(ROOT / "results")), name="results")
+    app.mount("/outputs", StaticFiles(directory=str(ROOT / "outputs")), name="outputs")
 
-    @app.get("/")
-    def index():
-        f = DIST / "index.html"
-        if f.exists():
-            return FileResponse(f)
-        return HTMLResponse("<h2>VISOR Mission Control</h2><p>frontend not built: cd visor/app/frontend && npm run build</p>")
-
-    # ------------------------------------------------------------------ control
+    # ------------------------------------------------------------------ live
     @app.get("/api/status")
     def status():
-        s = dict(session.status)
-        s["checkpoint"] = Path(session.wm_path).name if session.wm_path else None
-        s["running"] = session.running()
-        s["speed"] = session.speed
-        return s
+        return dict(gw.status, perf=gw.perf, running=gw.status["state"] in ("running", "paused", "starting"),
+                    checkpoint=Path(gw.wm_path).name if gw.wm_path else None)
 
     @app.post("/api/control")
     async def control(body: dict):
-        return JSONResponse(handle_command(session, body))
+        return JSONResponse(gw.command(body))
 
-    # ------------------------------------------------------------------ runs / replay
+    async def serve(sock: WebSocket, client: Client, group: set, on_cmd=None):
+        async def sender():
+            while True:
+                for b in await client.pop():
+                    await sock.send_bytes(b)
+
+        async def receiver():
+            while True:
+                m = await sock.receive()
+                if m["type"] == "websocket.disconnect":
+                    raise WebSocketDisconnect()
+                if on_cmd is not None and m.get("text"):
+                    try:
+                        on_cmd(json.loads(m["text"]))
+                    except (ValueError, KeyError, TypeError):
+                        continue
+        group.add(client)
+        tasks = [asyncio.create_task(sender()), asyncio.create_task(receiver())]
+        try:
+            await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            group.discard(client)
+            for t in tasks:
+                t.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+
+    @app.websocket("/ws")
+    async def ws(sock: WebSocket):
+        await sock.accept()
+        c = Client()
+        for b in gw.hello():
+            c.offer(None, b)
+
+        def on_cmd(body):
+            if body.get("cmd") == "ping":             # clock offset and round-trip measurement
+                c.offer(None, wire.enc.encode(dict(type="pong", id=body.get("id"), wall=time.time())))
+                return
+            res = gw.command(body)
+            c.offer(None, wire.enc.encode(dict(type="ack", id=body.get("id"), cmd=body.get("cmd"), result=res)))
+        await serve(sock, c, gw.clients, on_cmd)
+
+    @app.websocket("/ws/frames")
+    async def ws_frames(sock: WebSocket):
+        await sock.accept()
+        await serve(sock, Client(), gw.fclients)
+
+    @app.get("/mjpeg/{camera}")
+    async def mjpeg(camera: str):
+        async def gen():
+            last = None
+            while True:
+                j = gw.frames.get(camera)
+                if j is not None and j is not last:
+                    last = j
+                    yield b"--f\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n" % len(j) + j + b"\r\n"
+                await asyncio.sleep(0.03)
+        return StreamingResponse(gen(), media_type="multipart/x-mixed-replace; boundary=f")
+
+    # ------------------------------------------------------------------ recorded runs
     @app.get("/api/runs")
     def runs():
         out = []
-        for f in sorted((ROOT / "logs").glob("*/telemetry.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True):
-            out.append(dict(run=f.parent.name, bytes=f.stat().st_size, mtime=f.stat().st_mtime))
-        return out[:200]
-
-    @app.get("/api/replay/{run}")
-    def replay(run: str):
-        f = ROOT / "logs" / run / "telemetry.jsonl"
-        if not f.exists():
-            return JSONResponse({"error": "no such run"}, status_code=404)
-        lines = [ln for ln in f.read_bytes().splitlines() if ln.strip()]
-        return Response(b"[" + b",".join(lines) + b"]", media_type="application/json")
-
-    @app.get("/api/frame/{run}/frames/{name}")
-    def frame(run: str, name: str):
-        return FileResponse(ROOT / "logs" / run / "frames" / name, media_type="image/jpeg")
-
-    # ------------------------------------------------------------------ results
-    @app.get("/api/results")
-    def results():
-        out = {}
-        for ver in ("v1", "v2", "v3"):
-            d = ROOT / "results" / ver
-            if not d.exists():
+        live = gw.rec.dir.name if gw.rec is not None else None
+        for f in sorted((ROOT / "logs").glob("*/stream.bin"), key=lambda p: p.stat().st_mtime, reverse=True)[:200]:
+            try:
+                with open(f, "rb") as h:
+                    n = struct.unpack("<I", h.read(4))[0]
+                    m = wire.dec.decode(h.read(n))
+            except Exception:
                 continue
-            r = {}
-            for name in ("summary.json", "world_model_eval.json", "freeze.json", "surprise_threshold.json",
-                         "prediction_evidence.json", "conformal.json", "sysid.json", "perception_eval.json",
-                         "reach_sweep.json"):
-                p = d / name
-                if p.exists():
-                    try:
-                        r[name[:-5]] = json.loads(p.read_text(encoding="utf-8"))
-                    except Exception:
-                        pass
-            for name in ("eval_trials.csv", "ablation.csv", "disturbance.csv", "disturbance_val.csv", "upgrades.csv"):
-                p = d / name
-                if p.exists():
-                    r[name[:-4]] = list(csv.DictReader(open(p, encoding="utf-8")))
-            r["plots"] = [f"/results/{ver}/plots/{p.name}" for p in sorted((d / "plots").glob("*.png"))] \
-                if (d / "plots").exists() else []
-            out[ver] = r
-        rounds = ROOT / "results" / "rounds" / "rounds.json"
-        if rounds.exists():
-            out["rounds"] = json.loads(rounds.read_text(encoding="utf-8"))
+            out.append(dict(run=f.parent.name, bytes=f.stat().st_size, mtime=f.stat().st_mtime, live=f.parent.name == live,
+                            **{k: m.get(k) for k in ("source", "condition", "seed", "mode", "disturb", "checkpoint")}))
         return out
 
-    app.mount("/results", StaticFiles(directory=str(ROOT / "results")), name="results")
+    @app.get("/api/runs/{run}/stream")
+    def stream(run: str):
+        f = _safe(ROOT / "logs", run, "stream.bin")
+        return FileResponse(f, media_type="application/octet-stream") if f else JSONResponse({"error": "no such run"}, 404)
+
+    # ------------------------------------------------------------------ computed results
+    @app.get("/api/results")
+    def results():
+        return collect_results()
+
+    @app.get("/api/model")
+    def model():
+        from visor.models.ensemble import WorldModelEnsemble
+        if not gw.wm_path:
+            return JSONResponse({"error": "no checkpoint"}, 404)
+        e = WorldModelEnsemble.load(gw.wm_path)
+        info = e.info or {}
+        return dict(kind=e.kind, params=e.n_params, members=len(e.members), checkpoint=Path(gw.wm_path).name,
+                    checkpoint_id=e.checkpoint_id, config=e.mcfg, train_seconds=info.get("train_seconds"),
+                    n_train=info.get("n_train"), upgrades=cfg.get("upgrades", {}), planner=cfg["planner"],
+                    eval=read_json(ROOT / "results" / "v3" / "world_model_eval.json"),
+                    conformal=read_json(ROOT / "results" / "v3" / "conformal.json"))
+
+    @app.get("/api/perf")
+    def perf():
+        d = ROOT / "results" / "v3" / "perf"
+        return {str(p.relative_to(d)).replace("\\", "/"): read_json(p) for p in sorted(d.rglob("*.json"))
+                if "speedscope" not in p.name}
+
+    @app.get("/api/hardware")
+    def hardware():
+        from dataclasses import asdict
+
+        import yaml
+
+        from visor.hw.joint_map import JointMap
+        from visor.hw.safety_real import SafetyConfig
+        calib = {}
+        for p in sorted((ROOT / "calib").rglob("*")):
+            if p.suffix in (".json", ".yaml") and p.stat().st_size < 200_000:
+                try:
+                    calib[str(p.relative_to(ROOT / "calib")).replace("\\", "/")] = dict(
+                        mtime=p.stat().st_mtime, data=yaml.safe_load(p.read_text(encoding="utf-8")))
+                except Exception:
+                    continue
+        sc = {k: v for k, v in asdict(SafetyConfig()).items() if k != "limits_rad"}
+        todo = ROOT / "HARDWARE_TODO.md"
+        return dict(hw=cfg.get("hw", {}), calib=calib, safety=sc, control=cfg["control"],
+                    limits=JointMap.load().limits_rad.tolist(),
+                    todo=todo.read_text(encoding="utf-8") if todo.exists() else "")
+
+    @app.get("/api/doc/{name}")
+    def doc(name: str):
+        allowed = {"report": "outputs/report_v3.html", "pitch": "PITCH_NOTES.md", "readme": "README.md",
+                   "decisions": "DECISIONS.md", "architecture": "docs/ARCHITECTURE_V3.md"}
+        p = ROOT / allowed.get(name, "-")
+        return FileResponse(p) if p.is_file() else JSONResponse({"error": "not available yet"}, 404)
 
     # ------------------------------------------------------------------ calibration / labelling
     @app.post("/api/calibrate/{name}")
@@ -136,17 +249,17 @@ def create_app(cfg_path: str = "config.yaml", bus: Bus | None = None) -> FastAPI
             res = run_mock_calibration(name)
         except Exception as e:  # report, never crash the app
             res = dict(name=name, ok=False, residuals={}, values={}, error=repr(e))
-        bus.publish(S.CalibrationResult(name=name, ok=bool(res.get("ok")), residuals=res.get("residuals", {}),
-                                        values=res.get("values", {}), source="mock"))
+        res = json.loads(json.dumps(res, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o)))
+        gw.publish(S.CalibrationResult(name=name, ok=bool(res.get("ok")), residuals=res.get("residuals", {}),
+                                       values=res.get("values", {}), source="mock"))
         return res
 
     @app.post("/api/calibration_result")
     def calibration_result(body: dict):
-        """Results pushed by scripts/hw_calibrate.py (real or Mock) -> telemetry -> calibration panel."""
-        bus.publish(S.CalibrationResult(name=str(body.get("name", "")), ok=bool(body.get("ok")),
-                                        residuals={k: v for k, v in (body.get("residuals") or {}).items()},
-                                        values={k: v for k, v in (body.get("values") or {}).items()},
-                                        source=str(body.get("source", "real"))))
+        """Results pushed by scripts/hw_calibrate.py (real or Mock)."""
+        gw.publish(S.CalibrationResult(name=str(body.get("name", "")), ok=bool(body.get("ok")),
+                                       residuals=dict(body.get("residuals") or {}), values=dict(body.get("values") or {}),
+                                       source=str(body.get("source", "real"))))
         return {"ok": True}
 
     @app.get("/api/label/frames")
@@ -156,91 +269,27 @@ def create_app(cfg_path: str = "config.yaml", bus: Bus | None = None) -> FastAPI
 
     @app.get("/api/label/frame/{name}")
     def label_frame(name: str):
-        return FileResponse(ROOT / "data" / "real_frames" / name, media_type="image/jpeg")
+        f = _safe(ROOT / "data" / "real_frames", name)
+        return FileResponse(f, media_type="image/jpeg") if f else JSONResponse({"error": "no such frame"}, 404)
 
     @app.post("/api/label")
     def label(body: dict):
         d = ROOT / "data" / "real_labels"
         d.mkdir(parents=True, exist_ok=True)
-        (d / (Path(body["frame"]).stem + ".json")).write_text(json.dumps(body, indent=1), encoding="utf-8")
+        (d / (Path(str(body["frame"])).stem + ".json")).write_text(json.dumps(body, indent=1), encoding="utf-8")
         return {"ok": True, "n": len(list(d.glob("*.json")))}
 
-    # ------------------------------------------------------------------ websocket
-    @app.websocket("/ws")
-    async def ws(sock: WebSocket):
-        await sock.accept()
-        q = bus.queue(maxsize=600)
-        with bus._lock:
-            put_fn = next(f for f in reversed(bus._subs) if getattr(f, "q", None) is q)
-        await sock.send_text(json.dumps({"type": "hello", "status": status()}))
-
-        async def sender():
-            loop = asyncio.get_running_loop()
-            while True:
-                batch = await loop.run_in_executor(None, _drain, q)
-                for m in batch:
-                    await sock.send_text(_enc.encode(m).decode())
-
-        async def receiver():
-            while True:
-                msg = await sock.receive_text()
-                try:
-                    body = json.loads(msg)
-                except Exception:
-                    continue
-                res = handle_command(session, body)
-                await sock.send_text(json.dumps({"type": "ack", "cmd": body.get("cmd"), "result": res,
-                                                 "status": status()}))
-
-        async def ticker():
-            while True:
-                await asyncio.sleep(0.5)
-                await sock.send_text(json.dumps({"type": "status", "status": status()}))
-
-        tasks = [asyncio.create_task(t()) for t in (sender, receiver, ticker)]
-        try:
-            await asyncio.wait(tasks, return_when=asyncio.FIRST_EXCEPTION)
-        except WebSocketDisconnect:
-            pass
-        finally:
-            for t in tasks:
-                t.cancel()
-            bus.unsubscribe(put_fn)
+    # ------------------------------------------------------------------ frontend (last: catch-all for client routes)
+    @app.get("/{path:path}")
+    def index(path: str = ""):
+        if path.startswith(("api/", "ws")):
+            return JSONResponse({"error": "not found"}, 404)
+        f = _safe(DIST, path) if path else None
+        if f is not None and f.is_file():
+            return FileResponse(f)
+        f = DIST / "index.html"
+        if f.exists():
+            return FileResponse(f, headers={"Cache-Control": "no-cache"})
+        return HTMLResponse("<h2>VISOR Mission Control</h2><p>Frontend not built: cd visor/app/frontend, npm run build</p>")
 
     return app
-
-
-def _drain(q: "queue.Queue", timeout: float = 0.1, max_n: int = 200) -> list:
-    out = []
-    try:
-        out.append(q.get(timeout=timeout))
-        while len(out) < max_n:
-            out.append(q.get_nowait())
-    except queue.Empty:
-        pass
-    return out
-
-
-def handle_command(session, body: dict) -> dict:
-    cmd = body.get("cmd")
-    if cmd == "start":
-        return session.start(source=body.get("source", "sim"), condition=body.get("condition", "combined"),
-                             seed=body.get("seed"), mode=body.get("mode", "full"), speed=body.get("speed", 1.0),
-                             replay_run=body.get("run"), gaps_level=body.get("gaps_level", 1.0))
-    if cmd == "pause":
-        session.pause()
-    elif cmd == "resume":
-        session.resume()
-    elif cmd == "step":
-        session.single_step()
-    elif cmd == "stop":
-        session.stop()
-    elif cmd == "estop":
-        session.estop(body.get("source", "app"))
-    elif cmd == "speed":
-        session.speed = float(body.get("value", 1.0))
-    elif cmd == "approve":
-        return dict(ok=False, error="approve (shadow -> real) is handled by scripts/run_real.py, which owns the arm")
-    else:
-        return dict(ok=False, error=f"unknown command {cmd!r}")
-    return dict(ok=True)

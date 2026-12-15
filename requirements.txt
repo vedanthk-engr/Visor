@@ -26,3 +26,5 @@ fast-simplification==0.2.0   # mesh decimation in scripts/build_so101_assets.py
 httpx2==2.18.1                # FastAPI TestClient (tests)
 # LeRobot: install WITHOUT its dependencies (they would add a second OpenCV and torchvision):
 #   pip install --no-deps lerobot==0.7.1 rustypot draccus mergedeep typing-inspect mypy_extensions toml termcolor huggingface_hub
+pyzmq>=27
+simplejpeg>=1.8

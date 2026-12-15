@@ -1,0 +1,61 @@
+import { Check, Circle, LoaderCircle, X } from "lucide-react";
+import { useState } from "react";
+import { live, useUi } from "../core/store";
+import { JOINTS } from "../core/types";
+import { Badge, Empty, fmt, Live, LiveBar, loadTone, Panel } from "../design/ui";
+import { Split } from "../shell/Split";
+import { useApi } from "./api";
+
+const STEPS: { id: string; name: string; what: string; real: string }[] = [
+  { id: "intrinsics", name: "Camera lens", what: "Checkerboard shown at 12 poses; solves focal length and distortion.", real: "python scripts/hw_calibrate.py intrinsics --real" },
+  { id: "table", name: "Table plane", what: "Marker board flat on the table; solves where the camera is.", real: "python scripts/hw_calibrate.py table --real" },
+  { id: "base", name: "Robot base", what: "The arm moves a marked wrist to 5 poses; solves the base position and rotation.", real: "python scripts/hw_calibrate.py base --real --slow" },
+  { id: "joints", name: "Joint zeros", what: "Compares encoder angles with the camera; solves the zero offsets.", real: "python scripts/hw_calibrate.py joints --real --slow" },
+  { id: "colors", name: "Cube colours", what: "Measures the cubes' hue under the current light.", real: "python scripts/hw_calibrate.py colors --real" },
+];
+const GATES = [
+  { name: "Shadow", what: "Torque off. The planner watches the real camera and only moves the twin.", cmd: "python scripts/run_real.py --shadow" },
+  { name: "Slow", what: "30 % speed through the safety layer after typing MOVE. Three clean episodes unlock normal speed.", cmd: "python scripts/run_real.py --real --slow" },
+  { name: "Normal", what: "Full speed, still through the safety layer.", cmd: "python scripts/run_real.py --real" },
+];
+const show = (v: unknown): string => typeof v === "number" ? fmt(v, Math.abs(v) < 1 ? 4 : 2) : Array.isArray(v) ? (v.length > 6 ? `${v.length} values` : v.map(show).join(", ")) : typeof v === "object" && v ? Object.entries(v).slice(0, 4).map(([k, x]) => `${k} ${show(x)}`).join(", ") : String(v);
+
+export default function Hardware() {
+  const { data: h, reload } = useApi<any>("/api/hardware"), s = useUi((x) => x.status);
+  const [busy, setBusy] = useState(""), [res, setRes] = useState<Record<string, any>>({});
+  const run = async (id: string) => {
+    setBusy(id);
+    try { const r = await fetch(`/api/calibrate/${id}`, { method: "POST" }).then((x) => x.json()); setRes((p) => ({ ...p, [id]: r })); }
+    catch (e) { setRes((p) => ({ ...p, [id]: { ok: false, error: String(e) } })); }
+    setBusy(""); reload();
+  };
+  const unlock = h?.calib?.["unlock.json"]?.data ?? h?.calib?.["slow_unlock.json"]?.data;
+  return (
+    <Split id="hardware" sizes={[58, 42]}>
+      <Split id="hw-l" dir="col" sizes={[56, 44]}>
+        <Panel title="Calibration" sub="these buttons run on the Mock rig; the commands run on the real one">
+          <ol className="steps">{STEPS.map((x, i) => { const r = res[x.id]; return (
+            <li key={x.id}>
+              <span className={`st ${r ? (r.ok ? "ok" : "danger") : ""}`}>{busy === x.id ? <LoaderCircle className="spin" /> : r ? (r.ok ? <Check /> : <X />) : <Circle />}</span>
+              <div><h3>{i + 1}. {x.name}</h3><p className="t2">{x.what}</p><code className="cmd">{x.real}</code>
+                {r && <dl className="kv resid">{r.error ? <div><dt className="danger">{r.error}</dt><dd /></div> : Object.entries(r.residuals ?? {}).filter(([, v]) => typeof v !== "object").map(([k, v]) => <div key={k}><dt>{k.replaceAll("_", " ")}</dt><dd className="num">{show(v)}</dd></div>)}</dl>}</div>
+              <button className="btn" disabled={!!busy} onClick={() => run(x.id)}>{busy === x.id ? "Running" : "Run on Mock"}</button>
+            </li>); })}</ol>
+        </Panel>
+        <Panel title="Servos" sub={s.source === "mock" ? "Mock rig: synthesised bus readings with hidden offsets and noise" : "twin values; the Mock rig and the real arm report bus readings"}>
+          <table className="tbl"><thead><tr><th className="r">ID</th><th>Joint</th><th className="r">Position</th><th className="r">Load</th><th></th><th className="r">Current</th><th className="r">Voltage</th><th className="r">Temp.</th></tr></thead>
+            <tbody>{JOINTS.map((j, i) => <tr key={j}><td className="r">{i + 1}</td><td>{j}</td><td className="r"><Live get={() => fmt(live.value(`q.${i}`) * 57.2958, 1)} unit="°" /></td><td className="r"><Live get={() => fmt(live.value(`load.${i}`) * 100, 0)} unit="%" /></td><td style={{ width: 90 }}><LiveBar get={() => live.value(`load.${i}`)} lo={-1} hi={1} center tone={loadTone} /></td>
+              <td className="r"><Live get={() => fmt(live.value(`current.${i}`), 2)} unit="A" /></td><td className="r"><Live get={() => fmt(live.value(`voltage.${i}`), 1)} unit="V" /></td><td className="r"><Live get={() => fmt(live.value(`temperature.${i}`), 0)} unit="°C" /></td></tr>)}</tbody></table>
+        </Panel>
+      </Split>
+      <Split id="hw-r" dir="col" sizes={[44, 56]}>
+        <Panel title="Getting to full speed" sub="the app never moves the real arm" pad><div className="stack">
+          {GATES.map((g, i) => <div key={g.name} className="gate"><Badge tone={i === 0 ? "info" : undefined}>{i + 1}</Badge><div><h3>{g.name}</h3><p className="t2">{g.what}</p><code className="cmd">{g.cmd}</code></div></div>)}
+          <dl className="kv"><div><dt>Clean slow episodes so far</dt><dd className="num">{unlock?.clean_slow_episodes ?? 0} / 3</dd></div><div><dt>Port</dt><dd className="num">{h?.hw?.port ?? "–"}</dd></div><div><dt>Camera index</dt><dd className="num">{h?.hw?.camera_index ?? "–"}</dd></div></dl>
+        </div></Panel>
+        <Panel title="Saved calibration" sub="files in calib/">{h && Object.keys(h.calib).length ? <div className="files">{Object.entries<any>(h.calib).map(([k, v]) => <details key={k}><summary><span className="num">{k}</span><span className="t3">{new Date(v.mtime * 1000).toLocaleString()}</span></summary>
+          <dl className="kv">{Object.entries(v.data ?? {}).slice(0, 14).map(([a, b]) => <div key={a}><dt>{a.replaceAll("_", " ")}</dt><dd className="num clip" title={show(b)}>{show(b)}</dd></div>)}</dl></details>)}</div> : <Empty title="No calibration files">Run the steps on the left.</Empty>}</Panel>
+      </Split>
+    </Split>
+  );
+}

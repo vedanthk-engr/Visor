@@ -76,6 +76,9 @@ class Candidate(msgspec.Struct, omit_defaults=True):
     p_drop: float = 0.0
     uncertainty: float = 0.0
     value: Optional[float] = None
+    source: str = "generator"                     # generator | expert | expert_var (P1 proposals)
+    path: list[list[float]] = []                  # gripper path of the action chunk, base frame (m), 5 points
+    params: dict = {}
 
 
 class Future(msgspec.Struct, omit_defaults=True):
@@ -98,6 +101,8 @@ class Decision(Header, tag="decision"):
     latency_ms: float = 0.0
     mode: str = "full"
     phase: str = ""
+    pipelined: bool = False                       # planned ahead while the previous chunk was executing
+    timing: dict = {}                             # ms: observe, plan, pause
 
 
 class Outcome(Header, tag="outcome"):

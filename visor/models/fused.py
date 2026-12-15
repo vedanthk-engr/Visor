@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import os
 import tempfile
+import time
 from pathlib import Path
 
 import numpy as np
@@ -146,12 +147,22 @@ class FusedEnsemble:
             torch.onnx.export(self.net, (torch.zeros(4, self.dim), torch.zeros(4, 16, 6)), str(tmp), dynamo=False,
                               input_names=["s", "a"], output_names=["s8", "s16", "ev"], opset_version=17,
                               dynamic_axes={"s": {0: "n"}, "a": {0: "n"}, "s8": {1: "n"}, "s16": {1: "n"}, "ev": {1: "n"}})
-            os.replace(tmp, f)
+            try:
+                os.replace(tmp, f)
+            except PermissionError:                       # Windows: a parallel worker created and opened it first
+                tmp.unlink(missing_ok=True)
         o = ort.SessionOptions()
         o.intra_op_num_threads = threads
         o.inter_op_num_threads = 1
         o.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
-        self.sess = ort.InferenceSession(str(f), o, providers=["CPUExecutionProvider"])
+        for k in range(20):                               # another worker may still be moving the file into place
+            try:
+                self.sess = ort.InferenceSession(str(f), o, providers=["CPUExecutionProvider"])
+                break
+            except Exception:
+                if k == 19:
+                    raise
+                time.sleep(0.25)
         self.backend = "onnx"
 
     def raw(self, states, actions):

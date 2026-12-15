@@ -147,3 +147,10 @@ One line each: decision — why.
 - v2's published latency (604 ms) was measured with 4 parallel episodes; v3 compares single-process numbers only (v2: 154 ms mean, 291 ms p95) — otherwise the speed-up would be overstated.
 - `config.yaml` now points to v3 artifacts; the v2 configuration is kept as `config_v2.yaml` — v2 can still be re-run.
 - Mission Control picks random scene seeds from 600000-609999 — v2 used 990000+, which is now the 60-scene validation set.
+- 3-D view is plain three.js with one engine class instead of react-three-fiber — pose updates at 60 Hz must not pass through React, and MuJoCo's lighting model needed shader-level control.
+- Panels are resizable splits (`react-resizable-panels`) instead of a docking library — every workspace has one considered layout; sizes persist.
+- Processes talk through a shared-memory ring (state, newest wins) plus ZeroMQ (events, nothing lost) — the UI can never slow the physics down.
+- The twin's lamps are spot lights with MuJoCo's cos^10 falloff — measured difference to MuJoCo's own render fell from 66 to 2.4 grey levels (overhead camera, `scripts/twin_fidelity.py`).
+- Live runtime starts the planned-ahead chunk 100 ms before it is verified ("head start"); off in offline evaluation — removes the stop between chunks; see `results/v3/reviews/stage_2.md`.
+- Mission Control refuses seeds 980000-989999 until the final test has been run — nobody can look at test scenes by accident.
+- GPU PyTorch lives in a separate `.venv_gpu` and is used for training only — the app and evaluation stay on the CPU build that users install.
