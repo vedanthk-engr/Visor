@@ -135,12 +135,18 @@ def build_backend(a, cfg):
     return be, calib_dir
 
 
-def serve_app(cfg_path: str, bus) -> None:
+def serve_app(cfg_path: str, bus, safety):
+    """Mission Control on this run's telemetry. The app can only watch and E-STOP."""
     import uvicorn
-    from visor.app.server import create_app
-    server = uvicorn.Server(uvicorn.Config(create_app(cfg_path, bus), host="127.0.0.1", port=8765, log_level="warning"))
+    from visor.app.external import ExternalGateway
+    from visor.app.server import ROOT, create_app, pick_checkpoint
+    cfg = load_config(cfg_path)
+    gw = ExternalGateway(cfg, pick_checkpoint(cfg), ROOT, bus, safety)
+    server = uvicorn.Server(uvicorn.Config(create_app(cfg_path, gateway=gw), host="127.0.0.1", port=8765,
+                                           log_level="warning"))
     threading.Thread(target=server.run, daemon=True).start()
     print("[run_real] Mission Control at http://127.0.0.1:8765/")
+    return gw
 
 
 def main() -> None:
@@ -153,7 +159,7 @@ def main() -> None:
     ap.add_argument("--mock_seed", type=int, default=0, help="Mock rig gap seed (must match calib/mock)")
     ap.add_argument("--episodes", type=int, default=1)
     ap.add_argument("--mode", default="full", choices=["full", "scripted"])
-    ap.add_argument("--seed", type=int, default=980000, help="layout template seed (real protocol range 980000+)")
+    ap.add_argument("--seed", type=int, default=940000, help="layout template seed (real protocol range 940000+)")
     ap.add_argument("--shadow_steps", type=int, default=12)
     ap.add_argument("--config", default="config.yaml")
     ap.add_argument("--app", action="store_true")
@@ -190,8 +196,7 @@ def main() -> None:
     be, calib_dir = build_backend(a, cfg)
     wm = WorldModelEnsemble.load(str(P["checkpoints"] / "default.pt")) if a.mode == "full" else None
     bus = Bus()
-    if a.app:
-        serve_app(a.config, bus)
+    gw = serve_app(a.config, bus, be.safety) if a.app else None
     tag = "shadow" if a.shadow else ("slow" if a.slow else "normal")
     run_id = time.strftime("%Y%m%d_%H%M%S") + f"_{a.backend}_{tag}"
     results = []
@@ -217,9 +222,13 @@ def main() -> None:
             bus.set_header(source=("mock" if a.backend == "mock" else "real"), run_id=run_id, episode_id=ep)
             bridge = TelemetryBridge(agent, bus).attach()
             bridge.marker("episode_start", f"{a.backend} {tag} seed {seed}")
+            if gw:
+                gw.begin(f"{run_id}_{ep}", "mock" if a.backend == "mock" else "real", seed, a.mode, "standard")
             t0 = time.time()
             s = agent.run_episode(scfg, episode_id=ep)
             rec.close()
+            if gw:
+                gw.end(s)
             safety_counts = dict(be.safety.counts) if be.safety is not None else {}
             row = dict(episode=ep, seed=seed, tag=tag, backend=a.backend, success=bool(s["success"]),
                        cubes_correct=int(s["cubes_correct"]), wall_s=round(time.time() - t0, 1),

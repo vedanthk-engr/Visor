@@ -210,7 +210,8 @@ def _finger_clear(px, py, ux, uy, x0, x1, zh, bins, inside, others, wall_in, wal
 def grasp_options(px, py, cube_yaw, bin_yaw, bins, others, jaws, jaw_in, jaw_out, fixed_in, fixed_out, zh, half, want):
     """All (yaw, jaw opening, shift along the jaw axis) grasps of a cube with their cost; rows
     (cost, yaw, jaw, shift, clearance). Low cost: clear of walls and other cubes, cube centred between the fingers, wide
-    opening, wrist close to neutral. ``bin_yaw`` rotates everything into the bins' axis-aligned frame."""
+    opening, wrist close to neutral. Rows 4-7 of the yaw loop grip across the corners (the closing jaw turns the cube
+    square); they cost 0.1 extra and win only when a wall or cube blocks every face grasp. ``bin_yaw`` rotates everything into the bins' axis-aligned frame."""
     c, s = math.cos(-bin_yaw), math.sin(-bin_yaw)
     X, Y = c * px - s * py, s * px + c * py
     B = np.empty_like(bins)
@@ -225,19 +226,20 @@ def grasp_options(px, py, cube_yaw, bin_yaw, bins, others, jaws, jaw_in, jaw_out
             inside = j
     nat = math.atan2(py, px) + math.pi / 2
     shifts = (-0.004, -0.002, 0.0, 0.002, 0.004)
-    out = np.empty((4 * len(jaws) * len(shifts), 5))
+    out = np.empty((8 * len(jaws) * len(shifts), 5))
     n = 0
-    for k in range(4):
-        y = _wrap_nb(cube_yaw + k * math.pi / 2)
+    for k in range(8):
+        y = _wrap_nb(cube_yaw + k * math.pi / 2 + (math.pi / 4 if k >= 4 else 0.0))
+        hw, extra = (half * 1.4142, 0.1) if k >= 4 else (half, 0.0)
         ux, uy = math.cos(y - bin_yaw), math.sin(y - bin_yaw)
         for a in range(len(jaws)):
             for sh in shifts:
                 gx, gy = X + sh * ux, Y + sh * uy
                 cl = min(_finger_clear(gx, gy, ux, uy, -fixed_out, -fixed_in, zh, B, inside, O, 0.040, 0.044),
                          _finger_clear(gx, gy, ux, uy, jaw_in[a], jaw_out[a], zh, B, inside, O, 0.040, 0.044))
-                gap = min(jaw_in[a] + sh, fixed_in - sh) - half          # free space between each finger and the cube
+                gap = min(jaw_in[a] + sh, fixed_in - sh) - hw          # free space between each finger and the cube
                 cost = 10.0 * max(0.0, want - cl) + 10.0 * max(0.0, 0.0045 - gap) + 0.004 * a + 2.0 * abs(sh) \
-                    + 0.05 * abs(_wrap_nb(nat - y))
+                    + 0.05 * abs(_wrap_nb(nat - y)) + extra
                 out[n, 0], out[n, 1], out[n, 2], out[n, 3], out[n, 4] = cost, y, jaws[a], sh, cl
                 n += 1
     return out

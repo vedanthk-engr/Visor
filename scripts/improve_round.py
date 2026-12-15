@@ -93,6 +93,60 @@ def report(a) -> None:
     print(json.dumps(summ, indent=1))
 
 
+def report_v3(a) -> None:
+    """v3 round: one validate_v3 file holds all three validation sets (val60, std14, dist)."""
+    out = Path(a.root) / f"round_{a.round}"
+    out.mkdir(parents=True, exist_ok=True)
+    d = json.loads(Path(a.val).read_text())
+    rows = [r for r in d["results"] if r.get("mode", "full") == "full"]
+    cats, bad = Counter(), []
+    for r in rows:
+        c = categorize(r)
+        if c:
+            cats[c] += 1
+            bad.append((r, c))
+    L = [f"# Round {a.round}: failures", "", f"Source: `{a.val}` (model {d['ckpt_sha']})", "", f"**Hypothesis:** {a.hypothesis}", "",
+         f"**Change:** {a.fix}", "", f"**Kept:** {'yes' if a.accepted else 'no, reverted'}", "",
+         "Listed: every run that failed, touched a collision, or took more than 60 s.", "",
+         "| set | seed | condition | cubes | time s | category | log |", "|---|---|---|---|---|---|---|"]
+    L += [f"| {r['set']} | {r['seed']} | {r.get('disturb') or r['condition']} | {r['cubes_correct']}/3 | {float(r['sim_time_s']):.0f} | {c} | "
+          f"`{r.get('log_file', '')}` |" for r, c in bad]
+    L += ["", "## Categories", ""] + [f"- {k}: {v}" for k, v in cats.most_common()]
+    (out / "failures.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    S = {st: d["summary"][st]["full"] for st in d["summary"] if "full" in d["summary"][st]}
+    summ = dict(round=a.round, val=a.val, ckpt_sha=d["ckpt_sha"], sets=S, success=sum(v["success"] for v in S.values()),
+                n=sum(v["n"] for v in S.values()), cubes=sum(v["cubes"] for v in S.values()),
+                collisions=sum(v["collisions"] for v in S.values()), categories=dict(cats), hypothesis=a.hypothesis,
+                fix=a.fix, accepted=a.accepted)
+    (out / "summary.json").write_text(json.dumps(summ, indent=1))
+    reg = Path(a.root) / "rounds.json"
+    allr = [x for x in (json.loads(reg.read_text()) if reg.exists() else []) if x["round"] != a.round] + [summ]
+    reg.write_text(json.dumps(sorted(allr, key=lambda x: x["round"]), indent=1))
+    print(json.dumps({k: summ[k] for k in ("round", "success", "n", "cubes", "collisions", "categories", "accepted")}))
+
+
+def progress_v3(a) -> None:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    rs = json.loads((Path(a.root) / "rounds.json").read_text())
+    x = [r["round"] for r in rs]
+    fig, ax = plt.subplots(1, 2, figsize=(11, 3.6))
+    for st, lab, c in (("val60", "60 mixed scenes", "#1f7ea6"), ("std14", "14 earlier scenes", "#7d8794"), ("dist", "24 disturbed scenes", "#c9772b")):
+        pts = [(r["round"], 100 * r["sets"][st]["success"] / r["sets"][st]["n"]) for r in rs if st in r["sets"]]
+        if pts:
+            ax[0].plot(*zip(*pts), "o-", color=c, label=lab)
+    ax[0].set(title="Scenes fully sorted, % (validation)", xlabel="Round", ylim=(0, 104))
+    ax[0].legend(frameon=False, fontsize=8, loc="lower right")
+    ax[1].bar(x, [r["collisions"] for r in rs], color=["#1f7ea6" if r["accepted"] else "#dde2e8" for r in rs], width=0.6)
+    ax[1].set(title="Collision steps, all validation scenes (pale: reverted)", xlabel="Round")
+    for q in ax:
+        q.spines[["top", "right"]].set_visible(False)
+        q.set_xticks(x)
+    fig.tight_layout()
+    fig.savefig(Path(a.root) / "progress.png", dpi=150)
+
+
 def progress(_a) -> None:
     import matplotlib
     matplotlib.use("Agg")
@@ -134,9 +188,11 @@ def main() -> None:
     r.add_argument("--hypothesis", default="")
     r.add_argument("--fix", default="")
     r.add_argument("--accepted", type=lambda s: s.lower() in ("1", "true", "yes"), default=True)
-    sub.add_parser("progress")
+    r.add_argument("--root", default=None, help="results/v3/rounds selects the v3 format")
+    sub.add_parser("progress").add_argument("--root", default=None)
     a = ap.parse_args()
-    {"report": report, "progress": progress}[a.cmd](a)
+    v3 = {"report": report_v3, "progress": progress_v3}
+    (v3 if a.root else {"report": report, "progress": progress})[a.cmd](a)
 
 
 if __name__ == "__main__":

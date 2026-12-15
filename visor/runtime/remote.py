@@ -42,7 +42,7 @@ class RemoteBackend:
         self.disturb = ""
         self.gaps: dict | None = None
         self.seed = 0
-        self._edge: dict | None = None     # head start: the state at the chunk boundary, see ``head_start``
+        self._snap = None                  # the state the current early look is based on
         self.on_reset = None               # callback(scfg) after the world has been reset
 
     # ------------------------------------------------------------------ plumbing
@@ -63,31 +63,21 @@ class RemoteBackend:
             if last is None or last["state"] != 2:          # waiting is normal only while paused
                 raise TimeoutError("the world process does not answer")
 
-    # ------------------------------------------------------------------ head start (no pause between chunks)
-    def head_start(self, targets) -> None:
-        """Start the planned-ahead chunk now. Until ``head_end`` every read returns the state at the boundary between
-        the old and the new chunk, so the planner checks its plan on exactly the state it was made for, while the arm
-        is already moving."""
-        self._edge = dict(at=self.sent, r=None, ctrl=self.ctrl.copy())
-        last = self.ctrl
-        for t in targets:
-            last = np.asarray(t, float).copy()
-            self._send(cmd="target", epoch=self.epoch, q=last.tolist())
-            self.sent += 1
-        self._edge["last"] = last
+    # ------------------------------------------------------------------ early look (no pause between chunks)
+    def look_early(self) -> np.ndarray:
+        """Freeze the newest state for one look while the last targets still execute; returns the command that the arm
+        follows in that state."""
+        r = self._wait(lambda r: r["done"] >= self.sent - 1 - self.lookahead).copy()
+        self._snap = r
+        return r["ctrl"].copy()
 
-    def head_end(self) -> None:
-        if self._edge is not None:
-            self.ctrl = self._edge["last"]
-            self._edge = None
+    def look_done(self) -> None:
+        self._snap = None
 
     def flush(self):
         """Wait until every target sent so far has been executed; returns that state."""
-        e = self._edge
-        if e is not None:
-            if e["r"] is None:
-                e["r"] = self._wait(lambda r: r["done"] >= e["at"]).copy()
-            return e["r"]
+        if self._snap is not None:
+            return self._snap
         r = self._wait(lambda r: r["done"] >= self.sent)
         if self.source != "sim":
             self.ctrl = r["ctrl"].copy()                    # what the safety layer really let through
@@ -149,7 +139,7 @@ class RemoteBackend:
             self.camera = MockCamera(self.mir.mock, with_depth=True)
         self.epoch += 1
         self.sent = 0
-        self._edge = None
+        self._snap = None
         msg = dict(scene=sd, source=self.source, seed=self.seed, gaps=self.gaps, epoch=self.epoch)
         self._send(cmd="reset", park=np.asarray(park_q, float).tolist(), disturb=self.disturb, **msg)
         ep = self.epoch

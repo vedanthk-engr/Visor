@@ -225,7 +225,10 @@ class StateEstimator:
         self.last_top_xy: list = [None, None, None]
         for i, c in enumerate(COLORS):
             m = (((lab >> i) & 1).astype(bool) & ok).astype(np.uint8)
-            m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
+            # a true opening: OpenCV's MORPH_OPEN shifts the mask by one pixel for even kernels, which let arm pixels next
+            # to the cube (already rejected by height) back in and placed the cube 8-13 cm up
+            k2 = np.ones((2, 2), np.uint8)
+            m = cv2.dilate(cv2.erode(m, k2, anchor=(1, 1)), k2, anchor=(0, 0))
             best = None
             for pts in self._blobs(m, P, 10):
                 ext = pts[:, :2].max(0) - pts[:, :2].min(0)

@@ -3,107 +3,107 @@
  "runs": [
   {
    "seed": 990005,
-   "result": "3/3 sorted in 30 s",
+   "result": "3/3 sorted in 27 s",
    "success": true,
    "real_time_factor": 1.0,
    "camera_fps": {
     "overhead": 30.0,
-    "wrist": 30.1
+    "wrist": 30.0
    },
-   "state_hz": 79.4,
+   "state_hz": 79.6,
    "state_gap_ms_p95_max": [
     16.57,
-    17.32
+    17.87
    ],
    "control_jitter_ms_p50_p95_max": [
-    2.52,
-    3.06,
+    2.46,
+    3.03,
     3.55
    ],
-   "pause_ms_mean": 59.4,
+   "pause_ms_mean": 43.5,
    "pause_ms_p50_p95_max": [
-    64.0,
-    102.1,
-    112.0
+    50.0,
+    77.0,
+    84.0
    ],
-   "n_pauses": 54,
-   "decisions": 44,
-   "decision_latency_ms_mean": 38.4,
-   "decision_latency_ms_p95": 48.22,
-   "event_delay_ms_p95": 4.87,
+   "n_pauses": 31,
+   "decisions": 38,
+   "decision_latency_ms_mean": 26.9,
+   "decision_latency_ms_p95": 34.7,
+   "event_delay_ms_p95": 5.16,
    "frame_delay_ms_p50_p95": [
-    21.58,
-    30.34
+    20.78,
+    29.7
    ]
   },
   {
    "seed": 990015,
-   "result": "3/3 sorted in 35 s",
+   "result": "3/3 sorted in 27 s",
    "success": true,
    "real_time_factor": 1.0,
    "camera_fps": {
     "overhead": 30.0,
     "wrist": 30.0
    },
-   "state_hz": 79.2,
+   "state_hz": 79.8,
    "state_gap_ms_p95_max": [
-    16.59,
-    18.17
+    16.51,
+    17.45
    ],
    "control_jitter_ms_p50_p95_max": [
-    2.48,
-    3.04,
-    3.76
+    2.47,
+    3.02,
+    3.86
    ],
-   "pause_ms_mean": 57.0,
+   "pause_ms_mean": 36.8,
    "pause_ms_p50_p95_max": [
-    55.0,
-    105.8,
-    116.0
+    43.0,
+    66.0,
+    72.0
    ],
-   "n_pauses": 62,
-   "decisions": 49,
-   "decision_latency_ms_mean": 40.0,
-   "decision_latency_ms_p95": 50.08,
-   "event_delay_ms_p95": 5.05,
+   "n_pauses": 22,
+   "decisions": 43,
+   "decision_latency_ms_mean": 25.4,
+   "decision_latency_ms_p95": 29.56,
+   "event_delay_ms_p95": 4.91,
    "frame_delay_ms_p50_p95": [
-    22.14,
-    31.61
+    20.71,
+    30.38
    ]
   },
   {
    "seed": 990025,
-   "result": "3/3 sorted in 24 s",
-   "success": true,
+   "result": "2/3 sorted in 66 s",
+   "success": false,
    "real_time_factor": 1.0,
    "camera_fps": {
     "overhead": 30.0,
     "wrist": 30.0
    },
-   "state_hz": 79.2,
+   "state_hz": 79.8,
    "state_gap_ms_p95_max": [
-    16.61,
-    17.4
+    16.57,
+    17.76
    ],
    "control_jitter_ms_p50_p95_max": [
-    2.52,
-    3.02,
-    4.39
+    2.51,
+    3.04,
+    3.66
    ],
-   "pause_ms_mean": 47.9,
+   "pause_ms_mean": 37.8,
    "pause_ms_p50_p95_max": [
-    41.0,
-    94.0,
-    108.0
+    44.0,
+    71.2,
+    78.0
    ],
-   "n_pauses": 48,
-   "decisions": 35,
-   "decision_latency_ms_mean": 38.1,
-   "decision_latency_ms_p95": 45.03,
-   "event_delay_ms_p95": 4.65,
+   "n_pauses": 29,
+   "decisions": 115,
+   "decision_latency_ms_mean": 25.2,
+   "decision_latency_ms_p95": 29.69,
+   "event_delay_ms_p95": 5.56,
    "frame_delay_ms_p50_p95": [
-    18.89,
-    27.95
+    18.55,
+    27.63
    ]
   }
  ]

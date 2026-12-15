@@ -68,6 +68,7 @@ planner:
   cem_iters: 2
   cem_elite: 8
   execute_steps: 8
+  early_look: true         # v3: look + plan during the last 100 ms of a chunk (live and, emulated, in evaluation)
   max_plan_steps: 120
   weights: {progress: 10.0, grasp: 1.0, place: 1.5, collision: 3.0, drop: 2.0, uncertainty: 20.0, commit: 0.3}
   sort_bonus: 1.0
@@ -103,5 +104,6 @@ upgrades:                  # v2 upgrades A-K; each can be switched off for the o
   ik_table: false          # J: precomputed top-down IK table (checkpoints/v3/ik_table_so101.npz) for latency
   # ---- v3
   pipeline: true           # plan decision k+1 from the predicted +8 state while chunk k executes
+  unjam: true              # gripper > 15 mm off its commanded height for 2 decisions: let go, rise, grasp from another side
   expert_proposals: true   # P1: scripted controller's chunk (+ 2 perturbations) as extra candidates
-  expert_weight: 1.0       # P1: score prior for the expert's proposal (0 = none)
+  expert_weight: 0.5       # P1: score prior for the expert's proposal (0 = none); chosen on validation, see results/v3/val

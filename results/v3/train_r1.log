@@ -1,0 +1,7 @@
+{'train': 423871, 'val': 36813, 'test': 41790} decisions {'train': 60553, 'val': 5259, 'test': 5970} event rates [0.046 0.045 0.072 0.01 ] (7s)
+  [flat_mlp] member 0: val 0.4685 at epoch 10/18 (30s)
+  [flat_mlp] member 1: val 0.4635 at epoch 10/18 (31s)
+  [flat_mlp] member 2: val 0.4661 at epoch 10/18 (30s)
+  [flat_mlp] member 3: val 0.4668 at epoch 10/18 (30s)
+  [flat_mlp] member 4: val 0.4655 at epoch 10/18 (30s)
+flat512_r1: H8 11.2 H16 10.6 mm (median 7.5) auroc {'grasp': 0.988, 'place': 0.997, 'collision': 0.963, 'drop': 0.957} rho 0.49 rank best 0.94 regret 0.013 (random 0.222)

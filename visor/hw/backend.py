@@ -7,6 +7,8 @@ outcome is scored from the final camera image + operator confirmation).
 """
 from __future__ import annotations
 
+from collections import deque
+
 import mujoco
 import numpy as np
 
@@ -72,6 +74,79 @@ class SimBackend:
 
     def n_collisions(self) -> int:
         return int(self.scene.events["collision"])
+
+
+class StreamSimBackend(SimBackend):
+    """The twin with the live runtime's timing, but deterministic: the last ``LAG`` targets are still executing when
+    ``step`` returns, and reads wait for them unless the agent looks early. Offline evaluation therefore makes exactly
+    the kind of decisions the app makes, with a planner that always meets its 100 ms budget."""
+    LAG = 2
+
+    def __init__(self, scene):
+        super().__init__(scene)
+        self._q: deque = deque()
+        self._cmd = None
+        self._early = False
+
+    @property
+    def ctrl(self) -> np.ndarray:
+        return self._cmd if self._cmd is not None else self.scene.ctrl
+
+    @ctrl.setter
+    def ctrl(self, v) -> None:
+        self.flush()
+        self._cmd = None
+        self.scene.ctrl = np.asarray(v, float)
+
+    def step(self, target: np.ndarray) -> dict:
+        self._cmd = np.asarray(target, float).copy()
+        self._q.append(self._cmd)
+        info: dict = dict(collision=False)
+        while len(self._q) > self.LAG:
+            info = self.scene.step(self._q.popleft())
+        return info
+
+    def flush(self) -> None:
+        if not self._early:
+            while self._q:
+                self.scene.step(self._q.popleft())
+
+    def look_early(self) -> np.ndarray:
+        """Freeze time for one look; returns the command the arm is following at this moment."""
+        self._early = True
+        return self.scene.ctrl.copy()
+
+    def look_done(self) -> None:
+        self._early = False
+
+    @property
+    def time(self) -> float:
+        return float(self.scene.d.time) + 0.05 * len(self._q)
+
+    def joints(self) -> np.ndarray:
+        self.flush()
+        return super().joints()
+
+    def observe_camera(self):
+        self.flush()
+        return super().observe_camera()
+
+    def robot_state(self) -> RobotState:
+        self.flush()
+        return super().robot_state()
+
+    def gt_sorted(self) -> np.ndarray | None:
+        self.flush()
+        return super().gt_sorted()
+
+    def n_collisions(self) -> int:
+        self.flush()
+        return super().n_collisions()
+
+    def reset_episode(self, scfg, park_q: np.ndarray) -> None:
+        self._q.clear()
+        self._cmd, self._early = None, False
+        super().reset_episode(scfg, park_q)
 
 
 class HardwareBackend:

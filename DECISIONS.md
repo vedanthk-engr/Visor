@@ -154,3 +154,11 @@ One line each: decision — why.
 - Live runtime starts the planned-ahead chunk 100 ms before it is verified ("head start"); off in offline evaluation — removes the stop between chunks; see `results/v3/reviews/stage_2.md`.
 - Mission Control refuses seeds 980000-989999 until the final test has been run — nobody can look at test scenes by accident.
 - GPU PyTorch lives in a separate `.venv_gpu` and is used for training only — the app and evaluation stay on the CPU build that users install.
+- Real-arm protocol seeds move from 980000+ to 940000+ and the layout templates are re-generated — the v3 plan assigns 980000+ to the one-time simulation test; sheets printed from v2 show different layouts and must be re-printed.
+- `run_real.py --app` serves the same Mission Control through `ExternalGateway`: the app can watch and E-STOP, nothing else — the hardware process stays the only owner of the arm.
+- Live and evaluated decisions share one timing model ("early look"): the camera look happens while the last 100 ms of the running chunk execute. The earlier "head start" idea was dropped: it moved the arm on an unverified plan and was rarely eligible.
+- `.gitignore` had an unanchored `data/` rule that hid the source package `visor/data/` from every commit (v1, v2 and v3 so far): a fresh clone could not run. The rules are anchored now and the package is committed on `v3`. `main` and `v2` still lack it.
+- v2 in the Stage 12 comparison = v2's own code in a git worktree + the `visor/data` package (its full mode uses only functions v3 left unchanged). Checked: validation scenes 850000 and 850100 reproduce the recorded v2 runs exactly (46.4 s / 89 steps, 27.2 s / 46 steps).
+- Phantom cubes 8-13 cm up came from OpenCV's MORPH_OPEN with a 2x2 kernel (shifts the mask one pixel, past the height filter) - replaced by a true opening.
+- Un-jam reflex (gripper > 15 mm off its commanded height for two decisions: let go, rise, grasp from another side) runs in every mode, the scripted baseline included - it is a robustness rule, not part of what is being compared.
+- Corner grasps (jaw across the cube's diagonal) are offered at an extra cost - the only collision-free grasp when a cube lies at 45 deg against a bin wall.

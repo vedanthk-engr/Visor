@@ -74,10 +74,12 @@ def load_value_data(index: dict, split: str, stride: int = 2):
     return np.concatenate(X).astype(np.float32), np.concatenate(Y).astype(np.float32)
 
 
-def train_value(index: dict, epochs: int = 30, seed: int = 0, input_noise: float = 0.004) -> ValueHead:
+def train_value(index: dict | None, epochs: int = 30, seed: int = 0, input_noise: float = 0.004,
+                dirs: list[str] | None = None) -> ValueHead:
+    """Fit V on v2 episodes (``index``) or, when ``dirs`` is given, on v3 branching data."""
     torch.manual_seed(seed)
-    Xtr, ytr = load_value_data(index, "train")
-    Xva, yva = load_value_data(index, "val")
+    load = (lambda s: load_branch_values(dirs, s)) if dirs else (lambda s: load_value_data(index, s))
+    (Xtr, ytr), (Xva, yva) = load("train"), load("val")
     mu, sd = Xtr.mean(0), Xtr.std(0) + 1e-6
     net = ValueNet()
     opt = torch.optim.AdamW(net.parameters(), 1e-3, weight_decay=1e-4)
@@ -105,3 +107,29 @@ def train_value(index: dict, epochs: int = 30, seed: int = 0, input_noise: float
     r = float(np.corrcoef(pred, yva)[0, 1])
     return ValueHead(net, mu, sd, dict(val_mse=best, val_var=float(yva.var()), val_corr=r, n_train=len(Xtr),
                                        gamma=GAMMA))
+
+
+def load_branch_values(dirs: list[str], split: str, stride: int = 8) -> tuple[np.ndarray, np.ndarray]:
+    """v3: (perceived state, value) of every decision of the branching-data episodes. Whole episodes belong to one
+    split, the same one the world model uses. One decision = ``stride`` control steps."""
+    import json
+
+    from visor.train.train_v3 import split_of
+    X, Y = [], []
+    for d in dirs:
+        for f in sorted(Path(d).glob("ep_*.npz")):
+            if f.name.endswith(".tmp.npz"):
+                continue
+            with np.load(f, allow_pickle=False) as z:
+                if split_of(json.loads(str(z["meta"]))["seed"]) != split:
+                    continue
+                m = z["src"] == 0                               # the chunk that was really executed
+                S, after, true = z["X"][m][:, :STATE_DIM], z["Y8"][m], z["Xg"][m]
+            n0 = true[:, 9:30].reshape(-1, 3, 7)[:, :, 4].round().sum(1)       # correctly sorted cubes before / after
+            n1 = after[:, 9:30].reshape(-1, 3, 7)[:, :, 4].round().sum(1)
+            G, acc = np.zeros(len(S), np.float32), 0.0
+            for t in range(len(S) - 1, -1, -1):
+                acc = max(0.0, float(n1[t] - n0[t])) + GAMMA ** stride * acc
+                G[t] = acc
+            X.append(S), Y.append(G)
+    return np.concatenate(X).astype(np.float32), np.concatenate(Y).astype(np.float32)

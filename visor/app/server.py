@@ -78,10 +78,11 @@ def collect_results() -> dict:
     return out
 
 
-def create_app(cfg_path: str = "config.yaml", runtime: bool = True) -> FastAPI:
+def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None) -> FastAPI:
+    """``gateway``: an :class:`visor.app.external.ExternalGateway` when another program owns the run (real arm)."""
     from visor.app.gateway import Client, Gateway
     cfg = load_config(ROOT / cfg_path)
-    gw = Gateway(cfg, pick_checkpoint(cfg), ROOT)
+    gw = gateway or Gateway(cfg, pick_checkpoint(cfg), ROOT)
 
     @asynccontextmanager
     async def life(app):

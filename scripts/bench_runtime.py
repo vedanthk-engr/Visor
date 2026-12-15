@@ -37,8 +37,9 @@ def main() -> None:
         while len(ready) < 2 and time.time() - t0 < 120:
             for m in wire.drain(ev):
                 if m.get("type") == "proc":
-                    print(m)
                     ready.add(m["name"])
+            if sv.ring.latest() is not None:          # the world's one-off "ready" may precede our subscription
+                ready.add("world")
             time.sleep(0.05)
         print(f"ready in {time.time() - t0:.1f} s", ready)
         runs = []
@@ -86,6 +87,8 @@ def main() -> None:
                        state_hz=round(1000 / np.mean(pubgap), 1), state_gap_ms_p95_max=pct(pubgap, 95, 100),
                        control_jitter_ms_p50_p95_max=pct(late, 50, 95, 100), pause_ms_mean=round(float(np.mean(pauses)), 1),
                        pause_ms_p50_p95_max=pct(pauses, 50, 95, 100), n_pauses=len(pauses), decisions=len(lat),
+                       pause_per_decision_ms_mean_p95=[round(sum(pauses) / max(1, len(lat)), 1),
+                                                       pct(sorted(pauses) + [0.0] * max(0, len(lat) - len(pauses)), 95)[0]],
                        decision_latency_ms_mean=round(float(np.mean(lat)), 1) if lat else None, decision_latency_ms_p95=pct(lat, 95)[0],
                        event_delay_ms_p95=pct(delay, 95)[0], frame_delay_ms_p50_p95=pct(fdelay, 50, 95))
             print(json.dumps(res, indent=1))

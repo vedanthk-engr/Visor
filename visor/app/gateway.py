@@ -102,9 +102,9 @@ class StreamRecorder:
 
 
 class Gateway:
-    def __init__(self, cfg: dict, wm_path: str | None, root: Path):
+    def __init__(self, cfg: dict, wm_path: str | None, root: Path, supervisor=None):
         self.cfg, self.root, self.wm_path = cfg, root, wm_path
-        self.sv = Supervisor(cfg, wm_path, str(root))
+        self.sv = supervisor or Supervisor(cfg, wm_path, str(root))
         self.loop: asyncio.AbstractEventLoop | None = None
         self.clients: set[Client] = set()
         self.fclients: set[Client] = set()

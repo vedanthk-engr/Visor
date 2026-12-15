@@ -18,10 +18,10 @@ export default function Operate() {
         <Split id="operate-b" sizes={[40, 30, 30]}>
           <Panel title="Surprise" sub="prediction against reality" pad><SurpriseMeter feed={live} /></Panel>
           <Panel title="Disturb the scene" pad>
-            <div className="stack">
+            {s.external ? <p className="t2">Disturb the real scene by hand: push a cube, move a bin, pass your hand over the table. Keep clear of the arm.</p> : <div className="stack">
               <div className="chips">{LIVE_DISTURB.map(([k, l]) => <button key={k} className="btn sm" disabled={s.state !== "running"} onClick={() => command("disturb", { kind: k })}><Zap />{l}</button>)}</div>
               <Tip text="After each episode a new random scene starts"><span><Switch on={s.autoplay} label="Keep running new scenes" onChange={(v) => command("autoplay", { value: v })} /></span></Tip>
-            </div>
+            </div>}
           </Panel>
           <Panel title="Events"><EventList feed={live} /></Panel>
         </Split>

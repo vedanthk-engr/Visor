@@ -45,6 +45,8 @@ class CandidateGenerator:
         self.offset_std = offset_std
         self.offset_max = offset_max
         self._grasps: dict = {}
+        self._side: dict = {}            # cube -> jaw direction of the last grasp chosen for it
+        self.failed: list = []           # (cube, xy, yaw) of grasps that ran into something: avoided while the cube stays
 
     # ------------------------------------------------------------------ building
     def build(self, c: Candidate, q: np.ndarray, obs) -> Candidate:
@@ -95,6 +97,16 @@ class CandidateGenerator:
             others = [obs.cube_pos[j][:2] for j in range(3) if j != i and not obs.held[j]]
             G = self.b.ik.grasp_options(obs.cube_pos[i][:2], obs.cube_yaw[i], obs.bin_xy, others,
                                         bin_yaw=float(obs.extra.get("bin_yaw", 0.0)))
+            bad = [y for j, xy, y in self.failed if j == i and np.linalg.norm(xy - obs.cube_pos[i][:2]) < 0.010]
+            last = self._side.get(i)
+            if bad or last is not None:
+                G = G.copy()
+                for y in bad:
+                    G[np.cos(G[:, 1] - y) > 0.92, 0] += 0.3
+                if last is not None:         # keep the side chosen before unless another is clearly better: the yaw
+                    G[np.cos(G[:, 1] - last) > 0.97, 0] -= 0.03      # estimate flickers, and the arm would dither
+                G = G[np.argsort(G[:, 0], kind="stable")]
+            self._side[i] = float(G[0, 1])
             self._grasps[key] = G
         g = G[0]
         if flip:
@@ -106,6 +118,18 @@ class CandidateGenerator:
                     g = alt[0]
                     break
         return float(g[1]), float(g[2]), float(g[3])
+
+    def grasp_failed(self, obs, i: int, flip: bool = False) -> None:
+        """Remember that the current grasp of cube ``i`` was blocked, so the next attempt comes from another side."""
+        self.failed = (self.failed + [(i, obs.cube_pos[i][:2].copy(), self.grasp(obs, i, flip)[0])])[-6:]
+        self._grasps.clear()
+        self._side.pop(i, None)
+
+    def reset(self) -> None:
+        """Forget everything remembered about grasps (new episode)."""
+        self.failed.clear()
+        self._grasps.clear()
+        self._side.clear()
 
     def grasp_yaw(self, obs, i: int) -> float:
         return self.grasp(obs, i)[0]

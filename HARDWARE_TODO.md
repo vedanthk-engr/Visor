@@ -77,7 +77,7 @@ E-stop: the space bar in Mission Control, Ctrl-C in the terminal, or the power s
 
 ## 7. Real evaluation (see docs/REAL_EVAL_PROTOCOL.md)
 - [ ] `python scripts/eval_real.py`: 25 generalization + 10 paired ablation + no-recalibration trials from the
-      printed templates (seeds 980000–980009 and the protocol list). No human help during a trial.
+      printed templates (seeds 940000–940009 and the protocol list). No human help during a trial.
 - [ ] Report cube accuracy, full success, time, retries, safety holds, surprises, stalls and latency, alongside the
       sim numbers.
 

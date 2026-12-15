@@ -16,6 +16,7 @@
 .topbar { grid-area: top; display: flex; align-items: center; gap: 4px; padding: 0 8px; border-bottom: 1px solid var(--line); min-width: 0; }
 .cmdbar { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
 .cmdbar .seed { width: 108px; }
+.cmdbar .ext { display: flex; gap: 10px; align-items: center; }
 .cmdbar .grp { display: flex; gap: 2px; }
 .cmdbar .state { display: flex; align-items: center; gap: 8px; margin-left: 8px; min-width: 0; flex: 1; }
 .cmdbar .state .msg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

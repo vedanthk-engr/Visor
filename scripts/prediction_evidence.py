@@ -90,6 +90,7 @@ def main():
     sc = Scene()
     rc = make_reach_check(sc)
     conds = ["standard", "layout", "lighting", "surface", "base_relocation", "combined"]
+    cfg = dict(cfg, planner=dict(cfg["planner"], early_look=False))     # counterfactuals start from the decision state
     cases = []  # one row per executed candidate
     decisions = []
 

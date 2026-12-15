@@ -37,6 +37,7 @@ function CommandBar() {
   const st = link.main ? STATE[s.state] ?? { text: s.state } : { text: "Reconnecting", tone: "warn" as const };
   return (
     <div className="cmdbar" role="toolbar" aria-label="Run controls">
+      {s.external ? <span className="ext"><Badge tone="info">{s.source === "real" ? "Real arm" : "Mock rig"}</Badge><span className="t2">Run by scripts/run_real.py. You can watch and stop it here.</span></span> : <>
       <select className="field" aria-label="Source" value={form.source} onChange={(e) => f({ source: e.target.value })}>
         <option value="sim">Twin</option><option value="mock">Mock rig</option>
       </select>
@@ -61,6 +62,7 @@ function CommandBar() {
       <select className="field num" aria-label="Simulation speed" value={s.speed} onChange={(e) => command("speed", { value: +e.target.value })}>
         {[0.25, 0.5, 1, 2, 4].map((v) => <option key={v} value={v}>{v}×</option>)}
       </select>
+      </>}
       <div className="state" role="status" aria-live="polite">
         <Badge tone={st.tone}><span className={`dot ${st.tone ?? ""}`} />{st.text}</Badge>
         <span className="t3 msg">{s.seed != null && busy ? `${CONDITIONS.find(([k]) => k === s.condition)?.[1] ?? s.condition} · ${s.seed}` : s.message}</span>
@@ -75,7 +77,7 @@ function StatusBar() {
   const cam = p.camera_fps ?? {};
   return (
     <footer className="statusbar">
-      <span><i>Source</i>{ws === "replay" && replayRun ? "Replay" : s.source === "mock" ? "Mock rig" : "Twin"}</span>
+      <span><i>Source</i>{ws === "replay" && replayRun ? "Replay" : s.source === "real" ? "Real arm" : s.source === "mock" ? "Mock rig" : "Twin"}</span>
       <span><i>Sim time</i><Live get={() => fmt(live.latest?.t ?? NaN, 1)} unit="s" /></span>
       <span title="Simulated time divided by wall-clock time"><i>Real-time factor</i><Live get={() => fmt(live.value("rtf"), 2)} /></span>
       <span><i>Display</i><span className="num">{fps}<em>fps</em></span></span>

@@ -36,7 +36,7 @@ export interface SceneMsg extends Head {
 }
 export interface Status {
   state: string; source: string; condition: string; seed: number | null; mode: string; run_id: string; message: string;
-  stepping: boolean; autoplay: boolean; speed: number; success: boolean | null; cubes_correct?: number;
+  external?: boolean; stepping: boolean; autoplay: boolean; speed: number; success: boolean | null; cubes_correct?: number;
 }
 export interface Perf {
   camera_fps?: Record<string, number>; rtf?: number; latency_mean?: number; latency_p95?: number; clients?: number;

@@ -84,8 +84,8 @@ def marker_pdf(path: Path) -> None:
     c.save()
 
 
-def layouts_pdf(path: Path, n: int = 10, seed0: int = 980000) -> list[dict]:
-    """Real-evaluation layouts (seeds 980000+, a range used only for the real-arm protocol)."""
+def layouts_pdf(path: Path, n: int = 10, seed0: int = 940000) -> list[dict]:
+    """Real-evaluation layouts (seeds 940000+, a range used only for the real-arm protocol)."""
     from visor.sim.randomize import sample_scene
     from visor.sim.scene import Scene, make_reach_check
     sc = Scene()
