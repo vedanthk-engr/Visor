@@ -68,7 +68,7 @@ class Session:
         if source == "real":
             return dict(ok=False, error="real-arm execution starts only from scripts/run_real.py --real "
                                         "(typed confirmation + safety checks); use 'shadow' or 'mock' here")
-        seed = int(seed) if seed not in (None, "", "random") else int(time.time()) % 10000 + 990000
+        seed = int(seed) if seed not in (None, "", "random") else int(time.time()) % 10000 + 600000
         run_id = run_id or time.strftime("app_%Y%m%d_%H%M%S") + f"_{source}"
         self.stop_flag.clear()
         self.paused.clear()

@@ -3,7 +3,7 @@
 Validation windows (never test) are split by episode into a calibration half and a held-out half. Reports the
 held-out false-alarm rate per phase and the detection rate of injected disturbances (a random cube displaced by
 2-6 cm in the +8 outcome, as when a cube is pushed or slips), for the pooled 95th-percentile threshold (v1/v2
-baseline) and the per-phase conformal thresholds. Writes results/v2/conformal.json.
+baseline) and the per-phase conformal thresholds. Writes results/v3/conformal.json.
 """
 import json
 import sys

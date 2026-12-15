@@ -1,0 +1,74 @@
+{
+ "checkpoint_id": "dffaa10c422b627a",
+ "alpha": 0.05,
+ "n_cal": 4178,
+ "n_heldout": 4177,
+ "calibration": {
+  "alpha": 0.05,
+  "pooled": 0.016263453289866447,
+  "thresholds": {
+   "reach": 0.004948773887008429,
+   "grasp": 0.01917308196425438,
+   "carry": 0.01649521104991436,
+   "place": 0.022967347875237465
+  },
+  "n": {
+   "reach": 1259,
+   "grasp": 1877,
+   "carry": 720,
+   "place": 322
+  }
+ },
+ "heldout": {
+  "pooled_p95": {
+   "threshold": 0.016159240156412125,
+   "false_alarm": 0.06511850610485995,
+   "detection": 0.9995211874551113,
+   "reach": {
+    "n": 1284,
+    "false_alarm": 0.001557632398753894,
+    "detection": 1.0
+   },
+   "grasp": {
+    "n": 1849,
+    "false_alarm": 0.09194159004867496,
+    "detection": 0.9994591671173607
+   },
+   "carry": {
+    "n": 715,
+    "false_alarm": 0.06713286713286713,
+    "detection": 0.9986013986013986
+   },
+   "place": {
+    "n": 329,
+    "false_alarm": 0.1580547112462006,
+    "detection": 1.0
+   }
+  },
+  "conformal_per_phase": {
+   "false_alarm": 0.0648790998324156,
+   "detection": 0.9920995930093368,
+   "reach": {
+    "n": 1284,
+    "false_alarm": 0.05763239875389408,
+    "detection": 1.0
+   },
+   "grasp": {
+    "n": 1849,
+    "false_alarm": 0.0730124391563007,
+    "detection": 0.9935100054083288
+   },
+   "carry": {
+    "n": 715,
+    "false_alarm": 0.06573426573426573,
+    "detection": 0.9972027972027973
+   },
+   "place": {
+    "n": 329,
+    "false_alarm": 0.04559270516717325,
+    "detection": 0.9422492401215805
+   }
+  }
+ },
+ "injected": "one random cube displaced 2-6 cm in the +8 outcome"
+}

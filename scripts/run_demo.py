@@ -25,7 +25,7 @@ from visor.viz.dashboard import Dashboard
 def pick_checkpoint() -> str:
     """The world model for the arm selected by VISOR_ROBOT (so101 = v2 default, so100 = v1)."""
     from visor.robot_spec import SPEC
-    cands = (("checkpoints/frozen/v2/visor_wm.pt", "checkpoints/v2/default.pt") if SPEC.name == "so101"
+    cands = (("checkpoints/frozen/v2/visor_wm.pt", "checkpoints/v3/default.pt") if SPEC.name == "so101"
              else ("checkpoints/frozen/v1/visor_wm.pt", "checkpoints/default.pt"))
     for p in cands:
         if Path(p).exists():

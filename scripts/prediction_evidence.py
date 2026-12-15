@@ -10,7 +10,7 @@ simulator's true jaw contacts along every executed chunk, and the value head (up
 true +16 state.
 
 Outputs:
-  results/v2/prediction_evidence.json                 aggregate counterfactual accuracy
+  results/v3/prediction_evidence.json                 aggregate counterfactual accuracy
   docs/images/v2_prediction_evidence_correct.png      a decision where divergent futures were predicted correctly
   docs/images/v2_prediction_evidence_incorrect.png    the worst miss (largest error / confident wrong event)
 
@@ -83,10 +83,10 @@ def main():
     cfg = load_config("config.yaml")
     cfg["_skip_home"] = True
     ck = "checkpoints/frozen/v2/visor_wm.pt" if Path("checkpoints/frozen/v2/visor_wm.pt").exists() \
-        else "checkpoints/v2/default.pt"
+        else "checkpoints/v3/default.pt"
     wm = WorldModelEnsemble.load(ck)
-    TOUCH["model"] = TouchSensor.load("checkpoints/v2/touch.pt")
-    vh = ValueHead.load("checkpoints/v2/value.pt")
+    TOUCH["model"] = TouchSensor.load("checkpoints/v3/touch.pt")
+    vh = ValueHead.load("checkpoints/v3/value.pt")
     sc = Scene()
     rc = make_reach_check(sc)
     conds = ["standard", "layout", "lighting", "surface", "base_relocation", "combined"]
@@ -245,10 +245,10 @@ def main():
         agg["value_head"] = dict(corr_pred_vs_true16=float(np.corrcoef(vp, vt)[0, 1]),
                                  mae=float(np.abs(vp - vt).mean()), n=int(len(vp)),
                                  note="V of the predicted +16 state vs V of the true +16 state (same value head)")
-    Path("results/v2").mkdir(parents=True, exist_ok=True)
-    json.dump(agg, open("results/v2/prediction_evidence.json", "w"), indent=1)
+    Path("results/v3").mkdir(parents=True, exist_ok=True)
+    json.dump(agg, open("results/v3/prediction_evidence.json", "w"), indent=1)
     json.dump([{k: v for k, v in r.items() if k != "chunk"} for r in cases],
-              open("results/v2/prediction_evidence_cases.json", "w"))
+              open("results/v3/prediction_evidence_cases.json", "w"))
     print(json.dumps({k: v for k, v in agg.items() if not k.startswith("example")}, indent=1))
 
 

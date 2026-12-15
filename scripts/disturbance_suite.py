@@ -1,8 +1,8 @@
 """Stage 8: disturbance robustness suite on validation seeds 960000+ (never test seeds).
 
 Three modes on identical seeds and budgets: full system, scripted rule-based controller (same perception),
-prediction-disabled baseline (random candidate from the same generator). Writes results/v2/disturbance_val.csv
-(one row per disturbance type x mode) and results/v2/disturbance_val.json (every episode).
+prediction-disabled baseline (random candidate from the same generator). Writes results/v3/disturbance_val.csv
+(one row per disturbance type x mode) and results/v3/disturbance_val.json (every episode).
 
     python scripts/disturbance_suite.py --seeds 3 --workers 4 [--set stall=0]
 """

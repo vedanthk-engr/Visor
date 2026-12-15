@@ -71,7 +71,7 @@ class ConformalThresholds:
         self.thr = np.array([d["thresholds"][p] for p in PHASES])
 
     @staticmethod
-    def load(path: str | Path = "results/v2/conformal.json") -> "ConformalThresholds | None":
+    def load(path: str | Path = "results/v3/conformal.json") -> "ConformalThresholds | None":
         p = Path(path)
         return ConformalThresholds(json.loads(p.read_text())["calibration"]) if p.exists() else None
 

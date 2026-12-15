@@ -23,7 +23,7 @@ TABLE_MATERIALS = ["table_nominal", "table_dark", "table_light", "table_checker"
 NOMINAL_BASE = (0.0, 0.22, 0.0)  # x, y (world), yaw (rad)
 
 # placement limits (robot base frame, polar: r from the shoulder-pan axis, phi from the forward (-y) direction).
-# From the top-down IK reachability sweep of each arm (v2: scripts/so101_reach_sweep.py -> results/v2/reach_sweep.json:
+# From the top-down IK reachability sweep of each arm (v2: scripts/so101_reach_sweep.py -> results/v3/reach_sweep.json:
 # SO-101 feasible for r 0.10-0.24 m at grasp/hover/carry/place heights, |phi| <= 90 deg).
 from visor.robot_spec import SPEC  # noqa: E402
 

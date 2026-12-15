@@ -1,14 +1,14 @@
-# V.I.S.O.R. v2 — Vision-Informed Sorting via Outcome Reasoning (SO-101 digital twin, sim-to-real).
-# Single source of configuration for every v2 script. The frozen v1 configuration is config_v1.yaml (VISOR_ROBOT=so100).
+# V.I.S.O.R. v3 — Vision-Informed Sorting via Outcome Reasoning (SO-101 digital twin, sim-to-real).
+# Single source of configuration for every v3 script. Frozen: config_v2.yaml (v2), config_v1.yaml (v1, VISOR_ROBOT=so100).
 
 seed: 0
 robot: so101               # informational: the arm is selected by the VISOR_ROBOT env var (default so101)
 
-paths:                     # v2 artifacts never overwrite v1 (results/v1, checkpoints/frozen/v1)
-  data: data/v2
-  checkpoints: checkpoints/v2
-  results: results/v2
-  frozen: checkpoints/frozen/v2
+paths:                     # v3 artifacts never overwrite v1 / v2
+  data: data/v3
+  checkpoints: checkpoints/v3
+  results: results/v3
+  frozen: checkpoints/frozen/v3
 
 sim:
   timestep: 0.002          # physics step (s)
@@ -90,14 +90,14 @@ hw:
   slow_factor: 0.3
   unlock_after_clean_slow_episodes: 3
 
-upgrades:                  # v2 upgrades A-K; each can be switched off for the on/off ablation (results/v2/upgrades.csv)
-  touch: true              # A: proprioceptive touch classifier gates the "held" inference (checkpoints/v2/touch.pt)
-  touch_ckpt: checkpoints/v2/touch.pt
+upgrades:                  # v2 upgrades A-K; each can be switched off for the on/off ablation (results/v3/upgrades.csv)
+  touch: true              # A: proprioceptive touch classifier gates the "held" inference (checkpoints/v3/touch.pt)
+  touch_ckpt: checkpoints/v3/touch.pt
   touch_veto_prob: 0.6     # jaw blocked + P(bin_wall or table) above this => not holding a cube
   stall: true              # C: stall detector + boredom penalty (detector always counts stalls; this makes it act)
-  conformal: true          # E: per-phase split-conformal surprise thresholds (results/v2/conformal.json)
+  conformal: true          # E: per-phase split-conformal surprise thresholds (results/v3/conformal.json)
   conformal_alpha: 0.05
-  value: false             # B: learned value head (checkpoints/v2/value.pt): score += w * (V(s+16) - V(s))
-  value_ckpt: checkpoints/v2/value.pt
+  value: false             # B: learned value head (checkpoints/v3/value.pt): score += w * (V(s+16) - V(s))
+  value_ckpt: checkpoints/v3/value.pt
   value_weight: 1.0
-  ik_table: false          # J: precomputed top-down IK table (checkpoints/v2/ik_table_so101.npz) for latency
+  ik_table: false          # J: precomputed top-down IK table (checkpoints/v3/ik_table_so101.npz) for latency

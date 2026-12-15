@@ -1,7 +1,7 @@
 """Stage 1: top-down reachability sweep of the active arm (VISOR_ROBOT), in the robot base frame.
 
 For each (r, phi) on a polar grid, checks whether a top-down gripper is IK-feasible at every height the sorting
-primitives need (grasp, hover, carry, place) for several cube yaws. Writes results/v2/reach_sweep.json + a plot.
+primitives need (grasp, hover, carry, place) for several cube yaws. Writes results/v3/reach_sweep.json + a plot.
 
 python scripts/so101_reach_sweep.py
 """
@@ -53,8 +53,8 @@ def main() -> None:
     out = dict(robot=SPEC.name, heights=dict(grasp=GRASP_Z, hover=HOVER_Z, carry=CARRY_Z, place=PLACE_Z),
                r_grid=rs.tolist(), phi_grid=phis.tolist(), feasible=ok.tolist(), ring_by_phi=ring,
                r_feasible_for_all_phi_le_80=[float(min(full)), float(max(full))] if full else None)
-    Path("results/v2").mkdir(parents=True, exist_ok=True)
-    json.dump(out, open("results/v2/reach_sweep.json", "w"), indent=1)
+    Path("results/v3").mkdir(parents=True, exist_ok=True)
+    json.dump(out, open("results/v3/reach_sweep.json", "w"), indent=1)
     fig, ax = plt.subplots(figsize=(7, 4))
     ax.imshow(ok, origin="lower", aspect="auto", extent=[rs[0] - 0.005, rs[-1] + 0.005, phis[0] - 5, phis[-1] + 5],
               cmap="Greens")
@@ -62,8 +62,8 @@ def main() -> None:
     ax.set_ylabel("angle from forward phi (deg)")
     ax.set_title(f"{SPEC.name}: top-down feasible at grasp/hover/carry/place heights (green)")
     fig.tight_layout()
-    Path("results/v2/plots").mkdir(parents=True, exist_ok=True)
-    fig.savefig("results/v2/plots/reach_sweep.png", dpi=120)
+    Path("results/v3/plots").mkdir(parents=True, exist_ok=True)
+    fig.savefig("results/v3/plots/reach_sweep.png", dpi=120)
     print(json.dumps({k: v for k, v in out.items() if k in ("robot", "ring_by_phi", "r_feasible_for_all_phi_le_80")}, indent=1))
 
 

@@ -16,7 +16,7 @@ from visor.robot_spec import SPEC
 
 R_GRID = np.arange(0.04, 0.42, 0.005)
 Z_GRID = np.arange(-0.02, 0.32, 0.005)
-PATH = Path(__file__).resolve().parents[2] / "checkpoints" / "v2" / f"ik_table_{SPEC.name}.npz"
+PATH = Path(__file__).resolve().parents[2] / "checkpoints" / "v3" / f"ik_table_{SPEC.name}.npz"
 
 
 def _wrap(a):

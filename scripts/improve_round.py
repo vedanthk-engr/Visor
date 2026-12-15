@@ -1,6 +1,6 @@
 """Stage 12: one improvement round's bookkeeping — categorize failures, record before/after, plot progress.
 
-    python scripts/improve_round.py report --round 1 --val results/v2/val_r1_all_sim.json [--dist results/v2/disturbance_val.json]
+    python scripts/improve_round.py report --round 1 --val results/v3/val_r1_all_sim.json [--dist results/v3/disturbance_val.json]
     python scripts/improve_round.py progress            # results/rounds/progress.png from results/rounds/rounds.json
 
 Each failed or slow episode (> 60 s) gets ONE category from its log (decision history + summary):

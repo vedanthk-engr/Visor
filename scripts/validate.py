@@ -3,10 +3,10 @@
     python scripts/validate.py                                   # 14 standard validation scenes, full mode, sim
     python scripts/validate.py --modes full scripted random      # + baselines on the same seeds
     python scripts/validate.py --backend mock                    # Mock hardware with randomized hidden gaps
-    python scripts/validate.py --ckpt checkpoints/v2/round2.pt --tag r2
+    python scripts/validate.py --ckpt checkpoints/v3/round2.pt --tag r2
 
 Seeds: 850000 + 100 k (the 14 v1 validation scenes: 4 standard + 2 x layout/lighting/surface/base_relocation/combined).
-Writes results/v2/val_<tag>_<backend>.json and appends one line per mode to results/v2/validation_log.csv.
+Writes results/v3/val_<tag>_<backend>.json and appends one line per mode to results/v3/validation_log.csv.
 """
 import argparse
 import csv

@@ -43,7 +43,7 @@ class TouchSensor:
         self.net, self.mu, self.sd = net.eval(), mu, sd
 
     @staticmethod
-    def load(path: str | Path = "checkpoints/v2/touch.pt") -> "TouchSensor | None":
+    def load(path: str | Path = "checkpoints/v3/touch.pt") -> "TouchSensor | None":
         p = Path(path)
         if not p.exists():
             return None
@@ -74,7 +74,7 @@ def episode_features(z, rng: np.random.Generator | None = None) -> tuple[np.ndar
     return X.astype(np.float32), z["jaw_contact"][:n].astype(np.int64)
 
 
-def train(index: dict, out: str | Path = "checkpoints/v2/touch.pt", epochs: int = 25, seed: int = 0) -> dict:
+def train(index: dict, out: str | Path = "checkpoints/v3/touch.pt", epochs: int = 25, seed: int = 0) -> dict:
     rng = np.random.default_rng(seed)
     torch.manual_seed(seed)
     data = {s: ([], []) for s in ("train", "val", "test")}

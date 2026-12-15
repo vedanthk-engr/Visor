@@ -227,7 +227,7 @@ def main() -> None:
     ap.add_argument("--tables_only", action="store_true", help="rebuild tables from results/v2/eval_raw.json")
     ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
-    cfg = load_config("config.yaml")
+    cfg = load_config("config_v2.yaml")
     if a.freeze:
         print(json.dumps(freeze(cfg), indent=1))
         return

@@ -7,7 +7,7 @@ n validation seeds (851000+): scene sampled, ~1/3 of scenes get one cube settled
 resting ON a bin rim (sorted-check test). Rendered by the Mock camera with randomized image gaps (noise, blur, colour
 gain) and the arm parked; estimators get the true camera (perception isolated from calibration error).
 Reports detection rate, xy error, yaw error and sorted-check accuracy for the RGB-only estimator (real camera) and
-the depth estimator (sim / depth camera). -> results/v2/perception_eval.json
+the depth estimator (sim / depth camera). -> results/v3/perception_eval.json
 """
 import argparse
 import json
@@ -122,8 +122,8 @@ def main():
     out["acceptance"] = dict(detection_ge_98=out["rgb"]["per_condition"]["ALL"]["detection_rate"] >= 0.98,
                              err_lt_4mm_all_conditions=all((v["err_xy_mm_mean"] or 99) < 4.0
                                                            for v in out["rgb"]["per_condition"].values()))
-    Path("results/v2").mkdir(parents=True, exist_ok=True)
-    json.dump(dict(out, rows=rows), open("results/v2/perception_eval.json", "w"), indent=1)
+    Path("results/v3").mkdir(parents=True, exist_ok=True)
+    json.dump(dict(out, rows=rows), open("results/v3/perception_eval.json", "w"), indent=1)
     print("acceptance:", out["acceptance"])
 
 

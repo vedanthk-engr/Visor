@@ -34,8 +34,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def load_surprise_threshold(default: float = 0.02, path: str | None = None) -> float:
-    """Surprise threshold (m): explicit file, else results/v2, else the frozen v1 value."""
-    cands = [Path(path)] if path else [ROOT / "results" / "v2" / "surprise_threshold.json",
+    """Surprise threshold (m): explicit file, else results/v3, else the frozen v1 value."""
+    cands = [Path(path)] if path else [ROOT / "results" / "v3" / "surprise_threshold.json",
                                        ROOT / "results" / "v1" / "surprise_threshold.json"]
     for p in cands:
         if p.exists():
@@ -111,7 +111,7 @@ class VisorAgent:
         self.touch, self.touch_veto = None, float(up.get("touch_veto_prob", 0.6))
         if up.get("touch", False):
             from visor.perception.touch import TouchSensor
-            self.touch = TouchSensor.load(up.get("touch_ckpt", "checkpoints/v2/touch.pt"))
+            self.touch = TouchSensor.load(up.get("touch_ckpt", "checkpoints/v3/touch.pt"))
         from visor.control.ik import IKSolver   # upgrade J: precomputed top-down IK table (latency)
         IKSolver.enable_table(bool(up.get("ik_table", False)))
         self.conformal = None
@@ -121,7 +121,7 @@ class VisorAgent:
         self.value, self.value_w = None, float(up.get("value_weight", 1.0))
         if up.get("value", False):        # upgrade B: learned value of the predicted +16 state
             from visor.models.value_head import ValueHead
-            self.value = ValueHead.load(up.get("value_ckpt", "checkpoints/v2/value.pt"))
+            self.value = ValueHead.load(up.get("value_ckpt", "checkpoints/v3/value.pt"))
         from visor.planning.stall import StallDetector
         self.stall = StallDetector(active=bool(up.get("stall", False)))
         if mode == "scripted":

@@ -100,7 +100,7 @@ def create_app(cfg_path: str = "config.yaml", bus: Bus | None = None) -> FastAPI
     @app.get("/api/results")
     def results():
         out = {}
-        for ver in ("v1", "v2"):
+        for ver in ("v1", "v2", "v3"):
             d = ROOT / "results" / ver
             if not d.exists():
                 continue

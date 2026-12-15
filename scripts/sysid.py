@@ -4,7 +4,7 @@
     python scripts/sysid.py --real          # real arm (typed confirmation, slow, through the safety layer)
 
 Writes calib/[mock/]sysid.yaml (the fitted actuator scales, latency, backlash: the twin/training randomization
-centre) and results/v2/sysid_<backend>.json (tracking error before/after on HELD-OUT excitation, and on Mock the
+centre) and results/v3/sysid_<backend>.json (tracking error before/after on HELD-OUT excitation, and on Mock the
 recovered vs hidden parameters).
 """
 from __future__ import annotations
@@ -112,8 +112,8 @@ def main() -> None:
                                        backlash_mrad=1000 * abs(fitted.backlash_rad - hidden.backlash_rad))
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "sysid.yaml").write_text(yaml.safe_dump(dict(res["fitted"], backend=tag, time=time.strftime("%F %T"))))
-    Path("results/v2").mkdir(parents=True, exist_ok=True)
-    Path(f"results/v2/sysid_{tag}.json").write_text(json.dumps(res, indent=1))
+    Path("results/v3").mkdir(parents=True, exist_ok=True)
+    Path(f"results/v3/sysid_{tag}.json").write_text(json.dumps(res, indent=1))
     print(json.dumps({k: v for k, v in res.items() if k != "per_joint"}, indent=1))
 
 

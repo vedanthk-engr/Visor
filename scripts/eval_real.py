@@ -8,7 +8,7 @@
 For every trial the script shows where to place each cube and bin (layout from the seed; the printed
 templates in docs/print/layout_templates.pdf cover the first ten), prompts the lighting / surface / base change,
 runs the episode hands-off (no human help allowed: touching the scene during a trial marks it INVALID), then scores
-from the final camera image + the operator's confirmation. Everything is logged to results/v2/real_eval/.
+from the final camera image + the operator's confirmation. Everything is logged to results/v3/real_eval/.
 Seeds: 980000+ (the real-protocol range; never used for training or tuning).
 """
 from __future__ import annotations

@@ -1,0 +1,183 @@
+{
+ "tag": "v2",
+ "threads": 6,
+ "checkpoint": "dffaa10c422b627a",
+ "kind": "object_centric",
+ "decision_latency_ms": {
+  "n": 166,
+  "mean": 153.8,
+  "p50": 150.97,
+  "p95": 290.68,
+  "max": 383.1
+ },
+ "stages_ms": {
+  "camera_render": {
+   "n": 166,
+   "mean": 97.58,
+   "p50": 84.81,
+   "p95": 127.62,
+   "max": 835.73
+  },
+  "candidates_cem": {
+   "n": 166,
+   "mean": 26.11,
+   "p50": 17.35,
+   "p95": 77.28,
+   "max": 138.59
+  },
+  "candidates_generate": {
+   "n": 166,
+   "mean": 93.7,
+   "p50": 91.34,
+   "p95": 198.33,
+   "max": 289.04
+  },
+  "exec_sim": {
+   "n": 166,
+   "mean": 7.72,
+   "p50": 7.13,
+   "p95": 10.95,
+   "max": 35.73
+  },
+  "ik": {
+   "n": 166,
+   "mean": 102.29,
+   "p50": 93.88,
+   "p95": 229.4,
+   "max": 314.22
+  },
+  "log_record": {
+   "n": 166,
+   "mean": 172.87,
+   "p50": 170.7,
+   "p95": 218.26,
+   "max": 238.58
+  },
+  "n_camera_render": {
+   "n": 166,
+   "mean": 2.34,
+   "p50": 2.0,
+   "p95": 3.0,
+   "max": 8.0
+  },
+  "n_candidates_cem": {
+   "n": 166,
+   "mean": 2.0,
+   "p50": 2.0,
+   "p95": 2.0,
+   "max": 2.0
+  },
+  "n_candidates_generate": {
+   "n": 166,
+   "mean": 1.0,
+   "p50": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "n_exec_sim": {
+   "n": 166,
+   "mean": 1.07,
+   "p50": 1.0,
+   "p95": 1.0,
+   "max": 7.0
+  },
+  "n_ik": {
+   "n": 166,
+   "mean": 97.31,
+   "p50": 80.0,
+   "p95": 149.0,
+   "max": 154.0
+  },
+  "n_log_record": {
+   "n": 166,
+   "mean": 0.98,
+   "p50": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "n_observe_total": {
+   "n": 166,
+   "mean": 2.22,
+   "p50": 2.0,
+   "p95": 3.0,
+   "max": 4.0
+  },
+  "n_plan_total": {
+   "n": 166,
+   "mean": 1.0,
+   "p50": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "n_scoring": {
+   "n": 166,
+   "mean": 3.0,
+   "p50": 3.0,
+   "p95": 3.0,
+   "max": 3.0
+  },
+  "n_wm_forward": {
+   "n": 166,
+   "mean": 3.0,
+   "p50": 3.0,
+   "p95": 3.0,
+   "max": 3.0
+  },
+  "observe_total": {
+   "n": 166,
+   "mean": 345.99,
+   "p50": 313.98,
+   "p95": 506.55,
+   "max": 628.03
+  },
+  "plan_total": {
+   "n": 166,
+   "mean": 153.8,
+   "p50": 150.96,
+   "p95": 290.68,
+   "max": 383.1
+  },
+  "scoring": {
+   "n": 166,
+   "mean": 0.96,
+   "p50": 0.96,
+   "p95": 1.18,
+   "max": 1.57
+  },
+  "wm_forward": {
+   "n": 166,
+   "mean": 32.38,
+   "p50": 31.64,
+   "p95": 39.73,
+   "max": 89.01
+  }
+ },
+ "episodes": [
+  {
+   "success": true,
+   "cubes_correct": 3,
+   "plan_steps": 49,
+   "sim_time_s": 26.399999999996247,
+   "wall_s": 29.62044858932495,
+   "latency_mean_ms": 148.5413632654687
+  },
+  {
+   "success": true,
+   "cubes_correct": 3,
+   "plan_steps": 68,
+   "sim_time_s": 38.000000000000476,
+   "wall_s": 36.09815955162048,
+   "latency_mean_ms": 158.69585454548184
+  },
+  {
+   "success": true,
+   "cubes_correct": 3,
+   "plan_steps": 52,
+   "sim_time_s": 29.599999999994473,
+   "wall_s": 27.059484481811523,
+   "latency_mean_ms": 152.53245294126614
+  }
+ ],
+ "wall_s": 92.8,
+ "realtime_factor": 1.013
+}
