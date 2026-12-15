@@ -79,6 +79,7 @@ class StateEstimator:
         self.last_cube_world = np.full((3, 3), np.nan)
         self.last_yaw = np.zeros(3)
         self.last_held = -1
+        self.age = np.zeros(3, int)
 
     # ------------------------------------------------------------------ frames
     def set_base_pose(self, base_pose) -> None:
@@ -339,6 +340,7 @@ class StateEstimator:
                 else:
                     cube_b[i] = np.array([0.0, -0.2, CUBE_HALF])
         self.last_held = int(np.flatnonzero(held)[0]) if held.any() else -1
+        self.age = np.where(vis | held, 0, np.minimum(self.age + 1, 40))       # observations since last seen
         # memory (world frame)
         for i in range(3):
             if vis[i] or held[i]:
@@ -356,7 +358,8 @@ class StateEstimator:
         marker = self.detect_marker(rgb, depth, P)
         return Observation(joints=np.asarray(joints, float).copy(), cube_pos=cube_b,
                            cube_yaw=yaw - self.base[2], cube_visible=vis, held=held, in_bin=in_bin,
-                           bin_xy=bins_b, marker_world=marker, extra=dict(bin_yaw=-float(self.base[2])))
+                           bin_xy=bins_b, marker_world=marker, 
+                           extra=dict(bin_yaw=-float(self.base[2]), age=self.age.copy()))
 
     def reset(self) -> None:
         self.last_held = -1

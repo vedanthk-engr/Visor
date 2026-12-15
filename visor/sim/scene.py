@@ -76,6 +76,12 @@ class Scene:
         self.ctrl = HOME_Q.copy()
         self.events = {"collision": 0, "estop": 0}
         self._noise_rng = np.random.default_rng(0)
+        # v3 domain randomisation (visor.sim.domain_rand); neutral by default
+        self.q_offset = np.zeros(6)        # encoder zero error: measured = true + offset
+        self.latency_sub = 0               # command latency in physics substeps (0-50 = 0-100 ms)
+        self.rgb_gain = None               # per-channel colour gain of the overhead camera
+        self.cam_override: dict | None = None
+        self._hist = [HOME_Q.copy()] * 3   # last three actuator targets (true joint frame)
 
     # ------------------------------------------------------------------ setup
     def apply_config(self, cfg: SceneConfig) -> None:
@@ -114,6 +120,7 @@ class Scene:
             self.d.eq_active[w] = 0
         self.ctrl = self.d.qpos[:6].copy()
         self.d.ctrl[:] = self.ctrl
+        self._hist = [self.ctrl.copy()] * 3
         mujoco.mj_forward(self.m, self.d)
         self.events = {"collision": 0, "estop": 0}
         self._noise_rng = np.random.default_rng(cfg.seed + 12345)
@@ -125,10 +132,22 @@ class Scene:
     def step(self, target: np.ndarray) -> dict:
         """Apply one control step (``1/control_hz`` s) towards joint target ``target`` (6,)."""
         self.ctrl = np.asarray(target, float).copy()
-        self.d.ctrl[:] = self.ctrl
-        collision = False
-        for _ in range(self.n_sub):
-            mujoco.mj_step(self.m, self.d)
+        act = self.ctrl - self.q_offset
+        if self.latency_sub:
+            self._hist = [self._hist[1], self._hist[2], act]
+            k0 = 0                          # substeps that still run the older targets
+            for back in (2, 1):
+                n = int(np.clip(self.latency_sub - (back - 1) * self.n_sub, 0, self.n_sub)) - k0
+                if n > 0:
+                    self.d.ctrl[:] = self._hist[2 - back]
+                    mujoco.mj_step(self.m, self.d, n)
+                    k0 += n
+            self.d.ctrl[:] = act
+            if self.n_sub > k0:
+                mujoco.mj_step(self.m, self.d, self.n_sub - k0)
+        else:
+            self.d.ctrl[:] = act
+            mujoco.mj_step(self.m, self.d, self.n_sub)
         if self.simplified_grasp:
             self._update_welds()
         collision = self.arm_collision()
@@ -220,7 +239,8 @@ class Scene:
 
     # ------------------------------------------------------------------ state
     def joints(self) -> np.ndarray:
-        return self.d.qpos[:6].copy()
+        """Measured joints (encoder zero error included when domain randomisation is on)."""
+        return self.d.qpos[:6] + self.q_offset
 
     def base_pose(self) -> tuple[np.ndarray, float]:
         """Ground-truth base pose (world): position (3,), yaw."""
@@ -293,13 +313,15 @@ class Scene:
         n = mujoco.mj_stateSize(self.m, self._SPEC)
         s = np.zeros(n)
         mujoco.mj_getState(self.m, self.d, s, self._SPEC)
-        return dict(state=s, ctrl=self.ctrl.copy(), eq_data=self.m.eq_data.copy(), events=dict(self.events))
+        return dict(state=s, ctrl=self.ctrl.copy(), eq_data=self.m.eq_data.copy(), events=dict(self.events),
+                    hist=list(self._hist))
 
     def restore(self, snap: dict) -> None:
         mujoco.mj_setState(self.m, self.d, snap["state"], self._SPEC)
         self.m.eq_data[:] = snap["eq_data"]
         self.ctrl = snap["ctrl"].copy()
         self.events = dict(snap["events"])
+        self._hist = list(snap.get("hist", self._hist))
         mujoco.mj_forward(self.m, self.d)
 
     # ------------------------------------------------------------------ rendering
@@ -328,6 +350,8 @@ class Scene:
         """Overhead RGB + metric depth as the robot sees them (with sensor noise: depth 1.5 mm, RGB 3/255)."""
         rgb = self.render("overhead", w, h)
         depth = self.render("overhead", w, h, depth=True)
+        if self.rgb_gain is not None:
+            rgb = np.clip(rgb * self.rgb_gain, 0, 255).astype(np.uint8)
         if noise:
             rgb, depth = self._sensor_noise(rgb, depth)
         return rgb, depth
@@ -355,6 +379,8 @@ class Scene:
 
     def camera_params(self, camera: str = "overhead", w: int = 640, h: int = 480) -> dict:
         """Intrinsics + extrinsics (world <- camera) of a fixed camera."""
+        if self.cam_override is not None and camera == "overhead":      # calibrated pose (residual error stays hidden)
+            return dict(self.cam_override)
         cid = self.m.camera(camera).id
         mujoco.mj_kinematics(self.m, self.d)
         mujoco.mj_camlight(self.m, self.d)      # camera poses are computed here, not in mj_kinematics

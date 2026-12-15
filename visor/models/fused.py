@@ -17,6 +17,7 @@ import torch
 import torch.nn.functional as F
 
 from visor.data.dataset import CUBE_DIM, ROBOT_DIM, STATE_DIM
+from visor.models.ensemble import fit_dim
 
 
 class FusedNet(torch.nn.Module):
@@ -31,6 +32,7 @@ class FusedNet(torch.nn.Module):
         for k, v in ens.t.items():
             self.register_buffer("st_" + k, v.float())
         self.register_buffer("shift", ens.logit_shift.float())
+        self.perc, self.dim = bool(ens.mcfg.get("perc_feats", False)), ens.dim
         self.heads, self.layers = ens.mcfg.get("oc_heads", 4), ens.mcfg.get("oc_layers", 2)
 
     # ---- member-batched layers; x: (M, N, d) or (M, N*T, d)
@@ -71,7 +73,8 @@ class FusedNet(torch.nn.Module):
         d = emb.shape[-1]
         tr = self.mlp("robot_enc", ex(robot)) + emb[:, 0:1]
         ta = self.mlp("action_enc", ex(torch.cat([a_n.flatten(1), robot], 1))) + emb[:, 1:2]
-        tc = self.mlp("cube_enc", ex(torch.cat([cubes_n, rc], -1).reshape(-1, CUBE_DIM + 3))) + emb[:, 2:3]
+        cf = [cubes_n, rc] + ([s[:, STATE_DIM:STATE_DIM + 6].reshape(-1, 2, 3).transpose(1, 2)] if self.perc else [])
+        tc = self.mlp("cube_enc", ex(torch.cat(cf, -1).reshape(-1, CUBE_DIM + 3 + 2 * self.perc))) + emb[:, 2:3]
         tb = self.mlp("bin_enc", ex(torch.cat([bins_n, rb], -1).reshape(-1, 4))) + emb[:, 3:4]
         x = torch.cat([tr.unsqueeze(2), ta.unsqueeze(2), tc.reshape(M, -1, 3, d), tb.reshape(M, -1, 3, d)], 2)
         x = x.reshape(M, -1, d)                                                     # 8 tokens per sample, flattened
@@ -92,7 +95,7 @@ class FusedNet(torch.nn.Module):
         cr = s[:, ROBOT_DIM:ROBOT_DIM + 21].reshape(-1, 3, CUBE_DIM)[:, :, :3]
         br = s[:, ROBOT_DIM + 21:STATE_DIM].reshape(-1, 3, 2)
         rel = torch.cat([((cr - g[:, None]) * 10.0).flatten(1), ((br - g[:, None, :2]) * 10.0).flatten(1)], 1)
-        x = torch.cat([s_n, rel, a_n.flatten(1)], 1)
+        x = torch.cat([s_n, rel, a_n.flatten(1)] + ([s[:, STATE_DIM:STATE_DIM + 6]] if self.perc else []), 1)
         x = x[None].expand(self.M, *x.shape)
         for k in (0, 3, 6):
             x = F.silu(self.ln(f"body__{k + 1}", self.lin(f"body__{k}", x)))
@@ -100,7 +103,7 @@ class FusedNet(torch.nn.Module):
         return o[..., :18], o[..., 18:48].reshape(self.M, -1, 3, 10), o[..., 48:52]
 
     def forward(self, s, a):
-        s_n = (s - self.st_s_mean) / self.st_s_std
+        s_n = (s[:, :STATE_DIM] - self.st_s_mean) / self.st_s_std
         a_n = (a - self.st_a_mean) / self.st_a_std
         ro, co, ev = (self.flat if self.kind == "flat_mlp" else self.oc)(s, s_n, a_n)
         bins = s[:, ROBOT_DIM + 21:STATE_DIM].reshape(1, -1, 3, 2).expand(self.M, -1, -1, -1)
@@ -140,7 +143,7 @@ class FusedEnsemble:
         f = Path(tempfile.gettempdir()) / f"visor_wm_{self.kind}_{h.hexdigest()[:16]}.onnx"
         if not f.exists():
             tmp = f.with_suffix(f".{os.getpid()}.tmp")
-            torch.onnx.export(self.net, (torch.zeros(4, STATE_DIM), torch.zeros(4, 16, 6)), str(tmp), dynamo=False,
+            torch.onnx.export(self.net, (torch.zeros(4, self.dim), torch.zeros(4, 16, 6)), str(tmp), dynamo=False,
                               input_names=["s", "a"], output_names=["s8", "s16", "ev"], opset_version=17,
                               dynamic_axes={"s": {0: "n"}, "a": {0: "n"}, "s8": {1: "n"}, "s16": {1: "n"}, "ev": {1: "n"}})
             os.replace(tmp, f)
@@ -152,7 +155,7 @@ class FusedEnsemble:
         self.backend = "onnx"
 
     def raw(self, states, actions):
-        s, a = np.ascontiguousarray(states, np.float32), np.ascontiguousarray(actions, np.float32)
+        s, a = np.ascontiguousarray(fit_dim(states, self.ens.dim)), np.ascontiguousarray(actions, np.float32)
         if self.sess is not None:
             return self.sess.run(None, {"s": s, "a": a})
         with torch.inference_mode():

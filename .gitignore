@@ -10,3 +10,4 @@ third_party/
 *.mp4
 node_modules/
 .pytest_cache/
+.venv_gpu/

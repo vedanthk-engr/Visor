@@ -21,7 +21,7 @@ import numpy as np
 
 from visor.control.primitives import PARK_Q, ChunkBuilder
 from visor.control.safety import SafetyFilter
-from visor.data.dataset import CUBE_DIM, ROBOT_DIM, state_from_obs
+from visor.data.dataset import CUBE_DIM, ROBOT_DIM, state_ext, state_from_obs
 from visor.perception.state_estimator import StateEstimator
 from visor.perception.wiggle_calib import run_wiggle
 from visor.planning.candidates import Candidate, CandidateGenerator
@@ -262,7 +262,8 @@ class VisorAgent:
     def _evaluate(self, cs: list, s_now: np.ndarray, obs, prev_best) -> tuple[dict, dict]:
         """World-model predictions and scores for candidates ``cs`` from state ``s_now``."""
         A = np.stack([c.chunk for c in cs]) - obs.joints[None, None, :]
-        pred = self.wm.predict(np.repeat(s_now[None], len(cs), 0), A)
+        s_in = state_ext(obs, s_now[6:9]) if self.wm.mcfg.get("perc_feats") else s_now
+        pred = self.wm.predict(np.repeat(s_in[None], len(cs), 0), A)
         commit = None
         if prev_best is not None and prev_best.cube >= 0:
             commit = np.array([1.0 if (c.cube == prev_best.cube and (c.bin == prev_best.bin or c.bin < 0
@@ -310,7 +311,8 @@ class VisorAgent:
         q_cmd = self.sc.ctrl.copy() if q_cmd is None else q_cmd
         s_now = state_from_obs(obs, g) if s_now is None else s_now
         if self.mode == "scripted":
-            c, _ = self.expert.act(obs, q_cmd, q_meas=obs.joints)
+            c, _ = self.expert.act(obs, q_cmd, perc_obs=obs if self.expert.explore_rate > 0 else None,
+                                   q_meas=obs.joints)
             c.id, c.source = 0, "expert"
             return c, dict(cands=[c], scores=None, pred8=None, pred16=None, top=[])
         cands = self.gen.generate(obs, q_cmd, self.rng, prev_best)

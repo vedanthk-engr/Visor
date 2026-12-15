@@ -57,6 +57,7 @@ class SimBackend:
         sc.d.qpos[:6] = park_q
         sc.ctrl = np.asarray(park_q, float).copy()
         sc.d.ctrl[:] = park_q
+        sc._hist = [np.asarray(park_q, float).copy()] * 3
         mujoco.mj_forward(sc.m, sc.d)
 
     def robot_state(self) -> RobotState:
