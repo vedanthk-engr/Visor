@@ -53,6 +53,6 @@ and an edit to `scripts/model_table_v3.py`: read both before using them, nothing
 - [x] Runtime children now exit when the app is killed (`_die_with_parent` in `visor/runtime/supervisor.py`): test it.
 - [x] Stage 11 on Mock: 20 episodes (`collect_real.py`), fine-tune with v3 models, 10-episode check, HARDWARE_TODO.md.
 ## Part C: stages 12-14
-- [ ] Commit, `evaluate_v3.py --freeze`, then `--run` once. v2 code path verified: it reproduces two recorded v2 episodes exactly. Single-process latency with `profile_decision.py`; `prediction_evidence.py` with at least 200 decisions (it still writes v2 image names).
+- [ ] (frozen; test started 2026-12-16, do NOT start it again, use --tables_only if eval_raw.json exists) Commit, `evaluate_v3.py --freeze`, then `--run` once. v2 code path verified: it reproduces two recorded v2 episodes exactly. Single-process latency with `profile_decision.py`; `prediction_evidence.py` with at least 200 decisions (it still writes v2 image names).
 - [ ] `scripts/make_report_v3.py` (does not exist yet; model it on make_report_v2.py), README, PITCH_NOTES (25 questions), PROGRESS, HARDWARE_TODO, HTML report.
 - [ ] `scripts/launch_v3.py` is written but untested. Videos, launch, FINAL_SUMMARY.md, remove the `.v2_eval` worktree, delete this file.
