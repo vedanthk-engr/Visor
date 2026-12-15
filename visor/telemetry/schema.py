@@ -61,6 +61,7 @@ class PerceptionState(Header, tag="perception"):
     base_pose: list[float] = []                   # calibrated base pose in the world/table frame (x, y, yaw)
     contact: str = "none"                         # proprioceptive touch: none | cube | bin_wall | table
     latency_ms: float = 0.0
+    final: bool = False                           # last look after the episode: no decision follows
 
 
 class Candidate(msgspec.Struct, omit_defaults=True):

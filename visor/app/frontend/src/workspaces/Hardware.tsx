@@ -53,7 +53,7 @@ export default function Hardware() {
           {GATES.map((g, i) => <div key={g.name} className="gate"><Badge tone={i === 0 ? "info" : undefined}>{i + 1}</Badge><div><h3>{g.name}</h3><p className="t2">{g.what}</p><code className="cmd">{g.cmd}</code></div></div>)}
           <dl className="kv"><div><dt>Clean slow episodes so far</dt><dd className="num">{unlock?.clean_slow_episodes ?? 0} / 3</dd></div><div><dt>Port</dt><dd className="num">{h?.hw?.port ?? "–"}</dd></div><div><dt>Camera index</dt><dd className="num">{h?.hw?.camera_index ?? "–"}</dd></div></dl>
         </div></Panel>
-        <Panel title="Saved calibration" sub="files in calib/">{h && Object.keys(h.calib).length ? <div className="files">{Object.entries<any>(h.calib).map(([k, v]) => <details key={k}><summary><span className="num">{k}</span><span className="t3">{new Date(v.mtime * 1000).toLocaleString()}</span></summary>
+        <Panel title="Saved calibration" sub="files in calib/">{h && Object.keys(h.calib).length ? <div className="files">{Object.entries<any>(h.calib).map(([k, v]) => <details key={k}><summary><span className="num">{k}</span><span className="t3">{new Date(v.mtime * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</span></summary>
           <dl className="kv">{Object.entries(v.data ?? {}).slice(0, 14).map(([a, b]) => <div key={a}><dt>{a.replaceAll("_", " ")}</dt><dd className="num clip" title={show(b)}>{show(b)}</dd></div>)}</dl></details>)}</div> : <Empty title="No calibration files">Run the steps on the left.</Empty>}</Panel>
       </Split>
     </Split>

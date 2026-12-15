@@ -12,8 +12,8 @@ v1 and v2 are complete and frozen in `results/v1/`, `results/v2/`.
 | 5 Improvement rounds | done | 5 rounds in `results/v3/rounds/`, `reviews/stage_5.md` |
 | 6 Design system | done | `docs/DESIGN_SYSTEM.md` |
 | 7 Twin fidelity | done | `docs/images/v3/twin_vs_mujoco.png` |
-| 8 Workspaces, Present, palette | done | e2e to re-run |
-| 9 UI review rounds | in progress | round 1 captured; 3 needed |
+| 8 Workspaces, Present, palette | done | 8 browser tests pass |
+| 9 UI review rounds | done | `reviews/ui_round_1..3.md` |
 | 10 Performance, soak, slow CPU | pending | `results/v3/perf/BEFORE_AFTER.md` |
 | 11 Real path on Mock | pending | 20 episodes, fine-tune, 10-episode check |
 | 12 Freeze and test once | pending | `scripts/evaluate_v3.py --freeze`, then `--run` |

@@ -495,7 +495,7 @@ export class TwinEngine {
     this.ghosts.forEach((g) => (g.group.visible = false));
   }
   private overlays(now: number, s: Sample) {
-    const f = this.feed, F = this.flags, d = f.decision;
+    const f = this.feed, F = this.flags, d = f.perception?.final ? null : f.decision;     // nothing is imagined once the episode is over
     const base = f.perception?.base_pose?.length === 3 ? f.perception.base_pose : f.field(s.b, "base");
     if (d !== this.seenDecision) {
       this.seenDecision = d;
@@ -601,6 +601,7 @@ export class TwinEngine {
     const text = (e: HTMLElement, t: string) => { if (e.textContent !== t) e.textContent = t; };
     if (F.badges && this.view !== "wrist") {
       const held = f.field(s.b, "held"), sorted = f.field(s.b, "sorted"), per = f.perception;
+      const put: THREE.Vector3[] = [];
       for (let i = 0; i < 3; i++) {
         const c = per?.cubes[i], st = held[i] ? "held" : sorted[i] ? "sorted" : c && !c.visible ? "unseen" : "";
         if (!st) continue;
@@ -608,7 +609,11 @@ export class TwinEngine {
         p.z += 0.026;
         e.dataset.state = st;
         text(e, st);
-        this.place(e, p, 0, -8);
+        const v = p.clone().project(this.cam), W = this.el.clientWidth / 2, H = this.el.clientHeight / 2;
+        let dy = -8;                                        // stack labels that would cover each other
+        while (put.some((q) => Math.abs((q.x - v.x) * W) < 56 && Math.abs(q.z - (dy - v.y * H)) < 19)) dy -= 19;
+        put.push(new THREE.Vector3(v.x, 0, dy - v.y * H));
+        this.place(e, p, 0, dy);
       }
     }
     if (this.lod > 0) {

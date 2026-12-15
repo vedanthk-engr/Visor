@@ -5,11 +5,11 @@ import { live, useFeed } from "../core/store";
 import type { Candidate, Decision } from "../core/types";
 import { Badge, Empty, fmt, Panel, Seg } from "../design/ui";
 import { Split } from "../shell/Split";
-import { Action, SOURCE, term, Waterfall, why } from "./shared";
+import { Action, param, SOURCE, Waterfall, why } from "./shared";
 import { FutureMap } from "./FutureMap";
 
 type Key = "score" | "p_grasp" | "p_place" | "p_collision" | "p_drop" | "uncertainty";
-const COLS: [Key, string][] = [["score", "Score"], ["p_grasp", "Grasp"], ["p_place", "Place"], ["p_collision", "Collision"], ["p_drop", "Drop"], ["uncertainty", "Spread mm"]];
+const COLS: [Key, string][] = [["score", "Score"], ["p_grasp", "Grasp"], ["p_place", "Place"], ["p_collision", "Collision"], ["p_drop", "Drop"], ["uncertainty", "± mm"]];
 
 function Candidates({ d, sel, onSel }: { d: Decision; sel: number; onSel: (i: number) => void }) {
   const [by, setBy] = useState<Key>("score"), [asc, setAsc] = useState(false), ref = useRef<HTMLDivElement>(null);
@@ -19,7 +19,7 @@ function Candidates({ d, sel, onSel }: { d: Decision; sel: number; onSel: (i: nu
   return (
     <div className="vt" role="table" aria-rowcount={rows.length} aria-label="Candidate actions">
       <div className="vh" role="row"><span role="columnheader">Action</span><span role="columnheader">Proposed by</span>
-        {COLS.map(([k, l]) => <button key={k} role="columnheader" aria-sort={by === k ? (asc ? "ascending" : "descending") : "none"} onClick={() => (by === k ? setAsc(!asc) : (setBy(k), setAsc(false)))}>{l}{by === k ? (asc ? " ↑" : " ↓") : ""}</button>)}</div>
+        {COLS.map(([k, l]) => <button key={k} role="columnheader" title={k === "uncertainty" ? "How far the five models disagree about the cube positions" : undefined} aria-sort={by === k ? (asc ? "ascending" : "descending") : "none"} onClick={() => (by === k ? setAsc(!asc) : (setBy(k), setAsc(false)))}>{l}{by === k ? (asc ? " ↑" : " ↓") : ""}</button>)}</div>
       <div className="vb" ref={ref}>
         <div style={{ height: v.getTotalSize(), position: "relative" }}>{v.getVirtualItems().map((it) => {
           const c = rows[it.index];
@@ -54,7 +54,7 @@ export function PlannerView({ feed }: { feed: Feed }) {
   const agree = over.filter((x) => x.candidates.find((c) => c.id === x.chosen)?.source === "expert").length;
   const tm = d.timing ?? {};
   return (
-    <Split id="planner" sizes={[20, 48, 32]}>
+    <Split id="planner" sizes={[19, 50, 31]}>
       <Panel title="Decisions" sub={`${feed.decisions.length}`} actions={pin && feed.live && <button className="btn sm" onClick={() => setPin(null)}>Follow live</button>}>
         <div className="filter"><Seg label="Filter decisions" value={filter} onChange={setFilter} options={[{ value: "all", label: "All" }, { value: "over", label: "Overrides" }, { value: "surprise", label: "Surprises" }]} /></div>
         <ol className="dlist">{list.map((x) => { const c = x.candidates.find((k) => k.id === x.chosen); return (
@@ -72,11 +72,11 @@ export function PlannerView({ feed }: { feed: Feed }) {
         </Panel>
       </Split>
       <Split id="planner-r" dir="col" sizes={[60, 40]}>
-        <Panel title="Why it won" sub={sel != null && sel !== d.chosen ? "chosen against your selection" : "chosen against the runner-up"} pad><p className="reason">{why(d)}</p><Waterfall d={d} a={a} b={other} /></Panel>
+        <Panel title="Why it won" sub={sel != null && sel !== d.chosen ? "chosen against your selection" : "chosen against the runner-up"} pad><p className="reason">{why(d)}</p><Waterfall d={d} a={a} b={other} vs={sel != null && sel !== d.chosen ? "Selected" : undefined} /></Panel>
         <Panel title="Selected action" pad>
           <div className="stack">
             <div className="top"><Action c={s} /><Badge>{SOURCE[s?.source ?? "generator"]}</Badge></div>
-            <dl className="kv">{Object.entries(s?.params ?? {}).map(([k, v]) => <div key={k}><dt>{term(k)}</dt><dd className="num">{["dx", "dy", "dz", "z"].includes(k) ? `${fmt(v * 1000, 1)} mm` : fmt(v, 3)}</dd></div>)}</dl>
+            <dl className="kv">{Object.entries(s?.params ?? {}).map(([k, v]) => <div key={k}><dt>{param(k)}</dt><dd className="num">{["dx", "dy", "dz", "z"].includes(k) ? `${fmt(v * 1000, 1)} mm` : fmt(v, 3)}</dd></div>)}</dl>
             <dl className="kv">
               <div><dt>Camera look and perception</dt><dd className="num">{fmt(tm.observe ?? NaN, 0)} ms</dd></div><div><dt>Planning{d.pipelined ? " (done during the last action)" : ""}</dt><dd className="num">{fmt(tm.plan ?? NaN, 0)} ms</dd></div>
               <div><dt>Scripted rule's proposal</dt><dd>{ex ? <><Action c={ex} /><span className="num">&nbsp;{fmt(ex.score ?? NaN, 2)}</span></> : "none"}</dd></div>

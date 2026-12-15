@@ -11,14 +11,15 @@ export const TwinView = forwardRef<TwinEngine | null, Props>(function TwinView({
   const [err, setErr] = useState("");
   const ui = useUi((s) => s.flags), selected = useUi((s) => s.selected), set = useUi((s) => s.set);
   useImperativeHandle(ref, () => eng.current as TwinEngine);
-  const merged = { ...ui, ...flags };
+  const merged = { ...ui, ...flags }, latest = useRef({ feed, flags: merged });
+  latest.current = { feed, flags: merged };          // the engine starts late (manifest): it must not keep the first render's feed
   useEffect(() => {
     let dead = false;
     loadManifest().then((m) => {
       if (dead || !host.current) return;
       try {
-        const e = new TwinEngine(host.current, m, feed, { labels: labels.current, interactive });
-        e.flags = merged;
+        const e = new TwinEngine(host.current, m, latest.current.feed, { labels: labels.current, interactive });
+        e.flags = latest.current.flags;
         if (interactive) e.onSelect = (b) => set({ selected: b });
         if (view) e.setView(view, 0);
         eng.current = e;

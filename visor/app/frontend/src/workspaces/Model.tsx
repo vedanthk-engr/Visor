@@ -47,7 +47,7 @@ function ModelCard({ m, H }: { m: any; H: string[][] }) {
     <Panel title="The model" pad>{!m ? <Empty title="Loading" /> : <div className="stack">
       <dl className="kv">
         <div><dt>Type</dt><dd>{m.kind === "object_centric" ? "Object-centric transformer" : "Flat network"}</dd></div>
-        <div><dt>Ensemble</dt><dd className="num">{m.members} × {fmt(m.params / m.members / 1000, 0)} k parameters</dd></div>
+        <div><dt>Ensemble</dt><dd className="num">{m.members} × {fmt(m.params / 1000, 0)} k parameters</dd></div>
         <div><dt>Training decisions</dt><dd className="num">{m.n_train?.toLocaleString("en") ?? "–"}</dd></div>
         <div><dt>Checkpoint</dt><dd className="num">{m.checkpoint_id}</dd></div>
       </dl>

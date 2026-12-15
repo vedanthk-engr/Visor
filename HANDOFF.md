@@ -46,7 +46,7 @@ and an edit to `scripts/model_table_v3.py`: read both before using them, nothing
 - [x] `results/v3/upgrades_v3.csv` from up_*.json (scenes, cubes, collision steps, time, stalls per switch). Keep a switch only if it does not hurt; change `config.yaml` accordingly. Value head: train r0+r1 version only if up_value helps. Not built, to be stated: P4 information-gain look (a fixed look rule exists), 2-step beam, distilled student (latency is already in budget), P3 nudge. P7 self-reset: check or say not verified.
 - [x] Reviews `results/v3/reviews/stage_3.md`, `stage_4.md`, `stage_5.md` (short, honest, what changed).
 - [x] `pytest -q tests --ignore tests/e2e`, then `tests/e2e`.
-- [ ] Stage 9: round 1 screenshots exist without a review file. Three rounds at 1920x1080, 2560x1440, 1366x768; write `results/v3/reviews/ui_round_{1,2,3}.md`, fix what is found, rebuild `visor/app/frontend` (npm run build). Look at Present and Replay with a real recorded run.
+- [x] Stage 9: round 1 screenshots exist without a review file. Three rounds at 1920x1080, 2560x1440, 1366x768; write `results/v3/reviews/ui_round_{1,2,3}.md`, fix what is found, rebuild `visor/app/frontend` (npm run build). Look at Present and Replay with a real recorded run.
 ## Part B: stages 2, 10, 11
 - [ ] Fix `docs/ARCHITECTURE_V3.md`: the physics step is 2 ms (500 Hz), not 1 kHz.
 - [ ] `scripts/bench_runtime.py`; UI frame rate -> `results/v3/perf/app_v3.json` (the Results page reads it); 30-min soak with the app open; 4x CPU throttle; `results/v3/perf/BEFORE_AFTER.md`. Nothing else may run meanwhile. Known miss: pauses p95 66-77 ms against a 50 ms budget.

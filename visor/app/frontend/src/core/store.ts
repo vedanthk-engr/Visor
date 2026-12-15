@@ -55,7 +55,7 @@ interface Ui {
 const hashWs = (): Workspace => (location.hash.replace(/^#\/?/, "").split("?")[0] || "operate") as Workspace;
 
 export const useUi = create<Ui>()(persist((set) => ({
-  ws: hashWs(), inspector: true, flags: FLAGS0, palette: false, help: false,
+  ws: hashWs(), inspector: innerWidth >= 1440, flags: FLAGS0, palette: false, help: false,
   sections: { Overview: true, Episode: true, "Scene objects": true, Joints: true }, selected: null,
   form: { source: "sim", condition: "combined", seed: "", mode: "full", disturb: "" },
   link: { main: false, frames: false }, everUp: false, fps: 0, replayRun: null,

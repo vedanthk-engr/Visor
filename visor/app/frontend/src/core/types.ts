@@ -21,7 +21,7 @@ export interface Decision extends Head {
 export interface CubeEstimate {
   pos: Vec3; yaw?: number; visible?: boolean; held?: boolean; sorted?: boolean; age?: number; sigma_mm?: number;
 }
-export interface Perception extends Head { cubes: CubeEstimate[]; bins: [number, number][]; base_pose: number[]; contact?: string }
+export interface Perception extends Head { cubes: CubeEstimate[]; bins: [number, number][]; base_pose: number[]; contact?: string; final?: boolean }
 export interface Outcome extends Head {
   predicted_cubes: Vec3[]; actual_cubes: Vec3[]; prediction_error_m?: number; threshold_m?: number; surprise?: boolean; phase?: string;
 }

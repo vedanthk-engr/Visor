@@ -39,8 +39,8 @@ export function Inspector({ feed = live }: { feed?: Feed }) {
         <dl className="kv">
           <Row k="State"><Text>{s.state}</Text></Row>
           <Row k="Sorted"><Live get={() => (feed.latest && feed.layout ? `${[...feed.field(feed.latest.b, "sorted")].reduce((a, b) => a + b, 0)} / 3` : "–")} /></Row>
-          <Row k="Decisions"><Text>{feed.decisions.length}</Text></Row>
-          <Row k="Surprises"><Text>{feed.outcomes.filter((x) => x.surprise).length}</Text></Row>
+          <Row k="Decisions"><Text>{Math.max(feed.decisions.length, (feed.decision?.step ?? -1) + 1)}</Text></Row>
+          <Row k="Surprises"><Text>{Math.max(feed.outcomes.filter((x) => x.surprise).length, Number(feed.summary?.surprises ?? 0))}</Text></Row>
           <Row k="Real-time factor"><Live get={v("rtf", 3)} /></Row>
         </dl>
       </Section>

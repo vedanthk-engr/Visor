@@ -115,6 +115,7 @@ class VisorAgent:
         self.on_control_step = None   # callback(agent) after every control step
         self.on_start = None          # callback(agent, best, info, obs, StepRecord) before the chosen chunk executes
         self.on_plan = None           # callback(agent, StepRecord) after every decision
+        self.on_final = None          # callback(agent, obs) after the last look of an episode (display only)
         self.perturb = None           # dict(step=..) to displace a cube mid-grasp (demo)
         self.base_override = None     # real rig: base pose (world x, y, yaw) from calib/base_pose.json (skips the wiggle)
         self.disturber = None         # Stage 8: visor.sim.disturb.Disturber acting on the simulated world
@@ -645,9 +646,10 @@ class VisorAgent:
         # finish: go home
         if not self.cfg.get("_skip_home"):
             self._exec(self.builder.home(sc.ctrl.copy())[:16])
-        gt_sorted = sc.gt_sorted()
+        gt_sorted, final = sc.gt_sorted(), None
         if gt_sorted is None:   # real hardware: final perceived state (confirmed by the operator in eval_real.py)
-            gt_sorted = self.observe(fresh=True)[0].sorted_mask
+            final = self.observe(fresh=True)[0]
+            gt_sorted = final.sorted_mask
         end = {}
         if sc.scene is not None:       # scoring / failure analysis only (simulation ground truth)
             cp, bx = sc.scene.cube_pos(), sc.scene.bin_xy()
@@ -656,6 +658,8 @@ class VisorAgent:
                        gt_sorted=gt_sorted.tolist(), perceived_sorted=final.sorted_mask.tolist(),
                        perceived_err_mm=(1000 * np.linalg.norm(sc.scene.world_to_base(cp) - final.cube_pos, axis=1)
                                          ).round(1).tolist(), gt_in_bin=sc.scene.in_bin().tolist())
+        if self.on_final:
+            self.on_final(self, final if final is not None else self.observe(fresh=True)[0])
         summary = dict(type="episode_summary", end=end, episode_id=episode_id, seed=scfg.seed, condition=scfg.condition,
                        scene_config_id=scfg.config_id(), mode=self.mode, checkpoint_id=ckpt,
                        success=bool(gt_sorted.all()), cubes_correct=int(gt_sorted.sum()),

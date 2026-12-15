@@ -9,6 +9,10 @@ export const TERM_LABEL: Record<string, string> = {
   progress: "Progress", grasp: "Grasp chance", place: "Place chance", collision: "Collision risk", drop: "Drop risk", uncertainty: "Uncertainty",
   commit: "Commitment", value: "Learned value", expert_prior: "Rule prior", boredom: "Stall penalty", info: "Information", time: "Time",
 };
+const PARAM: Record<string, string> = { dx: "Offset x", dy: "Offset y", dz: "Offset in height", z: "Height", speed: "Speed, share of the maximum", jaw: "Jaw opening, rad", yaw: "Wrist turn, rad" };
+export const param = (k: string) => PARAM[k] ?? k.replaceAll("_", " ");
+/** Log labels name cubes and bins by index. */
+const spoken = (s: string) => s.replace(/cube([012])/g, (_, i) => CN[i]).replace(/ bin([012])/g, (_, i) => ` to ${CN[i]} bin`);
 export const term = (k: string) => TERM_LABEL[k] ?? k.replaceAll("_", " ");
 export const SOURCE: Record<string, string> = { expert: "Scripted rule", expert_var: "Rule variant", generator: "Generator" };
 const KIND: Record<string, string> = { reach: "Reach", descend: "Descend", grasp: "Close jaw", lift: "Lift", carry: "Carry", place: "Lower", release: "Release", perturb: "Adjust", home: "Fold away", look: "Look" };
@@ -89,7 +93,7 @@ export function CameraView({ feed, camera, overlay = true, showPaths = true, lab
 }
 
 /** Score terms of the chosen action next to the runner-up, with the difference that decided it. */
-export function Waterfall({ d, a, b }: { d: Decision; a?: Candidate; b?: Candidate }) {
+export function Waterfall({ d, a, b, vs = "Runner-up" }: { d: Decision; a?: Candidate; b?: Candidate; vs?: string }) {
   if (!a?.terms || !Object.keys(a.terms).length) return <Empty title="No scores">{d.mode === "full" ? "This step had no scored alternatives." : "This controller does not score actions, so there is nothing to compare."}</Empty>;
   const keys = [...new Set([...Object.keys(a.terms), ...Object.keys(b?.terms ?? {})])].filter((k) => Math.abs(a.terms![k] ?? 0) > 5e-4 || Math.abs(b?.terms?.[k] ?? 0) > 5e-4)
     .sort((x, y) => Math.abs((a.terms![y] ?? 0) - (b?.terms?.[y] ?? 0)) - Math.abs((a.terms![x] ?? 0) - (b?.terms?.[x] ?? 0)));
@@ -97,7 +101,7 @@ export function Waterfall({ d, a, b }: { d: Decision; a?: Candidate; b?: Candida
   const Bar = ({ v, cls }: { v: number; cls: string }) => <i className={cls} style={{ left: `${50 + Math.min(0, (50 * v) / m)}%`, width: `${(50 * Math.abs(v)) / m}%` }} />;
   return (
     <div className="waterfall">
-      <div className="head"><span>Score term</span><span className="keys"><i className="a" />Chosen{b && <><i className="b" />Runner-up</>}</span><span className="r">Difference</span></div>
+      <div className="head"><span>Score term</span><span className="keys"><span><i className="a" />Chosen</span>{b && <span><i className="b" />{vs}</span>}</span><span className="r">Difference</span></div>
       {keys.map((k) => {
         const x = a.terms![k] ?? 0, y = b?.terms?.[k] ?? 0;
         return <div key={k}><span>{term(k)}</span><span className="bars2"><Bar v={x} cls="a" />{b && <Bar v={y} cls="b" />}</span><span className={`num r ${x - y > 0.005 ? "ok" : x - y < -0.005 ? "danger" : "t3"}`}>{x - y >= 0 ? "+" : "−"}{Math.abs(x - y).toFixed(2)}</span></div>;
@@ -157,5 +161,5 @@ export function EventList({ feed, n = 30 }: { feed: Feed; n?: number }) {
   const ev = useMemo(() => feed.events.filter((e) => e.kind !== "episode_start").slice(-n).reverse(), [feed.version, n]);
   if (!ev.length) return <Empty title="No events yet" />;
   const tone = (e: (typeof ev)[number]) => (e.type === "safety" || e.kind === "disturbed" ? "warn" : ["surprise", "estop", "drop"].includes(String(e.kind)) ? "danger" : e.kind === "place" || (e.kind === "episode_end" && e.label === "success") ? "ok" : undefined);
-  return <ol className="log pad">{ev.map((e, i) => <li key={ev.length - i}><span className="num t3">{fmt(e.t ?? 0, 1)}<em>s</em></span><Badge tone={tone(e)}>{String(e.kind ?? "summary").replaceAll("_", " ")}</Badge><span className="t2">{e.type === "episode_summary" ? `${e.cubes_correct}/3 sorted, ${fmt(e.time_s as number, 0)} s` : String(e.label ?? e.detail ?? "")}</span></li>)}</ol>;
+  return <ol className="log pad">{ev.map((e, i) => <li key={ev.length - i}><span className="num t3">{fmt(e.t ?? 0, 1)}<em>s</em></span><Badge tone={tone(e)}>{String(e.kind ?? "summary").replaceAll("_", " ")}</Badge><span className="t2">{e.type === "episode_summary" ? `${e.cubes_correct}/3 sorted, ${fmt(e.time_s as number, 0)} s` : spoken(String(e.label ?? e.detail ?? ""))}</span></li>)}</ol>;
 }

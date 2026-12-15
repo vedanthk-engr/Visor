@@ -67,6 +67,7 @@ class TelemetryBridge:
             self.on_plan(agent, rec)
         self.agent.on_control_step = on_ctrl
         self.agent.on_plan = on_plan
+        self.agent.on_final = lambda agent, obs: self.publish_perception(agent, obs, self.step, final=True)
         return self
 
     def marker(self, kind: str, label: str = "") -> None:
@@ -111,17 +112,7 @@ class TelemetryBridge:
         be = agent.sc
         t = be.time
         obs = rec.obs
-        # ---- perception
-        age = getattr(agent, "unseen_count", np.zeros(3, int))
-        cubes = [S.CubeEstimate(pos=_r(obs.cube_pos[i]), yaw=round(float(obs.cube_yaw[i]), 3),
-                                visible=bool(obs.cube_visible[i]), held=bool(obs.held[i]),
-                                sorted=bool(obs.sorted_mask[i]), age=int(age[i]),
-                                sigma_mm=float(obs.extra.get("sigma_mm", [2.0] * 3)[i]) if obs.extra else 2.0)
-                 for i in range(3)]
-        est = getattr(agent, "est", None)
-        self.bus.publish(S.PerceptionState(t=t, step=rec.step, cubes=cubes, bins=[_r(b) for b in obs.bin_xy],
-                                           base_pose=_r(est.base) if est is not None else [],
-                                           contact=str(obs.extra.get("contact", "none")) if obs.extra else "none"))
+        self.publish_perception(agent, obs, rec.step)
         # ---- outcome of the previous prediction
         if self.last_pred8 is not None:
             pc = self.last_pred8[ROBOT_DIM:ROBOT_DIM + 21].reshape(3, CUBE_DIM)[:, :3]
@@ -187,6 +178,18 @@ class TelemetryBridge:
         if self.prev_held.any() and not obs.held.any():
             self.marker("place" if obs.sorted_mask.sum() > 0 else "drop", rec.phase)
         self.prev_held = obs.held.copy()
+
+    def publish_perception(self, agent, obs, step: int, final: bool = False) -> None:
+        age = getattr(agent, "unseen_count", np.zeros(3, int))
+        cubes = [S.CubeEstimate(pos=_r(obs.cube_pos[i]), yaw=round(float(obs.cube_yaw[i]), 3),
+                                visible=bool(obs.cube_visible[i]), held=bool(obs.held[i]),
+                                sorted=bool(obs.sorted_mask[i]), age=int(age[i]),
+                                sigma_mm=float(obs.extra.get("sigma_mm", [2.0] * 3)[i]) if obs.extra else 2.0)
+                 for i in range(3)]
+        est = getattr(agent, "est", None)
+        self.bus.publish(S.PerceptionState(t=agent.sc.time, step=step, cubes=cubes, bins=[_r(b) for b in obs.bin_xy],
+                                           base_pose=_r(est.base) if est is not None else [],
+                                           contact=str(obs.extra.get("contact", "none")) if obs.extra else "none", final=final))
 
     def _reason(self, agent, rec, cands, chosen, runner) -> str:
         from visor.planning.explain import explain
