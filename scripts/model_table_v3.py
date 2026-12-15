@@ -68,6 +68,9 @@ def main() -> None:
         if not f.exists():
             continue
         d = json.loads(f.read_text())
+        both = OUT / "wm_eval" / f"{m}_on_all.json"          # round 0 models scored on the same held-out episodes as the rest
+        if both.exists():
+            d = dict(d, val=(b := json.loads(both.read_text()))["val"], test=b["test"])
         ens = WorldModelEnsemble.load(f"checkpoints/v3/{m}.pt")
         ev[m] = dict(checkpoint_id=d["checkpoint_id"], data=d["data"], train_seconds=d.get("train_seconds"), params_per_member=d["test"]["params"],
                      members=d["test"]["members"], test=dict(d["test"], H32=h32(ens, W)), val=d["val"])

@@ -92,3 +92,5 @@ time,tag,set,mode,ckpt,n,success,cubes,time_s,collisions,stalls,pipe_used,pipe_d
 2026-12-16 00:00:20,up_no_switch,dist,full,6806a3612796ecbb,24,23,71,27.5,84,32,0,0,539,997
 2026-12-16 00:02:09,up_no_unjam,val60,full,6806a3612796ecbb,60,60,180,21.6,169,34,0,0,1249,1942
 2026-12-16 00:02:09,up_no_unjam,dist,full,6806a3612796ecbb,24,23,71,28.1,102,36,0,0,561,1053
+2026-12-16 00:03:48,up_no_early,val60,full,6806a3612796ecbb,60,60,180,20.0,64,17,969,573,1132,1795
+2026-12-16 00:03:48,up_no_early,dist,full,6806a3612796ecbb,24,22,70,25.8,472,30,461,327,546,934

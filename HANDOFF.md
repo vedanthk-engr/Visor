@@ -1,6 +1,6 @@
 # Handoff for the v3 build (working file; delete it in Stage 14)
 
-Claimed by: Part A session, 2026-12-16 00:03
+Claimed by: nobody
 (First thing a new session does: write its part and the time here, so no other session does the same work.)
 
 Full spec: `VISOR_V3_BUILD_PROMPT.md`. Read only the stage you work on (grep `^## `). Status: `PROGRESS.md`. Reasons: `DECISIONS.md`.
@@ -9,6 +9,9 @@ Full spec: `VISOR_V3_BUILD_PROMPT.md`. Read only the stage you work on (grep `^#
 One session does Parts A, B and C in order, without stopping to offer a new session and without questions. Tick boxes and
 commit after every item, so that work can restart here after a usage limit or a context summary. Keep the 30-min cron job
 until Part C is done. Keep "Claimed by" set until then. Part C ends with the launch, which the user has approved.
+
+An earlier "Part A session" was stopped and deleted by the user after a few minutes. It left `scripts/upgrades_table_v3.py`
+and an edit to `scripts/model_table_v3.py`: read both before using them, nothing from it has been checked.
 
 ## What the user asked for and allowed
 - Run Stages 0-14 to the end without questions; decide, log one line in DECISIONS.md, commit locally on `v3`.
