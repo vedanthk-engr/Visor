@@ -24,20 +24,40 @@ def _init_worker(cfg: dict, ckpts: dict):
 
 
 def run_job(job: dict) -> dict:
-    """job: seed, condition, mode, wm (key), run_id, episode_id, flags."""
+    """job: seed, condition, mode, wm (key), run_id, episode_id, flags; backend sim (default) | mock (gaps_level)."""
+    from visor.sim.scene import Scene
     from visor.logging.jsonl_logger import JsonlLogger
     from visor.planning.mpc import VisorAgent
     from visor.sim.randomize import sample_scene
     from visor.sim.scene import make_reach_check
 
     cfg = _STATE["cfg"]
+    if job.get("upgrades"):          # per-job upgrade switches (e.g. the "v1 method" baseline: all off)
+        cfg = dict(cfg, upgrades=dict(cfg.get("upgrades", {}), **job["upgrades"]))
     sc = _STATE["scene"]
     wm = _STATE["wms"].get(job.get("wm", "default")) if job["mode"] == "full" else None
     logger = JsonlLogger(job["run_id"], root="logs")
+    chk_scene = sc
+    if job.get("backend", "sim") == "mock":
+        # Mock hardware: hidden randomized sim-to-real gaps; the agent sees only robot/camera interfaces
+        from visor.hw.factory import make_mock_backend
+        from visor.hw.mock_world import Gaps
+        from visor.hw.mock_world import MockWorld
+        if "mock_world" not in _STATE:      # one world per worker: nominal parameters captured from a pristine model
+            _STATE["mock_world"] = MockWorld(Gaps(), Scene(), seed=0)
+        world = _STATE["mock_world"]
+        gaps = Gaps.random(np.random.default_rng(job["seed"] + 7), level=float(job.get("gaps_level", 1.0)))
+        world.apply_gaps(gaps)
+        world.rng = np.random.default_rng(job["seed"])
+        sc = make_mock_backend(gaps, seed=job["seed"], world=world, with_depth=True)
+        chk_scene = world.scene
     agent = VisorAgent(sc, cfg, wm, mode=job["mode"], logger=logger, seed=job["seed"] + 17,
                        use_surprise=job.get("use_surprise", True), use_uncertainty=job.get("use_uncertainty", True),
                        nominal_base=job.get("nominal_base", False))
-    scfg = sample_scene(job["seed"], job["condition"], make_reach_check(sc))
+    scfg = sample_scene(job["seed"], job["condition"], make_reach_check(chk_scene))
+    if job.get("disturb"):
+        from visor.sim.disturb import Disturber
+        agent.disturber = Disturber(job["disturb"], job["seed"])
     try:
         s = agent.run_episode(scfg, episode_id=job["episode_id"])
     except Exception as e:  # never lose a whole eval to one crash: record it as a failure
@@ -46,6 +66,8 @@ def run_job(job: dict) -> dict:
         traceback.print_exc()
         s = dict(success=False, cubes_correct=0, error=repr(e), plan_steps=0, sim_time_s=0, retries=0, estops=0,
                  collisions=0, surprises=0, latency_mean_ms=0, latency_p95_ms=0, calib={}, history=[])
+    if agent.disturber is not None and getattr(agent.sc, "scene", None) is not None:
+        agent.disturber.restore(agent.sc.scene)
     s.update({k: v for k, v in job.items() if k not in ("run_id",)})
     s["log_file"] = f"logs/{job['run_id']}/episode_{job['episode_id']}.jsonl"
     return s
@@ -60,7 +82,8 @@ def run_jobs(jobs: list[dict], cfg: dict, ckpts: dict, workers: int | None = Non
     with Pool(workers, initializer=_init_worker, initargs=(cfg, ckpts)) as pool:
         for k, r in enumerate(pool.imap_unordered(run_job, jobs)):
             out.append(r)
-            print(f"[eval] {k + 1}/{len(jobs)} {r.get('tag', '')} {r['condition']:15s} mode={r['mode']:8s} "
+            if not os.environ.get("VISOR_QUIET"):
+                print(f"[eval] {k + 1}/{len(jobs)} {r.get('tag', '')} {r['condition']:15s} mode={r['mode']:8s} "
                   f"success={r['success']} cubes={r['cubes_correct']} steps={r['plan_steps']} "
                   f"({time.time() - t0:.0f}s)", flush=True)
     out.sort(key=lambda r: (r.get("tag", ""), r["episode_id"]))

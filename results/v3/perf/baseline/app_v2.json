@@ -1,0 +1,29 @@
+{
+ "gpu": "ANGLE (AMD, AMD Radeon 740M Graphics (0x00001901) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "seconds": 25.0,
+ "ui_fps_median": 59.88,
+ "ui_fps_p5": 59.88,
+ "long_tasks": 2,
+ "long_task_ms_total": 264,
+ "ws_messages_per_s": {
+  "joint_state": 17.4,
+  "frame": 8.72,
+  "status": 2.0,
+  "frame:wrist": 8.72,
+  "perception": 1.72,
+  "outcome": 1.72,
+  "marker": 0.64,
+  "decision": 1.72
+ },
+ "ws_kB_per_s": 228.9,
+ "sim_realtime_factor": 0.876,
+ "joint_update_gap_ms": {
+  "p50": 12.8,
+  "p95": 371.3,
+  "max": 566.2
+ },
+ "telemetry_lag_ms": {
+  "p50": -1.63,
+  "p95": 5.67
+ }
+}

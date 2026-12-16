@@ -47,7 +47,8 @@ class Dashboard:
 
     # ------------------------------------------------------------------
     def compose(self, agent) -> np.ndarray:
-        sc = agent.sc
+        # sim: the agent's scene; Mock hardware: the hidden world's scene (what the "real" camera/arm see)
+        sc = agent.sc.scene if getattr(agent.sc, "scene", None) is not None else agent.sc
         frame = np.full((Hh, W, 3), 22, np.uint8)
         top = sc.render("overhead", 640, 480)
         if self.futures and hasattr(agent, "est"):

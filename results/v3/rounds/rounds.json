@@ -1,0 +1,375 @@
+[
+ {
+  "round": 1,
+  "val": "results/v3/val/f512r0_early_w0.5.json",
+  "ckpt_sha": "f8a225251cc7f3ac",
+  "sets": {
+   "val60": {
+    "n": 60,
+    "success": 60,
+    "cubes": 180,
+    "time_s": 25.1,
+    "retries": 87,
+    "estops": 36,
+    "collisions": 415,
+    "stalls": 62,
+    "surprises": 254,
+    "pipe_used": 0,
+    "pipe_discarded": 0,
+    "expert": {
+     "available": 2247,
+     "chosen": 1344,
+     "variant": 3,
+     "overridden": 900
+    }
+   },
+   "std14": {
+    "n": 14,
+    "success": 14,
+    "cubes": 42,
+    "time_s": 19.9,
+    "retries": 15,
+    "estops": 2,
+    "collisions": 31,
+    "stalls": 3,
+    "surprises": 32,
+    "pipe_used": 0,
+    "pipe_discarded": 0,
+    "expert": {
+     "available": 414,
+     "chosen": 291,
+     "variant": 0,
+     "overridden": 123
+    }
+   },
+   "dist": {
+    "n": 24,
+    "success": 20,
+    "cubes": 66,
+    "time_s": 33.5,
+    "retries": 51,
+    "estops": 22,
+    "collisions": 1350,
+    "stalls": 66,
+    "surprises": 163,
+    "pipe_used": 0,
+    "pipe_discarded": 0,
+    "expert": {
+     "available": 1225,
+     "chosen": 620,
+     "variant": 0,
+     "overridden": 605
+    }
+   }
+  },
+  "success": 94,
+  "n": 98,
+  "cubes": 288,
+  "collisions": 1796,
+  "categories": {
+   "collision": 6,
+   "stall/loop": 1
+  },
+  "hypothesis": "The arm stops between chunks and misses moving cubes; the expert's proposal needs a prior to beat noise in the scores.",
+  "fix": "Early look (decide during the last 100 ms of the running chunk) and an expert prior of 0.5. Flat 512 model, round 0 data.",
+  "accepted": true
+ },
+ {
+  "round": 2,
+  "val": "results/v3/val/r2fix_flat512_r0.json",
+  "ckpt_sha": "f8a225251cc7f3ac",
+  "sets": {
+   "val60": {
+    "n": 60,
+    "success": 58,
+    "cubes": 178,
+    "time_s": 23.1,
+    "retries": 77,
+    "estops": 34,
+    "collisions": 495,
+    "stalls": 47,
+    "surprises": 172,
+    "pipe_used": 0,
+    "pipe_discarded": 0,
+    "expert": {
+     "available": 2100,
+     "chosen": 1327,
+     "variant": 2,
+     "overridden": 771
+    }
+   },
+   "std14": {
+    "n": 14,
+    "success": 14,
+    "cubes": 42,
+    "time_s": 20.7,
+    "retries": 18,
+    "estops": 4,
+    "collisions": 0,
+    "stalls": 4,
+    "surprises": 39,
+    "pipe_used": 0,
+    "pipe_discarded": 0,
+    "expert": {
+     "available": 439,
+     "chosen": 292,
+     "variant": 0,
+     "overridden": 147
+    }
+   },
+   "dist": {
+    "n": 24,
+    "success": 23,
+    "cubes": 71,
+    "time_s": 26.5,
+    "retries": 49,
+    "estops": 45,
+    "collisions": 199,
+    "stalls": 31,
+    "surprises": 92,
+    "pipe_used": 0,
+    "pipe_discarded": 0,
+    "expert": {
+     "available": 1006,
+     "chosen": 597,
+     "variant": 1,
+     "overridden": 408
+    }
+   }
+  },
+  "success": 95,
+  "n": 98,
+  "cubes": 291,
+  "collisions": 694,
+  "categories": {
+   "collision": 2,
+   "stall/loop": 1
+  },
+  "hypothesis": "The four failed disturbance scenes have mechanical causes: a wall clamped together with the cube, cubes seen 8-13 cm up in the air, and grasps with a finger inside a wall.",
+  "fix": "True morphological opening in cube detection, un-jam reflex in every mode, corner grasps, hysteresis on the grasp side.",
+  "accepted": true
+ },
+ {
+  "round": 3,
+  "val": "results/v3/val/r2fix_oc96_r0.json",
+  "ckpt_sha": "6806a3612796ecbb",
+  "sets": {
+   "val60": {
+    "n": 60,
+    "success": 60,
+    "cubes": 180,
+    "time_s": 21.0,
+    "retries": 83,
+    "estops": 44,
+    "collisions": 109,
+    "stalls": 27,
+    "surprises": 155,
+    "pipe_used": 0,
+    "pipe_discarded": 0,
+    "expert": {
+     "available": 1877,
+     "chosen": 1195,
+     "variant": 4,
+     "overridden": 678
+    }
+   },
+   "std14": {
+    "n": 14,
+    "success": 14,
+    "cubes": 42,
+    "time_s": 21.5,
+    "retries": 19,
+    "estops": 15,
+    "collisions": 48,
+    "stalls": 6,
+    "surprises": 32,
+    "pipe_used": 0,
+    "pipe_discarded": 0,
+    "expert": {
+     "available": 447,
+     "chosen": 285,
+     "variant": 1,
+     "overridden": 161
+    }
+   },
+   "dist": {
+    "n": 24,
+    "success": 23,
+    "cubes": 69,
+    "time_s": 27.2,
+    "retries": 48,
+    "estops": 35,
+    "collisions": 118,
+    "stalls": 29,
+    "surprises": 96,
+    "pipe_used": 0,
+    "pipe_discarded": 0,
+    "expert": {
+     "available": 997,
+     "chosen": 543,
+     "variant": 1,
+     "overridden": 453
+    }
+   }
+  },
+  "success": 97,
+  "n": 98,
+  "cubes": 291,
+  "collisions": 275,
+  "categories": {
+   "collision": 1
+  },
+  "hypothesis": "On the same data the object-centric model predicts cubes better (9.5 vs 11.3 mm at +16) and drops and collisions better, so it should choose better.",
+  "fix": "Object-centric model (width 96, 2 layers), same round 0 data.",
+  "accepted": true
+ },
+ {
+  "round": 4,
+  "val": "results/v3/val/r4_oc96_r0.json",
+  "ckpt_sha": "6806a3612796ecbb",
+  "sets": {
+   "val60": {
+    "n": 60,
+    "success": 60,
+    "cubes": 180,
+    "time_s": 21.6,
+    "retries": 91,
+    "estops": 48,
+    "collisions": 191,
+    "stalls": 30,
+    "surprises": 164,
+    "pipe_used": 0,
+    "pipe_discarded": 0,
+    "expert": {
+     "available": 1938,
+     "chosen": 1214,
+     "variant": 4,
+     "overridden": 720
+    }
+   },
+   "std14": {
+    "n": 14,
+    "success": 14,
+    "cubes": 42,
+    "time_s": 21.6,
+    "retries": 19,
+    "estops": 16,
+    "collisions": 66,
+    "stalls": 5,
+    "surprises": 32,
+    "pipe_used": 0,
+    "pipe_discarded": 0,
+    "expert": {
+     "available": 448,
+     "chosen": 283,
+     "variant": 1,
+     "overridden": 164
+    }
+   },
+   "dist": {
+    "n": 24,
+    "success": 23,
+    "cubes": 71,
+    "time_s": 26.4,
+    "retries": 50,
+    "estops": 33,
+    "collisions": 91,
+    "stalls": 31,
+    "surprises": 90,
+    "pipe_used": 0,
+    "pipe_discarded": 0,
+    "expert": {
+     "available": 982,
+     "chosen": 556,
+     "variant": 0,
+     "overridden": 426
+    }
+   }
+  },
+  "success": 97,
+  "n": 98,
+  "cubes": 293,
+  "collisions": 348,
+  "categories": {
+   "stall/loop": 1
+  },
+  "hypothesis": "The planner hovers for ever over a hard cube: the model rightly predicts contact for the only grasps left, and nothing makes it try another cube.",
+  "fix": "A stalled cube is put aside for 15 decisions; when every cube left has stalled, predicted contact costs 20 % of normal.",
+  "accepted": true
+ },
+ {
+  "round": 5,
+  "val": "results/v3/val/r4_oc96_r1h.json",
+  "ckpt_sha": "37caa3d1d528d12b",
+  "sets": {
+   "val60": {
+    "n": 60,
+    "success": 60,
+    "cubes": 180,
+    "time_s": 20.3,
+    "retries": 81,
+    "estops": 58,
+    "collisions": 197,
+    "stalls": 20,
+    "surprises": 145,
+    "pipe_used": 0,
+    "pipe_discarded": 0,
+    "expert": {
+     "available": 1845,
+     "chosen": 1183,
+     "variant": 1,
+     "overridden": 661
+    }
+   },
+   "std14": {
+    "n": 14,
+    "success": 14,
+    "cubes": 42,
+    "time_s": 21.3,
+    "retries": 16,
+    "estops": 12,
+    "collisions": 26,
+    "stalls": 6,
+    "surprises": 35,
+    "pipe_used": 0,
+    "pipe_discarded": 0,
+    "expert": {
+     "available": 439,
+     "chosen": 280,
+     "variant": 0,
+     "overridden": 159
+    }
+   },
+   "dist": {
+    "n": 24,
+    "success": 21,
+    "cubes": 64,
+    "time_s": 28.1,
+    "retries": 38,
+    "estops": 29,
+    "collisions": 87,
+    "stalls": 58,
+    "surprises": 79,
+    "pipe_used": 0,
+    "pipe_discarded": 0,
+    "expert": {
+     "available": 1118,
+     "chosen": 535,
+     "variant": 0,
+     "overridden": 583
+    }
+   }
+  },
+  "success": 95,
+  "n": 98,
+  "cubes": 286,
+  "collisions": 310,
+  "categories": {
+   "collision": 1,
+   "stall/loop": 3
+  },
+  "hypothesis": "700 on-policy episodes and replaying the previous model's surprises three times as often improve the model where the planner really goes.",
+  "fix": "Retrained on rounds 0+1 with surprise replay. Predictions improve slightly (9.3 vs 9.5 mm) but not the sorting, so it was not adopted.",
+  "accepted": false
+ }
+]

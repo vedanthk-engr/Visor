@@ -1,0 +1,87 @@
+{
+ "name": "flat256_r0",
+ "data": [
+  "data/v3/branch_r0"
+ ],
+ "checkpoint_id": "ef648e99cbd0a18f",
+ "val": {
+  "n": 20657,
+  "kind": "flat_mlp",
+  "params": 185908,
+  "members": 5,
+  "H8": {
+   "moving_mm": 11.613773345947266,
+   "moving_median_mm": 8.421363830566406,
+   "resting_mm": 3.55956768989563,
+   "nothing_moves_mm": 45.39274597167969,
+   "n_moving": 6790,
+   "gripper_mm": 6.522068500518799
+  },
+  "H16": {
+   "moving_mm": 11.174697875976562,
+   "moving_median_mm": 7.8133015632629395,
+   "resting_mm": 3.632322311401367,
+   "nothing_moves_mm": 75.21067810058594,
+   "n_moving": 7014,
+   "gripper_mm": 6.084484100341797
+  },
+  "auroc": {
+   "grasp": 0.9869866187239313,
+   "place": 0.997600029930626,
+   "collision": 0.9515749722232324,
+   "drop": 0.9201822903710485
+  },
+  "held_acc16": 0.9921737586935825,
+  "rho_uncertainty_error": 0.4816506275479934,
+  "ranking": {
+   "decisions": 2915,
+   "regret": 0.00931810773909092,
+   "random_regret": 0.21185359358787537,
+   "picks_best": 0.9368782161234992
+  }
+ },
+ "test": {
+  "n": 20552,
+  "kind": "flat_mlp",
+  "params": 185908,
+  "members": 5,
+  "H8": {
+   "moving_mm": 11.688976287841797,
+   "moving_median_mm": 8.530752182006836,
+   "resting_mm": 3.718656301498413,
+   "nothing_moves_mm": 46.5575065612793,
+   "n_moving": 6670,
+   "gripper_mm": 5.993459224700928
+  },
+  "H16": {
+   "moving_mm": 11.158553123474121,
+   "moving_median_mm": 7.882326126098633,
+   "resting_mm": 3.785794973373413,
+   "nothing_moves_mm": 76.39253997802734,
+   "n_moving": 6869,
+   "gripper_mm": 5.487711429595947
+  },
+  "auroc": {
+   "grasp": 0.9876124980757812,
+   "place": 0.9974414604211564,
+   "collision": 0.9559061685857199,
+   "drop": 0.9809266040185979
+  },
+  "held_acc16": 0.9909335668872453,
+  "rho_uncertainty_error": 0.43715993760207456,
+  "ranking": {
+   "decisions": 2897,
+   "regret": 0.01163406390696764,
+   "random_regret": 0.21867525577545166,
+   "picks_best": 0.9306178805661028
+  }
+ },
+ "train_seconds": 281.8489022254944,
+ "best_epochs": [
+  16,
+  14,
+  12,
+  14,
+  15
+ ]
+}

@@ -1,4 +1,5 @@
-"""VISOR closed loop: observe -> generate candidates -> predict with the world model -> score
+"""VISOR closed loop (v3: fused world model, one observation per decision, pipelined planning, expert proposals):
+observe -> generate candidates -> predict with the world model -> score
 -> (CEM refine) -> execute 8 of 16 steps -> compare prediction vs reality (surprise) -> replan.
 
 Modes
@@ -11,29 +12,37 @@ from __future__ import annotations
 import json
 import math
 import time
-from dataclasses import dataclass, field
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import mujoco
 import numpy as np
 
-from visor.control.primitives import PARK_Q, ChunkBuilder
+from visor.control.primitives import HOVER_Z, JAW_OPEN, PARK_Q, ChunkBuilder
 from visor.control.safety import SafetyFilter
-from visor.data.dataset import CUBE_DIM, ROBOT_DIM, state_from_obs
+from visor.data.dataset import CUBE_DIM, ROBOT_DIM, state_ext, state_from_obs
 from visor.perception.state_estimator import StateEstimator
 from visor.perception.wiggle_calib import run_wiggle
 from visor.planning.candidates import Candidate, CandidateGenerator
-from visor.planning.scorer import score
+from visor.planning.explain import explain
+from visor.planning.scorer import progress, score
+from visor.perception.state_estimator import Observation
+from visor.robot_spec import SPEC
 from visor.sim.randomize import NOMINAL_BASE, SceneConfig
 from visor.sim.scene import Scene
+from visor.hw.backend import SimBackend, StreamSimBackend
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def load_surprise_threshold(default: float = 0.02) -> float:
-    p = ROOT / "results" / "surprise_threshold.json"
-    if p.exists():
-        return float(json.loads(p.read_text())["threshold_m"])
+def load_surprise_threshold(default: float = 0.02, path: str | None = None) -> float:
+    """Surprise threshold (m): explicit file, else results/v3, else the frozen v1 value."""
+    cands = [Path(path)] if path else [ROOT / "results" / "v3" / "surprise_threshold.json",
+                                       ROOT / "results" / "v1" / "surprise_threshold.json"]
+    for p in cands:
+        if p.exists():
+            return float(json.loads(p.read_text())["threshold_m"])
     return default
 
 
@@ -52,14 +61,41 @@ class StepRecord:
     surprise_flag: bool = False
     latency_ms: float = 0.0
     phase: str = ""
+    pipelined: bool = False                       # the decision was planned ahead while the previous chunk executed
+    pause_ms: float = 0.0                         # wall time between the end of the previous chunk and this one
+
+
+def make_estimator(backend):
+    """RealEstimator everywhere: identical to the v1 depth estimator when the camera gives depth (sim, Mock), RGB-only
+    silhouette fitting otherwise (real USB camera). On real hardware the colour calibration (calib/colors.yaml) is used."""
+    from visor.perception.real_estimator import RealEstimator
+    colors = None
+    if getattr(backend, "source", "sim") == "real":
+        import yaml
+        p = Path("calib/colors.yaml")
+        if p.exists():
+            colors = yaml.safe_load(p.read_text(encoding="utf-8")).get("colors")
+    return RealEstimator(backend.camera_params(), NOMINAL_BASE, colors=colors)
 
 
 class VisorAgent:
-    def __init__(self, scene: Scene, cfg: dict, wm=None, mode: str = "full", logger=None,
+    def __init__(self, scene, cfg: dict, wm=None, mode: str = "full", logger=None,
                  use_surprise: bool = True, use_uncertainty: bool = True, gt_state: bool = False,
                  seed: int = 0, nominal_base: bool = False):
-        self.sc = scene
+        """``scene``: a :class:`Scene` (pure sim, wrapped in a SimBackend) or any backend from :mod:`visor.hw.backend`
+        (Mock hardware, real SO-101) — the agent code is identical for all of them."""
+        self.early = bool(cfg["planner"].get("early_look", False)) and (isinstance(scene, Scene)
+                                                                       or hasattr(scene, "look_early"))
+        if isinstance(scene, Scene):
+            self.sc = StreamSimBackend(scene) if self.early else SimBackend(scene)
+        else:
+            self.sc = scene
         self.cfg = cfg
+        if wm is not None and cfg.get("planner", {}).get("fused", True) and hasattr(wm, "members") \
+                and type(wm).__name__ == "WorldModelEnsemble":
+            from visor.models.fused import FusedEnsemble
+            wm = getattr(wm, "_fused", None) or FusedEnsemble(wm)
+            wm.ens._fused = wm                # one ONNX session per loaded ensemble
         self.wm = wm
         self.mode = mode
         self.logger = logger
@@ -70,18 +106,50 @@ class VisorAgent:
         self.rng = np.random.default_rng(seed)
         pc = cfg["planner"]
         self.pc = pc
-        self.builder = ChunkBuilder(scene.ik, H=cfg["model"]["horizon"])
+        self.builder = ChunkBuilder(self.sc.ik, H=cfg["model"]["horizon"], vmax=cfg["control"].get("chunk_vmax", 1.6))
         self.gen = CandidateGenerator(self.builder, n=pc["n_candidates"])
-        self.safety = SafetyFilter(scene.ik, max_joint_speed=cfg["control"]["max_joint_speed"],
-                                   min_tip_z=cfg["control"]["min_tip_z"], workspace=cfg["control"]["workspace"])
+        self.safety = SafetyFilter(self.sc.ik, max_joint_speed=cfg["control"]["max_joint_speed"],
+                                   min_tip_z=cfg["control"]["min_tip_z"], workspace=cfg["control"]["workspace"],
+                                   max_joint_accel=cfg["control"].get("max_joint_accel"))
         self.threshold = load_surprise_threshold()
         self.on_control_step = None   # callback(agent) after every control step
+        self.on_start = None          # callback(agent, best, info, obs, StepRecord) before the chosen chunk executes
         self.on_plan = None           # callback(agent, StepRecord) after every decision
+        self.on_final = None          # callback(agent, obs) after the last look of an episode (display only)
         self.perturb = None           # dict(step=..) to displace a cube mid-grasp (demo)
+        self.base_override = None     # real rig: base pose (world x, y, yaw) from calib/base_pose.json (skips the wiggle)
+        self.disturber = None         # Stage 8: visor.sim.disturb.Disturber acting on the simulated world
+        self.n_obs = 0
+        self.bins_moved = 0
         self.recorder = None          # on-policy data recording (DAgger-style data aggregation)
         self.on_decision = None  # optional callback(agent, best, info, obs, g) before a chunk executes
         self.explore_eps = 0.0        # data collection only: execute a random candidate with this probability
-        if mode == "scripted":
+        up = cfg.get("upgrades", {}) or {}
+        self.touch, self.touch_veto = None, float(up.get("touch_veto_prob", 0.6))
+        if up.get("touch", False):
+            from visor.perception.touch import TouchSensor
+            self.touch = TouchSensor.load(up.get("touch_ckpt", "checkpoints/v3/touch.pt"))
+        from visor.control.ik import IKSolver   # upgrade J: precomputed top-down IK table (latency)
+        IKSolver.enable_table(bool(up.get("ik_table", False)))
+        self.conformal = None
+        if up.get("conformal", False):   # upgrade E: per-phase conformal surprise thresholds
+            from visor.planning.conformal import ConformalThresholds
+            self.conformal = ConformalThresholds.load()
+        self.value, self.value_w = None, float(up.get("value_weight", 1.0))
+        if up.get("value", False):        # upgrade B: learned value of the predicted +16 state
+            from visor.models.value_head import ValueHead
+            self.value = ValueHead.load(up.get("value_ckpt", "checkpoints/v3/value.pt"))
+        from visor.planning.stall import StallDetector
+        self.stall = StallDetector(active=bool(up.get("stall", False)))
+        self.expert_w = float(up.get("expert_weight", 0.0))
+        self.expert_on = mode == "scripted" or bool(up.get("expert_proposals", False))     # P1
+        self.stall.cube_steps = int(up.get("stall_cube_steps", 15))
+        self.relax = float(up.get("stall_contact_relax", 0.2))
+        self.unjam_on = bool(up.get("unjam", True))
+        self.pipeline = bool(up.get("pipeline", False)) and mode == "full" and not self.early
+        self.realtime = False         # True in the live runtime: plan ahead on a thread while the chunk executes
+        self._pool: ThreadPoolExecutor | None = None
+        if self.expert_on:
             from visor.data.expert import ScriptedExpert
             self.expert = ScriptedExpert(self.gen, failure_rate=0.0, explore_rate=0.0, rng=self.rng)
             self.expert.recover_from_hover = True
@@ -93,24 +161,74 @@ class VisorAgent:
         g = sc.ik.fk(q[:5])[0]
         if self.gt_state:
             from visor.data.expert import gt_observation
-            return gt_observation(sc), g
+            return gt_observation(sc.scene), g
         rgb, depth = sc.observe_camera()  # always a fresh camera frame (``fresh`` kept for logging clarity)
-        obs = self.est.observe(rgb, depth, q, sc.ctrl[5], g)
+        self.n_obs += 1
+        if (fresh or self.n_obs % 5 == 0) and hasattr(self.est, "track_bins"):
+            moved = self.est.track_bins(rgb, depth)   # a bin moved by someone: accepted only from a complete view
+            if moved:
+                self.bins_moved += len(moved)
+                self.safety.set_bins(self.est.world_to_base(np.c_[self.est.bins_world, np.zeros(3)])[:, :2])
+        touch = None
+        if self.touch is not None:
+            rs = sc.robot_state() if hasattr(sc, "robot_state") else None
+            if rs is not None:
+                touch = self.touch.probs(rs.q[5], sc.ctrl[5], rs.qd[5], rs.load[5], g[2])
+        obs = self.est.observe(rgb, depth, q, sc.ctrl[5], g, touch=touch, touch_veto=self.touch_veto)
+        self.last_obs = obs
         return obs, g
+
+    LOOK_AHEAD = 2          # control steps of the running chunk that are still to come when the next look is taken
+
+    def observe_ahead(self):
+        """Look while the last 100 ms of the chunk still execute, then move the robot state forward by the commands
+        that are already on their way. Look + decision fit into those 100 ms, so the arm does not stop between chunks,
+        and still every decision is based on a real look."""
+        snap = self.sc.look_early()
+        try:
+            obs, g = self.observe()
+        finally:
+            self.sc.look_done()
+        dq = self.sc.ctrl - snap
+        if np.abs(dq).max() < 1e-6:
+            return obs, g
+        q = np.asarray(obs.joints, float) + dq
+        g2 = self.sc.ik.fk(q[:5])[0]
+        pos = obs.cube_pos.copy()
+        pos[obs.held] += g2 - g                        # a held cube travels with the gripper
+        obs = replace(obs, joints=q, cube_pos=pos)
+        self.last_obs = obs
+        return obs, g2
+
+    def _speed_scale(self) -> float:
+        """Hardware slow mode (RealSafety.slow): < 1. Chunks are then time-stretched instead of being clamped."""
+        sf = getattr(self.sc, "safety", None)
+        v = getattr(sf, "speed_scale", 1.0) if sf is not None else 1.0
+        return float(v() if callable(v) else v)
 
     def _exec(self, targets: np.ndarray) -> list[str]:
         events = []
+        s = self._speed_scale() * (0.9 if self._speed_scale() < 0.999 else 1.0)  # margin under the cap
+        if s < 0.999 and len(targets):
+            # slow mode: same path, 1/s more control steps (the safety layer's velocity cap is never the limiter)
+            full = np.concatenate([np.asarray(self.sc.ctrl, float)[None], np.asarray(targets, float)], 0)
+            tt = np.arange(1, int(np.ceil(len(targets) / s)) + 1) * s
+            tt = np.minimum(tt, len(targets))
+            targets = np.stack([np.array([np.interp(t, np.arange(len(full)), full[:, j]) for j in range(6)])
+                                for t in tt])
         for t in targets:
             safe, ev = self.safety.filter(self.sc.ctrl, t)
             events += ev
             if self.recorder is not None:
-                self.recorder.before(self.sc)
+                self.recorder.before(self if getattr(self.recorder, "real", False) else self.sc.scene)
             info = self.sc.step(safe)
             if self.recorder is not None:
                 self.recorder.after(safe, info)
             self.ctrl_steps += 1
             if self.perturb is not None:
                 self._maybe_perturb()
+            if self.disturber is not None and self.sc.scene is not None:
+                self.disturber.on_step(self.sc.scene)
             if self.on_control_step:
                 self.on_control_step(self)
         return events
@@ -118,9 +236,9 @@ class VisorAgent:
     def _maybe_perturb(self) -> None:
         """Demo: when the gripper is descending onto a cube, push that cube 4 cm away."""
         p = self.perturb
-        if p.get("done"):
+        if p.get("done") or self.sc.scene is None:
             return
-        sc = self.sc
+        sc = self.sc.scene
         g = sc.grasp_pos()
         cp = sc.cube_pos()
         d = np.linalg.norm(cp[:, :2] - g[:2], axis=1)
@@ -139,18 +257,23 @@ class VisorAgent:
     # ------------------------------------------------------------------ episode
     def reset(self, scfg: SceneConfig) -> dict:
         sc = self.sc
-        sc.reset(scfg)
-        sc.d.qpos[:6] = PARK_Q
-        sc.ctrl = PARK_Q.copy()
-        sc.d.ctrl[:] = PARK_Q
-        mujoco.mj_forward(sc.m, sc.d)
+        sc.reset_episode(scfg, PARK_Q)
+        if self.disturber is not None and sc.scene is not None:
+            self.disturber.on_reset(sc.scene)
+        self.n_obs = 0
+        self.bins_moved = 0
         self.safety.reset()
+        sc.ik.reset_history()             # v3: episodes must not depend on what ran before them in this process
         self.ctrl_steps = 0
-        self.est = StateEstimator(sc.camera_params(), NOMINAL_BASE)
+        self.est = make_estimator(sc)
         rgb, depth = sc.observe_camera()
         self.est.detect_bins(rgb, depth)
+        self.est.seed_cubes(rgb, depth)      # arm parked: full views of every cube before anything occludes them
         cal = dict(ok=False)
-        if not self.nominal_base and not self.gt_state:
+        if self.base_override is not None:
+            cal = dict(ok=True, base=list(map(float, self.base_override)), source="calib file")
+            self.est.set_base_pose(cal["base"])
+        elif not self.nominal_base and not self.gt_state:
             cal = run_wiggle(sc, self.est, self.safety, self.builder,
                              step_cb=(lambda t: self.on_control_step(self)) if self.on_control_step else None)
             if cal["ok"]:
@@ -161,66 +284,161 @@ class VisorAgent:
             cal["yaw_err_deg"] = abs(math.degrees(cal["base"][2] - scfg.base[2]))
         self.calib = cal
         # work pose above the middle of the workspace (~ where the wiggle ends: well covered by the data)
-        self.work_q = np.r_[sc.ik.solve_robust(np.array([0.0, -0.19, 0.09]), 0.0, None)[0], 0.42]
+        self.work_q = np.r_[sc.ik.solve_robust(np.array([0.0, -0.19, 0.09]), 0.0, None)[0], SPEC.jaw_open]
         self.safety.set_bins(self.est.world_to_base(np.c_[self.est.bins_world, np.zeros(3)])[:, :2]
                              if self.est.bins_world is not None else np.zeros((3, 2)))
-        if self.mode == "scripted":
+        if self.expert_on:
             self.expert.reset()
         return cal
 
-    def plan(self, obs, g, prev_best):
-        """Return (chosen candidate, StepRecord fields)."""
-        q_cmd = self.sc.ctrl.copy()
-        s_now = state_from_obs(obs, g)
+    def _evaluate(self, cs: list, s_now: np.ndarray, obs, prev_best) -> tuple[dict, dict]:
+        """World-model predictions and scores for candidates ``cs`` from state ``s_now``."""
+        A = np.stack([c.chunk for c in cs]) - obs.joints[None, None, :]
+        s_in = state_ext(obs, s_now[6:9]) if self.wm.mcfg.get("perc_feats") else s_now
+        pred = self.wm.predict(np.repeat(s_in[None], len(cs), 0), A)
+        commit = None
+        if prev_best is not None and prev_best.cube >= 0:
+            commit = np.array([1.0 if (c.cube == prev_best.cube and (c.bin == prev_best.bin or c.bin < 0
+                                                                      or prev_best.bin < 0)) else 0.0 for c in cs])
+        W = self.pc["weights"]
+        left = np.flatnonzero(~obs.sorted_mask)
+        if self.stall.active and len(left) and not obs.held.any() and all(i in self.stall.bored_cube for i in left):
+            # every cube that is left has stalled: the model predicts a wall contact for the only grasps there are. A
+            # light contact beats hovering for ever, so it counts less for a while (the safety filter is unchanged).
+            W = dict(W, collision=W["collision"] * self.relax)
+        sc_ = score(s_now, pred, W, ~obs.sorted_mask, self.use_uncertainty, commit)
+        if self.value is not None:
+            v = self.value(pred["state16"]) - self.value(s_now[None])[0]
+            sc_["value"] = v
+            sc_["score"] = sc_["score"] + self.value_w * v
+            sc_["terms"]["value"] = self.value_w * v
+        if self.expert_w and any(c.source == "expert" for c in cs):     # P1: small prior for the expert's proposal
+            e = self.expert_w * np.array([c.source == "expert" for c in cs], float)
+            sc_["score"] = sc_["score"] + e
+            sc_["terms"]["expert_prior"] = e
+        pen = self.stall.penalties(cs)
+        if pen.any():   # upgrade C: boredom penalty on the (kind, cube) that stalled
+            sc_["score"] = sc_["score"] - pen
+            sc_["terms"]["boredom"] = -pen
+        return pred, sc_
+
+    def _expert_candidates(self, obs, q_cmd, first_id: int) -> list[Candidate]:
+        """P1: the scripted controller's next chunk and two perturbations, as ordinary candidates. The same three are
+        added in the prediction-disabled baseline, so the ablation compares choice rules, not candidate sets."""
+        if not self.expert_on:
+            return []
+        c, _ = self.expert.act(obs, q_cmd, q_meas=obs.joints)
+        c.source = "expert"
+        out = [c]
+        if c.kind not in ("grasp", "release", "home"):
+            for _ in range(2):
+                p = dict(c.params)
+                p["dx"] = float(p.get("dx", 0.0) + self.rng.normal(0, 0.003))
+                p["dy"] = float(p.get("dy", 0.0) + self.rng.normal(0, 0.003))
+                p["speed"] = float(np.clip(p.get("speed", 0.9) + self.rng.normal(0, 0.08), 0.5, 1.0))
+                v = self.gen.build(Candidate(c.kind, c.cube, c.bin, p), q_cmd, obs)
+                v.source = "expert_var"
+                out.append(v)
+        for k, x in enumerate(out):
+            x.id = first_id + k
+        return out
+
+    def plan(self, obs, g, prev_best, q_cmd: np.ndarray | None = None, s_now: np.ndarray | None = None):
+        """Return (chosen candidate, StepRecord fields). ``q_cmd`` / ``s_now`` default to the current command and the
+        observed state; the pipelined planner passes the predicted ones."""
+        q_cmd = self.sc.ctrl.copy() if q_cmd is None else q_cmd
+        s_now = state_from_obs(obs, g) if s_now is None else s_now
         if self.mode == "scripted":
-            c, _ = self.expert.act(obs, q_cmd)
-            c.id = 0
+            c, _ = self.expert.act(obs, q_cmd, perc_obs=obs if self.expert.explore_rate > 0 else None,
+                                   q_meas=obs.joints)
+            c.id, c.source = 0, "expert"
             return c, dict(cands=[c], scores=None, pred8=None, pred16=None, top=[])
         cands = self.gen.generate(obs, q_cmd, self.rng, prev_best)
+        cands += self._expert_candidates(obs, q_cmd, len(cands))
         if self.mode == "random":
             c = cands[int(self.rng.integers(len(cands)))]
             return c, dict(cands=cands, scores=None, pred8=None, pred16=None, top=[])
-        unsorted_now = ~obs.sorted_mask
         all_c, all_pred, all_sc = [], [], []
 
         def evaluate(cs):
-            A = np.stack([c.chunk for c in cs]) - obs.joints[None, None, :]
-            S = np.repeat(s_now[None], len(cs), 0)
-            pred = self.wm.predict(S, A)
-            commit = None
-            if prev_best is not None and prev_best.cube >= 0:
-                commit = np.array([1.0 if (c.cube == prev_best.cube and (c.bin == prev_best.bin or c.bin < 0
-                                                                          or prev_best.bin < 0)) else 0.0 for c in cs])
-            sc_ = score(s_now, pred, self.pc["weights"], unsorted_now, self.use_uncertainty, commit)
-            return pred, sc_
-
-        pred, sc_ = evaluate(cands)
-        all_c += cands
-        all_pred.append(pred)
-        all_sc.append(sc_)
+            pred, sc_ = self._evaluate(cs, s_now, obs, prev_best)
+            all_c.extend(cs)
+            all_pred.append(pred)
+            all_sc.append(sc_)
+        evaluate(cands)
         for it in range(self.pc["cem_iters"]):
-            tot = np.concatenate([s["score"] for s in all_sc])
-            elite_idx = np.argsort(-tot)[: self.pc["cem_elite"]]
-            elites = [all_c[k] for k in elite_idx]
+            tot = np.concatenate([x["score"] for x in all_sc])
+            elites = [all_c[k] for k in np.argsort(-tot)[: self.pc["cem_elite"]]]
             new = self.gen.resample(elites, obs, q_cmd, self.rng, n=16, scale=0.5 / (it + 1))
             if not new:
                 break
             for k, c in enumerate(new):
                 c.id = len(all_c) + k
-            p2, s2 = evaluate(new)
-            all_c += new
-            all_pred.append(p2)
-            all_sc.append(s2)
+            evaluate(new)
         cat = lambda key: np.concatenate([p[key] for p in all_pred])
-        scores = {k: np.concatenate([s[k] for s in all_sc]) for k in all_sc[0]}
+        scores = {k: np.concatenate([x[k] for x in all_sc]) for k in all_sc[0] if k != "terms"}
+        tnames = sorted({t for x in all_sc for t in x["terms"]})
+        scores["terms"] = {t: np.concatenate([np.broadcast_to(x["terms"].get(t, 0.0), x["score"].shape)
+                                              for x in all_sc]) for t in tnames}
         s8, s16 = cat("state8"), cat("state16")
         best = int(np.argmax(scores["score"]))
         order = np.argsort(-scores["score"])
         top = [(all_c[k], float(scores["score"][k]), s16[k], s8[k]) for k in order[:5]]
         if self.explore_eps > 0 and self.rng.random() < self.explore_eps:
             best = int(self.rng.integers(len(all_c)))
+        ex = [k for k, c in enumerate(all_c) if c.source == "expert"]
         return all_c[best], dict(cands=all_c, scores=scores, pred8=s8[best], pred16=s16[best], top=top,
-                                 unc=scores["uncertainty"][best])
+                                 unc=scores["uncertainty"][best], expert=ex[0] if ex else -1)
+
+    # ------------------------------------------------------------------ pipelining (plan k+1 while chunk k executes)
+    def _predicted_obs(self, obs, pred8: np.ndarray) -> Observation:
+        """The observation the world model expects after the executed segment (+8 steps)."""
+        c = pred8[ROBOT_DIM:ROBOT_DIM + 21].reshape(3, CUBE_DIM)
+        held = np.zeros(3, bool)
+        if c[:, 3].max() > 0.5:
+            held[int(np.argmax(c[:, 3]))] = True
+        pos = c[:, :3].astype(float)
+        in_bin = np.zeros((3, 3), bool)
+        for i in range(3):
+            for j in range(3):
+                in_bin[i, j] = (not held[i]) and bool(np.all(np.abs(pos[i, :2] - obs.bin_xy[j]) < 0.032)) \
+                    and pos[i, 2] < 0.03
+        return Observation(joints=pred8[:6].astype(float), cube_pos=pos, cube_yaw=obs.cube_yaw.copy(),
+                           cube_visible=obs.cube_visible.copy(), held=held, in_bin=in_bin, bin_xy=obs.bin_xy.copy(),
+                           extra=dict(obs.extra))
+
+    def _plan_ahead(self, best, info, obs, chunk):
+        t0 = time.perf_counter()
+        po = self._predicted_obs(obs, info["pred8"])
+        g = self.sc.ik.fk(po.joints[:5])[0]
+        q = np.asarray(chunk[self.pc["execute_steps"] - 1], float).copy()
+        c, inf = self.plan(po, g, best, q_cmd=q)
+        return dict(cand=c, info=inf, obs=po, g=g, q_cmd=q, ms=(time.perf_counter() - t0) * 1000)
+
+    def _accept_ahead(self, ahead, obs, g, prev_best):
+        """Use the planned-ahead decision only if the world is where the model said it would be; its chunk is then
+        rebuilt on the fresh observation and re-predicted, so geometry and logs never rely on a guess."""
+        po = ahead["obs"]
+        if (po.held != obs.held).any() or (po.sorted_mask != obs.sorted_mask).any():
+            return None
+        if np.linalg.norm(ahead["g"] - g) > 0.008 or np.abs(ahead["q_cmd"] - self.sc.ctrl).max() > 0.06:
+            return None
+        c = ahead["cand"]
+        free = ~obs.held & ~obs.sorted_mask
+        err = np.linalg.norm(po.cube_pos - obs.cube_pos, axis=1)
+        if (err[free] > 0.012).any() or (c.cube >= 0 and free[c.cube] and err[c.cube] > 0.008):
+            return None
+        q = self.sc.ctrl.copy()
+        new = Candidate(c.kind, c.cube, c.bin, dict(c.params), c.chunk, c.id, c.source)
+        if c.kind != "perturb":
+            self.gen.build(new, q, obs)
+        s_now = state_from_obs(obs, g)
+        pred, sc_ = self._evaluate([new], s_now, obs, prev_best)
+        if pred["events"][0, 2] > 0.5:            # a predicted collision on the fresh state: plan again
+            return None
+        info = dict(ahead["info"], pred8=pred["state8"][0], pred16=pred["state16"][0])
+        info["cands"] = [new if x is c else x for x in info["cands"]]
+        return new, info
 
     def surprise_metric(self, pred8: np.ndarray, obs, g) -> float:
         """Max cube position error (m) between predicted (+8) and observed state, + held mismatch."""
@@ -249,49 +467,128 @@ class VisorAgent:
             self.logger.start_episode(episode_id)
         steps_done = 0
         n_observe = 0
+        n_verify = 0
+        ahead = None                     # planned-ahead decision (dict or Future)
+        pipe = dict(used=0, discarded=0)
+        pauses, t_free = [], None        # wall time from the end of a chunk to the start of the next one
+        pending = None                   # log record waiting for the outcome (the next observation)
+        expert_stat = dict(available=0, chosen=0, variant=0, overridden=0)
         self.unseen_count = np.zeros(3, int)
         prev_held = np.zeros(3, bool)
+        self.stall.reset()
+        force_look = False
+        jam, n_unjam, last_target, last_flip = 0, 0, -1, False
+        self.gen.reset()
         for step in range(self.pc["max_plan_steps"]):
-            obs, g = self.observe(fresh=fresh)
+            t_obs = time.perf_counter()
+            early = self.early and slow == 0 and not fresh and prev_best is not None \
+                and prev_best.kind not in ("grasp", "release")
+            obs, g = self.observe_ahead() if early else self.observe(fresh=fresh)
+            t_obs = (time.perf_counter() - t_obs) * 1000
+            if pending is not None:
+                self.logger.log(self._log_record(*pending, obs))
+                pending = None
+            if hasattr(ahead, "result"):
+                ahead = ahead.result()
             fresh = False
             # surprise monitor: prediction made at the previous step for +8 vs what we see now
             surprise, sflag = 0.0, False
             if last_pred is not None:
                 surprise = self.surprise_metric(last_pred, obs, g)
-                sflag = self.use_surprise and surprise > self.threshold
+                thr = self.conformal.threshold(state_from_obs(obs, g)) if self.conformal is not None \
+                    else self.threshold
+                sflag = self.use_surprise and surprise > thr
             if sflag:
                 n_surprise += 1
                 slow = 2
                 obs, g = self.observe(fresh=True)  # force a fresh observation, then replan immediately
+                pipe["discarded"] += ahead is not None
+                ahead = None
             if obs.sorted_mask.all():
-                break
+                if obs.cube_visible.all() or n_verify >= 4 or self.gt_state:
+                    break
+                # v3: never finish on memory alone (a cube hidden by the gripper may lie on the rim): fold away, look
+                n_verify += 1
+                for _ in range(4):
+                    self._exec(self.builder.home(self.sc.ctrl.copy())[:exe])
+                    if self.observe(fresh=True)[0].cube_visible.all():
+                        break
+                last_pred, ahead, t_free, prev_best = None, None, None, None
+                history.append(dict(step=step, kind="verify", cube=-1, bin=-1, surprise=0.0, surprise_flag=False,
+                                    latency_ms=0.0))
+                steps_done = step + 1
+                continue
             # active perception (fixed rule, identical in every mode): an unsorted cube that is neither
             # held nor seen for 10 observations (or unseen right after a failed grasp) -> fold the arm out of
             # the camera view, look again, and come back to the work pose instead of acting on a stale memory.
             unseen = (~obs.cube_visible) & (~obs.held) & (~obs.sorted_mask)
             self.unseen_count = np.where(unseen, self.unseen_count + 1, 0)
-            failed_grasp = (self.sc.ctrl[5] < 0 and self.sc.joints()[5] < -0.1 and not obs.held.any())
-            if (self.unseen_count >= 10).any() or (failed_grasp and unseen.any()):
+            failed_grasp = (self.sc.ctrl[5] < 0 and obs.joints[5] < SPEC.jaw_empty and not obs.held.any())
+            if self.mode == "full" and self.stall.update(
+                    float(progress(state_from_obs(obs, g)[None], ~obs.sorted_mask)[0]),
+                    (prev_best.kind, prev_best.cube, prev_best.bin) if prev_best is not None else None):
+                history.append(dict(step=step, kind="stall", cube=-1, bin=-1, surprise=0.0, surprise_flag=False,
+                                    latency_ms=0.0))
+                if self.expert_on and self.stall.active and self.expert.target in self.stall.bored_cube:
+                    free = [i for i in range(3) if not obs.sorted_mask[i] and i not in self.stall.bored_cube]
+                    if free:            # the expert's proposal turns to another cube as well
+                        self.expert.target = min(free, key=lambda i: np.linalg.norm(obs.cube_pos[i][:2] - g[:2]))
+                        self.expert.attempt_open = False
+                force_look = self.stall.active and not obs.held.any() and self.stall.want_look()
+            if (self.unseen_count >= 10).any() or (failed_grasp and unseen.any()) or force_look:
+                force_look = False
                 n_observe += 1
                 if n_observe <= 12:
                     for _ in range(3):  # fold the arm out of the camera view
                         self._exec(self.builder.home(self.sc.ctrl.copy())[:exe])
-                    self.observe()  # fresh look with nothing occluded (updates the cube memory)
+                    self.observe(fresh=True)  # fresh look with nothing occluded (updates cube memory and bins)
                     for _ in range(3):  # back to the work pose (an in-distribution state for the world model)
                         self._exec(self.builder.build(self.sc.ctrl.copy(), [(self.work_q, 8)])[:exe])
                     self.unseen_count[:] = 0
-                    last_pred = None
+                    last_pred, ahead, t_free = None, None, None
                     history.append(dict(step=step, kind="observe", cube=-1, bin=-1, surprise=0.0,
                                         surprise_flag=False, latency_ms=0.0))
                     steps_done = step + 1
                     continue
+            # un-jam (fixed rule, identical in every mode): the gripper has been > 15 mm away from its commanded height for
+            # two decisions, so something blocks it (a finger on a wall, or a wall clamped together with a cube). Pushing
+            # on never helped: let go, rise, and take the next grasp from another side.
+            lag = abs(float(self.sc.ik.fk(self.sc.ctrl[:5])[0][2] - g[2]))
+            jam = jam + 1 if lag > 0.015 else 0
+            if self.unjam_on and jam >= 2:
+                jam = 0
+                n_unjam += 1
+                tgt = prev_best.cube if prev_best is not None and prev_best.cube >= 0 else (last_target if last_target >= 0 else None)
+                if tgt is not None:
+                    self.gen.grasp_failed(obs, tgt, last_flip)
+                q = np.asarray(obs.joints, float).copy()
+                if obs.held.any() or self.sc.ctrl[5] < 0.1:
+                    self._exec(self.builder.open_gripper(q, JAW_OPEN)[:exe])
+                    q = self.sc.ctrl.copy()
+                self._exec(self.builder.lift(q, z=HOVER_Z + 0.01, speed=1.0)[:exe])
+                last_pred, ahead, t_free, prev_best = None, None, None, None
+                prev_held[:] = False
+                history.append(dict(step=step, kind="unjam", cube=-1, bin=-1, surprise=0.0, surprise_flag=False,
+                                    latency_ms=0.0))
+                steps_done = step + 1
+                continue
             if prev_held.any() and not obs.held.any() and not obs.sorted_mask[prev_held].all():
                 retries += 1  # lost a cube that was not placed correctly -> will retry
             prev_held = obs.held.copy()
             t0 = time.perf_counter()
-            best, info = self.plan(obs, g, prev_best)
-            lat = (time.perf_counter() - t0) * 1000
+            got = self._accept_ahead(ahead, obs, g, prev_best) if ahead is not None and slow == 0 \
+                and not self.stall.bored else None
+            if ahead is not None:
+                pipe["used" if got else "discarded"] += 1
+            piped = got is not None
+            best, info = got if piped else self.plan(obs, g, prev_best)
+            lat = ahead["ms"] if piped else (time.perf_counter() - t0) * 1000
+            ahead = None
             latencies.append(lat)
+            if info.get("expert", -1) >= 0:
+                expert_stat["available"] += 1
+                expert_stat["chosen" if best.source == "expert" else "variant" if best.source == "expert_var"
+                            else "overridden"] += 1
             chunk = best.chunk
             was_slow = slow > 0
             if slow > 0:  # surprise: execute at half speed
@@ -302,39 +599,88 @@ class VisorAgent:
                 slow -= 1
             if self.on_decision is not None:  # analysis hook: scene is still in the pre-execution state
                 self.on_decision(self, best, info, obs, g)
-            ev = self._exec(chunk[:exe])
+            if t_free is not None:
+                gap = (time.perf_counter() - t_free) * 1000     # the last ``LOOK_AHEAD`` steps were still executing
+                pauses.append(max(0.0, gap - 50.0 * self.LOOK_AHEAD) if early else gap)
+            if self.pipeline and not was_slow and self._speed_scale() > 0.999:
+                if self.realtime:
+                    if self._pool is None:
+                        self._pool = ThreadPoolExecutor(1, thread_name_prefix="plan-ahead")
+                    ahead = self._pool.submit(self._plan_ahead, best, info, obs, chunk)
+                else:
+                    ahead = self._plan_ahead(best, info, obs, chunk)
+            self.timing = dict(observe=round(t_obs, 1), plan=round(lat, 1), lead=round(50.0 * self.LOOK_AHEAD if early else 0.0), pause=round(pauses[-1], 1) if pauses else 0.0)
+            ev = []
+            sent = 0
+            if self.on_start:                 # live view: send the first target, then publish, then go on
+                ev, sent = self._exec(chunk[:1]), 1
+                self.on_start(self, best, info, obs, StepRecord(
+                    step=step, obs=obs, cands=info["cands"], scores=info["scores"], chosen=best,
+                    pred_state8=info["pred8"], pred_state16=info["pred16"], top=info["top"], surprise=surprise,
+                    surprise_flag=sflag, latency_ms=lat, phase=best.describe(), pipelined=piped,
+                    pause_ms=pauses[-1] if pauses else 0.0))
+            ev = ev + self._exec(chunk[sent:exe])
+            t_free = time.perf_counter()
             steps_done = step + 1
             # a slowed chunk does not match its 8-step prediction, so skip the surprise check after it
-            last_pred = info["pred8"] if (self.mode == "full" and not was_slow) else None
+            last_pred = info["pred8"] if (self.mode == "full" and not was_slow and self._speed_scale() > 0.999) else None
             prev_best = best
+            if best.cube >= 0:
+                last_target = best.cube
+                if best.kind in ("reach", "descend", "look"):
+                    last_flip = best.params.get("yaw_flip", 0) > 0.5
             rec = StepRecord(step=step, obs=obs, cands=info["cands"], scores=info["scores"], chosen=best,
                              pred_state8=info["pred8"], pred_state16=info["pred16"], top=info["top"],
-                             surprise=surprise, surprise_flag=sflag, latency_ms=lat, phase=best.describe())
+                             surprise=surprise, surprise_flag=sflag, latency_ms=lat, phase=best.describe(),
+                             pipelined=piped, pause_ms=pauses[-1] if pauses else 0.0)
             history.append(dict(step=step, kind=best.kind, cube=best.cube, bin=best.bin, surprise=surprise,
-                                surprise_flag=sflag, latency_ms=lat))
+                                surprise_flag=sflag, latency_ms=lat, source=best.source, pipelined=piped))
             if self.on_plan:
                 self.on_plan(self, rec)
             if self.logger:
-                self.logger.log(self._log_record(rec, scfg, episode_id, ckpt, chunk[:exe], ev, retries))
+                pending = (rec, scfg, episode_id, ckpt, chunk[:exe], ev, retries, float(sc.time))
+        if hasattr(ahead, "result"):
+            ahead.result()
+        if pending is not None:
+            self.logger.log(self._log_record(*pending, self.observe()[0]))
         # finish: go home
         if not self.cfg.get("_skip_home"):
             self._exec(self.builder.home(sc.ctrl.copy())[:16])
-        gt_sorted = sc.sorted_mask()
-        summary = dict(type="episode_summary", episode_id=episode_id, seed=scfg.seed, condition=scfg.condition,
+        gt_sorted, final = sc.gt_sorted(), None
+        if gt_sorted is None:   # real hardware: final perceived state (confirmed by the operator in eval_real.py)
+            final = self.observe(fresh=True)[0]
+            gt_sorted = final.sorted_mask
+        end = {}
+        if sc.scene is not None:       # scoring / failure analysis only (simulation ground truth)
+            cp, bx = sc.scene.cube_pos(), sc.scene.bin_xy()
+            final = self.observe(fresh=True)[0]
+            end = dict(cube_rel_bin_mm=(1000 * np.c_[cp[:, :2] - bx, cp[:, 2]]).round(1).tolist(),
+                       gt_sorted=gt_sorted.tolist(), perceived_sorted=final.sorted_mask.tolist(),
+                       perceived_err_mm=(1000 * np.linalg.norm(sc.scene.world_to_base(cp) - final.cube_pos, axis=1)
+                                         ).round(1).tolist(), gt_in_bin=sc.scene.in_bin().tolist())
+        if self.on_final:
+            self.on_final(self, final if final is not None else self.observe(fresh=True)[0])
+        summary = dict(type="episode_summary", end=end, episode_id=episode_id, seed=scfg.seed, condition=scfg.condition,
                        scene_config_id=scfg.config_id(), mode=self.mode, checkpoint_id=ckpt,
                        success=bool(gt_sorted.all()), cubes_correct=int(gt_sorted.sum()),
-                       plan_steps=steps_done, sim_time_s=float(sc.d.time), retries=retries,
-                       estops=int(self.safety.counts["estop"]), collisions=int(sc.events["collision"]),
-                       surprises=n_surprise, observe_actions=n_observe, latency_mean_ms=float(np.mean(latencies)) if latencies else 0.0,
+                       plan_steps=steps_done, sim_time_s=float(sc.time), retries=retries,
+                       estops=int(self.safety.counts["estop"]), collisions=sc.n_collisions(),
+                       surprises=n_surprise, observe_actions=n_observe, stalls=self.stall.n_stalls, unjams=n_unjam, bins_moved=self.bins_moved,
+                       disturbance=(self.disturber.info if self.disturber is not None else None), latency_mean_ms=float(np.mean(latencies)) if latencies else 0.0,
                        latency_p95_ms=float(np.percentile(latencies, 95)) if latencies else 0.0,
-                       calib=cal, wall_s=time.time() - t_wall, history=history)
+                       pipeline=pipe, pause_mean_ms=float(np.mean(pauses)) if pauses else 0.0,
+                       pause_p95_ms=float(np.percentile(pauses, 95)) if pauses else 0.0, expert=expert_stat,
+                       collision_steps=sc.n_collisions(), calib=cal, wall_s=time.time() - t_wall, history=history)
         if self.logger:
             self.logger.log({k: v for k, v in summary.items() if k != "history"})
             self.logger.close()
         return summary
 
-    def _log_record(self, rec: StepRecord, scfg, episode_id, ckpt, executed, events, retries) -> dict:
-        sc = self.sc
+    def _log_record(self, rec: StepRecord, scfg, episode_id, ckpt, executed, events, retries, t_sim, after_obs):
+        """Returns a builder that the logger runs on its writer thread (nothing here touches the simulation)."""
+        return lambda: self._build_record(rec, scfg, episode_id, ckpt, executed, events, retries, t_sim, after_obs)
+
+    def _build_record(self, rec: StepRecord, scfg, episode_id, ckpt, executed, events, retries, t_sim, after_obs):
         obs = rec.obs
         cands = []
         for k, c in enumerate(rec.cands):
@@ -350,14 +696,15 @@ class VisorAgent:
             pc = rec.pred_state16[ROBOT_DIM:ROBOT_DIM + 21].reshape(3, CUBE_DIM)
             pred = dict(cube_pos_16=pc[:, :3], held_16=pc[:, 3], in_correct_bin_16=pc[:, 4],
                         gripper_16=rec.pred_state16[6:9])
-        after_obs, g = self.observe()
         return dict(episode_id=episode_id, scene_config_id=scfg.config_id(), condition=scfg.condition,
-                    checkpoint_id=ckpt, mode=self.mode, step=rec.step, sim_time=sc.d.time,
+                    checkpoint_id=ckpt, mode=self.mode, step=rec.step, sim_time=t_sim,
                     observed_state=dict(joints=obs.joints, cube_pos=obs.cube_pos, held=obs.held,
                                         visible=obs.cube_visible, sorted=obs.sorted_mask, bins=obs.bin_xy),
                     candidates=cands, chosen_candidate_id=rec.chosen.id, chosen=rec.chosen.to_log(),
                     predicted_state_summary=pred, executed_actions=executed,
                     actual_state_after=dict(cube_pos=after_obs.cube_pos, held=after_obs.held,
                                             sorted=after_obs.sorted_mask),
+                    explanation=explain(rec.cands, rec.scores, rec.chosen.id, self.pc["weights"],
+                                        self.use_uncertainty, self.mode),
                     prediction_error=rec.surprise, surprise_flag=rec.surprise_flag, latency_ms=rec.latency_ms,
-                    safety_events=sorted(set(events)), retries=retries)
+                    pipelined=rec.pipelined, pause_ms=rec.pause_ms, safety_events=sorted(set(events)), retries=retries)

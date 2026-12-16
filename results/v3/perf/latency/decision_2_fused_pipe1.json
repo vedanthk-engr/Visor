@@ -1,0 +1,169 @@
+{
+ "tag": "2_fused_pipe1",
+ "threads": 1,
+ "checkpoint": "dffaa10c422b627a",
+ "kind": "object_centric",
+ "decision_latency_ms": {
+  "n": 195,
+  "mean": 33.85,
+  "p50": 33.26,
+  "p95": 39.25,
+  "max": 89.81
+ },
+ "stages_ms": {
+  "camera_render": {
+   "n": 195,
+   "mean": 17.5,
+   "p50": 12.85,
+   "p95": 27.87,
+   "max": 359.23
+  },
+  "candidates_cem": {
+   "n": 195,
+   "mean": 4.78,
+   "p50": 4.09,
+   "p95": 7.91,
+   "max": 11.19
+  },
+  "candidates_generate": {
+   "n": 195,
+   "mean": 9.91,
+   "p50": 8.12,
+   "p95": 16.95,
+   "max": 66.16
+  },
+  "exec_sim": {
+   "n": 195,
+   "mean": 5.43,
+   "p50": 4.55,
+   "p95": 6.27,
+   "max": 33.42
+  },
+  "ik": {
+   "n": 195,
+   "mean": 6.3,
+   "p50": 5.16,
+   "p95": 10.99,
+   "max": 19.81
+  },
+  "log_record": {
+   "n": 195,
+   "mean": 0.0,
+   "p50": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "n_camera_render": {
+   "n": 195,
+   "mean": 1.34,
+   "p50": 1.0,
+   "p95": 2.0,
+   "max": 8.0
+  },
+  "n_candidates_cem": {
+   "n": 195,
+   "mean": 2.72,
+   "p50": 2.0,
+   "p95": 4.0,
+   "max": 4.0
+  },
+  "n_candidates_generate": {
+   "n": 195,
+   "mean": 1.37,
+   "p50": 1.0,
+   "p95": 2.0,
+   "max": 2.0
+  },
+  "n_exec_sim": {
+   "n": 195,
+   "mean": 1.15,
+   "p50": 1.0,
+   "p95": 1.0,
+   "max": 7.0
+  },
+  "n_ik": {
+   "n": 195,
+   "mean": 130.05,
+   "p50": 143.0,
+   "p95": 228.6,
+   "max": 296.0
+  },
+  "n_log_record": {
+   "n": 195,
+   "mean": 0.98,
+   "p50": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "n_observe_total": {
+   "n": 195,
+   "mean": 1.24,
+   "p50": 1.0,
+   "p95": 2.0,
+   "max": 3.0
+  },
+  "n_plan_total": {
+   "n": 195,
+   "mean": 1.37,
+   "p50": 1.0,
+   "p95": 2.0,
+   "max": 2.0
+  },
+  "n_scoring": {
+   "n": 195,
+   "mean": 4.33,
+   "p50": 4.0,
+   "p95": 6.0,
+   "max": 6.0
+  },
+  "observe_total": {
+   "n": 195,
+   "mean": 34.89,
+   "p50": 26.63,
+   "p95": 68.47,
+   "max": 95.85
+  },
+  "plan_total": {
+   "n": 195,
+   "mean": 45.16,
+   "p50": 34.94,
+   "p95": 73.11,
+   "max": 120.11
+  },
+  "scoring": {
+   "n": 195,
+   "mean": 0.71,
+   "p50": 0.63,
+   "p95": 1.07,
+   "max": 1.76
+  }
+ },
+ "episodes": [
+  {
+   "success": true,
+   "cubes_correct": 3,
+   "plan_steps": 38,
+   "sim_time_s": 21.999999999998685,
+   "wall_s": 3.822744846343994,
+   "latency_mean_ms": 33.78068947361163
+  },
+  {
+   "success": true,
+   "cubes_correct": 3,
+   "plan_steps": 43,
+   "sim_time_s": 27.99999999999536,
+   "wall_s": 3.8502912521362305,
+   "latency_mean_ms": 32.53605853636301
+  },
+  {
+   "success": false,
+   "cubes_correct": 2,
+   "plan_steps": 120,
+   "sim_time_s": 62.800000000030785,
+   "wall_s": 10.624632835388184,
+   "latency_mean_ms": 34.329236207009544
+  }
+ ],
+ "wall_s": 18.8,
+ "realtime_factor": 6.165
+}

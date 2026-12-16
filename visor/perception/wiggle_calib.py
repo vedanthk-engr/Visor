@@ -14,9 +14,10 @@ import math
 import numpy as np
 
 from visor.control.primitives import JAW_OPEN, ChunkBuilder
+from visor.robot_spec import SPEC
 
-MARKER_BODY = "Wrist_Pitch_Roll"
-MARKER_LOCAL = np.array([0.0, 0.03, 0.0])
+MARKER_BODY = SPEC.marker_body
+MARKER_LOCAL = np.array(SPEC.marker_local)
 
 
 def kabsch_2d(B: np.ndarray, W: np.ndarray) -> tuple[float, float, float, float]:
@@ -70,10 +71,13 @@ def run_wiggle(scene, estimator, safety, builder: ChunkBuilder, settle_steps: in
             if step_cb:
                 step_cb(scene.ctrl)
         rgb, depth = scene.observe_camera()
-        mw = estimator.detect_marker(rgb, depth)
+        mb = ik.fk_point(scene.joints()[:5], MARKER_BODY, MARKER_LOCAL)  # base frame, from proprioception
+        if depth is None:   # RGB-only camera: locate the marker on the plane at its FK height (base sits on the table)
+            mw = estimator.detect_marker(rgb, None, z_hint=float(mb[2]))
+        else:
+            mw = estimator.detect_marker(rgb, depth)
         if mw is None:
             continue
-        mb = ik.fk_point(scene.joints()[:5], MARKER_BODY, MARKER_LOCAL)  # base frame, from proprioception
         B.append(mb)
         W.append(mw)
     if len(B) < 3:

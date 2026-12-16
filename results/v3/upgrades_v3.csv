@@ -1,0 +1,11 @@
+run,upgrade,change,scenes,disturbance_scenes,cubes,collision_steps,mean_time_s,stalls,estops,only_this_run_sorted,only_base_sorted,p_value
+base,v3 configuration,,83/84,23/24,251/252,287,23.4,65,76,0,0,1.0
+no_expert,P1 expert-prior proposals,upgrades.expert_proposals=0,83/84,23/24,251/252,315,23.9,60,254,0,0,1.0
+no_prior,P1 score prior for the expert (0.5 -> 0),upgrades.expert_weight=0,80/84,21/24,247/252,513,25.4,95,254,0,3,0.25
+no_touch,A touch classifier,upgrades.touch=0,83/84,23/24,251/252,216,23.2,62,77,0,0,1.0
+no_conformal,E per-phase conformal surprise limits,upgrades.conformal=0,82/84,22/24,250/252,498,23.1,61,77,0,1,1.0
+no_stall,C stall detector + penalty,upgrades.stall=0,77/84,20/24,239/252,132,26.3,196,63,0,6,0.031
+no_switch,stalled cube put aside / contact relaxation,upgrades.stall_cube_steps=0 upgrades.stall_contact_relax=1,83/84,23/24,251/252,193,22.9,59,77,1,1,1.0
+no_unjam,un-jam reflex,upgrades.unjam=0,83/84,23/24,251/252,271,23.5,70,72,0,0,1.0
+no_early,early look,planner.early_look=0,82/84,22/24,250/252,536,21.7,47,80,1,2,1.0
+value,P5 value head (switched ON),upgrades.value=1 upgrades.value_ckpt=checkpoints/v3/value_r0.pt,82/84,22/24,250/252,619,23.1,61,73,0,1,1.0

@@ -23,7 +23,11 @@ from visor.viz.dashboard import Dashboard
 
 
 def pick_checkpoint() -> str:
-    for p in ("checkpoints/frozen/visor_wm.pt", "checkpoints/default.pt"):
+    """The world model for the arm selected by VISOR_ROBOT (so101 = v2 default, so100 = v1)."""
+    from visor.robot_spec import SPEC
+    cands = (("checkpoints/frozen/v2/visor_wm.pt", "checkpoints/v3/default.pt") if SPEC.name == "so101"
+             else ("checkpoints/frozen/v1/visor_wm.pt", "checkpoints/default.pt"))
+    for p in cands:
         if Path(p).exists():
             return p
     raise FileNotFoundError("no world-model checkpoint: run scripts/train.py first")
@@ -32,7 +36,7 @@ def pick_checkpoint() -> str:
 def headless(a, cfg):
     sc = Scene()
     wm = WorldModelEnsemble.load(pick_checkpoint()) if a.mode == "full" else None
-    seed = a.seed if a.seed is not None else int(time.time()) % 100000 + 950000
+    seed = a.seed if a.seed is not None else int(time.time()) % 10000 + 610000
     scfg = sample_scene(seed, a.condition, make_reach_check(sc))
     agent = VisorAgent(sc, cfg, wm, mode=a.mode, logger=JsonlLogger("demo_" + Path(a.out).stem), seed=seed)
     dash = Dashboard(every=2)
@@ -121,7 +125,8 @@ def main():
     ap.add_argument("--out", default="outputs/demo_dashboard.mp4")
     ap.add_argument("--viewer", action="store_true")
     a = ap.parse_args()
-    cfg = yaml.safe_load(open("config.yaml"))
+    from visor.paths import load_config
+    cfg = load_config("config.yaml")
     if a.viewer:
         viewer(a, cfg)
     else:

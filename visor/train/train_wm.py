@@ -66,11 +66,15 @@ def loss_fn(out: dict, tg: dict, idx, pos_w: torch.Tensor, event_weight: float) 
 
 
 def train_member(kind: str, mcfg: dict, norm: Normalizer, tr: dict, va: dict, seed: int, log=print,
-                 bootstrap: bool = True, max_minutes: float = 6.0) -> tuple[torch.nn.Module, dict]:
+                 bootstrap: bool = True, max_minutes: float = 6.0, init: dict | None = None,
+                 lr_scale: float = 1.0) -> tuple[torch.nn.Module, dict]:
+    """Train one member. ``init`` (a state dict) fine-tunes an existing member instead of starting from scratch."""
     torch.manual_seed(seed)
     gen = torch.Generator().manual_seed(seed)
     rng = np.random.default_rng(seed)
     model = build_model(kind, mcfg)
+    if init is not None:
+        model.load_state_dict(init)
     st = norm.stats
     t_s_mean, t_s_std = torch.as_tensor(st["s_mean"]), torch.as_tensor(st["s_std"])
     t_a_mean, t_a_std = torch.as_tensor(st["a_mean"]), torch.as_tensor(st["a_std"])
@@ -84,7 +88,7 @@ def train_member(kind: str, mcfg: dict, norm: Normalizer, tr: dict, va: dict, se
     pos_w = ((1 - ev_rate) / ev_rate).clamp(max=20.0)
     N = len(Xtr)
     epochs, bs = mcfg["epochs"], mcfg["batch"]
-    opt = torch.optim.AdamW(model.parameters(), lr=mcfg["lr"], weight_decay=mcfg["weight_decay"])
+    opt = torch.optim.AdamW(model.parameters(), lr=mcfg["lr"] * lr_scale, weight_decay=mcfg["weight_decay"])
     steps_total = epochs * math.ceil(N / bs)
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda k: 0.5 * (1 + math.cos(math.pi * min(k / steps_total, 1.0))))
     best = (float("inf"), None, -1)

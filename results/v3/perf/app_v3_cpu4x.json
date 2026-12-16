@@ -1,0 +1,91 @@
+{
+ "gpu": "ANGLE (AMD, AMD Radeon 740M Graphics (0x00001901) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "throttle": 4.0,
+ "viewport": "1920x1080",
+ "workspaces": {
+  "operate": {
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 30.0,
+   "frames_over_33ms_pct": 2.48,
+   "long_tasks": 1,
+   "long_task_ms_total": 56,
+   "states_per_s": 59.6,
+   "data_age_ms_p50_p95": [
+    35.31,
+    36.23
+   ],
+   "real_time_factor": 1.0,
+   "camera_fps": {
+    "overhead": 30.0,
+    "wrist": 30.0
+   },
+   "decision_ms_mean": 40.2
+  },
+  "twin": {
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 30.0,
+   "frames_over_33ms_pct": 2.58,
+   "long_tasks": 5,
+   "long_task_ms_total": 376,
+   "states_per_s": 59.7,
+   "data_age_ms_p50_p95": [
+    34.65,
+    35.6
+   ],
+   "real_time_factor": 1.0,
+   "camera_fps": {
+    "wrist": 28.0,
+    "overhead": 27.0
+   },
+   "decision_ms_mean": 44.9
+  },
+  "planner": {
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.5,
+   "frames_over_33ms_pct": 2.28,
+   "long_tasks": 16,
+   "long_task_ms_total": 999,
+   "states_per_s": 59.7,
+   "data_age_ms_p50_p95": [
+    33.75,
+    34.65
+   ],
+   "real_time_factor": 1.0,
+   "camera_fps": {
+    "overhead": 30.0,
+    "wrist": 30.0
+   },
+   "decision_ms_mean": 39.7
+  },
+  "telemetry": {
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 20.0,
+   "frames_over_33ms_pct": 8.55,
+   "long_tasks": 31,
+   "long_task_ms_total": 1746,
+   "states_per_s": 59.7,
+   "data_age_ms_p50_p95": [
+    33.09,
+    34.18
+   ],
+   "real_time_factor": 1.0,
+   "camera_fps": {
+    "wrist": 30.0,
+    "overhead": 30.0
+   },
+   "decision_ms_mean": null
+  }
+ },
+ "ui_fps_median": 59.9,
+ "ui_fps_p5": 30.0,
+ "frames_over_33ms_pct": 3.74,
+ "data_age_ms_p50_p95": [
+  34.32,
+  35.91
+ ],
+ "sim_realtime_factor": 1.0,
+ "js_heap_MB": 13.2,
+ "app_rss_MB": 1742,
+ "console_errors": [],
+ "websocket_closed": 0
+}

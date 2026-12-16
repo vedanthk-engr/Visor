@@ -1,0 +1,97 @@
+{
+ "clean_slow_episodes": 4,
+ "history": [
+  {
+   "time": "2026-12-14 20:02:12",
+   "success": true,
+   "cubes": 3,
+   "hard_safety": {},
+   "clean": true
+  },
+  {
+   "time": "2026-12-14 20:03:31",
+   "success": false,
+   "cubes": 2,
+   "hard_safety": {},
+   "clean": false
+  },
+  {
+   "time": "2026-12-14 20:06:29",
+   "success": true,
+   "cubes": 3,
+   "hard_safety": {},
+   "clean": true
+  },
+  {
+   "time": "2026-12-14 20:09:47",
+   "success": true,
+   "cubes": 3,
+   "hard_safety": {},
+   "clean": true
+  },
+  {
+   "time": "2026-12-14 20:12:34",
+   "success": true,
+   "cubes": 3,
+   "hard_safety": {},
+   "clean": true
+  },
+  {
+   "time": "2026-12-14 20:17:17",
+   "success": false,
+   "cubes": 2,
+   "hard_safety": {},
+   "clean": false
+  },
+  {
+   "time": "2026-12-14 20:17:58",
+   "success": true,
+   "cubes": 3,
+   "hard_safety": {},
+   "clean": true
+  },
+  {
+   "time": "2026-12-14 20:22:22",
+   "success": true,
+   "cubes": 3,
+   "hard_safety": {},
+   "clean": true
+  },
+  {
+   "time": "2026-12-14 20:26:44",
+   "success": false,
+   "cubes": 2,
+   "hard_safety": {},
+   "clean": false
+  },
+  {
+   "time": "2026-12-14 20:29:20",
+   "success": true,
+   "cubes": 3,
+   "hard_safety": {},
+   "clean": true
+  },
+  {
+   "time": "2026-12-16 01:25:50",
+   "success": true,
+   "cubes": 3,
+   "hard_safety": {},
+   "clean": true
+  },
+  {
+   "time": "2026-12-16 01:27:06",
+   "success": true,
+   "cubes": 3,
+   "hard_safety": {},
+   "clean": true
+  },
+  {
+   "time": "2026-12-16 01:27:40",
+   "success": true,
+   "cubes": 3,
+   "hard_safety": {},
+   "clean": true
+  }
+ ],
+ "unlocked": true
+}

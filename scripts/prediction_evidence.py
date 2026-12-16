@@ -5,12 +5,16 @@ At planning decisions in held-out (validation-seed, not test) scenes we snapshot
 state, record the true outcome, and restore. This compares the world model's prediction for each candidate
 against reality, including counterfactual candidates that were never executed in the episode itself.
 
-Outputs:
-  results/prediction_evidence.json               aggregate counterfactual accuracy
-  results/plots/prediction_evidence_correct.png  a decision where divergent futures were predicted correctly
-  results/plots/prediction_evidence_incorrect.png  the worst miss (largest error / confident wrong event)
+v2 (SO-101): also checks the contact-type predictions of the proprioceptive touch sensor (upgrade A) against the
+simulator's true jaw contacts along every executed chunk, and the value head (upgrade B) against the value of the
+true +16 state.
 
-python scripts/prediction_evidence.py [--scenes 8]
+Outputs:
+  results/v3/prediction_evidence.json                 aggregate counterfactual accuracy
+  docs/images/v3/prediction_correct.png      a decision where divergent futures were predicted correctly
+  docs/images/v3/prediction_incorrect.png    the worst miss (largest error / confident wrong event)
+
+python scripts/prediction_evidence.py [--scenes 14]
 """
 import argparse
 import copy
@@ -26,7 +30,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import yaml
 
-from visor.data.dataset import CUBE_DIM, ROBOT_DIM, events_in_window, state_from_obs
+from visor.data.dataset import CUBE_DIM, ROBOT_DIM, events_in_window, state_ext, state_from_obs
 from visor.data.expert import gt_observation
 from visor.models.ensemble import WorldModelEnsemble
 from visor.planning.mpc import VisorAgent
@@ -35,7 +39,10 @@ from visor.sim.scene import Scene, make_reach_check
 
 EV = ["grasp", "place", "collision", "drop"]
 COLORS = ["#ffffff", "#36c5f0", "#f2a33a", "#b07cff", "#7bd88f"]
-SEED0 = 870000  # validation-range seeds (test seeds start at 900000)
+SEED0 = 870000  # validation range, never a test seed
+
+
+TOUCH = {"model": None, "cm": np.zeros((4, 4), int)}
 
 
 def run_candidate(agent, chunk):
@@ -46,6 +53,10 @@ def run_candidate(agent, chunk):
     for k, t in enumerate(chunk):
         safe, _ = agent.safety.filter(sc.ctrl, t)
         info = sc.step(safe)
+        if TOUCH["model"] is not None and sc.ctrl[5] < 0.0:   # contact type while the jaw is commanded closed
+            rs = sc.robot_state()
+            p = TOUCH["model"].probs(rs.q[5], sc.ctrl[5], rs.qd[5], rs.load[5], sc.ik.fk(sc.joints()[:5])[0][2])
+            TOUCH["cm"][sc.scene.jaw_contact_type(), int(np.argmax(p))] += 1
         coll.append(bool(info.get("collision", False)) if isinstance(info, dict) else False)
         held.append(sc.held().copy())
         inb.append(sc.in_bin().copy())
@@ -62,17 +73,23 @@ def cubes(S):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--scenes", type=int, default=8)
+    ap.add_argument("--scenes", type=int, default=14)
     ap.add_argument("--per_decision", type=int, default=4, help="candidates executed per decision")
-    ap.add_argument("--every", type=int, default=2, help="analyse every n-th decision")
+    ap.add_argument("--every", type=int, default=1, help="analyse every n-th decision")
     a = ap.parse_args()
-    cfg = yaml.safe_load(open("config.yaml"))
+    from visor.paths import load_config
+    from visor.perception.touch import TouchSensor
+    cfg = load_config("config.yaml")
     cfg["_skip_home"] = True
-    ck = "checkpoints/frozen/visor_wm.pt" if Path("checkpoints/frozen/visor_wm.pt").exists() else "checkpoints/default.pt"
+    fz = Path("checkpoints/frozen/v3/visor_wm.pt")
+    ck = str(fz) if fz.exists() else "checkpoints/v3/default.pt"
     wm = WorldModelEnsemble.load(ck)
+    TOUCH["model"] = TouchSensor.load("checkpoints/v3/touch.pt")
+    vh = None                                            # the value head is switched off in v3
     sc = Scene()
     rc = make_reach_check(sc)
     conds = ["standard", "layout", "lighting", "surface", "base_relocation", "combined"]
+    cfg = dict(cfg, planner=dict(cfg["planner"], early_look=False))     # counterfactuals start from the decision state
     cases = []  # one row per executed candidate
     decisions = []
 
@@ -99,7 +116,8 @@ def main():
                     break
             s_now = state_from_obs(obs, g)
             A = np.stack([c.chunk for c in picks]) - obs.joints[None, None, :]
-            pred = wm.predict(np.repeat(s_now[None], len(picks), 0), A)
+            s_in = state_ext(obs, g) if wm.mcfg.get("perc_feats") else s_now      # what the planner feeds the model
+            pred = wm.predict(np.repeat(s_in[None], len(picks), 0), A)
             idx = {id(c): int(np.flatnonzero([cc is c for cc in info["cands"]])[0]) for c in picks}
             snap = sc.snapshot()
             saf = (ag.safety.estop, dict(ag.safety.counts))  # the only mutable safety-filter state
@@ -133,6 +151,8 @@ def main():
                            err16_truly_moving_mean_mm_from_true_state=[float(1000 * x) for x in err_gt[tmov]],
                            perception_err_mm=perc_err_mm, perceived_held_mismatch=held_mismatch,
                            unc=float(pred["uncertainty"][j]),
+                           v_pred16=float(vh(pred["state16"][j][None])[0]) if vh else None,
+                           v_true16=float(vh(true[16][None])[0]) if vh else None,
                            pred_cubes=pc[:, :3].tolist(), true_cubes=tc[:, :3].tolist(), now_cubes=c0[:, :3].tolist(),
                            chunk=c.chunk.tolist())
                 dec["rows"].append(row)
@@ -203,22 +223,33 @@ def main():
         return r["err16_all_mm"] + 60.0 * float((wrong * conf).max())
 
     worst = max(cases, key=badness) if cases else None
-    out_dir = Path("results/plots")
+    out_dir = Path("docs/images/v3")
     out_dir.mkdir(parents=True, exist_ok=True)
     if good:
-        figure(good[0], out_dir / "prediction_evidence_correct.png",
+        figure(good[0], out_dir / "prediction_correct.png",
                "Correct: divergent imagined futures match what happened")
         agg["example_correct"] = {k: v for k, v in good[0].items() if k not in ("img", "est", "rows")}
         agg["example_correct"]["rows"] = [{k: v for k, v in r.items() if k != "chunk"} for r in good[0]["rows"]]
     if worst is not None:
         d = next(d for d in decisions if any(r is worst for r in d["rows"]))
-        figure(d, out_dir / "prediction_evidence_incorrect.png",
+        figure(d, out_dir / "prediction_incorrect.png",
                "Incorrect: the model's worst miss in these scenes", highlight=worst)
         agg["example_incorrect"] = {k: v for k, v in worst.items() if k != "chunk"}
     agg["n_good_decisions"] = len(good)
-    json.dump(agg, open("results/prediction_evidence.json", "w"), indent=1)
+    cm = TOUCH["cm"]
+    agg["touch_contact_type"] = dict(classes=["none", "cube", "bin_wall", "table"], confusion_true_x_pred=cm.tolist(),
+                                     accuracy=float(np.trace(cm) / max(1, cm.sum())), n_steps=int(cm.sum()),
+                                     note="every control step with the jaw commanded closed, all executed candidates")
+    vp = np.array([r["v_pred16"] for r in cases if r.get("v_pred16") is not None])
+    vt = np.array([r["v_true16"] for r in cases if r.get("v_true16") is not None])
+    if len(vp) > 2:
+        agg["value_head"] = dict(corr_pred_vs_true16=float(np.corrcoef(vp, vt)[0, 1]),
+                                 mae=float(np.abs(vp - vt).mean()), n=int(len(vp)),
+                                 note="V of the predicted +16 state vs V of the true +16 state (same value head)")
+    Path("results/v3").mkdir(parents=True, exist_ok=True)
+    json.dump(agg, open("results/v3/prediction_evidence.json", "w"), indent=1)
     json.dump([{k: v for k, v in r.items() if k != "chunk"} for r in cases],
-              open("results/prediction_evidence_cases.json", "w"))
+              open("results/v3/prediction_evidence_cases.json", "w"))
     print(json.dumps({k: v for k, v in agg.items() if not k.startswith("example")}, indent=1))
 
 

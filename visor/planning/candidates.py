@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from visor.control.primitives import GRASP_Z, HOVER_Z, JAW_OPEN, ChunkBuilder
+from visor.control.primitives import HOVER_Z, JAW_IN_BIN, JAW_OPEN, ChunkBuilder
 
 KINDS = ["reach", "descend", "grasp", "lift", "carry", "place", "release", "look", "home", "perturb"]
 
@@ -26,6 +26,7 @@ class Candidate:
     params: dict = field(default_factory=dict)
     chunk: np.ndarray | None = None
     id: int = -1
+    source: str = "generator"        # "expert" = scripted controller's proposal (P1), "expert_var" = its perturbation
 
     def describe(self) -> str:
         t = f"cube{self.cube}" if self.cube >= 0 else ""
@@ -33,7 +34,7 @@ class Candidate:
         return " ".join(x for x in [self.kind, t, b] if x)
 
     def to_log(self) -> dict:
-        return dict(id=self.id, kind=self.kind, cube=self.cube, bin=self.bin,
+        return dict(id=self.id, kind=self.kind, cube=self.cube, bin=self.bin, source=self.source,
                     params={k: round(float(v), 4) for k, v in self.params.items()})
 
 
@@ -43,6 +44,9 @@ class CandidateGenerator:
         self.n = n
         self.offset_std = offset_std
         self.offset_max = offset_max
+        self._grasps: dict = {}
+        self._side: dict = {}            # cube -> jaw direction of the last grasp chosen for it
+        self.failed: list = []           # (cube, xy, yaw) of grasps that ran into something: avoided while the cube stays
 
     # ------------------------------------------------------------------ building
     def build(self, c: Candidate, q: np.ndarray, obs) -> Candidate:
@@ -51,19 +55,24 @@ class CandidateGenerator:
         dz = p.get("dz", 0.0)
         sp = p.get("speed", 1.0)
         b = self.b
-        flip = (math.pi / 2) if p.get("yaw_flip", 0) > 0.5 else 0.0
+        if c.kind in ("reach", "look", "descend"):
+            # v3 (P2/P3): obstacle-aware grasp = yaw + jaw opening + shift; ``yaw_flip`` picks the best grasp with the
+            # jaw axis turned by 90 deg instead
+            xy = obs.cube_pos[c.cube][:2]
+            yaw, jaw, shift = self.grasp(obs, c.cube, flip=p.get("yaw_flip", 0) > 0.5)
+            dxy = (dxy[0] + shift * math.cos(yaw), dxy[1] + shift * math.sin(yaw))
+            jaw = p.get("jaw", jaw)
         if c.kind in ("reach", "look"):
-            xy = obs.cube_pos[c.cube][:2]
-            yaw = b.ik.best_yaw(xy, obs.cube_yaw[c.cube]) + flip
-            c.chunk = b.approach(q, xy, yaw, dz=dz + (0.03 if c.kind == "look" else 0.0), dxy=dxy, speed=sp)
+            c.chunk = b.approach(q, xy, yaw, dz=dz + (0.03 if c.kind == "look" else 0.0), dxy=dxy, speed=sp, jaw=jaw)
         elif c.kind == "descend":
-            xy = obs.cube_pos[c.cube][:2]
-            yaw = b.ik.best_yaw(xy, obs.cube_yaw[c.cube]) + flip
-            c.chunk = b.descend(q, xy, yaw, dz=dz, dxy=dxy, speed=sp)
+            c.chunk = b.descend(q, xy, yaw, dz=dz, dxy=dxy, speed=sp, jaw=jaw)
         elif c.kind == "grasp":
             c.chunk = b.close_gripper(q)
         elif c.kind == "release":
-            c.chunk = b.open_gripper(q)
+            # inside a bin the jaw opens only as far as the walls allow
+            g = b.site_pos(q)
+            low_in_bin = g[2] < 0.05 and np.any(np.all(np.abs(np.asarray(obs.bin_xy) - g[:2]) < 0.044, axis=1))
+            c.chunk = b.open_gripper(q, JAW_IN_BIN if low_in_bin else JAW_OPEN)
         elif c.kind == "lift":
             c.chunk = b.lift(q, z=HOVER_Z + 0.01 + dz, speed=sp)
         elif c.kind == "carry":
@@ -77,6 +86,53 @@ class CandidateGenerator:
         else:
             raise ValueError(c.kind)
         return c
+
+    def grasp(self, obs, i: int, flip: bool = False) -> tuple[float, float, float]:
+        """(yaw, jaw opening, shift along the jaw axis) of the best obstacle-aware grasp of cube ``i``."""
+        key = (i, obs.cube_pos.tobytes(), obs.cube_yaw.tobytes(), obs.bin_xy.tobytes(), obs.held.tobytes())
+        G = self._grasps.get(key)
+        if G is None:
+            if len(self._grasps) > 32:
+                self._grasps.clear()
+            others = [obs.cube_pos[j][:2] for j in range(3) if j != i and not obs.held[j]]
+            G = self.b.ik.grasp_options(obs.cube_pos[i][:2], obs.cube_yaw[i], obs.bin_xy, others,
+                                        bin_yaw=float(obs.extra.get("bin_yaw", 0.0)))
+            bad = [y for j, xy, y in self.failed if j == i and np.linalg.norm(xy - obs.cube_pos[i][:2]) < 0.010]
+            last = self._side.get(i)
+            if bad or last is not None:
+                G = G.copy()
+                for y in bad:
+                    G[np.cos(G[:, 1] - y) > 0.92, 0] += 0.3
+                if last is not None:         # keep the side chosen before unless another is clearly better: the yaw
+                    G[np.cos(G[:, 1] - last) > 0.97, 0] -= 0.03      # estimate flickers, and the arm would dither
+                G = G[np.argsort(G[:, 0], kind="stable")]
+            self._side[i] = float(G[0, 1])
+            self._grasps[key] = G
+        g = G[0]
+        if flip:
+            # the jaw turned by 90 deg, but only if its fingers stay clear of walls and cubes; otherwise the same axis
+            # from the other side (180 deg), otherwise the best grasp again
+            for test in (np.abs(np.cos(G[:, 1] - g[1])) < 0.5, np.cos(G[:, 1] - g[1]) < -0.5):
+                alt = G[test & (G[:, 4] > 0.002)]
+                if len(alt):
+                    g = alt[0]
+                    break
+        return float(g[1]), float(g[2]), float(g[3])
+
+    def grasp_failed(self, obs, i: int, flip: bool = False) -> None:
+        """Remember that the current grasp of cube ``i`` was blocked, so the next attempt comes from another side."""
+        self.failed = (self.failed + [(i, obs.cube_pos[i][:2].copy(), self.grasp(obs, i, flip)[0])])[-6:]
+        self._grasps.clear()
+        self._side.pop(i, None)
+
+    def reset(self) -> None:
+        """Forget everything remembered about grasps (new episode)."""
+        self.failed.clear()
+        self._grasps.clear()
+        self._side.clear()
+
+    def grasp_yaw(self, obs, i: int) -> float:
+        return self.grasp(obs, i)[0]
 
     def _off(self, rng) -> tuple[float, float]:
         d = np.clip(rng.normal(0, self.offset_std, 2), -self.offset_max, self.offset_max)

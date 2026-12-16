@@ -1,0 +1,88 @@
+{
+ "name": "oc96_r1h",
+ "data": [
+  "data/v3/branch_r0",
+  "data/v3/branch_r1"
+ ],
+ "checkpoint_id": "37caa3d1d528d12b",
+ "val": {
+  "n": 36813,
+  "kind": "object_centric",
+  "params": 287552,
+  "members": 5,
+  "H8": {
+   "moving_mm": 9.944785118103027,
+   "moving_median_mm": 7.419811248779297,
+   "resting_mm": 2.9733517169952393,
+   "nothing_moves_mm": 45.76764678955078,
+   "n_moving": 12390,
+   "gripper_mm": 5.479953765869141
+  },
+  "H16": {
+   "moving_mm": 9.32285213470459,
+   "moving_median_mm": 6.717460632324219,
+   "resting_mm": 2.9797661304473877,
+   "nothing_moves_mm": 75.36445617675781,
+   "n_moving": 12747,
+   "gripper_mm": 4.5713958740234375
+  },
+  "auroc": {
+   "grasp": 0.9907547261789718,
+   "place": 0.9981774647889303,
+   "collision": 0.981860930845322,
+   "drop": 0.9731420528116536
+  },
+  "held_acc16": 0.994675793877163,
+  "rho_uncertainty_error": 0.5476337005236859,
+  "ranking": {
+   "decisions": 5171,
+   "regret": 0.011668291874229908,
+   "random_regret": 0.2220245748758316,
+   "picks_best": 0.944304776638948
+  }
+ },
+ "test": {
+  "n": 41790,
+  "kind": "object_centric",
+  "params": 287552,
+  "members": 5,
+  "H8": {
+   "moving_mm": 10.203084945678711,
+   "moving_median_mm": 7.523211479187012,
+   "resting_mm": 3.1113171577453613,
+   "nothing_moves_mm": 47.09251022338867,
+   "n_moving": 13589,
+   "gripper_mm": 5.227909564971924
+  },
+  "H16": {
+   "moving_mm": 9.67667293548584,
+   "moving_median_mm": 6.898505687713623,
+   "resting_mm": 3.1088008880615234,
+   "nothing_moves_mm": 76.19001007080078,
+   "n_moving": 14072,
+   "gripper_mm": 4.3004560470581055
+  },
+  "auroc": {
+   "grasp": 0.99101594704777,
+   "place": 0.999103884974722,
+   "collision": 0.987673963363744,
+   "drop": 0.9818874376137036
+  },
+  "held_acc16": 0.9938103214485124,
+  "rho_uncertainty_error": 0.5234642080027987,
+  "ranking": {
+   "decisions": 5864,
+   "regret": 0.00729465764015913,
+   "random_regret": 0.2188127040863037,
+   "picks_best": 0.9496930422919508
+  }
+ },
+ "train_seconds": 504.0473108291626,
+ "best_epochs": [
+  8,
+  7,
+  8,
+  7,
+  9
+ ]
+}

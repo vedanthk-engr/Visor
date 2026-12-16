@@ -1,0 +1,16 @@
+{
+ "round": 2,
+ "val": "results/v2/val_r0_ACE_sim.json",
+ "success": 12,
+ "n": 14,
+ "cubes": 40,
+ "dist_success": 0,
+ "dist_n": 0,
+ "categories": {
+  "stall/loop": 1,
+  "collision": 1
+ },
+ "hypothesis": "failures are reach/perturb loops and false-alarm slowdowns, not model error: break loops (stall detector penalising every recurring kind/cube, rate-limited forced look) and use per-phase conformal surprise thresholds",
+ "fix": "r0 model + upgrades A (touch), C (stall, refined), E (conformal) on",
+ "accepted": true
+}

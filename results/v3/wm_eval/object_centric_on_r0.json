@@ -1,0 +1,79 @@
+{
+ "name": "object_centric_on_r0",
+ "data": [
+  "data/v3/branch_r0"
+ ],
+ "checkpoint_id": "35f1f44691024eb2",
+ "val": {
+  "n": 20657,
+  "kind": "object_centric",
+  "params": 287360,
+  "members": 5,
+  "H8": {
+   "moving_mm": 14.912994384765625,
+   "moving_median_mm": 10.891907691955566,
+   "resting_mm": 6.8910298347473145,
+   "nothing_moves_mm": 45.39274597167969,
+   "n_moving": 6790,
+   "gripper_mm": 9.498493194580078
+  },
+  "H16": {
+   "moving_mm": 14.535687446594238,
+   "moving_median_mm": 10.912420272827148,
+   "resting_mm": 6.668785572052002,
+   "nothing_moves_mm": 75.21067810058594,
+   "n_moving": 7014,
+   "gripper_mm": 10.010675430297852
+  },
+  "auroc": {
+   "grasp": 0.9741287794432446,
+   "place": 0.986074530938638,
+   "collision": 0.9030734323879478,
+   "drop": 0.8770286271505189
+  },
+  "held_acc16": 0.9853318487679721,
+  "rho_uncertainty_error": 0.5672470138092088,
+  "ranking": {
+   "decisions": 2915,
+   "regret": 0.021105248481035233,
+   "random_regret": 0.21185359358787537,
+   "picks_best": 0.888507718696398
+  }
+ },
+ "test": {
+  "n": 20552,
+  "kind": "object_centric",
+  "params": 287360,
+  "members": 5,
+  "H8": {
+   "moving_mm": 15.210857391357422,
+   "moving_median_mm": 10.640493392944336,
+   "resting_mm": 7.846796035766602,
+   "nothing_moves_mm": 46.5575065612793,
+   "n_moving": 6670,
+   "gripper_mm": 8.434142112731934
+  },
+  "H16": {
+   "moving_mm": 14.614744186401367,
+   "moving_median_mm": 10.593365669250488,
+   "resting_mm": 7.215298652648926,
+   "nothing_moves_mm": 76.39253997802734,
+   "n_moving": 6869,
+   "gripper_mm": 8.658894538879395
+  },
+  "auroc": {
+   "grasp": 0.9720474581070085,
+   "place": 0.9868363538237037,
+   "collision": 0.9274442219938777,
+   "drop": 0.9070419183314649
+  },
+  "held_acc16": 0.9843162060464513,
+  "rho_uncertainty_error": 0.5846590433123205,
+  "ranking": {
+   "decisions": 2897,
+   "regret": 0.024714967235922813,
+   "random_regret": 0.21867525577545166,
+   "picks_best": 0.8729720400414221
+  }
+ }
+}

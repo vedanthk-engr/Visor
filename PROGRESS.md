@@ -1,17 +1,21 @@
-# Progress
+# Progress: V.I.S.O.R. v3 (branch `v3`)
 
-| Stage | Status |
-|---|---|
-| 0 Environment | done |
-| 1 Scene + randomization + grasp | done (10/10 friction grasps) |
-| 2 IK / primitives / safety | done (corner test: 2.5–4.7 mm, 0 e-stops) |
-| 3 Expert + dataset | done (300 episodes, 95.3 % expert success, 18 % injected failures; split by episode) |
-| 4 Perception | done (30/30 detection, cube error ~1 mm under sensor noise) |
-| 5 World model | done (object-centric vs flat MLP ensembles; test metrics in results/world_model_eval.json) |
-| 6 MPC planner | done (val 13/14 after on-policy round + fixes; 167 ms/decision) |
-| 7 Wiggle calibration | done (median 0.8 mm / 0.06° on relocated bases) |
-| 8 Logging | done (JSONL per decision + episode summary) |
-| 9 Visualization | done (dashboard video, imagination overlay, viewer); prediction-evidence figures with snapshot counterfactuals |
-| 10 Evaluation | done (20/25 generalization; ablation 9/10 vs 0/10) |
-| 11 Reports/docs | done (report.html, README, PITCH_NOTES, FINAL_SUMMARY, videos) |
-| 12 Final launch | done (viewer + report opened) |
+v1 and v2 are complete and frozen in `results/v1/`, `results/v2/`.
+
+| Stage | Status | Notes |
+|---|---|---|
+| 0 Safeguard, baseline | done | `results/v3/perf/baseline/` |
+| 1 Planner speed | done | `results/v3/perf/latency/` |
+| 2 Multi-process runtime | done | `results/v3/perf/runtime/bench.json` |
+| 3 Models | done | `model_selection.csv`, `reviews/stage_3.md` |
+| 4 Planner upgrades on/off | done | `results/v3/upgrades_v3.csv`, `reviews/stage_4.md` |
+| 5 Improvement rounds | done | 5 rounds in `results/v3/rounds/`, `reviews/stage_5.md` |
+| 6 Design system | done | `docs/DESIGN_SYSTEM.md` |
+| 7 Twin fidelity | done | `docs/images/v3/twin_vs_mujoco.png` |
+| 8 Workspaces, Present, palette | done | 8 browser tests pass |
+| 9 UI review rounds | done | `reviews/ui_round_1..3.md` |
+| 10 Performance, soak, slow CPU | done, one budget missed | `results/v3/perf/BEFORE_AFTER.md` |
+| 11 Real path on Mock | done | `reviews/stage_11.md`, `HARDWARE_TODO.md` |
+| 12 Freeze and test once | done, run once | `reviews/stage_12.md`, `results/v3/summary.json` |
+| 13 Report and docs | done | `scripts/make_report_v3.py`, `README.md`, `PITCH_NOTES.md` |
+| 14 Launcher, videos, launch | done | `scripts/launch_v3.py`, `outputs/demo_v3_*.mp4`, `FINAL_SUMMARY.md` |

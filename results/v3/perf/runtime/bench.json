@@ -1,0 +1,161 @@
+{
+ "machine": "Windows 11, 12 logical cores, AMD Radeon 740M",
+ "runs": [
+  {
+   "seed": 990005,
+   "result": "3/3 sorted in 20 s",
+   "success": true,
+   "real_time_factor": 0.9999,
+   "camera_fps": {
+    "overhead": 29.9,
+    "wrist": 30.1
+   },
+   "state_hz": 79.7,
+   "state_gap_ms_p95_max": [
+    16.6,
+    17.5
+   ],
+   "control_jitter_ms_p50_p95_max": [
+    2.5,
+    3.11,
+    3.5
+   ],
+   "pause_ms_mean": 36.4,
+   "pause_ms_p50_p95_max": [
+    24.0,
+    75.4,
+    102.0
+   ],
+   "n_pauses": 23,
+   "decisions": 28,
+   "pause_per_decision_ms_mean_p95": [
+    29.9,
+    73.9
+   ],
+   "decision_latency_ms_mean": 36.7,
+   "decision_latency_ms_p95": 42.29,
+   "event_delay_ms_p95": 5.15,
+   "frame_delay_ms_p50_p95": [
+    21.93,
+    31.19
+   ]
+  },
+  {
+   "seed": 990015,
+   "result": "3/3 sorted in 21 s",
+   "success": true,
+   "real_time_factor": 0.9999,
+   "camera_fps": {
+    "overhead": 30.0,
+    "wrist": 30.0
+   },
+   "state_hz": 79.6,
+   "state_gap_ms_p95_max": [
+    16.56,
+    17.7
+   ],
+   "control_jitter_ms_p50_p95_max": [
+    2.54,
+    3.04,
+    3.62
+   ],
+   "pause_ms_mean": 39.7,
+   "pause_ms_p50_p95_max": [
+    24.0,
+    81.8,
+    82.0
+   ],
+   "n_pauses": 23,
+   "decisions": 32,
+   "pause_per_decision_ms_mean_p95": [
+    28.6,
+    80.9
+   ],
+   "decision_latency_ms_mean": 37.4,
+   "decision_latency_ms_p95": 41.34,
+   "event_delay_ms_p95": 4.8,
+   "frame_delay_ms_p50_p95": [
+    23.34,
+    31.7
+   ]
+  },
+  {
+   "seed": 990025,
+   "result": "3/3 sorted in 21 s",
+   "success": true,
+   "real_time_factor": 0.9999,
+   "camera_fps": {
+    "overhead": 30.0,
+    "wrist": 30.0
+   },
+   "state_hz": 79.8,
+   "state_gap_ms_p95_max": [
+    16.52,
+    17.4
+   ],
+   "control_jitter_ms_p50_p95_max": [
+    2.5,
+    3.01,
+    3.49
+   ],
+   "pause_ms_mean": 39.3,
+   "pause_ms_p50_p95_max": [
+    30.0,
+    76.6,
+    78.0
+   ],
+   "n_pauses": 15,
+   "decisions": 33,
+   "pause_per_decision_ms_mean_p95": [
+    17.9,
+    73.6
+   ],
+   "decision_latency_ms_mean": 35.8,
+   "decision_latency_ms_p95": 39.22,
+   "event_delay_ms_p95": 5.47,
+   "frame_delay_ms_p50_p95": [
+    19.46,
+    28.44
+   ]
+  },
+  {
+   "seed": 990035,
+   "result": "3/3 sorted in 18 s",
+   "success": true,
+   "real_time_factor": 0.9999,
+   "camera_fps": {
+    "overhead": 30.0,
+    "wrist": 30.0
+   },
+   "state_hz": 79.8,
+   "state_gap_ms_p95_max": [
+    16.52,
+    17.31
+   ],
+   "control_jitter_ms_p50_p95_max": [
+    2.51,
+    3.0,
+    3.47
+   ],
+   "pause_ms_mean": 37.9,
+   "pause_ms_p50_p95_max": [
+    38.0,
+    72.2,
+    76.0
+   ],
+   "n_pauses": 20,
+   "decisions": 24,
+   "pause_per_decision_ms_mean_p95": [
+    31.6,
+    72.0
+   ],
+   "decision_latency_ms_mean": 36.3,
+   "decision_latency_ms_p95": 38.98,
+   "event_delay_ms_p95": 5.13,
+   "frame_delay_ms_p50_p95": [
+    19.44,
+    28.1
+   ]
+  }
+ ]
+}

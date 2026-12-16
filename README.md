@@ -1,22 +1,220 @@
 # V.I.S.O.R. — Vision-Informed Sorting via Outcome Reasoning
 
-**A robot arm that sorts cubes by imagining the future.** An SO-ARM100 in MuJoCo sorts red, green and blue cubes into
-the matching bins. At every decision it proposes ~80 candidate arm motions, asks a **learned, action-conditioned world
-model** what each one would do, executes the best one for 0.4 s, looks again and replans — and slows down and re-plans
-when reality disagrees with its prediction.
+**A robot arm that sorts cubes by imagining the future, and checks what it imagined.** Before each move, V.I.S.O.R. predicts
+what about 80 possible moves would do, makes the best one, and compares the result with the prediction.
 
-CodeRed26 · Track 4 · PS-1 *World-Model-Based Robotic Sorting* — **simulation prototype**.
+CodeRed26 · Track 4 · PS-1 *World-Model-Based Robotic Sorting*.
 
-> **One-liner:** VISOR looks, imagines what each possible move would do, picks the move whose imagined future sorts the
-> most cubes safely, and replans the moment reality disagrees with its imagination.
+<p align="center"><img src="docs/images/v3/ui_rounds/round_3/operate_1920x1080.png" width="900" alt="Mission Control: live twin, cameras, surprise meter and the reason for the current decision"></p>
 
-<p align="center">
-  <img src="docs/images/demo_dashboard.gif" width="720" alt="VISOR dashboard: imagined futures, candidate scores, surprise meter">
-</p>
+**Everything here ran in simulation or on Mock hardware**, a second simulation with hidden errors behind the real arm's
+interface. Nothing has run on a physical SO-101 yet. [`HARDWARE_TODO.md`](HARDWARE_TODO.md) lists the steps for that.
+
+## v3 results
+
+The system was frozen before the test, and the test ran once on scenes nobody had used before.
+
+| Test | V.I.S.O.R. v3 | Scripted controller | Others |
+|---|---|---|---|
+| 25 unseen scenes | **25 sorted, 75/75 cubes, 20.8 s** | 24 sorted, 74/75, 23.2 s | v2: 20 sorted, 70/75, 41.7 s |
+| 24 scenes disturbed on purpose | 22 sorted, 70/72, 28.4 s | **23 sorted**, 70/72, **24.7 s** | random choice: 0 sorted |
+| 10 scenes, prediction on and off | **10 sorted, 30/30** | not run | random choice: 0 sorted, 1/30 |
+| 10 scenes on Mock hardware | 10 sorted, 30/30 | 9 sorted, 29/30 | |
+
+- **v3 is level with the hand-written scripted controller.** Both differences are within chance (p = 1.0).
+- **The prediction is what makes the planner work.** With random choice among the same proposals it sorts nothing (p = 0.002).
+- **v3 is better than v2** on the same scenes, by five scenes (p = 0.06, just short of the usual limit).
+- The scripted controller's next move is one of the proposals the planner scores. Without it, v3 sorts just as many validation
+  scenes (83 of 84).
+
+<p align="center"><img src="results/v3/plots/test_overview.png" width="800" alt="Cubes in the right bin for each system"></p>
+
+| Speed on a laptop without a graphics card | v2 | v3 |
+|---|---|---|
+| Decision time, mean / 95th percentile | 154 / 291 ms | 34 / 38 ms |
+| Simulation speed with the app open | 0.88 × real time | 1.00 × |
+| Camera pictures in the app | 8.7 fps | 30 fps |
+
+The decision times are for the planner alone. With Mission Control and the MuJoCo viewer running side by side, as `launch_v3.py`
+starts them, a decision took about 100 ms; use `--no-viewer` for a faster display. One speed target was missed: the pause between moves is 72–81 ms at the 95th percentile, and the target was 50 ms.
+
+## Quick start
+
+```bash
+python -m venv .venv && .venv\Scripts\activate && pip install -r requirements.txt
+python scripts/launch_v3.py          # Mission Control, the MuJoCo viewer and the report
+python -m visor.app                  # Mission Control alone (--browser for a browser tab)
+```
+
+In a fresh clone, copy the frozen models to the working folder first: copy `checkpoints/frozen/v3/*.pt` to `checkpoints/v3/`, and
+`visor_wm.pt` there once more as `default.pt`.
+
+| Task | Command |
+|---|---|
+| Tests | `python -m pytest -q tests` |
+| Evidence for the predictions | `python scripts/prediction_evidence.py` |
+| Test tables and plots from the stored test run | `python scripts/evaluate_v3.py --tables_only` |
+| Videos, report | `python scripts/make_videos_v3.py`, `python scripts/make_report_v3.py` |
+
+Design and code: [`docs/ARCHITECTURE_V3.md`](docs/ARCHITECTURE_V3.md), [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md). Reasons for
+decisions: [`DECISIONS.md`](DECISIONS.md). Real arm: follow [`HARDWARE_TODO.md`](HARDWARE_TODO.md) in order.
+
+## Limitations
+
+- No result from a physical arm.
+- A cube left on a bin rim is the open weakness: one of three such scenes sorted.
+- The model ranks risky moves above safe ones but gave none of 19 real collisions a probability above 50 %. The safety filter
+  protects the arm, not the model.
+- On the 25 unseen scenes v3 had no unwanted contact with bins, table or cubes. Under disturbance it had about as much as the
+  scripted controller.
+- Simulation and Mock runs also use camera depth. The real camera has colour only.
+- The robot empties its own bins in only 7 of 10 tries, so practice scenes are reset by hand.
 
 ---
 
-## Contents
+# v2 (kept as published)
+
+## v2 results
+
+The system was frozen before any test seed ran (`results/v2/freeze.json`, world model `dffaa10c422b627a`).
+Test seeds 950000+ (generalization) and 970000+ (disturbances) were used exactly once.
+
+| Test | VISOR v2 (A + C + E) | Comparison (same scenes) |
+|---|---|---|
+| **Generalization, 25 scenes** (seeds 950000+) | **17/25 full sorts, 64/75 cubes (85 %)**, 45.9 s; standard 4/5, layout 2/5, lighting 5/5, surface 3/5, base relocation 3/3, combined 0/2 | no prediction (random candidates) 0/25, 1/75 cubes · **scripted controller 23/25, 71/75** · flat-MLP world model 21/25, 69/75 · v1 decision layer (all upgrades off) 15/25, 59/75 |
+| Paired vs no prediction (25 scenes) | +2.52 cubes per scene, 95 % CI [+2.2, +2.8], sign test p < 10⁻⁷ | |
+| Paired vs scripted / flat MLP / v1 method | −0.28 / −0.20 / +0.20 cubes per scene; none significant (p = 0.11 / 0.51 / 0.51) | |
+| **Ablation, 10 paired scenes** (955000+) | 5/10 full, 22/30 cubes | prediction disabled 0/10, 0/30; +2.2 cubes per scene, CI [+1.5, +2.8], p = 0.004 |
+| **Disturbances, 24 scenes** (970000+, 8 types × 3) | **16/24, 59/72 cubes**; knock during carry, lighting change and occlusion 3/3 each; wrong bin 0/3 | scripted 21/24, 68/72 (planner −0.38 cubes per scene, p = 0.06) · no prediction 0/24 |
+| **Mock hardware, 10 episodes** (975000+, hidden gaps) | **6/10, 26/30 cubes**, through the real-arm code path | |
+| Planning latency | 604 ms mean per decision (one CPU process, 4 episodes in parallel) | v1: 167 ms with the smaller SO-ARM100 IK problem |
+
+**How to read this honestly.** The world model is what makes the planner work: with predictions switched off, it
+sorts 1 cube in 75. But on these test scenes the full v2 system is *not* better than a hand-written scripted
+controller with the same perception (23/25), nor than the same planner using the flat-MLP model (21/25; that ensemble was trained on more data, expert plus on-policy episodes, while the object-centric model is the round-0 expert-only one). It is level
+with the v1 decision layer (15/25), so the upgrades' validation gain (6/14 → 12/14) did not carry over to the test
+seeds at a measurable level. Test success (68 %) is below validation (86 %): the upgrades were chosen on 14
+validation scenes, and that selection overfits. Failures are loops near bin walls on new layouts, both combined
+scenes, and a cube that starts in the wrong bin (0/3, the same bin-wall problem as F).
+
+<p align="center"><img src="results/v2/plots/test_overview.png" width="760" alt="test overview"><br>
+<img src="results/v2/plots/test_disturbance.png" width="760" alt="disturbance test by type"></p>
+
+### Upgrades: each one switched on and off (14 validation scenes, same seeds, `results/v2/upgrades.csv`)
+
+| Upgrade | What it does | Validation, on → off | Kept |
+|---|---|---|---|
+| **A** touch | 6 proprioceptive features (jaw position, command, gap, velocity, servo load, gripper height) → MLP contact type (none / cube / bin wall / table); vetoes "holding a cube" when the jaw is blocked by a wall | 12/14 vs 12/14 (40.3 s vs 43.0 s); contact accuracy 95.6 % (99.1 % on executed chunks) | yes |
+| **B** value head | learned V(s) = discounted cubes left to sort, added to the score as V(s₊₁₆) − V(s) | 11/14 on vs 12/14 off; correlation with the truth at +16: 0.88 | no (no gain) |
+| **C** stall detector | spots repeated or no-progress decisions, adds a boredom penalty and forces a fresh look | 12/14 vs **9/14** | yes |
+| **E** conformal surprise | per-phase (reach / grasp / carry / place) split-conformal thresholds, α = 0.05 | 12/14 vs 11/14 (40.3 s vs 48.4 s); false alarms 4.6–7.3 % in every phase (pooled threshold: 0.2–15.8 %) | yes |
+| **I** explanations | every decision records its score terms vs the runner-up, plus a one-line reason (shown in the app) | no behaviour change by design | yes |
+| **J** IK table | precomputed top-down IK initial guesses (IK was 80 % of decision time) | latency 922 → 372 ms, but 10/14 vs 12/14 | no |
+| **K** residual model | sim model frozen, learn the real-minus-sim correction | on Mock-hardware data, a plain fine-tune beat it (+16 gripper error 6.0 vs 9.6 mm; sim-only 26.3 mm) | hardware path |
+| **F** self-reset | un-sort the cubes for unattended practice | could not reliably pick cubes out of bins | experimental |
+| D, G, H | information-gain looks, perception-aware model, surprise replay | not implemented | – |
+| **all off** | the v1 decision layer on the SO-101 twin | 12/14 with A + C + E vs **6/14** with none | |
+
+### Sim-to-real pipeline (run end to end on Mock hardware)
+
+| Step | Result on Mock hardware | Command |
+|---|---|---|
+| Calibration: intrinsics, ArUco table, base, joints, colours | table points 0.9–1.2 mm; base 1.6 mm | `python scripts/hw_calibrate.py all` |
+| System identification (Nelder-Mead per joint, held-out excitation) | tracking error 6.32 → 2.89 mrad (**−54 %**); latency within 1.9 ms | `python scripts/sysid.py` |
+| RGB-only perception (like the real USB camera) | 1.5–1.6 mm cube error, 100 % detection | `python scripts/eval_perception.py` |
+| Shadow mode (real observations, commands go only to the twin) | 136–152 planned commands; arm moved ≤ 0.026 rad | `python scripts/run_real.py --shadow --backend mock` |
+| Slow mode (30 %, time-stretched chunks) | 5 of 7 episodes fully sorted (19/21 cubes) | `python scripts/run_real.py --real --slow --backend mock` |
+| Normal-speed unlock | needs 3 *consecutive* clean slow episodes: reached once, then reset by a 2-cube episode, as designed; normal speed was refused when locked | `python scripts/run_real.py --real --backend mock` |
+| Data collection (expert + planner, manual-reset fallback) | 20 episodes, 11 full sorts | `python scripts/collect_real.py --backend mock --n 20` |
+| Fine-tune vs residual (held-out Mock episodes) | +16 gripper error 26.3 → 6.0 mm, moving cube 36.3 → 29.8 mm (fine-tune chosen) | `python scripts/train_v2.py --real --data data/mock_real/episodes --tag mock` |
+
+### Prediction evidence v2 (8 validation scenes, 257 decisions, 982 executed candidates)
+
+- Moving-cube error at +16 steps: **14.6 mm** for chosen actions (12.5 mm from the true state). For counterfactual actions, executed from a simulator snapshot, it is **15.6 mm** (12.1 mm).
+- Touch contact type: 99.1 % correct over 4,536 closed-jaw steps; a bin wall was read correctly in 13 of 26 cases.
+- Value head: predicted vs true V at +16, correlation 0.88.
+- Figures: [`docs/images/v2_prediction_evidence_correct.png`](docs/images/v2_prediction_evidence_correct.png), [`docs/images/v2_prediction_evidence_incorrect.png`](docs/images/v2_prediction_evidence_incorrect.png).
+
+### Improvement rounds (validation only)
+
+| Round | Hypothesis | Validation | Outcome |
+|---|---|---|---|
+| 0 | baseline: model trained on expert data | 9/14 (36/42 cubes) | accepted |
+| 1 | the loops come from states the expert never visits: add 120 on-policy episodes | 3/14 (25/42) | **rejected**, reverted |
+| 2 | the failures are decision-level, not prediction error: r0 model + A + C + E | **12/14** (40/42), 40.3 s | accepted |
+
+<p align="center"><img src="results/rounds/progress.png" width="600" alt="validation success per round"></p>
+
+---
+
+## VISOR Mission Control
+
+A local desktop app (FastAPI + WebSocket telemetry at 20 Hz, React + three.js, pywebview window) for the sim, the Mock
+rig or the real arm. Panels: 3-D digital twin with imagined futures, camera views, decision inspector (candidates,
+score terms, chosen vs runner-up with the reason), prediction vs reality with the surprise meter, joint telemetry
+(position, velocity, load, temperature, voltage), episode timeline with markers, performance, calibration (runs
+`hw_calibrate.py` steps), labelling, results. The E-STOP button and the space bar stop the arm through the safety layer.
+
+```bash
+python -m visor.app                 # window (pywebview); --browser for a browser tab; --headless for server only
+```
+
+| | |
+|---|---|
+| <img src="docs/images/app_decision.png" width="430"> | <img src="docs/images/app_pred.png" width="430"> |
+| <img src="docs/images/app_twin.png" width="430"> | <img src="docs/images/app_joints.png" width="430"> |
+
+Recordings replay identically (`source: replay`), which is how the app's screenshots and tests were checked.
+
+---
+
+## v2 quick start
+
+```bash
+python -m venv .venv && .venv\Scripts\activate && pip install -r requirements.txt
+python scripts/launch_all_v2.py     # builds + opens outputs/report_v2.html, starts Mission Control with a live
+                                    # combined episode, and the MuJoCo viewer (Windows: scripts\launch_all_v2.bat)
+python scripts/status.py --watch    # progress of long background jobs, read from logs/v2
+```
+
+| Step | Command | Output |
+|---|---|---|
+| Validation run with upgrade switches | `python scripts/validate.py --tag X --set stall=0` | `results/v2/val_X_sim.json`, `validation_log.csv` |
+| Upgrade table | `python scripts/upgrades_table.py` | `results/v2/upgrades.csv` |
+| Disturbance suite (validation) | `python scripts/disturbance_suite.py --seeds 2` | `results/v2/disturbance_val.csv` |
+| Prediction evidence | `python scripts/prediction_evidence.py` | `results/v2/prediction_evidence.json`, figures |
+| Freeze, then test once | `python scripts/evaluate_v2.py --freeze` then `--run` | `results/v2/summary.json`, CSVs, plots |
+| Videos | `python scripts/make_videos_v2.py` | `outputs/demo_v2_*.mp4` |
+| Report | `python scripts/make_report_v2.py` | `outputs/report_v2.html` |
+
+### On the real SO-101
+
+Follow [`HARDWARE_TODO.md`](HARDWARE_TODO.md) in order and stop at the first failed check. Only `run_real.py`,
+`collect_real.py`, `hw_calibrate.py --real` and `eval_real.py` talk to the motors. Each one needs `--real` plus a
+typed confirmation, sends every command through `RealSafety` (joint, velocity and acceleration limits, geofence,
+load and temperature holds, watchdog, e-stop) and starts in shadow mode. Normal speed stays locked until 3
+consecutive clean slow episodes. Tests, training and evaluation never send motor commands. Real evaluation follows
+[`docs/REAL_EVAL_PROTOCOL.md`](docs/REAL_EVAL_PROTOCOL.md).
+
+### Limitations (v2)
+
+- No physical-arm results yet. Mock hardware cannot model cable drag, servo deadband under load, camera
+  auto-exposure or print tolerances.
+- Decision latency is 370–900 ms on this CPU, far above the 120 ms target, so the arm waits while the planner thinks.
+- On the disturbance suite, the hand-written scripted controller with the same perception is more robust than the
+  planner, especially after lighting changes and with a cube already in the wrong bin.
+- The on-policy round made the model worse, and the sysID-randomized retraining was not done. The accepted model
+  learned from expert data only.
+- D, G and H were not built, F does not work in bins, and B and J did not help in closed loop.
+
+---
+
+## v1 — simulation prototype (SO-ARM100)
+
+The v1 README is kept unchanged below. Its numbers are frozen in `results/` and `checkpoints/frozen/v1/` and were not
+re-run or edited for v2. Its section links refer to the v1 headings.
+
+### Contents
 
 1. [Results at a glance](#1-results-at-a-glance)
 2. [The simulated robot and test conditions](#2-the-simulated-robot-and-test-conditions)
@@ -38,7 +236,7 @@ CodeRed26 · Track 4 · PS-1 *World-Model-Based Robotic Sorting* — **simulatio
 
 ---
 
-## 1. Results at a glance
+### 1. Results at a glance
 
 All numbers are produced by the scripts in this repository and stored in `results/`; the checkpoint was **frozen before
 any test scene was run** (`results/freeze.json`, sha256 `776b04208756dd96`) and test seeds (900000+) were never used for
@@ -60,7 +258,7 @@ training or tuning.
 
 ---
 
-## 2. The simulated robot and test conditions
+### 2. The simulated robot and test conditions
 
 The arm is the **SO-ARM100** from [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie)
 (`trs_so_arm100`, licence in `assets/so_arm100/LICENSE`), mounted at the back of a 60 × 60 cm table. We added a grasp
@@ -80,7 +278,7 @@ reachable before use.
 | `base_relocation` | robot base moved ±4 cm in x/y and rotated ±15° — the robot is **not told** |
 | `combined` | all of the above at once |
 
-### Every condition from six angles
+#### Every condition from six angles
 
 The first tile in each grid is the robot's own overhead camera.
 
@@ -102,11 +300,11 @@ The first tile in each grid is the robot's own overhead camera.
 **Combined**
 ![combined](docs/images/condition_combined.png)
 
-### Overview: robot camera and oblique view per condition
+#### Overview: robot camera and oblique view per condition
 
 ![conditions overview](docs/images/conditions_overview.png)
 
-### 20 random scenes per condition (overhead camera)
+#### 20 random scenes per condition (overhead camera)
 
 | standard | layout |
 |---|---|
@@ -118,7 +316,7 @@ The first tile in each grid is the robot's own overhead camera.
 
 ---
 
-## 3. How it works
+### 3. How it works
 
 ```
  overhead RGB-D ──► perception ──► state (robot, 3 cubes, 3 bins)
@@ -136,7 +334,7 @@ The first tile in each grid is the robot's own overhead camera.
                               surprise monitor: observed vs predicted +8 ──► above threshold? fresh look, half speed, replan
 ```
 
-### 3.1 Perception (no ground truth)
+#### 3.1 Perception (no ground truth)
 
 `visor/perception/state_estimator.py`. The depth image is back-projected to 3-D; cubes and bins are found with
 rg-chromaticity colour masks plus height masks and connected components. Cube positions use the median of the top
@@ -154,7 +352,7 @@ yaw ~0.5°.
 
 ![perception](docs/images/perception.png)
 
-### 3.2 Wiggle self-calibration
+#### 3.2 Wiggle self-calibration
 
 `visor/perception/wiggle_calib.py`. The robot never assumes where its own base is. At the start of every episode it
 moves its wrist marker through 6 poses, detects the marker in the camera, and fits the base pose with a 2-D Kabsch
@@ -163,7 +361,7 @@ relocated bases. Without it, all 5 relocated test scenes fail; with it, all 5 su
 
 ![wiggle](docs/images/sequence_00.png)
 
-### 3.3 Action chunks and candidates
+#### 3.3 Action chunks and candidates
 
 `visor/planning/candidates.py`, `visor/control/primitives.py`, `visor/control/ik.py`.
 
@@ -178,7 +376,7 @@ relocated bases. Without it, all 5 relocated test scenes fail; with it, all 5 su
 - Each decision: ~48 candidates + 2 perturbations of the previous plan + 2 rounds of cross-entropy-method refinement
   (16 each) ≈ **80 imagined futures**.
 
-### 3.4 Scoring
+#### 3.4 Scoring
 
 `visor/planning/scorer.py`:
 
@@ -193,12 +391,12 @@ progress(s) = Σ_cubes [ 2·sorted_i − 3·(1 − sorted_i)·‖cube_i − matc
 *predicted position* lies inside the matching bin. The sorting order is never scripted; it emerges from which imagined
 future scores best.
 
-### 3.5 Safety filter
+#### 3.5 Safety filter
 
 `visor/control/safety.py`, applied to every single command: joint limits, joint speed ≤ 2 rad/s, fingertip ≥ 5 mm above
 the table (except inside bins), workspace box, and a soft e-stop that holds the current pose when a command is unsafe.
 
-### 3.6 A full episode, step by step
+#### 3.6 A full episode, step by step
 
 The frozen planner sorting a standard scene (validation seed). Left: close-up; middle: the robot's overhead camera;
 right: wrist camera.
@@ -215,7 +413,7 @@ right: wrist camera.
 | place (green → green bin) | ![](docs/images/sequence_08.png) |
 | done: 3/3 sorted | ![](docs/images/sequence_09.png) |
 
-### 3.7 The dashboard
+#### 3.7 The dashboard
 
 `visor/viz/dashboard.py` composes overhead camera + imagined trajectories (coloured by score, chosen = white), the wrist
 camera, the top candidates with scores and confidence, plan latency, and the surprise meter.
@@ -226,12 +424,12 @@ camera, the top candidates with scores and confidence, plan latency, and the sur
 
 ---
 
-## 4. The world model
+### 4. The world model
 
 Two architectures were trained with the same data, targets and loss; the planner uses the one that won on
 **validation** data.
 
-### Object-centric transformer (used by the robot) — `visor/models/object_centric.py`
+#### Object-centric transformer (used by the robot) — `visor/models/object_centric.py`
 
 - **Tokens:** 1 robot token (joints + gripper position), 1 action token (the 16×6 chunk as deltas from the current
   joints), 3 cube tokens (shared encoder; position, held, in-correct-bin, vector to its matching bin, position relative to
@@ -243,12 +441,12 @@ Two architectures were trained with the same data, targets and loss; the planner
   and 4 event probabilities in the window — grasp success, place success, collision, drop.
 - 287,360 parameters per member; **ensemble of 5**.
 
-### Flat MLP (comparison) — `visor/models/flat_mlp.py`
+#### Flat MLP (comparison) — `visor/models/flat_mlp.py`
 
 The whole state + action as one vector → 3 × 256 hidden layers (LayerNorm, SiLU) → the same outputs.
 184,372 parameters per member; ensemble of 5.
 
-### Ensemble and uncertainty — `visor/models/ensemble.py`
+#### Ensemble and uncertainty — `visor/models/ensemble.py`
 
 Each member is trained with a different seed on a bootstrap resample of the training data. The planner runs every
 candidate through all 5 members; the spread of their predicted cube positions (+ event-probability variance) is the
@@ -256,9 +454,9 @@ uncertainty that the scorer penalises. Longer horizons (+32) are predicted by ch
 
 ---
 
-## 5. Training data and training
+### 5. Training data and training
 
-### Data — all from our own simulation
+#### Data — all from our own simulation
 
 | Source | Episodes | How |
 |---|---|---|
@@ -271,7 +469,7 @@ A training example = state at time *t* + the next 16 joint commands → state at
 **Split by whole episode / scene configuration** (stratified by condition, separately per source, verified that no
 scene configuration appears in two splits): 293 train · 63 validation · 64 test episodes.
 
-### Training — `visor/train/train_wm.py`, `scripts/train.py`
+#### Training — `visor/train/train_wm.py`, `scripts/train.py`
 
 - Loss: mean-squared error on normalised position/joint deltas + BCE on held / in-bin flags + positive-weighted BCE on events
   (rare drops and collisions weighted up; the weighting is undone at inference so probabilities stay calibrated).
@@ -284,7 +482,7 @@ scene configuration appears in two splits): 293 train · 63 validation · 64 tes
 
 ---
 
-## 6. World-model evaluation (held-out test episodes)
+### 6. World-model evaluation (held-out test episodes)
 
 `results/world_model_eval.json`. Error = distance between predicted and true cube position, for cubes that actually
 moved (more than 5 mm) in the window.
@@ -306,7 +504,7 @@ relocation 9.3 mm. Per source: expert episodes 6.9 mm, on-policy episodes 9.6 mm
 
 ---
 
-## 7. Future-prediction evidence: right and wrong
+### 7. Future-prediction evidence: right and wrong
 
 `scripts/prediction_evidence.py` → `results/prediction_evidence.json`. At 188 planning decisions in 6 validation-seed
 scenes we **snapshotted the simulator and actually executed several of the candidates the planner imagined** — the
@@ -333,7 +531,7 @@ state.
 
 ---
 
-## 8. Closed-loop evaluation: 25 generalization trials
+### 8. Closed-loop evaluation: 25 generalization trials
 
 `scripts/evaluate.py` → `results/eval_trials.csv`, `results/summary.json`. Frozen checkpoint, fresh test seeds, max 120
 decisions per episode.
@@ -384,7 +582,7 @@ that would have gone below the table; the episode continues after replanning.
 
 </details>
 
-### Failure analysis
+#### Failure analysis
 
 | Trial | Sorted | What went wrong |
 |---|---|---|
@@ -399,7 +597,7 @@ a cube on a bin rim counted as sorted) — states that are rare in the training 
 
 ---
 
-## 9. Ablation: world model vs prediction disabled
+### 9. Ablation: world model vs prediction disabled
 
 10 paired scenes (same seed, same perception, same candidate generator and number of candidates, same safety filter and
 active-perception rule). The baseline picks a random candidate instead of the world-model-scored best.
@@ -440,7 +638,7 @@ also clearly beats the flat MLP in closed loop (9/10 vs 6/10).
 
 ---
 
-## 10. Surprise-driven replanning
+### 10. Surprise-driven replanning
 
 After every executed half-chunk VISOR compares what it now observes with what it predicted 8 steps earlier (max cube
 error + 3 cm × held mismatch). The threshold is the **95th percentile of that error on validation episodes: 12.3 mm**
@@ -460,7 +658,7 @@ banner appears, and the robot re-targets the cube and still sorts all three.
 
 ---
 
-## 11. Logging
+### 11. Logging
 
 `visor/logging/jsonl_logger.py` writes one JSON line per decision to `logs/<run_id>/episode_<n>.jsonl`, plus an episode
 summary line. Each record contains: episode and scene-configuration id, condition, **checkpoint hash**, mode, step, sim
@@ -486,7 +684,7 @@ A real record (test trial 25, step 2, trimmed): the planner chose `grasp`, predi
 
 ---
 
-## 12. Development history: what failed and how it was fixed
+### 12. Development history: what failed and how it was fixed
 
 The full list is in [`DECISIONS.md`](DECISIONS.md). The important ones:
 
@@ -511,7 +709,7 @@ Validation success over these fixes (14 validation scenes, seeds 850000+): **6/1
 
 ---
 
-## 13. Limitations
+### 13. Limitations
 
 - **Simulation only.** No LeRobot leader/follower hardware was used; the scripted expert stands in for teleoperation.
 - The world model works in **object-state space** (positions and flags from perception), not raw pixels.
@@ -525,7 +723,7 @@ Validation success over these fixes (14 validation scenes, seeds 850000+): **6/1
 
 ---
 
-## 14. Path to hardware
+### 14. Path to hardware
 
 1. Same SO-ARM100 follower + overhead RGB-D camera (e.g. Intel RealSense D405/D435); camera intrinsics/extrinsics
    replace the simulated ones. The wrist marker enables the same self-calibration.
@@ -537,7 +735,7 @@ Validation success over these fixes (14 validation scenes, seeds 850000+): **6/1
 
 ---
 
-## 15. Installation and usage
+### 15. Installation and usage
 
 Requires Python 3.12. CPU is enough (no GPU needed).
 
@@ -578,7 +776,7 @@ Every parameter (simulation, control, data, model, planner weights, evaluation c
 
 ---
 
-## 16. Repository layout
+### 16. Repository layout
 
 ```
 config.yaml                  all parameters
@@ -605,7 +803,7 @@ Other documents: [`DECISIONS.md`](DECISIONS.md) (every judgement call and why) �
 
 ---
 
-## 17. Reproducibility and honesty rules
+### 17. Reproducibility and honesty rules
 
 - **Seeds:** training data 1000+ (expert) and 200000+ (on-policy); validation 850000+; prediction evidence and README
   images 870000+; **test 900000+, used only once, after freezing**.

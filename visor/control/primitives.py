@@ -13,16 +13,18 @@ import math
 import numpy as np
 
 from visor.control.ik import IKSolver
+from visor.robot_spec import SPEC
 
-JAW_OPEN = 0.42
-JAW_CLOSED = -0.17
-PARK_Q = np.array([0.0, -3.149, 1.413, 0.45, -1.57, JAW_OPEN])
+JAW_OPEN = SPEC.jaw_open
+JAW_CLOSED = SPEC.jaw_closed
+JAW_IN_BIN = 0.30                     # widest opening whose finger footprint (+-33 mm) fits inside a bin (+-40 mm)
+PARK_Q = np.r_[SPEC.park_q[:5], JAW_OPEN]
 
 GRASP_Z = 0.020   # grasp-site height when grasping a cube on the table (fingertips ~5 mm above table)
 HOVER_Z = 0.065   # hover above a cube before descending
 CARRY_Z = 0.075   # carrying height (cube bottom clears 3 cm bin walls)
-PLACE_Z = 0.055   # release height above a bin
-TIP_BELOW_SITE = 0.0145  # fingertip is this far below grasp_site when top-down
+PLACE_Z = SPEC.place_z   # release height above a bin (SO-ARM100 0.055, SO-101 0.065)
+TIP_BELOW_SITE = SPEC.tip_below_site  # fingertip is this far below grasp_site when top-down
 
 
 _T1 = 0.7
@@ -42,8 +44,9 @@ def _profile(t: float) -> float:
 
 
 def jaw_state(q_jaw: float) -> float:
-    """Snap a measured jaw angle to a command: a jaw blocked by a cube (or shut) stays CLOSED."""
-    return JAW_CLOSED if q_jaw < 0.3 else JAW_OPEN
+    """Snap a jaw angle to a command: a jaw blocked by a cube (or shut) stays CLOSED; an open jaw keeps its opening
+    (v3: a partly open jaw inside a bin must not open into the walls while lifting)."""
+    return JAW_CLOSED if q_jaw < SPEC.jaw_snap else min(float(q_jaw), JAW_OPEN)
 
 
 class ChunkBuilder:
@@ -103,16 +106,16 @@ class ChunkBuilder:
         wps.append((np.r_[self.pose(tgt, yaw, q_init), jaw], 6))
         return self.build(q0, wps, speed)
 
-    def descend(self, q0, target_xy, yaw, dz=0.0, dxy=(0.0, 0.0), speed=0.7):
+    def descend(self, q0, target_xy, yaw, dz=0.0, dxy=(0.0, 0.0), speed=0.7, jaw=JAW_OPEN):
         tgt = [target_xy[0] + dxy[0], target_xy[1] + dxy[1], GRASP_Z + dz]
-        return self.build(q0, [(np.r_[self.pose(tgt, yaw, q0[:5]), JAW_OPEN], 8)], speed)
+        return self.build(q0, [(np.r_[self.pose(tgt, yaw, q0[:5]), jaw], 8)], speed)
 
     def close_gripper(self, q0, q_hold=None):
         qh = q0[:5] if q_hold is None else q_hold[:5]
         return self.build(q0, [(np.r_[qh, JAW_CLOSED], 6)])
 
-    def open_gripper(self, q0):
-        return self.build(q0, [(np.r_[q0[:5], JAW_OPEN], 6)])
+    def open_gripper(self, q0, jaw: float = JAW_OPEN):
+        return self.build(q0, [(np.r_[q0[:5], jaw], 6)])
 
     def lift(self, q0, z=CARRY_Z, speed=1.0):
         p = self.site_pos(q0)

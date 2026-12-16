@@ -1,0 +1,155 @@
+{
+ "tag": "v3_final",
+ "threads": 6,
+ "checkpoint": "6806a3612796ecbb",
+ "kind": "object_centric",
+ "decision_latency_ms": {
+  "n": 87,
+  "mean": 33.64,
+  "p50": 32.82,
+  "p95": 38.46,
+  "max": 50.84
+ },
+ "stages_ms": {
+  "camera_render": {
+   "n": 87,
+   "mean": 18.68,
+   "p50": 11.4,
+   "p95": 22.64,
+   "max": 463.22
+  },
+  "candidates_cem": {
+   "n": 87,
+   "mean": 3.56,
+   "p50": 3.4,
+   "p95": 4.85,
+   "max": 5.82
+  },
+  "candidates_generate": {
+   "n": 87,
+   "mean": 6.66,
+   "p50": 6.24,
+   "p95": 11.2,
+   "max": 20.32
+  },
+  "exec_sim": {
+   "n": 87,
+   "mean": 4.35,
+   "p50": 4.33,
+   "p95": 5.33,
+   "max": 6.39
+  },
+  "ik": {
+   "n": 87,
+   "mean": 4.89,
+   "p50": 4.43,
+   "p95": 9.03,
+   "max": 11.14
+  },
+  "n_camera_render": {
+   "n": 87,
+   "mean": 1.31,
+   "p50": 1.0,
+   "p95": 2.0,
+   "max": 8.0
+  },
+  "n_candidates_cem": {
+   "n": 87,
+   "mean": 2.0,
+   "p50": 2.0,
+   "p95": 2.0,
+   "max": 2.0
+  },
+  "n_candidates_generate": {
+   "n": 87,
+   "mean": 1.0,
+   "p50": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "n_exec_sim": {
+   "n": 87,
+   "mean": 1.0,
+   "p50": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "n_ik": {
+   "n": 87,
+   "mean": 97.11,
+   "p50": 83.0,
+   "p95": 155.7,
+   "max": 159.0
+  },
+  "n_observe_total": {
+   "n": 87,
+   "mean": 1.07,
+   "p50": 1.0,
+   "p95": 2.0,
+   "max": 2.0
+  },
+  "n_plan_total": {
+   "n": 87,
+   "mean": 1.0,
+   "p50": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "n_scoring": {
+   "n": 87,
+   "mean": 3.0,
+   "p50": 3.0,
+   "p95": 3.0,
+   "max": 3.0
+  },
+  "observe_total": {
+   "n": 87,
+   "mean": 27.38,
+   "p50": 24.47,
+   "p95": 53.25,
+   "max": 63.27
+  },
+  "plan_total": {
+   "n": 87,
+   "mean": 33.63,
+   "p50": 32.81,
+   "p95": 38.45,
+   "max": 50.84
+  },
+  "scoring": {
+   "n": 87,
+   "mean": 0.47,
+   "p50": 0.46,
+   "p95": 0.56,
+   "max": 0.62
+  }
+ },
+ "episodes": [
+  {
+   "success": true,
+   "cubes_correct": 3,
+   "plan_steps": 29,
+   "sim_time_s": 18.80000000000046,
+   "wall_s": 3.051778793334961,
+   "latency_mean_ms": 34.40095357161356
+  },
+  {
+   "success": true,
+   "cubes_correct": 3,
+   "plan_steps": 28,
+   "sim_time_s": 18.000000000000902,
+   "wall_s": 2.139193058013916,
+   "latency_mean_ms": 32.73515000052742
+  },
+  {
+   "success": true,
+   "cubes_correct": 3,
+   "plan_steps": 32,
+   "sim_time_s": 20.399999999999572,
+   "wall_s": 2.3581113815307617,
+   "latency_mean_ms": 33.762906451527435
+  }
+ ],
+ "wall_s": 8.2,
+ "realtime_factor": 7.577
+}

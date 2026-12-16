@@ -1,0 +1,16 @@
+{
+ "round": 0,
+ "val": "results/v2/val_r0_sim.json",
+ "success": 9,
+ "n": 14,
+ "cubes": 36,
+ "dist_success": 0,
+ "dist_n": 0,
+ "categories": {
+  "collision": 1,
+  "stall/loop": 4
+ },
+ "hypothesis": "baseline: world model trained on expert data only (round 0)",
+ "fix": "",
+ "accepted": true
+}

@@ -1,0 +1,18 @@
+{
+ "files": {
+  "visor_wm.pt": "6806a3612796ecbb",
+  "alt_wm.pt": "ec3426c5b670f31b",
+  "touch.pt": "5a22883fd3be6a5a",
+  "conformal.json": "21db4b9f56e2fe62",
+  "surprise_threshold.json": "9e081a1bc0aace44",
+  "config.yaml": "1480dac5b36b9908"
+ },
+ "selected": {
+  "planner": "oc96_r0",
+  "alternative": "flat512_r1",
+  "rule": "most scenes fully sorted over the three closed-loop validation sets (98 scenes), then most cubes"
+ },
+ "git_commit": "5c0731f2dde0e8c74f5c54e224651d0cef3cbe01",
+ "dirty": false,
+ "frozen_at": "2026-12-16 01:32:51"
+}

@@ -1,0 +1,70 @@
+{
+ "data": "data/mock_real_v3/episodes",
+ "episodes": 20,
+ "windows": {
+  "train": 10177,
+  "val": 3414,
+  "test": 2859
+ },
+ "base_checkpoint": "6806a3612796ecbb",
+ "time": "2026-12-16 01:19:24",
+ "val": {
+  "sim_only": {
+   "moving_cube_err_mm_h8": 41.942073822021484,
+   "gripper_err_mm_h8": 5.849728584289551,
+   "joint_err_rad_h8": 0.010959315113723278,
+   "moving_cube_err_mm_h16": 39.969058990478516,
+   "gripper_err_mm_h16": 8.58101749420166,
+   "joint_err_rad_h16": 0.013648681342601776,
+   "n_windows": 3414
+  },
+  "finetune": {
+   "moving_cube_err_mm_h8": 41.46051025390625,
+   "gripper_err_mm_h8": 4.422023773193359,
+   "joint_err_rad_h8": 0.009453997015953064,
+   "moving_cube_err_mm_h16": 38.4338493347168,
+   "gripper_err_mm_h16": 6.418384552001953,
+   "joint_err_rad_h16": 0.0117984963580966,
+   "n_windows": 3414
+  },
+  "residual": {
+   "moving_cube_err_mm_h8": 42.6878547668457,
+   "gripper_err_mm_h8": 7.740092754364014,
+   "joint_err_rad_h8": 0.010990504175424576,
+   "moving_cube_err_mm_h16": 40.268314361572266,
+   "gripper_err_mm_h16": 15.74282169342041,
+   "joint_err_rad_h16": 0.014893275685608387,
+   "n_windows": 3414
+  }
+ },
+ "test": {
+  "sim_only": {
+   "moving_cube_err_mm_h8": 40.13136672973633,
+   "gripper_err_mm_h8": 6.755282878875732,
+   "joint_err_rad_h8": 0.010144184343516827,
+   "moving_cube_err_mm_h16": 36.42550277709961,
+   "gripper_err_mm_h16": 10.831273078918457,
+   "joint_err_rad_h16": 0.013493792153894901,
+   "n_windows": 2859
+  },
+  "finetune": {
+   "moving_cube_err_mm_h8": 38.94975280761719,
+   "gripper_err_mm_h8": 3.860837697982788,
+   "joint_err_rad_h8": 0.007989121600985527,
+   "moving_cube_err_mm_h16": 33.55038833618164,
+   "gripper_err_mm_h16": 5.896718978881836,
+   "joint_err_rad_h16": 0.009939633309841156,
+   "n_windows": 2859
+  },
+  "residual": {
+   "moving_cube_err_mm_h8": 41.985870361328125,
+   "gripper_err_mm_h8": 5.038055896759033,
+   "joint_err_rad_h8": 0.009433779865503311,
+   "moving_cube_err_mm_h16": 36.90596008300781,
+   "gripper_err_mm_h16": 8.312668800354004,
+   "joint_err_rad_h16": 0.01057916134595871,
+   "n_windows": 2859
+  }
+ },
+ "chosen_on_validation": "finetune"
+}

@@ -1,0 +1,256 @@
+"""Run VISOR on the physical SO-101 (or on Mock hardware standing in for it). The ONLY script that drives the real arm.
+
+    python scripts/run_real.py --shadow                     # arm torque OFF; planner runs on the real camera,
+                                                            # its commands go only to the twin in Mission Control
+    python scripts/run_real.py --real --slow                # 30 % speed (velocity caps x0.3), typed confirmation
+    python scripts/run_real.py --real                       # normal speed: unlocked only after 3 clean slow episodes
+                                                            # (recorded in calib/unlock.json)
+    add --backend mock to run the identical code path on Mock hardware (hidden sim-to-real gaps; nothing physical)
+    add --app to serve Mission Control (http://127.0.0.1:8765) on this run's telemetry
+
+Safety (hardware safety is absolute):
+  * every command goes through RealSafety (joint limits, velocity/accel caps, geofence, load/temperature holds,
+    watchdog, e-stop); the backend has no other path to the motors;
+  * the real arm is connected with torque OFF; torque turns on only after the operator types MOVE;
+  * shadow mode never turns torque on;
+  * on exit (normal, Ctrl-C or error) the arm is stopped through the safety layer and torque is turned off.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import threading
+import time
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from visor.paths import load_config, paths  # noqa: E402
+
+UNLOCK_N = 3
+
+
+# ---------------------------------------------------------------------- unlock bookkeeping
+def unlock_file(calib_dir: Path) -> Path:
+    return calib_dir / "unlock.json"
+
+
+def read_unlock(calib_dir: Path) -> dict:
+    p = unlock_file(calib_dir)
+    return json.loads(p.read_text()) if p.exists() else dict(clean_slow_episodes=0, history=[])
+
+
+def record_slow_episode(calib_dir: Path, summary: dict, safety_counts: dict) -> dict:
+    """A slow episode is *clean* if it sorted every cube with no e-stop, no hard safety stop and no planner fault."""
+    u = read_unlock(calib_dir)
+    hard = {k: int(v) for k, v in safety_counts.items()
+            if k in ("estop", "temperature_stop", "load_hold", "watchdog", "planner_fault", "comm_error") and v}
+    clean = bool(summary.get("success")) and not hard
+    u["history"].append(dict(time=time.strftime("%Y-%m-%d %H:%M:%S"), success=bool(summary.get("success")),
+                             cubes=int(summary.get("cubes_correct", 0)), hard_safety=hard, clean=clean))
+    u["clean_slow_episodes"] = int(u.get("clean_slow_episodes", 0)) + int(clean) if clean else 0  # consecutive
+    u["unlocked"] = u["clean_slow_episodes"] >= UNLOCK_N
+    unlock_file(calib_dir).parent.mkdir(parents=True, exist_ok=True)
+    unlock_file(calib_dir).write_text(json.dumps(u, indent=1))
+    return u
+
+
+# ---------------------------------------------------------------------- shadow backend
+class ShadowBackend:
+    """Wraps a hardware backend: observations are real, commands are NOT sent (the arm holds with torque off).
+
+    ``ctrl`` tracks the planner's commanded targets so the planned motion can be shown on the twin; the measured
+    joints stay where the arm is. Used to check perception, calibration and planning on the real rig before motion.
+    """
+
+    def __init__(self, inner):
+        self.inner = inner
+        self.ctrl = inner.joints().copy()
+        self.n_cmds = 0
+        self.on_state = None
+
+    def __getattr__(self, k):
+        return getattr(self.inner, k)
+
+    @property
+    def scene(self):
+        return self.inner.scene
+
+    @property
+    def safety(self):
+        return self.inner.safety
+
+    @property
+    def time(self) -> float:
+        return self.inner.time
+
+    def step(self, target: np.ndarray) -> dict:
+        tgt = np.asarray(target, float)
+        if self.inner.safety is not None:      # what the safety layer WOULD do (no command is sent)
+            evs = [e for e in (self.inner.safety.geofence(tgt),) if e]
+        else:
+            evs = []
+        self.ctrl = tgt.copy()
+        self.n_cmds += 1
+        time.sleep(self.inner.dt)
+        st = self.inner.robot.read_state()
+        self.inner._st = st
+        if self.on_state:
+            self.on_state(st)
+        return {"collision": False, "safety": evs, "shadow": True}
+
+    def reset_episode(self, scfg, park_q) -> None:
+        if self.inner.world is not None:            # mock: the operator lays out the scene; arm placed at park
+            self.inner.reset_episode(scfg, park_q)
+        self.ctrl = self.inner.joints().copy()
+
+
+# ---------------------------------------------------------------------- set-up
+def confirm(word: str, msg: str) -> None:
+    print("\n=== REAL HARDWARE ===\n" + msg)
+    if input(f"Type {word} to continue: ").strip() != word:
+        print("Not confirmed: exiting without moving.")
+        sys.exit(2)
+
+
+def build_backend(a, cfg):
+    hw = cfg.get("hw", {})
+    from visor.hw.calibrate import load_camera
+    if a.backend == "mock":
+        from visor.hw.factory import make_mock_backend
+        from visor.hw.mock_world import Gaps
+        calib_dir = Path(hw.get("calib_dir", "calib")) / "mock"
+        cam = load_camera(calib_dir) or "calibrate"
+        gaps = Gaps.random(np.random.default_rng(a.mock_seed), level=1.0)   # the rig calibrated in calib/mock
+        be = make_mock_backend(gaps, seed=a.mock_seed, with_depth=False, cam_params=cam, slow=a.slow)
+        return be, calib_dir
+    from visor.hw.factory import make_real_backend
+    calib_dir = Path(hw.get("calib_dir", "calib"))
+    cam = load_camera(calib_dir)
+    if cam is None:
+        sys.exit("No camera calibration in calib/ — run scripts/hw_calibrate.py intrinsics/table --real first.")
+    be = make_real_backend(cfg, cam, slow=a.slow)
+    return be, calib_dir
+
+
+def serve_app(cfg_path: str, bus, safety):
+    """Mission Control on this run's telemetry. The app can only watch and E-STOP."""
+    import uvicorn
+    from visor.app.external import ExternalGateway
+    from visor.app.server import ROOT, create_app, pick_checkpoint
+    cfg = load_config(cfg_path)
+    gw = ExternalGateway(cfg, pick_checkpoint(cfg), ROOT, bus, safety)
+    server = uvicorn.Server(uvicorn.Config(create_app(cfg_path, gateway=gw), host="127.0.0.1", port=8765,
+                                           log_level="warning"))
+    threading.Thread(target=server.run, daemon=True).start()
+    print("[run_real] Mission Control at http://127.0.0.1:8765/")
+    return gw
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--shadow", action="store_true", help="planner on real observations, arm does not move")
+    g.add_argument("--real", action="store_true", help="drive the arm (through the safety layer)")
+    ap.add_argument("--slow", action="store_true", help="30 %% speed (required until unlocked)")
+    ap.add_argument("--backend", choices=["real", "mock"], default="real")
+    ap.add_argument("--mock_seed", type=int, default=0, help="Mock rig gap seed (must match calib/mock)")
+    ap.add_argument("--episodes", type=int, default=1)
+    ap.add_argument("--mode", default="full", choices=["full", "scripted"])
+    ap.add_argument("--seed", type=int, default=940000, help="layout template seed (real protocol range 940000+)")
+    ap.add_argument("--shadow_steps", type=int, default=12)
+    ap.add_argument("--config", default="config.yaml")
+    ap.add_argument("--app", action="store_true")
+    a = ap.parse_args()
+    cfg = load_config(a.config)
+    P = paths(cfg)
+    hw = cfg.get("hw", {})
+    calib_dir = Path(hw.get("calib_dir", "calib")) / ("mock" if a.backend == "mock" else "")
+
+    # ---- gating before anything connects
+    if a.real and not a.slow:
+        u = read_unlock(calib_dir)
+        if not u.get("unlocked"):
+            sys.exit(f"Normal speed is locked: {u.get('clean_slow_episodes', 0)}/{UNLOCK_N} consecutive clean slow "
+                     f"episodes in {unlock_file(calib_dir)}. Run with --real --slow first.")
+    if a.backend == "real":
+        if a.shadow:
+            confirm("SHADOW", "Shadow mode: the arm stays torque-OFF; only the camera and joint encoders are read.")
+        else:
+            confirm("MOVE", f"The arm WILL MOVE ({'slow 30 %' if a.slow else 'normal'} speed) through the safety layer."
+                    "\nCheck: workspace clear of people, power switch (e-stop) within reach, cubes and bins placed "
+                    "per the layout template, camera fixed and calibrated.")
+    else:
+        print(f"[run_real] backend=mock: Mock hardware with hidden gaps (seed {a.mock_seed}); nothing physical moves.")
+
+    from visor.models.ensemble import WorldModelEnsemble
+    from visor.planning.mpc import VisorAgent
+    from visor.sim.randomize import sample_scene
+    from visor.sim.scene import make_reach_check
+    from visor.telemetry.agent_bridge import TelemetryBridge
+    from visor.telemetry.bus import Bus, Recorder
+    from visor.control.primitives import PARK_Q
+
+    be, calib_dir = build_backend(a, cfg)
+    wm = WorldModelEnsemble.load(str(P["checkpoints"] / "default.pt")) if a.mode == "full" else None
+    bus = Bus()
+    gw = serve_app(a.config, bus, be.safety) if a.app else None
+    tag = "shadow" if a.shadow else ("slow" if a.slow else "normal")
+    run_id = time.strftime("%Y%m%d_%H%M%S") + f"_{a.backend}_{tag}"
+    results = []
+    try:
+        if a.real:
+            be.safety.connect()                       # torque on (after the typed confirmation)
+        agent_be = ShadowBackend(be) if a.shadow else be
+        for ep in range(a.episodes):
+            seed = a.seed + ep
+            chk = be.world.scene if be.world is not None else None
+            scfg = sample_scene(seed, "standard", make_reach_check(chk) if chk is not None else None)
+            if a.backend == "real":
+                print(f"\nEpisode {ep}: place cubes/bins per layout template seed {seed} "
+                      f"(docs/print/layout_templates.pdf).")
+                input("Press Enter when the scene is set and nobody is in the workspace...")
+            agent = VisorAgent(agent_be, cfg, wm, mode=a.mode, seed=seed)
+            base_file = calib_dir / "base_pose.json"
+            if base_file.exists() and a.shadow:          # arm cannot move in shadow; moving runs wiggle-calibrate
+                agent.base_override = json.loads(base_file.read_text())["base"]
+            if a.shadow:
+                agent.pc = dict(agent.pc, max_plan_steps=a.shadow_steps)
+            rec = Recorder(bus, run_id, root=str(Path("logs")))
+            bus.set_header(source=("mock" if a.backend == "mock" else "real"), run_id=run_id, episode_id=ep)
+            bridge = TelemetryBridge(agent, bus).attach()
+            bridge.marker("episode_start", f"{a.backend} {tag} seed {seed}")
+            if gw:
+                gw.begin(f"{run_id}_{ep}", "mock" if a.backend == "mock" else "real", seed, a.mode, "standard")
+            t0 = time.time()
+            s = agent.run_episode(scfg, episode_id=ep)
+            rec.close()
+            if gw:
+                gw.end(s)
+            safety_counts = dict(be.safety.counts) if be.safety is not None else {}
+            row = dict(episode=ep, seed=seed, tag=tag, backend=a.backend, success=bool(s["success"]),
+                       cubes_correct=int(s["cubes_correct"]), wall_s=round(time.time() - t0, 1),
+                       plan_steps=s["plan_steps"], latency_mean_ms=round(s["latency_mean_ms"], 1),
+                       safety={k: int(v) for k, v in safety_counts.items() if v},
+                       calib=s.get("calib", {}).get("source", "wiggle"))
+            if a.shadow:
+                row.update(shadow_commands=agent_be.n_cmds,
+                           arm_moved_rad=float(np.max(np.abs(be.joints() - PARK_Q))) if be.world is not None else None)
+            if a.real and a.slow:
+                u = record_slow_episode(calib_dir, s, safety_counts)
+                row["unlock"] = f"{u['clean_slow_episodes']}/{UNLOCK_N}" + (" UNLOCKED" if u["unlocked"] else "")
+            results.append(row)
+            print("[run_real]", json.dumps(row))
+    finally:
+        if be.safety is not None:
+            be.safety.stop(True, "run_real exit")     # hold + torque off through the safety layer
+        out = P["results"] / "real" / f"{run_id}.json"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(dict(run_id=run_id, args=vars(a), episodes=results), indent=1, default=str))
+        print(f"[run_real] wrote {out}")
+
+
+if __name__ == "__main__":
+    main()

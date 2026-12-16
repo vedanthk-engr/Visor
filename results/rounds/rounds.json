@@ -1,0 +1,50 @@
+[
+ {
+  "round": 0,
+  "val": "results/v2/val_r0_sim.json",
+  "success": 9,
+  "n": 14,
+  "cubes": 36,
+  "dist_success": 0,
+  "dist_n": 0,
+  "categories": {
+   "collision": 1,
+   "stall/loop": 4
+  },
+  "hypothesis": "baseline: world model trained on expert data only (round 0)",
+  "fix": "",
+  "accepted": true
+ },
+ {
+  "round": 1,
+  "val": "results/v2/val_r1_none_sim.json",
+  "success": 3,
+  "n": 14,
+  "cubes": 25,
+  "dist_success": 0,
+  "dist_n": 0,
+  "categories": {
+   "stall/loop": 8,
+   "collision": 3
+  },
+  "hypothesis": "planner loops (reach/perturb) come from states the expert data never shows: add 120 on-policy DAgger episodes (r1) and retrain",
+  "fix": "retrained ensemble on expert + on-policy r1 data",
+  "accepted": false
+ },
+ {
+  "round": 2,
+  "val": "results/v2/val_r0_ACE_sim.json",
+  "success": 12,
+  "n": 14,
+  "cubes": 40,
+  "dist_success": 0,
+  "dist_n": 0,
+  "categories": {
+   "stall/loop": 1,
+   "collision": 1
+  },
+  "hypothesis": "failures are reach/perturb loops and false-alarm slowdowns, not model error: break loops (stall detector penalising every recurring kind/cube, rate-limited forced look) and use per-phase conformal surprise thresholds",
+  "fix": "r0 model + upgrades A (touch), C (stall, refined), E (conformal) on",
+  "accepted": true
+ }
+]

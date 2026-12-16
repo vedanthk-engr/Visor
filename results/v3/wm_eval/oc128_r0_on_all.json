@@ -1,0 +1,80 @@
+{
+ "name": "oc128_r0_on_all",
+ "data": [
+  "data/v3/branch_r0",
+  "data/v3/branch_r1"
+ ],
+ "checkpoint_id": "09bb7222e9bdba3a",
+ "val": {
+  "n": 36813,
+  "kind": "object_centric",
+  "params": 630560,
+  "members": 5,
+  "H8": {
+   "moving_mm": 10.416682243347168,
+   "moving_median_mm": 7.560734748840332,
+   "resting_mm": 3.002028226852417,
+   "nothing_moves_mm": 45.76764678955078,
+   "n_moving": 12390,
+   "gripper_mm": 5.566593647003174
+  },
+  "H16": {
+   "moving_mm": 9.750237464904785,
+   "moving_median_mm": 6.802365779876709,
+   "resting_mm": 3.0177526473999023,
+   "nothing_moves_mm": 75.36445617675781,
+   "n_moving": 12747,
+   "gripper_mm": 4.5508623123168945
+  },
+  "auroc": {
+   "grasp": 0.9891024366815904,
+   "place": 0.9983417361406742,
+   "collision": 0.9776374193521203,
+   "drop": 0.9687416177211265
+  },
+  "held_acc16": 0.9939604668640607,
+  "rho_uncertainty_error": 0.5378090192026833,
+  "ranking": {
+   "decisions": 5171,
+   "regret": 0.012362022884190083,
+   "random_regret": 0.2220245748758316,
+   "picks_best": 0.9468187971378843
+  }
+ },
+ "test": {
+  "n": 41790,
+  "kind": "object_centric",
+  "params": 630560,
+  "members": 5,
+  "H8": {
+   "moving_mm": 10.685253143310547,
+   "moving_median_mm": 7.76507043838501,
+   "resting_mm": 3.168919324874878,
+   "nothing_moves_mm": 47.09251022338867,
+   "n_moving": 13589,
+   "gripper_mm": 5.296936511993408
+  },
+  "H16": {
+   "moving_mm": 10.07453441619873,
+   "moving_median_mm": 6.980982780456543,
+   "resting_mm": 3.1735217571258545,
+   "nothing_moves_mm": 76.19001007080078,
+   "n_moving": 14072,
+   "gripper_mm": 4.243747234344482
+  },
+  "auroc": {
+   "grasp": 0.9900671261094975,
+   "place": 0.9987201374074113,
+   "collision": 0.9831978956006636,
+   "drop": 0.9794497890220416
+  },
+  "held_acc16": 0.9928132727127702,
+  "rho_uncertainty_error": 0.5004630801042913,
+  "ranking": {
+   "decisions": 5864,
+   "regret": 0.00966587197035551,
+   "random_regret": 0.2188127040863037,
+   "picks_best": 0.9433833560709414
+  }
+ }
+}

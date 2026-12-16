@@ -1,4 +1,122 @@
-# VISOR — final summary
+# V.I.S.O.R. v3: final summary
+
+v3 sorted all 25 unseen test scenes, up from 20 for v2 on the same scenes, in half the time. It is level with the hand-written scripted
+controller, not better. Nothing has run on a physical SO-101 yet.
+
+## Results
+
+Frozen at commit `5c0731f2`; the test ran once. A scene counts when all three cubes are in the right bin.
+
+| Test | v3 | Scripted controller | v2 | Random choice |
+|---|---|---|---|---|
+| 25 unseen scenes | 25 | 24 | 20 | not run |
+| 24 disturbed scenes | 22 | 23 | not run | 0 |
+| 10 scenes, prediction on and off | 10 | not run | not run | 0 |
+| 10 scenes on Mock hardware | 10 | 9 | not run | not run |
+
+v3 against the scripted controller: p = 1.0 in both large tests. v3 against v2: p = 0.06. With and without prediction: p = 0.002.
+On their own earlier tests v1 sorted 20 of 25 (another arm) and v2 17 of 25.
+
+## Speed
+
+| Measure | v2 | v3 | Target | Met |
+|---|---|---|---|---|
+| Decision, mean / 95th percentile, planner alone | 154 / 291 ms | 34 / 38 ms | 100 / 200 ms | yes |
+| Pause between moves, 95th percentile | not measured | 72-81 ms | 50 ms | **no** |
+| Simulation speed with the app open | 0.88 x real time | 1.00 x | 0.98 x | yes |
+| Camera pictures in the app | 8.7 fps | 30 fps | 28 fps | yes |
+| App display | 60 fps | 60 fps | 58 fps | yes |
+
+With the MuJoCo viewer running beside the app, a decision took about 100 ms. All measurements: `results/v3/perf/BEFORE_AFTER.md`.
+
+## What was built
+
+- A faster planner and a runtime in four processes, so the simulation never waits for the screen or the planner.
+- A new world model, trained on what other moves would have done, chosen from ten by sorted scenes.
+- Scripted proposals in the planner, recovery from jams and stalls, and grasping out of a bin.
+- A rebuilt Mission Control with eleven pages, a faithful 3-D twin, replay and a guided tour (Present).
+- The real-arm path rehearsed on Mock: shadow, slow, normal speed, practice, fine-tuning, evaluation.
+
+## Kept, dropped, not built
+
+- **Kept on:** all planner parts. Only the stall detector helps by more than chance (83 against 77 of 84 validation scenes).
+- **Dropped:** the learned estimate of remaining work (82 of 84), training on the planner's own runs (95 against 97 of 98), and the model
+  fine-tuned on Mock (7 against 9 of 10).
+- **Not built:** nudging a cube free, choosing looks by what they would reveal, searching two moves ahead, a smaller copy of the model.
+
+## Weak points
+
+- A cube left on a bin rim: one of three scenes sorted. These are v3's only failures in the test.
+- The model gave none of 19 real collisions a probability above 50 %. Found after the freeze, so reported and not fixed.
+- v3 had no unwanted contact on the 25 unseen scenes, but about as much as the scripted controller under disturbance.
+- The robot empties its own bins in 7 of 10 tries. Practice scenes are reset by hand.
+- Simulation and Mock use camera depth; the real camera has colour only.
+
+## Needs a decision
+
+`main` and `v2` lack the source folder `visor/data/`: an ignore rule hid it from every commit, so a fresh clone of either cannot run. It is fixed on
+`v3` only; those branches were left alone as instructed. Nothing has been pushed.
+
+## Next steps on the physical arm
+
+Follow `HARDWARE_TODO.md` in order: unpowered checks, calibration, shadow mode, slow mode at 30 % speed. Normal speed unlocks after three clean
+scenes in a row. Then practice episodes, fine-tuning and the fixed evaluation in `docs/REAL_EVAL_PROTOCOL.md`.
+
+## Where things are
+
+`python scripts/launch_v3.py` opens everything. Report: `outputs/report_v3.html`. Videos: `outputs/demo_v3_operate.mp4`,
+`demo_v3_disturbance.mp4`, `demo_v3_present.mp4`, `demo_v3_twin.mp4`. Pitch and 25 questions: `PITCH_NOTES.md`. `outputs/` is not in the repository.
+
+---
+
+# V.I.S.O.R. v2 — final summary
+
+V.I.S.O.R. moved from the v1 SO-ARM100 simulation to the **SO-101**: a calibrated MuJoCo twin, the complete real-arm
+code path verified on Mock hardware, upgrades A–K measured one at a time, three improvement rounds, and **VISOR
+Mission Control**. Every number below comes from files in `results/v2/`. **Nothing has run on a physical SO-101
+yet.** HARDWARE_TODO.md lists what remains.
+
+## What was built
+- **SO-101 twin + hardware layer:** LeRobot SO101 driver, USB camera, Mock backends hiding a randomized-gap MuJoCo
+  world, and the RealSafety layer (limits, velocity/acceleration caps, geofence, load/temperature holds, watchdog,
+  e-stop, slow mode).
+- **Sim-to-real tools:** camera, table, base, joint and colour calibration with printables; Nelder-Mead system
+  identification; RGB-only perception.
+- **Real-arm scripts:** `run_real.py` (typed confirmation, shadow → slow → unlock), `collect_real.py`,
+  `train_v2.py --real` (fine-tune vs residual), `eval_real.py` plus protocol.
+- **Upgrades:** A touch, C stall detector and E per-phase conformal surprise are on. B value head and J IK table were
+  measured and switched off. I explanations are logged. K residual was compared. F self-reset is experimental.
+  D, G and H were not built.
+- **Mission Control:** FastAPI + 20 Hz WebSocket telemetry, React/three.js twin, 11 panels, e-stop, replay.
+
+## Results (frozen `dffaa10c422b627a`, test seeds used once)
+| | result |
+|---|---|
+| sim test, 25 scenes | **17/25 full, 64/75 cubes (85 %)** · no prediction 1/75 · scripted 71/75 · flat-MLP 69/75 · v1 decision layer 59/75 |
+| prediction on vs off | +2.52 cubes/scene, CI [2.2, 2.8], p < 10⁻⁷; ablation 22/30 vs 0/30, p = 0.004 |
+| disturbances, 24 scenes | 16/24, 59/72 cubes · scripted 68/72 · no prediction 2/72 |
+| Mock hardware, 10 episodes | 6/10, 26/30 cubes through the real-arm code path |
+| upgrades (validation) | all off 6/14 → A + C + E 12/14; C alone +3 |
+| sysID (Mock) | tracking 6.32 → 2.89 mrad (−54 %) |
+| perception | 1.5–1.6 mm, 100 % detection |
+| real-path on Mock | shadow ≤ 0.026 rad motion; slow 5/7 full; unlock logic refused correctly; fine-tune +16 gripper 26 → 6 mm |
+| prediction evidence | +16 moving-cube error 14.6 mm (chosen) / 15.6 mm (counterfactual); touch 99.1 %; value corr 0.88 |
+
+## Honest reading
+Prediction is what makes the planner work, but on the test scenes the full v2 system is **not** better than a
+hand-written scripted controller with the same perception, nor than the flat-MLP planner (trained on more data).
+The upgrades' validation gain did not carry over measurably (vs v1 decision layer: +0.2 cubes/scene, p = 0.51).
+Latency is about 600 ms per decision, far above the 120 ms target. The worst case is a cube starting in a wrong bin (0/3).
+
+## Where things are
+`README.md` (v2 then v1) · `outputs/report_v2.html` · `outputs/demo_v2_*.mp4` · `PITCH_NOTES.md` ·
+`DECISIONS.md` · `HARDWARE_TODO.md` · `docs/REAL_EVAL_PROTOCOL.md` · launch everything:
+`python scripts/launch_all_v2.py`.
+
+---
+
+# Appendix — v1 final summary (unchanged)
+
 
 Simulation prototype for CodeRed26 Track 4 PS-1: an SO-ARM100 (MuJoCo) sorts red/green/blue cubes into matching bins
 by planning with a learned action-conditioned world model. Every number below comes from files in `results/`.

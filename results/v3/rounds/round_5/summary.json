@@ -1,0 +1,75 @@
+{
+ "round": 5,
+ "val": "results/v3/val/r4_oc96_r1h.json",
+ "ckpt_sha": "37caa3d1d528d12b",
+ "sets": {
+  "val60": {
+   "n": 60,
+   "success": 60,
+   "cubes": 180,
+   "time_s": 20.3,
+   "retries": 81,
+   "estops": 58,
+   "collisions": 197,
+   "stalls": 20,
+   "surprises": 145,
+   "pipe_used": 0,
+   "pipe_discarded": 0,
+   "expert": {
+    "available": 1845,
+    "chosen": 1183,
+    "variant": 1,
+    "overridden": 661
+   }
+  },
+  "std14": {
+   "n": 14,
+   "success": 14,
+   "cubes": 42,
+   "time_s": 21.3,
+   "retries": 16,
+   "estops": 12,
+   "collisions": 26,
+   "stalls": 6,
+   "surprises": 35,
+   "pipe_used": 0,
+   "pipe_discarded": 0,
+   "expert": {
+    "available": 439,
+    "chosen": 280,
+    "variant": 0,
+    "overridden": 159
+   }
+  },
+  "dist": {
+   "n": 24,
+   "success": 21,
+   "cubes": 64,
+   "time_s": 28.1,
+   "retries": 38,
+   "estops": 29,
+   "collisions": 87,
+   "stalls": 58,
+   "surprises": 79,
+   "pipe_used": 0,
+   "pipe_discarded": 0,
+   "expert": {
+    "available": 1118,
+    "chosen": 535,
+    "variant": 0,
+    "overridden": 583
+   }
+  }
+ },
+ "success": 95,
+ "n": 98,
+ "cubes": 286,
+ "collisions": 310,
+ "categories": {
+  "collision": 1,
+  "stall/loop": 3
+ },
+ "hypothesis": "700 on-policy episodes and replaying the previous model's surprises three times as often improve the model where the planner really goes.",
+ "fix": "Retrained on rounds 0+1 with surprise replay. Predictions improve slightly (9.3 vs 9.5 mm) but not the sorting, so it was not adopted.",
+ "accepted": false
+}
