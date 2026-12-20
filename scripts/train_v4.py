@@ -44,6 +44,7 @@ if __name__ == "__main__":
     ap.add_argument("--replay-from", default=None)
     ap.add_argument("--init", default=None, help="continue from this checkpoint")
     ap.add_argument("--eval", nargs="*", default=[])
+    ap.add_argument("--lr", type=float, default=2e-3, help="lower when continuing from --init (fine-tuning)")
     a = ap.parse_args()
     cfg = yaml.safe_load(open("config.yaml", encoding="utf-8"))
     kind, over = KINDS[a.kind]
@@ -71,7 +72,7 @@ if __name__ == "__main__":
     if a.eval:
         sys.exit()
     w = surprise_weights(WorldModelEnsemble.load(a.replay_from), D["train"]) if a.replay_from else None
-    ens = train(kind, mcfg, D, a.members, a.minutes, weights=w, init=WorldModelEnsemble.load(a.init) if a.init else None)
+    ens = train(kind, mcfg, D, a.members, a.minutes, weights=w, init=WorldModelEnsemble.load(a.init) if a.init else None, lr=a.lr)
     p = Path("checkpoints/v4/cand") / f"{a.camera_mode}_{a.name}.pt"
     p.parent.mkdir(parents=True, exist_ok=True)
     ens.save(str(p))

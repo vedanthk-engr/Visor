@@ -34,7 +34,7 @@ export default function Hardware() {
   const unlock = h?.calib?.["unlock.json"]?.data ?? h?.calib?.["slow_unlock.json"]?.data;
   return (
     <Split id="hardware" sizes={[58, 42]}>
-      <Split id="hw-l" dir="col" sizes={[56, 44]}>
+      <Split id="hw-l" dir="col" sizes={[66, 34]}>
         <Panel title="Calibration" sub="these buttons run on the Mock rig; the commands run on the real one">
           <ol className="steps">{steps.map((x, i) => { const r = res[x.id]; return (
             <li key={x.id}>

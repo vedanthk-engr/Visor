@@ -1,0 +1,81 @@
+{
+ "name": "overhead_only_visor_wm_on_r0o",
+ "camera_mode": "overhead_only",
+ "data": [
+  "data/v4/overhead_only/r0"
+ ],
+ "checkpoint_id": "6806a3612796ecbb",
+ "inputs": 42,
+ "val": {
+  "n": 11529,
+  "kind": "object_centric",
+  "params": 287552,
+  "members": 5,
+  "H8": {
+   "moving_mm": 11.749966621398926,
+   "moving_median_mm": 8.67888069152832,
+   "resting_mm": 3.871533155441284,
+   "nothing_moves_mm": 46.38309860229492,
+   "n_moving": 4654,
+   "gripper_mm": 6.794094562530518
+  },
+  "H16": {
+   "moving_mm": 11.461697578430176,
+   "moving_median_mm": 7.55322265625,
+   "resting_mm": 3.85971736907959,
+   "nothing_moves_mm": 72.70614624023438,
+   "n_moving": 4827,
+   "gripper_mm": 5.8826823234558105
+  },
+  "auroc": {
+   "grasp": 0.9797941787523212,
+   "place": 0.9829174232300719,
+   "collision": 0.9562127569426607,
+   "drop": 0.9455249351510542
+  },
+  "held_acc16": 0.9852256628212912,
+  "rho_uncertainty_error": 0.6703415570284735,
+  "ranking": {
+   "decisions": 1278,
+   "regret": 0.0580647774040699,
+   "random_regret": 0.2384224683046341,
+   "picks_best": 0.8262910798122066
+  }
+ },
+ "test": {
+  "n": 17982,
+  "kind": "object_centric",
+  "params": 287552,
+  "members": 5,
+  "H8": {
+   "moving_mm": 12.470725059509277,
+   "moving_median_mm": 9.137870788574219,
+   "resting_mm": 2.606363296508789,
+   "nothing_moves_mm": 44.81563186645508,
+   "n_moving": 6868,
+   "gripper_mm": 7.719063758850098
+  },
+  "H16": {
+   "moving_mm": 11.77792739868164,
+   "moving_median_mm": 7.93394136428833,
+   "resting_mm": 2.5710856914520264,
+   "nothing_moves_mm": 69.23320007324219,
+   "n_moving": 7172,
+   "gripper_mm": 6.897433280944824
+  },
+  "auroc": {
+   "grasp": 0.9824894206916678,
+   "place": 0.9844590737544563,
+   "collision": 0.9460725216846054,
+   "drop": 0.9724832113063924
+  },
+  "held_acc16": 0.9858191524858192,
+  "rho_uncertainty_error": 0.661886403206663,
+  "ranking": {
+   "decisions": 1982,
+   "regret": 0.0745820552110672,
+   "random_regret": 0.24583575129508972,
+   "picks_best": 0.8239152371342079
+  }
+ }
+}

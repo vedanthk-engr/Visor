@@ -1,0 +1,4 @@
+time,name,change,ckpt,n,success,cubes,contact,stalls,retries,time_s,worst_category,accepted,reason,val60,std14,dist,dist2,wrist,wrist2
+2026-12-21 01:35:24,base,"v3 world model, v4 planner",6806a361,182,178,542,1487,125,153,23.2,,yes,baseline,60,14,22,23,29,30
+2026-12-21 01:44:26,r0n,"world model trained on v4 data, calibrated collisions",01f147b2,182,166,522,1692,286,126,26.05,corner_wrong_bin -6,no,corner_wrong_bin lost 6 scenes,60,14,20,21,25,26
+2026-12-21 01:49:24,r0w,the same with wrist camera inputs (57 values),c5ca2381,182,167,521,1482,306,124,26.79,wrong_bin -4,no,wrong_bin lost 4 scenes,60,14,20,21,27,25

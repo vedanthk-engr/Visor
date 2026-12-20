@@ -131,7 +131,7 @@ function StatusBar() {
       <span><i>Display</i><span className="num">{fps}<em>fps</em></span></span>
       {(s.cameras ?? []).filter((c) => c.active).map((c) => <CameraChip key={c.camera} id={c.camera} want={c.fps} fps={cam[c.camera] ?? 0} lost={p.camera_dropped?.[c.camera] ?? 0} delay={p.camera_delay_ms?.[c.camera]} locked={c.exposure_locked} live={isBusy(s)} />)}
       <span><i>Decision</i><span className="num">{p.latency_mean ?? "–"}<em>ms mean</em> {p.latency_p95 ?? "–"}<em>ms p95</em></span></span>
-      <span className="end">{Object.entries(p.procs ?? {}).map(([k, v]) => <span key={k}><span className={`dot ${v ? "ok" : "danger"}`} />{k}</span>)}</span>
+      <span className="end wide-only">{Object.entries(p.procs ?? {}).map(([k, v]) => <span key={k}><span className={`dot ${v ? "ok" : "danger"}`} />{k}</span>)}</span>
       <span><span className={`dot ${link.main ? "ok" : "danger"}`} />{link.main ? "Connected" : "Offline"}</span>
     </footer>
   );

@@ -35,7 +35,7 @@
 .estop:hover { background: #ef3a4b; }
 .estop:active { background: #b31c2b; }
 .estop svg { width: 16px; height: 16px; }
-@media (max-width: 1500px) { .wide-only { display: none; } }
+@media (max-width: 1500px) { .wide-only { display: none !important; } .statusbar > span:last-child { margin-left: auto; } }
 
 .statusbar { grid-area: status; display: flex; align-items: center; gap: 20px; padding: 0 12px; border-top: 1px solid var(--line); color: var(--text-2); font-size: 12px; white-space: nowrap; overflow: hidden; }
 .statusbar i { font-style: normal; color: var(--text-3); margin-right: 6px; }
@@ -63,6 +63,7 @@
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .filter { padding: 8px; display: flex; gap: 8px; border-bottom: 1px solid var(--line); }
 .filter .field { width: 100%; }
+@container panel (max-width: 280px) { .filter .seg button { padding: 0 6px; } }
 .h { font-weight: 600; margin-bottom: -4px; }
 .end { margin-left: auto; }
 .clip { max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

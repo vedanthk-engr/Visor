@@ -28,7 +28,8 @@ export function why(d: Decision): string {
   const [up, down] = [diff[0], diff.at(-1)!], same = inWords(a) === inWords(b), s = inWords(a);
   const m = (a.score ?? 0) - (b.score ?? 0), sign = (v: number) => `${v < 0 ? "−" : "+"}${Math.abs(v).toFixed(2)}`;
   return `${s[0].toUpperCase()}${s.slice(1)} scored ${Math.abs(m).toFixed(2)} ${m < 0 ? "below" : "above"} ${same ? "the next best variant of the same move" : inWords(b)}.`
-    + (up && up[1] > 0.005 ? ` ${term(up[0])} helped most (${sign(up[1])})` : "") + (down && down[1] < -0.05 ? `${up && up[1] > 0.005 ? "; " : " "}${term(down[0]).toLowerCase()} counted against it (${sign(down[1])}).` : up && up[1] > 0.005 ? "." : "");
+    + (up && up[1] > 0.005 ? ` ${term(up[0])} helped most (${sign(up[1])})` : "") + (down && down[1] < -0.05 ? `${up && up[1] > 0.005 ? "; " : " "}${term(down[0]).toLowerCase()} counted against it (${sign(down[1])}).` : up && up[1] > 0.005 ? "." : "")
+    + (a.kind === "carry" && (a.bin ?? -1) >= 0 && a.bin !== a.cube ? " The arm runs only the first part of a move and then decides again, so a carry towards another bin is not where the cube ends up." : "");
 }
 
 export const Action = ({ c }: { c?: Candidate }) => c ? (
