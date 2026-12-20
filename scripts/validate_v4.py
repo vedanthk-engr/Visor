@@ -33,6 +33,10 @@ OUT = Path("results/v4/val")
 def jobs_for(name: str) -> list[dict]:
     if name == "wrist":
         return [dict(seed=965000 + 100 * ti + 10 * k, condition="standard", disturb=t) for ti, t in enumerate(WRIST_TYPES) for k in range(5)]
+    if name == "wrist2":                         # five more scenes per type and three more per disturbance: less noise
+        return [dict(seed=965000 + 100 * ti + 10 * k, condition="standard", disturb=t) for ti, t in enumerate(WRIST_TYPES) for k in range(5, 10)]
+    if name == "dist2":
+        return [dict(seed=960000 + 1000 * ti + 100 * k, condition="standard", disturb=t) for ti, t in enumerate(TYPES) for k in range(3, 6)]
     return jobs_v3(name)
 
 

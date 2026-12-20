@@ -35,6 +35,7 @@ wrist:                     # overhead_wrist only; each feature can be switched o
   refine: true             # re-centre the last centimetres of a grasp on the wrist-measured offset
   release_gate: true       # open the gripper only if the cube will land inside the bin
   verify_grasp: true       # "held" needs touch and wrist camera to agree
+  held_head: network       # who answers "what is held": network | geometry (results/v4/wrist_heads.json)
 
 paths:                     # v4 artifacts never overwrite v1 / v2 / v3; <mode> folders below checkpoints and frozen
   data: data/v4
@@ -135,5 +136,6 @@ upgrades:                  # v2 upgrades A-K; each can be switched off for the o
   stall_cube_steps: 15     # a cube the planner loops on is put aside for this many decisions (0 = off)
   stall_contact_relax: 0.2 # every cube left has stalled: predicted contact counts this much of its normal cost (1 = off)
   unjam: true              # gripper > 15 mm off its commanded height for 2 decisions: let go, rise, grasp from another side
+  nudge: true              # v4: press on a cube that no finger pair can reach around (corner, rim) and drag it free
   expert_proposals: true   # P1: scripted controller's chunk (+ 2 perturbations) as extra candidates
   expert_weight: 0.5       # P1: score prior for the expert's proposal (0 = none); chosen on validation, see results/v3/val

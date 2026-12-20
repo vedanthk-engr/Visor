@@ -21,12 +21,12 @@ def mlp(d_in: int, d_out: int, hidden: int) -> nn.Sequential:
 class ObjectCentricWM(nn.Module):
     kind = "object_centric"
 
-    def __init__(self, dim: int = 96, heads: int = 4, layers: int = 2, H: int = 16, perc: bool = False):
+    def __init__(self, dim: int = 96, heads: int = 4, layers: int = 2, H: int = 16, perc: int = 0):
         super().__init__()
-        self.perc = perc                                    # upgrade G: per-cube observation age + visibility
+        self.perc = int(perc)                               # extra features per cube: 2 (age, visibility), v4: + 5 from the wrist camera
         self.robot_enc = mlp(ROBOT_DIM, dim, dim)
         self.action_enc = mlp(H * 6 + ROBOT_DIM, dim, 2 * dim)
-        self.cube_enc = mlp(CUBE_DIM + 3 + (2 if perc else 0), dim, dim)     # cube feats + gripper-relative xyz
+        self.cube_enc = mlp(CUBE_DIM + 3 + self.perc, dim, dim)     # cube feats + gripper-relative xyz
         self.bin_enc = mlp(2 + 2, dim, dim)              # bin xy + gripper-relative xy
         self.type_emb = nn.Parameter(torch.zeros(4, dim))
         nn.init.normal_(self.type_emb, std=0.02)
@@ -50,7 +50,7 @@ class ObjectCentricWM(nn.Module):
         rb = (bins_raw - g[:, None, :2]) * 10.0
         t_r = self.robot_enc(robot_n) + self.type_emb[0]
         t_a = self.action_enc(torch.cat([a_norm.flatten(1), robot_n], 1)) + self.type_emb[1]
-        pf = [s_raw[:, STATE_DIM:STATE_DIM + 6].view(B, 2, 3).transpose(1, 2)] if self.perc else []
+        pf = [s_raw[:, STATE_DIM:STATE_DIM + 3 * self.perc].view(B, self.perc, 3).transpose(1, 2)] if self.perc else []
         t_c = self.cube_enc(torch.cat([cubes_n, rc] + pf, -1)) + self.type_emb[2]
         t_b = self.bin_enc(torch.cat([bins_n, rb], -1)) + self.type_emb[3]
         x = torch.cat([t_r[:, None], t_a[:, None], t_c, t_b], 1)  # (B, 8, dim)

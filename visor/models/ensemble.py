@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from visor.data.dataset import CUBE_DIM, EXT_DIM, ROBOT_DIM, STATE_DIM, Normalizer
+from visor.data.dataset import CUBE_DIM, EXT_DIM, ROBOT_DIM, STATE_DIM, Normalizer, extra_feats
 from visor.models.flat_mlp import FlatMLP
 from visor.models.object_centric import ObjectCentricWM
 
@@ -15,11 +15,11 @@ from visor.models.object_centric import ObjectCentricWM
 def build_model(kind: str, mcfg: dict) -> torch.nn.Module:
     if kind == "flat_mlp":
         return FlatMLP(hidden=mcfg.get("flat_hidden", 256), H=mcfg.get("horizon", 16),
-                       perc=mcfg.get("perc_feats", False))
+                       perc=extra_feats(mcfg))
     if kind == "object_centric":
         return ObjectCentricWM(dim=mcfg.get("oc_dim", 96), heads=mcfg.get("oc_heads", 4),
                                layers=mcfg.get("oc_layers", 2), H=mcfg.get("horizon", 16),
-                               perc=mcfg.get("perc_feats", False))
+                               perc=extra_feats(mcfg))
     raise ValueError(kind)
 
 
@@ -32,7 +32,7 @@ class WorldModelEnsemble:
         self.kind = kind
         self.mcfg = mcfg
         self.norm = norm
-        self.dim = EXT_DIM if mcfg.get("perc_feats") else STATE_DIM
+        self.dim = STATE_DIM + 3 * extra_feats(mcfg)
         self.members = members
         for m in self.members:
             m.eval()
@@ -142,7 +142,11 @@ def fit_dim(states: np.ndarray, dim: int) -> np.ndarray:
         return s
     if s.shape[1] > dim:
         return s[:, :dim]
-    return np.concatenate([s, np.zeros((len(s), 3), np.float32), np.ones((len(s), 3), np.float32)], 1)
+    if s.shape[1] < EXT_DIM:
+        s = np.concatenate([s[:, :STATE_DIM], np.zeros((len(s), 3), np.float32), np.ones((len(s), 3), np.float32)], 1)
+    if dim > EXT_DIM:                          # wrist features: nothing seen from the wrist, sigma 2 mm
+        s = np.concatenate([s, np.zeros((len(s), 12), np.float32), np.full((len(s), 3), 0.2, np.float32)], 1)
+    return s
 
 
 def file_hash(path: str) -> str:

@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from visor.control.primitives import HOVER_Z, JAW_IN_BIN, JAW_OPEN, ChunkBuilder
+from visor.profile import V4
 
 KINDS = ["reach", "descend", "grasp", "lift", "carry", "place", "release", "look", "home", "perturb"]
 
@@ -182,7 +183,9 @@ class CandidateGenerator:
                 out.append(("reach", i, -1))
                 if np.linalg.norm(g[:2] - obs.cube_pos[i][:2]) < 0.03 and g[2] > 0.032:  # still above grasp height
                     out.append(("descend", i, -1))
-            if g[2] < 0.045 and not jaw_closed:
+            # v4: closing is proposed only if some cube is at finger height; v3 also closed far above the cube, in cycles
+            low = g[2] < 0.045 and (not V4 or any(np.linalg.norm(g[:2] - p[:2]) < 0.03 and g[2] - p[2] < 0.019 for p in obs.cube_pos))
+            if low and not jaw_closed:
                 out += [("grasp", -1, -1)]
             if g[2] < 0.05:
                 out += [("lift", -1, -1)]

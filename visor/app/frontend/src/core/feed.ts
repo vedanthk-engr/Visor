@@ -4,7 +4,7 @@
  * Reads are plain property reads (no React): high-rate views poll them in animation frames.
  */
 import { decode } from "@msgpack/msgpack";
-import type { Decision, Layout, LogEvent, Outcome, Perception, SceneMsg, StateMsg } from "./types";
+import type { Decision, Layout, LogEvent, Outcome, Perception, SceneMsg, StateMsg, WristMsg } from "./types";
 
 export const HIST = 7200;                 // 2 minutes at 60 Hz
 
@@ -54,6 +54,8 @@ export abstract class Feed {
   decision: Decision | null = null;
   perception: Perception | null = null;
   outcome: Outcome | null = null;
+  wrist: WristMsg | null = null;
+  wrists: WristMsg[] = [];
   scene: SceneMsg | null = null;
   decisions: Decision[] = [];
   outcomes: Outcome[] = [];
@@ -110,14 +112,21 @@ export abstract class Feed {
       case "outcome": this.outcome = m; this.outcomes.push(m); break;
       case "scene": this.scene = m; break;
       case "episode_summary": this.summary = m; this.events.push(m); break;
+      case "wrist": this.wrist = m; this.wrists.push(m); return;
+      case "mode_fallback": this.wrist = null; this.events.push(m); break;
       case "marker": case "safety": case "stall": case "calibration": this.events.push(m); break;
       default: return;
     }
     this.bump();
   }
+  /** The wrist picture a decision was based on. */
+  wristAt(step?: number): WristMsg | undefined {
+    for (let i = this.wrists.length - 1; i >= 0; i--) if ((this.wrists[i].step ?? 0) === (step ?? 0)) return this.wrists[i];
+    return undefined;
+  }
   reset() {
-    this.decision = this.perception = this.outcome = this.summary = null;
-    this.decisions = []; this.outcomes = []; this.events = [];
+    this.decision = this.perception = this.outcome = this.summary = this.wrist = null;
+    this.decisions = []; this.outcomes = []; this.events = []; this.wrists = [];
     this.hist.clear();
     this.bump();
   }
@@ -234,17 +243,18 @@ export class ReplayFeed extends Feed {
     for (const s of this.states) this.hist.push(s.t, (k) => this.value(k, s.b), SIGNALS);
     this.seek(this.t0);
   }
-  get markers() { return this.all.filter((e) => ["marker", "safety", "stall"].includes(e.m.type) || (e.m.type === "outcome" && e.m.surprise)); }
+  get markers() { return this.all.filter((e) => ["marker", "safety", "stall", "mode_fallback"].includes(e.m.type) || (e.m.type === "outcome" && e.m.surprise)); }
   get steps() { return this.all.filter((e) => e.m.type === "decision"); }
   seek(t: number) {
     this.cursor = Math.min(this.t1, Math.max(this.t0, t));
-    this.decisions = []; this.outcomes = []; this.events = [];
-    this.decision = this.outcome = this.perception = this.summary = null;
+    this.decisions = []; this.outcomes = []; this.events = []; this.wrists = [];
+    this.decision = this.outcome = this.perception = this.summary = this.wrist = null;
     for (const e of this.all) {
       if (e.t > this.cursor + 1e-6) continue;
       const m = e.m;
       if (m.type === "decision") { this.decision = m; this.decisions.push(m); }
       else if (m.type === "perception") this.perception = m;
+      else if (m.type === "wrist") { this.wrist = m; this.wrists.push(m); }
       else if (m.type === "outcome") { this.outcome = m; this.outcomes.push(m); }
       else if (m.type === "episode_summary") { this.summary = m; this.events.push(m); }
       else if (m.type !== "scene") this.events.push(m);

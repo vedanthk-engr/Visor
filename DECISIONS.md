@@ -181,3 +181,7 @@ One line each: decision — why.
 - No learned segmenter exists in v3, although the plan mentions one. RGB perception fits geometry instead (outline of a cube of known size, refined by least squares), which meets the target in every condition.
 - A cube on a rim sits flat on the wall in the twin (20 of 20), so its assumed centre height is 42 mm.
 - Depth is off by default in v4 for sim and Mock (`perception.depth: false`), and stays available for debugging.
+- Wrist picture: geometry gives offset and landing spot, a small network says what is held. Each was better at its job on validation pictures (`results/v4/wrist_heads.json`).
+- A change to a mode's models is accepted if it sorts more validation scenes and no category loses more than one. With equally many scenes it must need less contact and at most 3 % more time. Validation was extended (wrist2, dist2) because 128 scenes cannot show small gains.
+- While another program owns the arm, the app shows the camera mode but does not change it. Changing cameras under a running real robot program is a risk without a benefit; the program takes `--camera-mode`.
+- Final test seeds use steps of 10 to 100 so that the disturbance scenes (997000+) and the wrist scenes (999000+) cannot overlap.

@@ -7,7 +7,7 @@ import { Split } from "../shell/Split";
 import type { TwinEngine } from "../twin/engine";
 import { TwinView } from "../twin/TwinView";
 import { ViewButtons } from "./Twin";
-import { CameraView, DecisionSummary, EventList, SurpriseMeter } from "./shared";
+import { CameraView, DecisionSummary, EventList, SurpriseMeter, WristPanel } from "./shared";
 
 export default function Operate() {
   const eng = useRef<TwinEngine | null>(null), s = useUi((x) => x.status);
@@ -26,9 +26,9 @@ export default function Operate() {
           <Panel title="Events"><EventList feed={live} /></Panel>
         </Split>
       </Split>
-      <Split id="operate-r" dir="col" sizes={[30, 24, 46]}>
+      <Split id="operate-r4" dir="col" sizes={[28, 31, 41]}>
         <Panel title="Overhead camera" sub="with what the robot believes" fit><CameraView feed={live} camera="overhead" /></Panel>
-        <Panel title="Wrist camera" fit><CameraView feed={live} camera="wrist" /></Panel>
+        <Panel title="Wrist camera" sub={s.camera_mode === "overhead_only" ? undefined : "offset to the jaw, grip and release check"} fit><WristPanel feed={live} /></Panel>
         <Panel title="Decision" sub="why this action" pad><DecisionSummary feed={live} /></Panel>
       </Split>
     </Split>

@@ -2,25 +2,25 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { toast } from "sonner";
+import { note, toast } from "./notify";
 import { Feed, LiveFeed } from "./feed";
-import type { Manifest, Perf, Status } from "./types";
+import type { CameraMode, Manifest, Perf, Status } from "./types";
 
 export const live = new LiveFeed();
 
 export type Workspace = "operate" | "twin" | "planner" | "model" | "telemetry" | "perception" | "safety" | "hardware"
-  | "replay" | "results" | "present" | "styleguide";
+  | "replay" | "results" | "present" | "settings" | "styleguide";
 
 export interface Flags {
   contacts: boolean; forces: boolean; frames: boolean; axes: boolean; com: boolean; sites: boolean; effort: boolean;
   collision: boolean; transparent: boolean; wireframe: boolean; cameras: boolean; reach: boolean; geofence: boolean;
   grid: boolean; shadows: boolean; ghosts: boolean; paths: boolean; candidates: boolean; errors: boolean; badges: boolean;
-  detail: boolean;
+  detail: boolean; estimates: boolean; coverage: boolean;
 }
 export const FLAG_INFO: { key: keyof Flags; label: string; hot: string; group: "Physics" | "Robot" | "World model" | "Scene" }[] = [
   { key: "contacts", label: "Contact points", hot: "C", group: "Physics" },
   { key: "forces", label: "Contact forces", hot: "F", group: "Physics" },
-  { key: "com", label: "Centre of mass", hot: "M", group: "Physics" },
+  { key: "com", label: "Centre of mass", hot: "Y", group: "Physics" },
   { key: "collision", label: "Collision geometry", hot: "G", group: "Physics" },
   { key: "effort", label: "Servo effort heat", hot: "A", group: "Robot" },
   { key: "axes", label: "Joint axes", hot: "J", group: "Robot" },
@@ -32,7 +32,9 @@ export const FLAG_INFO: { key: keyof Flags; label: string; hot: string; group: "
   { key: "candidates", label: "Candidate paths", hot: "K", group: "World model" },
   { key: "errors", label: "Prediction error", hot: "E", group: "World model" },
   { key: "badges", label: "Cube status", hot: "L", group: "World model" },
+  { key: "estimates", label: "Camera estimates", hot: "N", group: "World model" },
   { key: "cameras", label: "Camera frustums", hot: "U", group: "Scene" },
+  { key: "coverage", label: "What each camera sees", hot: "V", group: "Scene" },
   { key: "reach", label: "Reach ring", hot: "R", group: "Scene" },
   { key: "geofence", label: "Geofence", hot: "O", group: "Scene" },
   { key: "grid", label: "Table grid", hot: "X", group: "Scene" },
@@ -43,10 +45,19 @@ export const FLAG_INFO: { key: keyof Flags; label: string; hot: string; group: "
 export const FLAGS0: Flags = {
   contacts: false, forces: false, frames: false, axes: false, com: false, sites: false, effort: false, collision: false,
   transparent: false, wireframe: false, cameras: false, reach: false, geofence: false, grid: false, shadows: true,
-  ghosts: true, paths: true, candidates: false, errors: true, badges: true, detail: true,
+  ghosts: true, paths: true, candidates: false, errors: true, badges: true, detail: true, estimates: false, coverage: false,
 };
 
+export interface Prefs {
+  camera: "keep" | CameraMode; quality: "adaptive" | "high" | "low"; video: "full" | "light"; rate: 5 | 15 | 30; angle: "deg" | "rad"; accent: "cyan" | "violet" | "teal" | "gold";
+}
+export const PREFS0: Prefs = { camera: "keep", quality: "adaptive", video: "full", rate: 15, angle: "deg", accent: "cyan" };
+export const ACCENTS: Record<Prefs["accent"], [string, string, string]> = { cyan: ["Cyan", "#3bc8ff", "#10394a"], violet: ["Violet", "#b79bff", "#2b2348"], teal: ["Teal", "#4fd9c0", "#0f3b35"], gold: ["Gold", "#ffcb6b", "#43330f"] };
+/** Factor, unit and extra digits for joint angles as the operator wants them. */
+export const ang = () => (useUi.getState().prefs.angle === "rad" ? { k: 1, u: " rad", d: 2 } : { k: 180 / Math.PI, u: "°", d: 0 });
+
 interface Ui {
+  prefs: Prefs; pref: (p: Partial<Prefs>) => void; welcome: boolean; inbox: boolean; layout: number;
   ws: Workspace; inspector: boolean; flags: Flags; palette: boolean; help: boolean; sections: Record<string, boolean>;
   selected: string | null; form: { source: string; condition: string; seed: string; mode: string; disturb: string };
   link: { main: boolean; frames: boolean }; status: Status; perf: Perf; everUp: boolean; fps: number; replayRun: string | null;
@@ -56,7 +67,8 @@ const hashWs = (): Workspace => (location.hash.replace(/^#\/?/, "").split("?")[0
 
 export const useUi = create<Ui>()(persist((set) => ({
   ws: hashWs(), inspector: innerWidth >= 1440, flags: FLAGS0, palette: false, help: false,
-  sections: { Overview: true, Episode: true, "Scene objects": true, Joints: true }, selected: null,
+  sections: { Overview: true, Episode: true, "Scene objects": true, Joints: true }, selected: null, prefs: PREFS0, welcome: true, inbox: false, layout: 0,
+  pref: (p) => set((s) => ({ prefs: { ...s.prefs, ...p } })),
   form: { source: "sim", condition: "combined", seed: "", mode: "full", disturb: "" },
   link: { main: false, frames: false }, everUp: false, fps: 0, replayRun: null,
   status: { state: "booting", source: "sim", condition: "combined", seed: null, mode: "full", run_id: "", message: "",
@@ -64,13 +76,30 @@ export const useUi = create<Ui>()(persist((set) => ({
   perf: {},
   set: (p) => set(p),
   flag: (k, v) => set((s) => ({ flags: { ...s.flags, [k]: v ?? !s.flags[k] } })),
-}), { name: "visor-ui-3", partialize: (s) => ({ inspector: s.inspector, flags: s.flags, sections: s.sections, form: s.form }) as Ui }));
+}), { name: "visor-ui-4", partialize: (s) => ({ inspector: s.inspector, flags: s.flags, sections: s.sections, form: s.form, prefs: s.prefs, welcome: s.welcome }) as Ui,
+  merge: (p: any, c) => ({ ...c, ...p, prefs: { ...PREFS0, ...p?.prefs }, flags: { ...FLAGS0, ...p?.flags } }) }));
+const paint = (p: Prefs) => { const [, a, d] = ACCENTS[p.accent] ?? ACCENTS.cyan; document.documentElement.style.setProperty("--accent", a); document.documentElement.style.setProperty("--accent-dim", d); };
+paint(useUi.getState().prefs);
+useUi.subscribe((s, o) => { if (s.prefs.accent !== o.prefs.accent) paint(s.prefs); });
 
 export const go = (ws: Workspace) => { if (location.hash !== `#/${ws}`) location.hash = `/${ws}`; };
 window.addEventListener("hashchange", () => useUi.getState().set({ ws: hashWs() }));
 
 // ---------------------------------------------------------------------- connection
 const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
+/** First contact with the runtime: apply the operator's preferences. */
+let greeted = false;
+function greet(s: Status) {
+  greeted = true;
+  const p = useUi.getState().prefs;
+  if (p.camera !== "keep" && p.camera !== s.camera_mode && !isBusy(s) && !s.external) setTimeout(() => command("camera_mode", { value: p.camera }), 300);
+  if (p.video === "light") setTimeout(() => command("display", { fps: 15, quality: 60 }), 300);
+}
+function tell(s: Status) {
+  if (s.state === "done") note(s.success ? "success" : "warning", `Scene ${s.seed}: ${s.message || "finished"}.`, "run");
+  else if (s.state === "error") note("error", s.message || "The run ended with an error.", "run");
+  else if (s.state === "estop") note("error", s.message || "Emergency stop.", "safety");
+}
 const acks = new Map<number, (r: { ok: boolean; error?: string; [k: string]: unknown }) => void>();
 let id = 0;
 worker.onmessage = (e: MessageEvent) => {
@@ -87,11 +116,15 @@ worker.onmessage = (e: MessageEvent) => {
   else if (m.type === "pong") pongs.get(m.id)?.(m.wall);
   else if (m.type === "status" || m.type === "hello") {
     live.onMessage(m);
+    if (m.type === "hello" && !greeted) greet(m.status);
+    if (m.type === "status" && m.status.state !== ui.status.state) tell(m.status);
     if (m.status.run_id !== ui.status.run_id && m.type === "status") live.reset();
     ui.set({ status: m.status, perf: m.perf });
   } else {
     live.onMessage(m);
-    if (m.type === "safety" && m.severity !== "info") toast.warning(`Safety: ${String(m.kind).replaceAll("_", " ")} ${m.detail ?? ""}`);
+    if (m.type === "mode_fallback") toast.error(`Wrist camera ${m.reason}. Continuing with the overhead camera.`, "camera");
+    if (m.type === "outcome" && m.surprise) note("warning", `Surprise at decision ${m.step ?? 0}: the cubes ended up ${((m.prediction_error_m ?? 0) * 1000).toFixed(0)} mm from the prediction.`, "surprise");
+    if (m.type === "safety" && m.severity !== "info") toast.warning(`Safety: ${String(m.kind).replaceAll("_", " ")} ${m.detail ?? ""}`, "safety");
     if (m.type === "marker" && m.kind === "process_restart") toast.warning(`The ${m.label} process was restarted`);
   }
 };
@@ -116,6 +149,18 @@ export const start = () => {
   return command("start", { ...f, seed: f.seed.trim() || null });
 };
 
+export const MODE_NAME: Record<CameraMode, string> = { overhead_wrist: "Overhead + Wrist", overhead_only: "Overhead only" };
+export const isBusy = (s: Status) => s.state === "running" || s.state === "paused" || s.state === "starting";
+/** Why the camera mode cannot change right now ("" if it can). */
+export const modeLock = (s: Status) => s.external ? "The robot program owns the arm and its cameras. Restart it with --camera-mode to change the mode."
+  : isBusy(s) ? "The camera mode changes between episodes. Stop the episode first." : "";
+export function setCameraMode(value: CameraMode) {
+  const s = useUi.getState().status, lock = modeLock(s);
+  if (lock) { toast.info(lock, "camera"); return Promise.resolve({ ok: false } as { ok: boolean; error?: string }); }
+  if (value === s.camera_mode) return Promise.resolve({ ok: true } as { ok: boolean; error?: string });
+  return command("camera_mode", { value });
+}
+
 // ---------------------------------------------------------------------- hooks
 /** Re-render when the feed's decisions / events / scene change. */
 export const useFeed = (f: Feed) => useSyncExternalStore(f.subscribe, f.getVersion);
@@ -131,7 +176,7 @@ const loop = (now: number) => {
   if (fpsLog.length > 1200) fpsLog.shift();
   frames++;
   if (now - fpsAt > 1000) { useUi.getState().set({ fps: Math.round((frames * 1000) / (now - fpsAt)) }); frames = 0; fpsAt = now; }
-  if (now - last > 66) { last = now; slow.forEach((f) => f(now)); }           // text and gauges: 15 Hz is what eyes can read
+  if (now - last > 1000 / useUi.getState().prefs.rate - 1) { last = now; slow.forEach((f) => f(now)); }           // text and gauges: 15 Hz is what eyes can read
   requestAnimationFrame(loop);
 };
 requestAnimationFrame(loop);

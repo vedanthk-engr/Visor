@@ -19,7 +19,8 @@ import pytest
 pw = pytest.importorskip("playwright.sync_api")
 ROOT = Path(__file__).resolve().parents[2]
 WORKSPACES = ["operate", "twin", "planner", "model", "telemetry", "perception", "safety", "hardware", "replay", "results",
-              "present", "styleguide"]
+              "present", "settings", "styleguide"]
+WRIST, OVER = "overhead_wrist", "overhead_only"
 
 
 def _get(url):
@@ -86,8 +87,48 @@ def page(app):
 
 def test_refuses_real_arm_and_test_seeds(app):
     assert not app.cmd(cmd="start", source="real")["ok"]
-    if not (ROOT / "results" / "v3" / "summary.json").exists():
-        assert not app.cmd(cmd="start", source="sim", seed=980001)["ok"]
+    if not (ROOT / "results" / "v4" / "summary.json").exists():
+        assert not app.cmd(cmd="start", source="sim", seed=995201)["ok"]
+
+
+def mode(page):
+    return page.get_by_test_id("camera-mode").get_attribute("data-mode")
+
+
+def idle(app):
+    if app.status()["state"] in ("running", "paused", "starting"):
+        app.cmd(cmd="stop")
+    app.until(lambda: app.status()["state"] not in ("running", "paused", "starting", "booting"), 60)
+
+
+def test_welcome_sheet_opens_once_and_from_help(page):
+    w = page.get_by_test_id("welcome")
+    w.wait_for(timeout=10000)
+    assert "Overhead only" in w.inner_text()
+    page.keyboard.press("Escape")
+    w.wait_for(state="hidden")
+    page.keyboard.press("?")
+    page.get_by_role("button", name="What is VISOR?").click()
+    w.wait_for()
+    page.keyboard.press("Escape")
+    page.reload()
+    page.wait_for_function("window.__twin && window.__twin.ready", timeout=30000)
+    assert w.count() == 0
+
+
+def test_camera_mode_switches_by_mouse_and_key(app, page):
+    assert mode(page) == app.status()["camera_mode"] == WRIST
+    packs = app.status()["packs"]
+    page.get_by_test_id(f"mode-{OVER}").click()
+    app.until(lambda: app.status()["camera_mode"] == OVER, 60)
+    page.wait_for_function("document.querySelector('[data-testid=camera-mode]').dataset.mode === 'overhead_only'")
+    assert packs[OVER]["name"] in page.get_by_test_id("camera-mode").inner_text()
+    page.get_by_test_id("wrist-off").first.wait_for(timeout=10000)      # an explanation, not an empty box
+    page.locator("main").click(position=dict(x=5, y=5))
+    page.keyboard.press("m")
+    app.until(lambda: app.status()["camera_mode"] == WRIST, 60)
+    page.wait_for_function("document.querySelector('[data-testid=camera-mode]').dataset.mode === 'overhead_wrist'")
+    app.until(lambda: app.status()["state"] != "booting", 60)
 
 
 def test_start_a_run_from_the_ui(app, page):
@@ -96,6 +137,17 @@ def test_start_a_run_from_the_ui(app, page):
     app.until(lambda: app.status()["state"] == "running", 20)
     page.wait_for_function("window.__visor.live.decisions.length > 3", timeout=40000)
     assert app.status()["seed"] == 990012
+
+
+def test_camera_mode_is_locked_during_a_run(app, page):
+    b = page.get_by_test_id(f"mode-{OVER}")
+    assert b.is_disabled()
+    page.locator("main").click(position=dict(x=5, y=5))
+    page.keyboard.press("m")
+    assert "between episodes" in page.locator("[data-sonner-toast]").first.inner_text(timeout=5000)
+    assert not app.cmd(cmd="camera_mode", value=OVER)["ok"]             # and the server refuses it as well
+    assert app.status()["camera_mode"] == WRIST
+    page.get_by_test_id("wrist-panel").first.wait_for(timeout=10000)
 
 
 def test_every_workspace_renders(page):
@@ -126,6 +178,58 @@ def test_palette_opens_and_navigates(page):
     page.get_by_placeholder("Search").or_(page.locator(".palette input")).first.fill("Telemetry")
     page.keyboard.press("Enter")
     page.wait_for_function("location.hash.includes('telemetry')", timeout=3000)
+
+
+def test_wrist_camera_drop_falls_back_and_tells(app, page):
+    idle(app)
+    page.evaluate("location.hash = '/operate'")
+    assert app.cmd(cmd="start", source="sim", condition="standard", seed=990003)["ok"]
+    app.until(lambda: app.status()["state"] == "running", 30)
+    page.wait_for_function("window.__visor.live.decisions.length > 2", timeout=40000)
+    assert app.cmd(cmd="wrist_fault", kind="drop")["ok"]
+    b = page.get_by_test_id("fallback")
+    b.wait_for(timeout=15000)
+    assert "overhead camera" in b.inner_text()
+    n = page.evaluate("window.__visor.live.decisions.length")
+    page.wait_for_function(f"window.__visor.live.decisions.length > {n + 2}", timeout=30000)      # it keeps working
+    assert app.status()["state"] == "running" and app.status()["camera_mode"] == OVER
+    page.get_by_test_id("bell").click()
+    assert "Cameras" in page.get_by_test_id("inbox").inner_text()
+    page.keyboard.press("Escape")
+    idle(app)
+    app.cmd(cmd="camera_mode", value=WRIST)
+    app.until(lambda: app.status()["camera_mode"] == WRIST and app.status()["state"] != "booting", 60)
+
+
+def test_every_workspace_in_overhead_only(app, page):
+    idle(app)
+    assert app.cmd(cmd="camera_mode", value=OVER)["ok"]
+    app.until(lambda: app.status()["camera_mode"] == OVER and app.status()["state"] != "booting", 60)
+    assert app.cmd(cmd="start", source="sim", condition="standard", seed=990004)["ok"]
+    app.until(lambda: app.status()["state"] == "running", 30)
+    page.wait_for_function("window.__visor.live.decisions.length > 2", timeout=40000)
+    test_every_workspace_renders(page)
+    idle(app)
+    app.cmd(cmd="camera_mode", value=WRIST)
+    app.until(lambda: app.status()["camera_mode"] == WRIST and app.status()["state"] != "booting", 60)
+
+
+def test_mode_comparison_page(page):
+    page.evaluate("location.hash = '/results'")
+    page.get_by_text("Two cameras or one").first.wait_for(timeout=15000)
+    page.get_by_text("Reading the wrist picture").first.wait_for(timeout=5000)
+    assert page.errors == []
+
+
+def test_settings_change_units_and_survive_a_reload(page):
+    page.evaluate("location.hash = '/settings'")
+    page.get_by_role("radio", name="Radians").click()
+    page.get_by_text("Git commit").wait_for(timeout=10000)
+    page.reload()
+    page.wait_for_function("window.__visor && window.__visor.live", timeout=30000)
+    assert page.get_by_role("radio", name="Radians").get_attribute("aria-checked") == "true"
+    page.get_by_role("button", name="Restore defaults").click()
+    assert page.get_by_role("radio", name="Degrees").get_attribute("aria-checked") == "true"
 
 
 def test_planner_crash_does_not_stop_the_world(app):

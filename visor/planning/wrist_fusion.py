@@ -26,10 +26,10 @@ NEAR_Z, NEAR_XY = 0.060, 0.045       # "final approach": gripper below this heig
 class WristFusion:
     """Per-episode state of the wrist branch. ``switches``: fusion, refine, release_gate, verify_grasp."""
 
-    def __init__(self, mount: dict, ik, switches: dict | None = None, sys_sigma: float = 0.0015, latency: float = 0.0):
+    def __init__(self, mount: dict, ik, switches: dict | None = None, sys_sigma: float = 0.0015, latency: float = 0.0, net=None):
         s = switches or {}
         self.on = {k: bool(s.get(k, True)) for k in ("fusion", "refine", "release_gate", "verify_grasp")}
-        self.est = WristEstimator(mount, ik)
+        self.est = WristEstimator(mount, ik, net)
         self.ik = ik
         self.sys = sys_sigma             # m: error of base calibration + arm, not visible in the overhead picture
         self.latency = latency           # s: age of the picture relative to the encoders (real hardware)
@@ -59,7 +59,7 @@ class WristFusion:
         age = np.asarray(obs.extra.get("age", np.zeros(3)))
         fused_sigma = np.hypot(so, self.sys)
         falling = np.zeros(3, bool)
-        used, shift = np.zeros(3, bool), np.zeros(3)
+        used, shift, before = np.zeros(3, bool), np.zeros(3), np.array(obs.cube_pos, float)
         for i in range(3):
             if obs.held[i] or not W.visible[i]:
                 continue
@@ -109,7 +109,7 @@ class WristFusion:
             obs.bin_xy = obs.bin_xy + self.bin_shift
         obs.extra["falling"] = falling
         obs.extra["wrist"] = dict(visible=W.visible.copy(), offset=np.nan_to_num(W.offset), held=W.held.copy(), sigma=fused_sigma,
-                                  used=used, shift_mm=shift.round(2), rim=W.rim, clear_mm=W.clear_mm, target=W.target)
+                                  used=used, shift_mm=shift.round(2), rim=W.rim, clear_mm=W.clear_mm, target=W.target, overhead=before)
         return W
 
     def _verify(self, obs, W, h: int, blocked: bool) -> None:

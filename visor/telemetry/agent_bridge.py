@@ -82,6 +82,8 @@ class TelemetryBridge:
             self.marker("mode_fallback", f"wrist camera {e['reason']}: overhead only")
         elif kind == "release_gate" and e["action"] != "open":
             self.marker("release_gate", f"would land {e['verdict']}: {e['action']}")
+        elif kind == "nudge":
+            self.marker("nudge", f"cube{e['cube']}: no room for the fingers, dragged free")
         elif kind == "grasp_check":
             self.marker("grasp_check", str(e["verdict"]))
 
@@ -242,7 +244,8 @@ class TelemetryBridge:
             shift_mm=_r(w["shift_mm"], 2), used=[bool(v) for v in w["used"]], held=_r(w["held"], 2),
             rim=LANDING[W.rim] if W.rim >= 0 else "", clear_mm=round(float(W.clear_mm), 1), target=int(W.target),
             age_ms=round(1000 * max(0.0, agent.sc.time - f.t), 1) if f is not None else 0.0,
-            latency_ms=round(float(W.ms), 1), notes=list(wf.notes), outlines=wf.est.outlines(W)))
+            latency_ms=round(float(W.ms), 1), notes=list(wf.notes), outlines=wf.est.outlines(W), axis=wf.est.axis_uv(),
+            pos=[_r(p) if v else [] for p, v in zip(W.pos, W.visible)], overhead=[_r(p) for p in w.get("overhead", [])]))
 
     def _reason(self, agent, rec, cands, chosen, runner) -> str:
         from visor.planning.explain import explain

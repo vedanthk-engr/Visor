@@ -83,6 +83,8 @@ def run(ring_name: str, ports: dict, size=(960, 720), wrist=(480, 360), fps: flo
                     traceback.print_exc()
             elif c["cmd"] == "fps":
                 fps = float(c["value"])
+            elif c["cmd"] == "quality":
+                quality = int(c["value"])
             elif c["cmd"] == "cameras":                    # the mode changed: render only what it uses
                 active = tuple(k for k in c["active"] if k in views)
                 fault, frozen = "", None

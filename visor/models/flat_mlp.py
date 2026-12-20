@@ -31,10 +31,10 @@ def unpack(out: torch.Tensor) -> dict:
 class FlatMLP(nn.Module):
     kind = "flat_mlp"
 
-    def __init__(self, hidden: int = 256, H: int = 16, perc: bool = False):
+    def __init__(self, hidden: int = 256, H: int = 16, perc: int = 0):
         super().__init__()
-        self.perc = perc                                    # upgrade G: + observation age (3) and visibility (3)
-        d_in = STATE_DIM + 15 + H * 6 + (6 if perc else 0)
+        self.perc = int(perc)                               # upgrade G: observation age + visibility (2 per cube); v4: + wrist (5)
+        d_in = STATE_DIM + 15 + H * 6 + 3 * self.perc
         layers = []
         d = d_in
         for _ in range(3):
@@ -45,5 +45,5 @@ class FlatMLP(nn.Module):
 
     def forward(self, s_raw: torch.Tensor, s_norm: torch.Tensor, a_norm: torch.Tensor) -> dict:
         x = torch.cat([s_norm[:, :STATE_DIM], relative_features(s_raw), a_norm.flatten(1)]
-                      + ([s_raw[:, STATE_DIM:STATE_DIM + 6]] if self.perc else []), 1)
+                      + ([s_raw[:, STATE_DIM:STATE_DIM + 3 * self.perc]] if self.perc else []), 1)
         return unpack(self.head(self.body(x)))

@@ -67,7 +67,7 @@ def read_csv(p: Path) -> list[dict]:
 
 
 def collect_results() -> dict:
-    """Every result table of v1, v2 and v3, straight from disk (nothing in the UI is typed in by hand)."""
+    """Every result table of v1 to v4, straight from disk (nothing in the UI is typed in by hand)."""
     out: dict = {}
     for ver in ("v1", "v2", "v3", "v4"):
         d = ROOT / "results" / ver
@@ -204,6 +204,15 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
     def results():
         return collect_results()
 
+    def held_out(cid: str):
+        """Test-episode errors of the loaded world model (files are matched by the checkpoint's hash)."""
+        for p in (ROOT / "results" / "v4" / "wm_eval").glob("*.json"):
+            r = read_json(p) or {}
+            if r.get("checkpoint_id") == cid:
+                return r.get("test")
+        r = read_json(ROOT / "results" / "v3" / "world_model_eval.json") or {}
+        return r if r.get("checkpoint_id", cid) == cid else None
+
     @app.get("/api/model")
     def model():
         from visor.models.ensemble import WorldModelEnsemble
@@ -214,14 +223,36 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
         return dict(kind=e.kind, params=e.n_params, members=len(e.members), checkpoint=Path(gw.wm_path).name,
                     checkpoint_id=e.checkpoint_id, config=e.mcfg, train_seconds=info.get("train_seconds"),
                     n_train=info.get("n_train"), upgrades=cfg.get("upgrades", {}), planner=cfg["planner"],
-                    eval=read_json(ROOT / "results" / "v3" / "world_model_eval.json"),
-                    conformal=read_json(ROOT / "results" / "v3" / "conformal.json"))
+                    eval=held_out(e.checkpoint_id), conformal=read_json(Path(gw.wm_path).with_name("conformal.json")),
+                    calibration=((read_json(Path(gw.wm_path).with_name("events.json")) or {}).get("report") or {}).get("collision"))
 
     @app.get("/api/perf")
     def perf():
-        d = ROOT / "results" / "v3" / "perf"
+        d = ROOT / "results" / "v4" / "perf"
+        d = d if d.exists() else ROOT / "results" / "v3" / "perf"
         return {str(p.relative_to(d)).replace("\\", "/"): read_json(p) for p in sorted(d.rglob("*.json"))
                 if "speedscope" not in p.name}
+
+    @app.get("/api/about")
+    def about():
+        import importlib.metadata as im
+        import os
+        import platform
+
+        from visor.modes import git_commit
+
+        def ver(p):
+            try:
+                return im.version(p)
+            except im.PackageNotFoundError:
+                return None
+        try:
+            from serial.tools import list_ports
+            ports = [p.device for p in list_ports.comports()]
+        except Exception:
+            ports = []
+        return dict(version="VISOR v4", commit=git_commit()[:10], python=platform.python_version(), mujoco=ver("mujoco"), torch=ver("torch"),
+                    onnxruntime=ver("onnxruntime"), cpus=os.cpu_count(), serial_ports=ports)
 
     @app.get("/api/hardware")
     def hardware():
@@ -247,8 +278,8 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
 
     @app.get("/api/doc/{name}")
     def doc(name: str):
-        allowed = {"report": "outputs/report_v3.html", "pitch": "PITCH_NOTES.md", "readme": "README.md",
-                   "decisions": "DECISIONS.md", "architecture": "docs/ARCHITECTURE_V3.md"}
+        allowed = {"report": "outputs/report_v4.html" if (ROOT / "outputs/report_v4.html").exists() else "outputs/report_v3.html", "pitch": "PITCH_NOTES.md", "readme": "README.md",
+                   "decisions": "DECISIONS.md", "architecture": "docs/ARCHITECTURE_V4.md"}
         p = ROOT / allowed.get(name, "-")
         return FileResponse(p) if p.is_file() else JSONResponse({"error": "not available yet"}, 404)
 

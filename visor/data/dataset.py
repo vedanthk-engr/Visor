@@ -63,6 +63,28 @@ def state_ext(obs, grasp_pos) -> np.ndarray:
                            np.asarray(obs.cube_visible, np.float32)]).astype(np.float32)
 
 
+WRIST_DIM = EXT_DIM + 15       # v4 overhead_wrist: + per cube wrist_visible, held_visual, offset along / across the jaw, sigma
+
+
+def extra_feats(mcfg: dict) -> int:
+    """Perception features per cube that a model expects besides the 36-d state."""
+    return (2 if mcfg.get("perc_feats") else 0) + (5 if mcfg.get("wrist_feats") else 0)
+
+
+def state_wrist(obs, grasp_pos, R) -> np.ndarray:
+    """57-d input of the overhead_wrist models. ``R``: rotation of the gripper (forward kinematics, jaw axis = column 0).
+    Without a wrist picture the features say so: nothing visible, the sigma of the overhead camera."""
+    w = obs.extra.get("wrist")
+    vis = np.zeros(3) if w is None else np.asarray(w["visible"], float)
+    held = np.zeros(3) if w is None else np.asarray(w["held"], float)
+    sig = np.full(3, 0.002) if w is None else np.asarray(w["sigma"], float)
+    u = np.array([R[0, 0], R[1, 0]]) / max(1e-6, float(np.hypot(R[0, 0], R[1, 0])))
+    d = np.asarray(obs.cube_pos)[:, :2] - np.asarray(grasp_pos)[:2]
+    al, ac = d @ u, d @ np.array([-u[1], u[0]])
+    return np.concatenate([state_ext(obs, grasp_pos), vis, held, np.clip(al * vis, -0.1, 0.1) * 10, np.clip(ac * vis, -0.1, 0.1) * 10,
+                           np.minimum(sig, 0.02) * 100]).astype(np.float32)
+
+
 # ---------------------------------------------------------------------- episode -> samples
 def episode_arrays(z) -> dict:
     T = len(z["target"])

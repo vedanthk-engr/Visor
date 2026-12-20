@@ -79,6 +79,9 @@ class WristState(Header, tag="wrist"):
     latency_ms: float = 0.0
     notes: list[str] = []                         # how this picture changed the plan
     outlines: list[dict] = []                     # drawn over the picture, coordinates 0..1
+    axis: list[list[float]] = []                  # picture of the grasp point and of 30 mm to either side along the jaw
+    pos: list[list[float]] = []                   # cubes as this camera measured them (base frame, m); [] = not seen
+    overhead: list[list[float]] = []              # the overhead camera's estimate before the fusion
 
 
 class Candidate(msgspec.Struct, omit_defaults=True):

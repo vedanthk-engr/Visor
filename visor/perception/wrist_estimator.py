@@ -70,7 +70,9 @@ def landing(cube_xy: np.ndarray, yaw: float, bins: np.ndarray, sigma: float = 0.
 class WristEstimator(RGBEstimator):
     MIN_EDGE = 10
 
-    def __init__(self, mount: dict, ik):
+    def __init__(self, mount: dict, ik, net=None):
+        """``net``: network that answers "what is held" (its other outputs lost against the geometry on validation)."""
+        self.net = net
         super().__init__(dict(mount), (0.0, 0.0, 0.0), ik=None)
         self.mount_p, self.mount_R = SITE_TO_JAW.T @ np.asarray(mount["pos"], float), SITE_TO_JAW.T @ np.asarray(mount["R"], float)
         self.ik = ik
@@ -233,6 +235,8 @@ class WristEstimator(RGBEstimator):
             self._white_ref(rgb)
             lab = self.labels(rgb)
         held_p, hm = self._held(lab, q[5])
+        if self.net is not None and held_p.max() > 0.3:          # the geometry already excludes an empty gripper
+            held_p = np.asarray(self.net(rgb)["held"][1:], float)
         W = WristObs(np.zeros(3, bool), np.full((3, 3), np.nan), np.zeros(3), np.full(3, np.nan), np.full((3, 2), np.nan), held_p,
                      np.full((3, 2), np.nan), np.full(3, np.nan), dz=self.dz)
         h = held if held >= 0 else int(np.argmax(held_p)) if held_p.max() > 0.6 and (jaw_cmd < 0 or (held_p.max() > 0.8 and self.g[2] > 0.045)) else -1
@@ -273,6 +277,11 @@ class WristEstimator(RGBEstimator):
             add("held" if i == W.extra.get("held_idx", -1) else "cube", i,
                 self._poly(self._box(W.pos[i], W.yaw[i], W.pos[i][2] - CUBE_HALF, CUBE_HALF, 2 * CUBE_HALF)))
         return out
+
+    def axis_uv(self) -> list:
+        """Grasp point and the points 30 mm to either side of it along the jaw, in relative picture coordinates."""
+        P = np.array([[0, 0, 0], [-0.03, 0, 0], [0.03, 0, 0]]) + HELD_LOCAL
+        return np.round(self.project(P @ self.Rg.T + self.g + [0, 0, self.dz]) / [self.cam["w"], self.cam["h"]], 4).tolist()
 
     def _rot2(self, P):
         """Base frame -> axes parallel to the bin walls."""
@@ -333,6 +342,8 @@ class WristEstimator(RGBEstimator):
                 f = self._fit_cube(i, b, block, lab & (7 - (1 << i)))
                 if f is not None and (best is None or f["cost"] < best["cost"]):
                     best = f
+                    if f["share"] > 0.8 and f["fill"] > 0.8 and not f["partial"]:
+                        break                                  # a whole cube: the other patches are reflections or walls
             if best is None or best["share"] < 0.45 or best["fill"] < 0.35:
                 continue
             r = float(np.linalg.norm(best["pos"] - self.t))

@@ -107,12 +107,23 @@ def main() -> None:
                     if np.isfinite(W.bin_xy[k]).all():
                         bo = ((np.r_[W.bin_xy[k], 0] - est.g) @ est.Rg)[:2]
                         rows.append(dict(cond=c, kind="bin", err=1000 * float(np.linalg.norm(bo - tr["bin_off"][k][:2])), sigma=1000 * float(W.bin_sigma[k])))
+                if h < 0:                                    # hidden from above: last overhead position 1.5-3 cm wrong
+                    a_, r_ = rng.uniform(0, 2 * np.pi), rng.uniform(0.015, 0.03)
+                    old = cubes.copy()
+                    old[i, :2] += r_ * np.array([np.cos(a_), np.sin(a_)])
+                    F = est.look(rgb, q, bins, old, sc.cube_yaw() - base[2], bin_yaw=-base[2], jaw_cmd=0.45, held=-1)
+                    g_t = sc.world_to_base(tr["gw"])
+                    want = sc.world_to_base(tr["cubes"])[i][:2]
+                    d_ = 1000 * float(np.linalg.norm(want - g_t[:2]))
+                    rows.append(dict(cond=c, kind="fill", seed=seed, seen=bool(F.visible[i]), before=1000 * r_, d=d_,
+                                     err=1000 * float(np.linalg.norm(F.pos[i][:2] - want)) if F.visible[i] else None,
+                                     err_gripper=1000 * float(np.linalg.norm(F.offset[i] - tr["offset"][i][:2])) if F.visible[i] else None))
                 if h >= 0:
                     v, cl = true_landing(tr, h)
                     rows.append(dict(cond=c, kind="landing", seed=seed, true=v, pred=W.rim, clear_true=1000 * cl, clear=W.clear_mm, seen=W.extra["held_seen"]))
     f = lambda rs: np.array([r["err"] for r in rs if r["err"] is not None])
     q = lambda e: f"n {len(e):4d} mean {e.mean():5.2f} median {np.median(e):5.2f} p95 {np.percentile(e, 95):5.2f} max {e.max():5.1f}" if len(e) else "none"
-    cub = [r for r in rows if r["kind"] not in ("bin", "landing")]
+    cub = [r for r in rows if r["kind"] not in ("bin", "landing", "fill")]
     near = [r for r in cub if r["target"] and not r["held"] and r["d"] < 100]
     print("target cube within 10 cm:", q(f(near)), f"seen {np.mean([r['seen'] for r in near]):.3f}")
     for k in ("hover", "low", "far"):
@@ -121,6 +132,11 @@ def main() -> None:
     print("held cube:", q(f([r for r in cub if r["held"]])), f"seen {np.mean([r['seen'] for r in cub if r['held']]):.3f}")
     print("other cubes:", q(f([r for r in cub if not r["target"] and not r["held"]])))
     print("bins:", q(f([r for r in rows if r["kind"] == "bin"])))
+    fl = [r for r in rows if r["kind"] == "fill"]
+    fill = dict(n=len(fl), found=float(np.mean([r["seen"] for r in fl])), before_mm=float(np.mean([r["before"] for r in fl])), after_mm=float(f(fl).mean()), after_p95_mm=float(np.percentile(f(fl), 95)),
+                relative_to_gripper_mm=float(np.mean([r["err_gripper"] for r in fl if r["seen"]])),
+                per_condition={c: dict(found=float(np.mean([r["seen"] for r in fl if r["cond"] == c])), after_mm=float(f([r for r in fl if r["cond"] == c]).mean())) for c in CONDS})
+    print("hidden from above:", {k: v if isinstance(v, dict) else round(v, 3) for k, v in fill.items()})
     L = [r for r in rows if r["kind"] == "landing"]
     clear = [r for r in L if abs(r["clear_true"]) > 2]
     print(f"landing: {np.mean([r['true'] == r['pred'] for r in L]):.3f} of {len(L)}; more than 2 mm from the limit: {np.mean([r['true'] == r['pred'] for r in clear]):.3f} of {len(clear)}")
@@ -130,7 +146,7 @@ def main() -> None:
     worst = sorted([r for r in near if r["err"]], key=lambda r: -r["err"])[:5]
     print(*worst, sep="\n")
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-    json.dump(dict(rows=rows, ms_median=float(np.median(t_ms)), enc_deg=a.enc), open(a.out, "w"), default=float)
+    json.dump(dict(occlusion_fill=fill, rows=rows, ms_median=float(np.median(t_ms)), enc_deg=a.enc), open(a.out, "w"), default=float)
 
 
 if __name__ == "__main__":

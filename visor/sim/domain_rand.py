@@ -27,6 +27,8 @@ class Domain:
     cam_shift: list = field(default_factory=lambda: [0.0] * 3)     # m, residual after calibration
     cam_rot: list = field(default_factory=lambda: [0.0] * 3)       # deg
     rgb_gain: list = field(default_factory=lambda: [1.0] * 3)
+    wrist_shift: list = field(default_factory=lambda: [0.0] * 3)   # m / deg: wrist camera against its nominal mount (v4)
+    wrist_rot: list = field(default_factory=lambda: [0.0] * 3)
 
     @staticmethod
     def random(rng: np.random.Generator, level: float = 1.0) -> "Domain":
@@ -36,7 +38,8 @@ class Domain:
                       latency_s=float(rng.uniform(0, 0.1) * level),
                       q_offset=(np.radians(1.5) * rng.uniform(-1, 1, 6) * rng.uniform(0, 1) * level).tolist(),
                       cam_shift=(rng.uniform(-0.002, 0.002, 3) * level).tolist(),
-                      cam_rot=(rng.uniform(-0.25, 0.25, 3) * level).tolist(), rgb_gain=u(3, .08).tolist())
+                      cam_rot=(rng.uniform(-0.25, 0.25, 3) * level).tolist(), rgb_gain=u(3, .08).tolist(),
+                      wrist_shift=(rng.uniform(-0.001, 0.001, 3) * level).tolist(), wrist_rot=(rng.uniform(-0.5, 0.5, 3) * level).tolist())
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -82,6 +85,13 @@ class DomainRandomizer:
         mujoco.mju_euler2Quat(q, np.radians(np.asarray(d.cam_rot, float)), "xyz")
         mujoco.mju_mulQuat(out, n["cam_quat"][cid], q)
         m.cam_quat[cid] = out
+        if getattr(sc, "webcam", False):
+            sc.wrist_mount()                     # cached from the nominal model: the error stays hidden from the agent
+            wid = m.camera("wrist_cam").id
+            m.cam_pos[wid] += np.asarray(d.wrist_shift)
+            mujoco.mju_euler2Quat(q, np.radians(np.asarray(d.wrist_rot, float)), "xyz")
+            mujoco.mju_mulQuat(out, n["cam_quat"][wid], q)
+            m.cam_quat[wid] = out
         sc.q_offset = np.asarray(d.q_offset, float)
         sc.latency_sub = int(round(d.latency_s / m.opt.timestep))
         sc.rgb_gain = np.asarray(d.rgb_gain, np.float32)

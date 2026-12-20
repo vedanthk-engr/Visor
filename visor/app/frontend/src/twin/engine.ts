@@ -9,7 +9,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { type Feed, jawGap, type Sample } from "../core/feed";
-import type { Flags } from "../core/store";
+import { ang, type Flags } from "../core/store";
 import { CUBE_INK, type Decision, JOINTS, type Manifest } from "../core/types";
 import { ArmKin } from "./kin";
 
@@ -68,6 +68,10 @@ export class TwinEngine {
   private seenDecision: Decision | null = null;
   private seenOutcome: unknown = null;
   private seenScene: unknown = null;
+  private seenEstimate: unknown = null;
+  /** False while the robot works without its wrist camera. */
+  wristOn = true;
+  quality: "adaptive" | "high" | "low" = "adaptive";
   private pulse: { mesh: THREE.Mesh; t0: number } | null = null;
   private labels: Record<string, HTMLElement> = {};
   private tween: { t0: number; p0: THREE.Vector3; q0: THREE.Vector3; p1: THREE.Vector3; q1: THREE.Vector3; ms: number } | null = null;
@@ -104,7 +108,7 @@ export class TwinEngine {
     this.ctl.addEventListener("start", () => { this.tween = null; if (this.view !== "gripper") this.view = "free"; });
     this.kin = new ArmKin(m);
     this.lights();
-    for (const k of ["ghosts", "paths", "candidates", "errors", "cameras", "reach", "geofence", "grid", "contacts", "forces"]) this.scene.add((this.G[k] = new THREE.Group()));
+    for (const k of ["ghosts", "paths", "candidates", "errors", "estimates", "coverage", "cameras", "reach", "geofence", "grid", "contacts", "forces"]) this.scene.add((this.G[k] = new THREE.Group()));
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(el);
     this.resize();
@@ -221,13 +225,23 @@ export class TwinEngine {
       add(site.body, s, "sites");
     }
     for (const c of m.cameras.filter((x) => x.name !== "demo")) {
-      const d = c.name === "overhead" ? 0.6 : 0.12, h = Math.tan((c.fovy * Math.PI) / 360) * d, w = (h * 4) / 3;
+      const d = c.name === "overhead" ? 0.6 : 0.12, h = Math.tan((c.fovy * Math.PI) / 360) * d, w = (h * (c.w ?? 4)) / (c.h ?? 3), col = c.name === "wrist_cam" ? 0x3bc8ff : 0x9aa4b2;
       const p = [[-w, -h, -d], [w, -h, -d], [w, h, -d], [-w, h, -d]], v: number[] = [];
       p.forEach((a, i) => v.push(0, 0, 0, ...a, ...a, ...p[(i + 1) % 4]));
-      const f = segments(v, lineMat(0x9aa4b2, 0.5));
+      const f = segments(v, lineMat(col, c.name === "wrist_cam" ? 0.85 : 0.5));
+      f.userData.camera = c.name;
       f.position.copy(V(c.pos));
       f.quaternion.set(c.quat[1], c.quat[2], c.quat[3], c.quat[0]);
       if (c.body) add(c.body, f, "cameras"); else G.cameras.add(f);
+    }
+    for (const [name, col] of [["overhead", 0x9aa4b2], ["wrist_cam", 0x3bc8ff]] as const) {      // what each camera sees of the table
+      const g = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(12), 3));
+      g.setIndex([0, 1, 2, 0, 2, 3]);
+      const fill = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: name === "overhead" ? 0.1 : 0.2, side: THREE.DoubleSide, depthWrite: false }));
+      const edge = new THREE.LineLoop(g, lineMat(col, 0.9));
+      fill.frustumCulled = edge.frustumCulled = false;
+      fill.userData.camera = edge.userData.camera = name;
+      G.coverage.add(fill, edge);
     }
     // reach ring and geofence live in the robot base frame
     const arc = (r: number) => new THREE.Line(new THREE.BufferGeometry().setFromPoints(
@@ -289,6 +303,7 @@ export class TwinEngine {
     this.seenDecision = null;
     this.seenOutcome = null;
     this.seenScene = null;
+    this.seenEstimate = null;
     this.clearOverlays();
   }
   setView(v: View, ms = 600) {
@@ -387,6 +402,8 @@ export class TwinEngine {
   }
   /** Adaptive quality: render resolution and shadow map follow the measured frame time. */
   private adapt() {
+    const top = Math.min(window.devicePixelRatio || 1, 1.5), want = this.quality === "high" ? top : this.quality === "low" ? 0.75 : 0;
+    if (want) { this.ft = []; if (Math.abs(want - this.dpr) > 0.01) { this.dpr = want; this.r.setPixelRatio(want); this.resize(); } return; }
     const med = [...this.ft].sort((a, b) => a - b)[45], d0 = this.dpr, max = Math.min(window.devicePixelRatio || 1, 1.5);
     this.ft = [];
     if (med > 21) this.dpr = Math.max(0.6, this.dpr * 0.85);
@@ -421,8 +438,10 @@ export class TwinEngine {
       this.ctl.target.lerp(V(f.field(s.b, "grasp")), 0.15);
       this.cam.position.copy(this.ctl.target).add(d.setLength(Math.max(0.12, Math.min(d.length(), Math.max(0.34, d.length() * 0.97)))));
     }
-    for (const b of this.kin.arm) for (const c of this.bodies[b].children) if (c.userData.flag) c.visible = F[c.userData.flag as keyof Flags];
+    for (const b of this.kin.arm) for (const c of this.bodies[b].children) if (c.userData.flag) c.visible = F[c.userData.flag as keyof Flags] && (c.userData.camera !== "wrist_cam" || this.wristOn);
     for (const k of ["reach", "geofence", "grid", "cameras", "contacts", "forces"] as const) this.G[k].visible = F[k];
+    this.G.coverage.visible = F.coverage;
+    if (F.coverage) this.drawCoverage();
     for (const c of this.coll) c.visible = F.collision;
     const load = f.field(s.b, "load"), sel = this.selected ? this.m.bodies.indexOf(this.selected) : -1;
     for (let i = 0; i < 6; i++) this.heat[i] += (Math.min(1, Math.abs(load[i]) / 0.5) - this.heat[i]) * 0.15;
@@ -435,6 +454,24 @@ export class TwinEngine {
       mt.emissive.setHex(b === sel && b > 0 ? 0x0c3a4d : 0);
     }
     if (F.contacts || F.forces) this.drawContacts(s);
+  }
+
+  /** The part of the table inside each camera's picture: corner rays of the picture cut with the table. */
+  private drawCoverage() {
+    const cam = new THREE.PerspectiveCamera();
+    for (const o of this.G.coverage.children as THREE.Mesh[]) {
+      const c = this.m.cameras.find((x) => x.name === o.userData.camera);
+      o.visible = !!c && (o.userData.camera !== "wrist_cam" || this.wristOn);
+      if (!c || !o.visible || !(o as any).isMesh) continue;
+      this.cameraPose(c, cam);
+      const th = Math.tan((c.fovy * Math.PI) / 360), tw = (th * (c.w ?? 4)) / (c.h ?? 3), a = o.geometry.getAttribute("position") as THREE.BufferAttribute;
+      [[-tw, -th], [tw, -th], [tw, th], [-tw, th]].forEach(([x, y], i) => {
+        const d = new THREE.Vector3(x, y, -1).applyQuaternion(cam.quaternion);
+        const k = d.z < -1e-3 ? Math.min(cam.position.z / -d.z, 0.7 / Math.hypot(d.x, d.y)) : 0.7 / Math.max(1e-3, Math.hypot(d.x, d.y));      // rays above the horizon end 0.7 m away
+        a.setXYZ(i, Math.max(-0.6, Math.min(0.6, cam.position.x + d.x * k)), Math.max(-0.6, Math.min(0.6, cam.position.y + d.y * k)), 0.002);
+      });
+      a.needsUpdate = true;
+    }
   }
 
   private drawContacts(s: Sample) {
@@ -491,7 +528,7 @@ export class TwinEngine {
     for (const c of [...g.children] as THREE.Mesh[]) { c.removeFromParent(); c.geometry?.dispose(); (c.material as THREE.Material)?.dispose(); }
   }
   private clearOverlays() {
-    for (const k of ["paths", "candidates", "errors"]) if (this.G[k]) this.empty(this.G[k]);
+    for (const k of ["paths", "candidates", "errors", "estimates"]) if (this.G[k]) this.empty(this.G[k]);
     this.ghosts.forEach((g) => (g.group.visible = false));
   }
   private overlays(now: number, s: Sample) {
@@ -509,6 +546,8 @@ export class TwinEngine {
     this.G.candidates.visible = F.candidates && this.reveal.candidates > 0.01;
     this.G.errors.visible = F.errors;
     this.ghosts.forEach((g, k) => (g.mat.opacity = GHOST_ALPHA[k] * this.reveal.ghosts));
+    this.G.estimates.visible = F.estimates;
+    if (F.estimates && f.perception !== this.seenEstimate) { this.seenEstimate = f.perception; this.empty(this.G.estimates); this.drawEstimates(base); }
     const o = f.outcome;
     if (o !== this.seenOutcome) {
       this.seenOutcome = o;
@@ -543,6 +582,29 @@ export class TwinEngine {
     m.renderOrder = 9;
     this.scene.add(m);
     this.pulse = { mesh: m, t0: now };
+  }
+  /** Overhead estimate: grey square; wrist estimate: cyan diamond; fused position: white disc of twice its uncertainty with a pin. */
+  private drawEstimates(base: ArrayLike<number>) {
+    const p = this.feed.perception, w = p && this.feed.wrist && (this.feed.wrist.step ?? 0) === (p.step ?? 0) ? this.feed.wrist : null;
+    if (!p) return;
+    const poly = (c: THREE.Vector3, r: number, n: number, turn: number, col: number) => {
+      const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length: n }, (_, i) => new THREE.Vector3(c.x + r * Math.cos(turn + (2 * Math.PI * i) / n), c.y + r * Math.sin(turn + (2 * Math.PI * i) / n), c.z))), lineMat(col, 1));
+      (l.material as THREE.Material).depthTest = false;
+      l.renderOrder = 8;
+      this.G.estimates.add(l);
+    };
+    p.cubes.forEach((c, i) => {
+      const top = 0.0135, f = this.toWorld(c.pos, base), o = this.toWorld(w?.overhead?.[i] ?? c.pos, base), m = w?.pos?.[i];
+      f.z += top; o.z += top;
+      if (c.visible && !c.held) poly(o, 0.0185, 4, Math.PI / 4 + (c.yaw ?? 0) + base[2], 0xb6c0cc);
+      if (m && m.length === 3) { const q = this.toWorld(m, base); q.z += top; poly(q, 0.013, 4, 0, 0x3bc8ff); }
+      const r = Math.max(0.0015, (2 * (w?.sigma_mm[i] ?? c.sigma_mm ?? 2)) / 1000);
+      const d = new THREE.Mesh(new THREE.CircleGeometry(r, 24), onTop(c.visible ? 0xffffff : 0xf5b942, 0.85));
+      d.position.copy(f); d.renderOrder = 9;
+      const pin = segments([f.x, f.y, f.z, f.x, f.y, f.z + 0.03], lineMat(c.visible ? 0xffffff : 0xf5b942, 0.9));
+      pin.renderOrder = 8;
+      this.G.estimates.add(d, pin);
+    });
   }
   private drawDecision(d: Decision, base: ArrayLike<number>) {
     const mats: THREE.Matrix4[] = [];
@@ -618,11 +680,11 @@ export class TwinEngine {
     }
     if (this.lod > 0) {
       const q = f.field(s.b, "q"), c = f.field(s.b, "ctrl"), lo = f.field(s.b, "load"), a = f.field(s.b, "current"), t = f.field(s.b, "temperature");
-      const deg = (x: number) => ((x * 180) / Math.PI).toFixed(1);
+      const { k, u: U, d } = ang(), deg = (x: number) => (x * k).toFixed(1 + d);
       this.m.joints.forEach((j, i) => {
         const e = this.label(`j${i}`, "tl tl-joint"), b = this.bodies[j.body], bar = `<i style="--v:${Math.min(1, Math.abs(lo[i])).toFixed(2)}"></i>`;
-        const html = this.lod === 1 ? `<b>${JOINTS[i]}</b><span>${deg(q[i])}°</span>${bar}`
-          : `<b>${JOINTS[i]}</b><span>${deg(q[i])}°<em>pos</em></span><span>${deg(c[i])}°<em>cmd</em></span><span>${(lo[i] * 100).toFixed(0)} %<em>load</em></span>`
+        const html = this.lod === 1 ? `<b>${JOINTS[i]}</b><span>${deg(q[i])}${U}</span>${bar}`
+          : `<b>${JOINTS[i]}</b><span>${deg(q[i])}${U}<em>pos</em></span><span>${deg(c[i])}${U}<em>cmd</em></span><span>${(lo[i] * 100).toFixed(0)} %<em>load</em></span>`
             + `<span>${a[i].toFixed(2)} A<em>current</em></span><span>${t[i].toFixed(0)} °C<em>temp</em></span>${bar}`;
         if (e.dataset.h !== html) { e.dataset.h = html; e.innerHTML = html; }
         this.place(e, V(j.pos).applyQuaternion(b.quaternion).add(b.position), 14, -10);

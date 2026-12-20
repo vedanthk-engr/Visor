@@ -21,10 +21,11 @@ import numpy as np
 
 from visor.control.primitives import HOVER_Z, JAW_OPEN, PARK_Q, ChunkBuilder
 from visor.control.safety import SafetyFilter
-from visor.data.dataset import CUBE_DIM, ROBOT_DIM, state_ext, state_from_obs
+from visor.data.dataset import CUBE_DIM, ROBOT_DIM, state_ext, state_wrist, state_from_obs
 from visor.perception.state_estimator import StateEstimator
 from visor.perception.wiggle_calib import run_wiggle
 from visor.planning.candidates import Candidate, CandidateGenerator
+from visor.planning import nudge
 from visor.planning.explain import explain
 from visor.planning.scorer import progress, score
 from visor.perception.state_estimator import Observation
@@ -141,6 +142,7 @@ class VisorAgent:
         self.on_decision = None  # optional callback(agent, best, info, obs, g) before a chunk executes
         self.explore_eps = 0.0        # data collection only: execute a random candidate with this probability
         up = cfg.get("upgrades", {}) or {}
+        self.nudge_on = bool(up.get("nudge", False)) and mode == "full"
         self.touch_veto = float(up.get("touch_veto_prob", 0.6))
         self._load_side_models(cfg)
         from visor.control.ik import IKSolver   # upgrade J: precomputed top-down IK table (latency)
@@ -156,6 +158,7 @@ class VisorAgent:
         self.stall.cube_steps = int(up.get("stall_cube_steps", 15))
         self.relax = float(up.get("stall_contact_relax", 0.2))
         self.unjam_on = bool(up.get("unjam", True))
+        self.no_early = tuple(k for k in ("grasp", "release") if k not in (cfg["planner"].get("early_after") or []))
         self.pipeline = bool(up.get("pipeline", False)) and mode == "full" and not self.early
         self.realtime = False         # True in the live runtime: plan ahead on a thread while the chunk executes
         self._pool: ThreadPoolExecutor | None = None
@@ -185,6 +188,11 @@ class VisorAgent:
         if up.get("conformal", False):       # upgrade E: per-phase conformal surprise thresholds
             from visor.planning.conformal import ConformalThresholds
             self.conformal = ConformalThresholds.load(*([f"{pack}/conformal.json"] if pack else []))
+        from visor.planning.event_calibration import EventCalibration
+        self.ev_cal = EventCalibration.load(f"{pack}/events.json") if pack else None       # v4: calibrated event probabilities
+        self.veto_p = float(self.ev_cal.veto if self.ev_cal is not None and up.get("collision_veto", True) else 1.0)
+        self.veto_cost = float(up.get("veto_cost", 4.0))
+        self.wrist_net = None
         self.threshold = load_surprise_threshold(path=f"{pack}/surprise_threshold.json" if pack else None)
 
     def event(self, kind: str, **info) -> None:
@@ -413,15 +421,24 @@ class VisorAgent:
         if self.camera_mode == "overhead_wrist":
             from visor.planning.wrist_fusion import WristFusion
             rms = float(cal.get("rms", 0.002))
+            net = Path(self.cfg.get("pack") or "") / "wrist.onnx"
+            if self.wrist_net is None and (self.cfg.get("wrist") or {}).get("held_head", "network") == "network" and net.exists():
+                from visor.perception.wrist_net import WristNetRunner
+                self.wrist_net = WristNetRunner(net)
             self.wrist = WristFusion(sc.wrist_mount(), sc.ik, self.cfg.get("wrist"), float(np.clip(2 * rms, 0.001, 0.006)),
-                                     latency=0.03 if getattr(sc, "source", "sim") == "real" else 0.0)
+                                     latency=0.03 if getattr(sc, "source", "sim") == "real" else 0.0, net=self.wrist_net)
         return cal
 
     def _evaluate(self, cs: list, s_now: np.ndarray, obs, prev_best) -> tuple[dict, dict]:
         """World-model predictions and scores for candidates ``cs`` from state ``s_now``."""
         A = np.stack([c.chunk for c in cs]) - obs.joints[None, None, :]
-        s_in = state_ext(obs, s_now[6:9]) if self.wm.mcfg.get("perc_feats") else s_now
+        if self.wm.mcfg.get("wrist_feats"):
+            s_in = state_wrist(obs, s_now[6:9], self.sc.ik.fk(np.asarray(obs.joints)[:5])[1])
+        else:
+            s_in = state_ext(obs, s_now[6:9]) if self.wm.mcfg.get("perc_feats") else s_now
         pred = self.wm.predict(np.repeat(s_in[None], len(cs), 0), A)
+        if self.ev_cal is not None:
+            pred = dict(pred, events=self.ev_cal(pred["events"]))
         commit = None
         if prev_best is not None and prev_best.cube >= 0:
             commit = np.array([1.0 if (c.cube == prev_best.cube and (c.bin == prev_best.bin or c.bin < 0
@@ -442,6 +459,12 @@ class VisorAgent:
             e = self.expert_w * np.array([c.source == "expert" for c in cs], float)
             sc_["score"] = sc_["score"] + e
             sc_["terms"]["expert_prior"] = e
+        if self.veto_p < 1.0:       # v4: a calibrated, likely collision is never chosen while there is another choice
+            bad = pred["events"][:, 2] > self.veto_p
+            if bad.any():
+                v = np.where(bad, -self.veto_cost * (self.relax if self.stall.active else 1.0), 0.0)
+                sc_["score"] = sc_["score"] + v
+                sc_["terms"]["veto"] = v
         pen = self.stall.penalties(cs)
         if pen.any():   # upgrade C: boredom penalty on the (kind, cube) that stalled
             sc_["score"] = sc_["score"] - pen
@@ -560,7 +583,7 @@ class VisorAgent:
             self.gen.build(new, q, obs)
         s_now = state_from_obs(obs, g)
         pred, sc_ = self._evaluate([new], s_now, obs, prev_best)
-        if pred["events"][0, 2] > 0.5:            # a predicted collision on the fresh state: plan again
+        if pred["events"][0, 2] > min(0.5, self.veto_p):            # a predicted collision on the fresh state: plan again
             return None
         info = dict(ahead["info"], pred8=pred["state8"][0], pred16=pred["state16"][0])
         info["cands"] = [new if x is c else x for x in info["cands"]]
@@ -602,6 +625,7 @@ class VisorAgent:
         self.unseen_count = np.zeros(3, int)
         prev_held = np.zeros(3, bool)
         cam_mode = self.camera_mode
+        nudges = np.zeros(3, int)
         self.stall.reset()
         force_look = False
         jam, n_unjam, last_target, last_flip = 0, 0, -1, False
@@ -609,7 +633,7 @@ class VisorAgent:
         for step in range(self.pc["max_plan_steps"]):
             t_obs = time.perf_counter()
             early = self.early and slow == 0 and not fresh and prev_best is not None \
-                and prev_best.kind not in ("grasp", "release")
+                and prev_best.kind not in self.no_early
             obs, g = self.observe_ahead() if early else self.observe(fresh=fresh)
             t_obs = (time.perf_counter() - t_obs) * 1000
             if pending is not None:
@@ -715,6 +739,21 @@ class VisorAgent:
                     best, info = self._release_gate(best, info, obs, g, prev_best)
                 if self.wrist.notes:
                     best.why = "; ".join(self.wrist.notes + ([best.why] if best.why else []))
+            if self.nudge_on and best.kind in ("reach", "descend", "grasp") and best.cube >= 0 and nudges[best.cube] < 4 \
+                    and slow == 0 and nudge.needed(self.gen, obs, best.cube):
+                path = nudge.plan(self.builder, obs, best.cube, sc.ctrl.copy())
+                if path is not None:             # no finger pair fits around the chosen cube: free it first
+                    if hasattr(ahead, "result"):
+                        ahead.result()
+                    nudges[best.cube] += 1
+                    self.event("nudge", cube=int(best.cube), n=int(nudges[best.cube]))
+                    self._exec(path)
+                    last_pred, ahead, t_free, prev_best = None, None, None, None
+                    prev_held[:] = False
+                    history.append(dict(step=step, kind="nudge", cube=best.cube, bin=-1, surprise=0.0, surprise_flag=False,
+                                        latency_ms=0.0))
+                    steps_done = step + 1
+                    continue
             lat = ahead["ms"] if piped else (time.perf_counter() - t0) * 1000
             ahead = None
             latencies.append(lat)

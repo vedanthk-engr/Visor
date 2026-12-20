@@ -4,7 +4,7 @@ import { FLAG_INFO, live, useUi } from "../core/store";
 import { Seg, Switch } from "../design/ui";
 import type { TwinEngine, View } from "../twin/engine";
 import { TwinView } from "../twin/TwinView";
-import { CameraView } from "./shared";
+import { CameraView, WristPanel } from "./shared";
 
 const VIEWS: { value: View; label: string }[] = [
   { value: "free", label: "Free" }, { value: "front", label: "Front" }, { value: "side", label: "Side" }, { value: "top", label: "Top" },
@@ -16,7 +16,7 @@ export function ViewButtons({ eng }: { eng: RefObject<TwinEngine | null> }) {
 }
 
 export default function Twin() {
-  const eng = useRef<TwinEngine | null>(null), { flags, flag } = useUi();
+  const eng = useRef<TwinEngine | null>(null), { flags, flag, status } = useUi(), both = status.camera_mode !== "overhead_only";
   const groups = ["World model", "Physics", "Robot", "Scene"] as const;
   return (
     <div className="twinws">
@@ -25,7 +25,10 @@ export default function Twin() {
       <div className="float flags" aria-label="Overlays">
         {groups.map((g) => <section key={g}><h3>{g}</h3>{FLAG_INFO.filter((f) => f.group === g).map((f) => <Switch key={f.key} on={flags[f.key]} label={f.label} hot={f.hot} onChange={(v) => flag(f.key, v)} />)}</section>)}
       </div>
-      <div className="float pip"><CameraView feed={live} camera="overhead" label="Overhead" /><CameraView feed={live} camera="wrist" label="Wrist" /></div>
+      <div className="float pip"><CameraView feed={live} camera="overhead" label="Overhead" />{both ? <CameraView feed={live} camera="wrist" label="Wrist" /> : <div className="camera"><WristPanel feed={live} /></div>}</div>
+      {(flags.estimates || flags.coverage) && <div className="float legend2" aria-label="Legend">
+        {flags.estimates && <><span><i className="sq" />Overhead estimate</span>{both && <span><i className="di" />Wrist estimate</span>}<span><i className="dot2" />Fused, disc is twice its uncertainty</span></>}
+        {flags.coverage && <><span><i className="ar" />Overhead picture on the table</span>{both && <span><i className="ar w" />Wrist picture on the table</span>}</>}</div>}
     </div>
   );
 }

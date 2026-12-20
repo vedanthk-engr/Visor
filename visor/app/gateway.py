@@ -122,6 +122,7 @@ class Gateway:
         self._fcount: dict = {}
         self._fseq: dict = {}                        # last frame number per camera, to count lost frames
         self._fdrop: dict = {}
+        self._fdelay: dict = {}                      # ms from taking a picture to its arrival here
         self.rig = None
         if cfg.get("camera_mode"):
             self._set_mode(cfg["camera_mode"])
@@ -132,10 +133,18 @@ class Gateway:
     def _set_mode(self, mode: str, **kw) -> None:
         from visor.cameras import CameraRig
         self.rig = CameraRig(mode)
-        self.status.update(camera_mode=mode, cameras=self.rig.describe(), **kw)
+        cams = self.rig.describe()
+        for c in cams:
+            lock = self._exposure_locked(c["camera"])
+            if lock is not None:
+                c["exposure_locked"] = lock
+        self.status.update(camera_mode=mode, cameras=cams, **kw)
         for c in list(self.frames):
             if not self.rig.has(c):
                 self.frames.pop(c)
+
+    def _exposure_locked(self, camera: str) -> bool | None:
+        return True                                  # the simulated sensor keeps its exposure within an episode
 
     def _packs(self) -> dict:
         """Model set of every mode, or why it cannot be used."""
@@ -220,6 +229,8 @@ class Gateway:
                     gap = n - self._fseq.get(k, n) - 1
                     self._fdrop[k] = self._fdrop.get(k, 0) + max(0, gap if gap < 1000 else 0)
                     self._fseq[k] = n
+                    if m.get("wall"):
+                        self._fdelay.setdefault(k, deque(maxlen=30)).append(1000 * (time.time() - m["wall"]))
                     self._cast(m["camera"], wire.enc.encode(m), frames=True)
                 elif m.get("type") == "proc":
                     self._proc(m)
@@ -325,6 +336,7 @@ class Gateway:
             camera_fps={c: round(n / max(dt, 1e-3), 1) for c, n in self._fcount.items()}
             | ({c: 0.0 for c in self.rig.active if c not in self._fcount} if self.rig else {}),
             camera_dropped=dict(self._fdrop),
+            camera_delay_ms={k: round(float(np.median(v)), 1) for k, v in self._fdelay.items() if v},
             rtf=round(float(r["rtf"]), 3) if r is not None else None,
             latency_mean=round(float(np.mean(lat)), 1) if lat else None,
             latency_p95=round(float(np.percentile(lat, 95)), 1) if lat else None,
@@ -374,6 +386,9 @@ class Gateway:
             v = float(np.clip(float(b.get("value", 1.0)), 0.1, 4.0))
             self.sv.send("world", cmd="speed", value=v)
             self.push_status(speed=v)
+        elif c == "display":                          # pictures for the browsers only; the robot's own looks do not change
+            self.sv.send("render", cmd="fps", value=float(np.clip(float(b.get("fps", 30)), 5, 30)))
+            self.sv.send("render", cmd="quality", value=int(np.clip(int(b.get("quality", 80)), 30, 95)))
         elif c == "autoplay":
             self.push_status(autoplay=bool(b.get("value")))
         elif c == "disturb":
