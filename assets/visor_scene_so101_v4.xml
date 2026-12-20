@@ -1,0 +1,99 @@
+<mujoco model="visor_scene">
+  <!-- V.I.S.O.R. v4 sorting scene: SO-101 follower (TheRobotStudio new_calib, see assets/so101) + table + 3 cubes + 3 bins.
+       Overhead webcam (Logitech C270 class): position, height and field of view come from config.yaml (cameras:). -->
+  <include file="so101/so101_visor_v4.xml"/>
+  <compiler angle="radian" meshdir="so101/assets/"/>
+  <option timestep="0.002" cone="elliptic" impratio="10" noslip_iterations="3"/>
+  <visual>
+    <global offwidth="1280" offheight="960"/>
+    <quality shadowsize="2048"/>
+    <headlight ambient="0.25 0.25 0.25" diffuse="0.2 0.2 0.2" specular="0 0 0"/>
+  </visual>
+
+  <asset>
+    <texture name="tex_checker" type="2d" builtin="checker" rgb1="0.75 0.75 0.72" rgb2="0.55 0.55 0.53" width="512" height="512"/>
+    <texture name="tex_wood" type="2d" builtin="gradient" rgb1="0.62 0.47 0.33" rgb2="0.48 0.35 0.24" mark="random" markrgb="0.40 0.30 0.20" random="0.25" width="512" height="512"/>
+    <texture name="tex_noise" type="2d" builtin="flat" rgb1="0.5 0.5 0.5" mark="random" markrgb="0.35 0.35 0.35" random="0.3" width="512" height="512"/>
+    <material name="table_nominal" rgba="0.82 0.82 0.80 1"/>
+    <material name="table_dark" rgba="0.22 0.22 0.24 1"/>
+    <material name="table_light" rgba="0.95 0.95 0.93 1"/>
+    <material name="table_checker" texture="tex_checker" texrepeat="6 6"/>
+    <material name="table_wood" texture="tex_wood" texrepeat="2 2"/>
+    <material name="table_noise" texture="tex_noise" texrepeat="3 3"/>
+    <material name="floor_mat" rgba="0.3 0.3 0.32 1"/>
+    <!-- calibration targets (Mock calibration; parked under the table when unused) -->
+    <texture name="tex_calib_checker" type="2d" file="calib/checkerboard.png"/>
+    <texture name="tex_calib_aruco" type="2d" file="calib/aruco_board.png"/>
+    <material name="calib_checker" texture="tex_calib_checker" texuniform="false" texrepeat="1 1" specular="0" shininess="0"/>
+    <material name="calib_aruco" texture="tex_calib_aruco" texuniform="false" texrepeat="1 1" specular="0" shininess="0"/>
+  </asset>
+
+  <default>
+    <default class="cube">
+      <geom type="box" size="0.0125 0.0125 0.0125" mass="0.02" friction="1.5 0.01 0.001" condim="4" conaffinity="3" solref="0.005 1" solimp="0.95 0.99 0.001"/>
+    </default>
+    <default class="bin_wall">
+      <geom type="box" contype="1" conaffinity="3" friction="0.8 0.005 0.0001"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <light name="key" pos="0.3 -0.3 1.2" dir="-0.25 0.25 -1" diffuse="0.7 0.7 0.7" specular="0.1 0.1 0.1" castshadow="true"/>
+    <light name="fill" pos="-0.4 0.4 1.0" dir="0.3 -0.3 -1" diffuse="0.3 0.3 0.3" specular="0 0 0" castshadow="false"/>
+
+    <geom name="floor" type="plane" size="2 2 0.1" pos="0 0 -0.75" material="floor_mat" contype="0" conaffinity="0"/>
+    <!-- table top surface at z = 0 -->
+    <geom name="table" type="box" size="0.3 0.3 0.02" pos="0 0.0 -0.02" material="table_nominal" friction="1 0.005 0.0001" conaffinity="3"/>
+
+    <camera name="overhead" pos="0 0.06 0.78" xyaxes="1 0 0 0 1 0" fovy="28.63"/>
+    <!-- camera mast (keep-out zone for the safety geofence): behind the table's back-left corner -->
+    <geom name="camera_mast" type="cylinder" size="0.012 0.35" pos="-0.33 0.33 0.35" rgba="0.25 0.25 0.25 1" contype="0" conaffinity="0"/>
+    <camera name="demo" pos="0.0 -0.55 0.55" xyaxes="1 0 0 0 0.7 0.7" fovy="50"/>
+
+    <!-- cubes (free bodies); poses set per episode -->
+    <body name="cube_red" pos="0.10 -0.05 0.0125"><freejoint name="cube_red_jnt"/><geom name="cube_red_g" class="cube" rgba="0.90 0.08 0.08 1"/></body>
+    <body name="cube_green" pos="0.0 -0.05 0.0125"><freejoint name="cube_green_jnt"/><geom name="cube_green_g" class="cube" rgba="0.08 0.80 0.12 1"/></body>
+    <body name="cube_blue" pos="-0.10 -0.05 0.0125"><freejoint name="cube_blue_jnt"/><geom name="cube_blue_g" class="cube" rgba="0.08 0.18 0.92 1"/></body>
+
+    <!-- bins: grey floor, coloured walls (rim). inner 8x8 cm, walls 3 cm high, 4 mm thick -->
+    <body name="bin_red" pos="0.15 0.05 0">
+      <geom name="bin_red_floor" conaffinity="3" type="box" size="0.044 0.044 0.001" pos="0 0 0.001" rgba="0.45 0.45 0.45 1"/>
+      <geom name="bin_red_w0" class="bin_wall" size="0.044 0.002 0.015" pos="0 0.042 0.015" rgba="0.65 0.05 0.05 1"/>
+      <geom name="bin_red_w1" class="bin_wall" size="0.044 0.002 0.015" pos="0 -0.042 0.015" rgba="0.65 0.05 0.05 1"/>
+      <geom name="bin_red_w2" class="bin_wall" size="0.002 0.040 0.015" pos="0.042 0 0.015" rgba="0.65 0.05 0.05 1"/>
+      <geom name="bin_red_w3" class="bin_wall" size="0.002 0.040 0.015" pos="-0.042 0 0.015" rgba="0.65 0.05 0.05 1"/>
+    </body>
+    <body name="bin_green" pos="0.0 0.05 0">
+      <geom name="bin_green_floor" conaffinity="3" type="box" size="0.044 0.044 0.001" pos="0 0 0.001" rgba="0.45 0.45 0.45 1"/>
+      <geom name="bin_green_w0" class="bin_wall" size="0.044 0.002 0.015" pos="0 0.042 0.015" rgba="0.05 0.55 0.08 1"/>
+      <geom name="bin_green_w1" class="bin_wall" size="0.044 0.002 0.015" pos="0 -0.042 0.015" rgba="0.05 0.55 0.08 1"/>
+      <geom name="bin_green_w2" class="bin_wall" size="0.002 0.040 0.015" pos="0.042 0 0.015" rgba="0.05 0.55 0.08 1"/>
+      <geom name="bin_green_w3" class="bin_wall" size="0.002 0.040 0.015" pos="-0.042 0 0.015" rgba="0.05 0.55 0.08 1"/>
+    </body>
+    <body name="bin_blue" pos="-0.15 0.05 0">
+      <geom name="bin_blue_floor" conaffinity="3" type="box" size="0.044 0.044 0.001" pos="0 0 0.001" rgba="0.45 0.45 0.45 1"/>
+      <geom name="bin_blue_w0" class="bin_wall" size="0.044 0.002 0.015" pos="0 0.042 0.015" rgba="0.05 0.12 0.65 1"/>
+      <geom name="bin_blue_w1" class="bin_wall" size="0.044 0.002 0.015" pos="0 -0.042 0.015" rgba="0.05 0.12 0.65 1"/>
+      <geom name="bin_blue_w2" class="bin_wall" size="0.002 0.040 0.015" pos="0.042 0 0.015" rgba="0.05 0.12 0.65 1"/>
+      <geom name="bin_blue_w3" class="bin_wall" size="0.002 0.040 0.015" pos="-0.042 0 0.015" rgba="0.05 0.12 0.65 1"/>
+    </body>
+    <body name="calib_checker" mocap="true" pos="0 0 -1">
+      <geom type="box" size="0.110 0.080 0.0015" material="calib_checker" contype="0" conaffinity="0" group="1"/>
+    </body>
+    <!-- disturbance suite: a "hand" that passes over the table (visual only, no contacts), parked below the floor -->
+    <body name="dist_hand" mocap="true" pos="-0.6 0 -1">
+      <geom type="capsule" size="0.035 0.08" euler="0 90 0" rgba="0.86 0.68 0.56 1" contype="0" conaffinity="0" group="1"/>
+      <geom type="box" size="0.05 0.04 0.015" pos="0.11 0 0" rgba="0.86 0.68 0.56 1" contype="0" conaffinity="0" group="1"/>
+    </body>
+    <body name="calib_aruco" mocap="true" pos="0.6 0 -1">
+      <geom type="box" size="0.106 0.080 0.0015" material="calib_aruco" contype="0" conaffinity="0" group="1"/>
+    </body>
+  </worldbody>
+
+  <equality>
+    <!-- simplified-grasp welds (inactive unless the fallback is enabled) -->
+    <weld name="grip_red" body1="gripper" body2="cube_red" active="false"/>
+    <weld name="grip_green" body1="gripper" body2="cube_green" active="false"/>
+    <weld name="grip_blue" body1="gripper" body2="cube_blue" active="false"/>
+  </equality>
+</mujoco>

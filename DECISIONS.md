@@ -171,3 +171,13 @@ One line each: decision — why.
 - The model fine-tuned on Mock is not used: it predicts slightly better (33.6 vs 36.4 mm) but sorted 7/10 against 9/10 trials.
 - Contact steps are reported with all test parts side by side: zero on the 25 unseen scenes alone would suggest a general ability that the disturbed scenes (427 against 452) and Mock (31 against 3) do not show.
 - The model's collision probability is far too low (0 of 19 collisions above 50 %). It was found after the freeze, so it is reported and not fixed.
+
+## v4
+- v3 stays reproducible through a profile switch (`VISOR_PROFILE=v3`, `config_v3.yaml`): v4 changes the arm geometry and both cameras, which would otherwise alter v3's results.
+- "Bit-identical" is checked with a reference recorded from the untouched `v3-final` tag (`tests/v3_reference/`), confirmed deterministic by a second recording.
+- **Seed mistake, recorded:** my first perception evaluation used seeds 991000+1000k+10i and so rendered scenes 995000-995110 and 996000-996110, part of the reserved v4 test range. Only perception was run and nothing was tuned on those scenes, but they are no longer unseen. Perception validation moved to 851000+, and the final test uses untouched seeds from **995200** on.
+- Overhead camera: centred at (0, 0.06) m, 78 cm up, because a 55 deg diagonal webcam sees only about 71 x 40 cm there and the work area must fit. FOV, height and resolution are in `config.yaml`.
+- Wrist camera pose measured from the official mount's CAD file: lens at (2.5, -67.0, -6.7) mm in the gripper frame, tilted 25 deg towards the fingertips.
+- No learned segmenter exists in v3, although the plan mentions one. RGB perception fits geometry instead (outline of a cube of known size, refined by least squares), which meets the target in every condition.
+- A cube on a rim sits flat on the wall in the twin (20 of 20), so its assumed centre height is 42 mm.
+- Depth is off by default in v4 for sim and Mock (`perception.depth: false`), and stays available for debugging.

@@ -14,6 +14,8 @@ from pathlib import Path
 
 import numpy as np
 
+from visor.profile import V4
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -65,7 +67,8 @@ SO100 = RobotSpec(
 # SO-101 poses are filled in from the Stage-1 IK sweep (scripts/so101_reach_sweep.py); see DECISIONS.md.
 SO101 = RobotSpec(
     name="so101",
-    scene_xml=ROOT / "assets" / "visor_scene_so101.xml",
+    # v4: the one-piece wrist-camera mount and the webcam stand (scripts/build_v4_assets.py); same joints and kinematics
+    scene_xml=ROOT / "assets" / ("visor_scene_so101_v4.xml" if V4 else "visor_scene_so101.xml"),
     arm_joints=("shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll"),
     jaw_joint="gripper",
     arm_bodies=("Base", "base", "shoulder", "upper_arm", "lower_arm", "wrist", "gripper", "moving_jaw_so101_v1",

@@ -12,3 +12,4 @@ node_modules/
 .pytest_cache/
 .venv_gpu/
 .v2_eval/
+.v3_final/

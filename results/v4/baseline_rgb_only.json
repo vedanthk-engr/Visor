@@ -1,0 +1,167 @@
+{
+ "system": "checkpoints/frozen/v3 (oc96_r0)",
+ "scenes": "990000+ (60)",
+ "depth_full": {
+  "n": 60,
+  "success": 60,
+  "cubes": 180,
+  "time_s": 20.8,
+  "retries": 78,
+  "estops": 43,
+  "collisions": 51,
+  "stalls": 26,
+  "surprises": 176,
+  "pipe_used": 0,
+  "pipe_discarded": 0,
+  "expert": {
+   "available": 1877,
+   "chosen": 1195,
+   "variant": 4,
+   "overridden": 678
+  },
+  "per_condition": {
+   "standard": 10,
+   "layout": 10,
+   "lighting": 10,
+   "surface": 10,
+   "base_relocation": 10,
+   "combined": 10
+  },
+  "final_position_error_mm": {
+   "mean": 1.0422222222222224,
+   "median": 0.6,
+   "p95": 3.389999999999969
+  },
+  "errors": [],
+  "run_id": "20261220_230537_v4base_depth_full"
+ },
+ "depth_scripted": {
+  "n": 60,
+  "success": 60,
+  "cubes": 180,
+  "time_s": 20.9,
+  "retries": 76,
+  "estops": 1,
+  "collisions": 381,
+  "stalls": 0,
+  "surprises": 0,
+  "pipe_used": 0,
+  "pipe_discarded": 0,
+  "expert": {
+   "available": 0,
+   "chosen": 0,
+   "variant": 0,
+   "overridden": 0
+  },
+  "per_condition": {
+   "standard": 10,
+   "layout": 10,
+   "lighting": 10,
+   "surface": 10,
+   "base_relocation": 10,
+   "combined": 10
+  },
+  "final_position_error_mm": {
+   "mean": 1.418888888888889,
+   "median": 0.6,
+   "p95": 8.809999999999997
+  },
+  "errors": [],
+  "run_id": "20261220_230639_v4base_depth_scripted"
+ },
+ "rgb_only_full": {
+  "n": 60,
+  "success": 56,
+  "cubes": 176,
+  "time_s": 28.1,
+  "retries": 113,
+  "estops": 102,
+  "collisions": 704,
+  "stalls": 99,
+  "surprises": 337,
+  "pipe_used": 0,
+  "pipe_discarded": 0,
+  "expert": {
+   "available": 2656,
+   "chosen": 1468,
+   "variant": 2,
+   "overridden": 1186
+  },
+  "per_condition": {
+   "standard": 10,
+   "layout": 9,
+   "lighting": 9,
+   "surface": 9,
+   "base_relocation": 10,
+   "combined": 9
+  },
+  "final_position_error_mm": {
+   "mean": 104277.00777777775,
+   "median": 1.7,
+   "p95": 48.034999999999954
+  },
+  "errors": [],
+  "run_id": "20261220_230724_v4base_rgb_only_full"
+ },
+ "rgb_only_scripted": {
+  "n": 60,
+  "success": 30,
+  "cubes": 94,
+  "time_s": 16.6,
+  "retries": 40,
+  "estops": 6,
+  "collisions": 538,
+  "stalls": 0,
+  "surprises": 0,
+  "pipe_used": 0,
+  "pipe_discarded": 0,
+  "expert": {
+   "available": 0,
+   "chosen": 0,
+   "variant": 0,
+   "overridden": 0
+  },
+  "per_condition": {
+   "standard": 8,
+   "layout": 9,
+   "lighting": 9,
+   "surface": 4,
+   "base_relocation": 0,
+   "combined": 0
+  },
+  "final_position_error_mm": {
+   "mean": 4.5137254901960775,
+   "median": 1.6,
+   "p95": 37.5999999999997
+  },
+  "errors": [
+   "SystemError('<built-in function connectedComponentsWithStats> returned a result with an exception set')",
+   "SystemError('<built-in function connectedComponentsWithStats> returned a result with an exception set')",
+   "MemoryError((480, 640), dtype('float64'))",
+   "MemoryError((480, 640), dtype('float32'))",
+   "MemoryError((480, 640), dtype('float32'))",
+   "SystemError('<built-in function connectedComponentsWithStats> returned a result with an exception set')",
+   "SystemError('<built-in function connectedComponentsWithStats> returned a result with an exception set')",
+   "MemoryError((480, 640), dtype('float32'))",
+   "MemoryError((480, 640), dtype('float32'))",
+   "SystemError('<built-in function connectedComponentsWithStats> returned a result with an exception set')",
+   "MemoryError((480, 640), dtype('float32'))",
+   "MemoryError((480, 640), dtype('int64'))",
+   "MemoryError((480, 640), dtype('float64'))",
+   "MemoryError((480, 640), dtype('float64'))",
+   "MemoryError((480, 640), dtype('int64'))",
+   "MemoryError((480, 640), dtype('int64'))",
+   "MemoryError((480, 640), dtype('int64'))",
+   "MemoryError((480, 640), dtype('int64'))",
+   "MemoryError((480, 640), dtype('int64'))",
+   "MemoryError((480, 640), dtype('int64'))",
+   "MemoryError((480, 640), dtype('float64'))",
+   "MemoryError((480, 640), dtype('float32'))",
+   "MemoryError((480, 640), dtype('int64'))",
+   "MemoryError((480, 640), dtype('float64'))",
+   "MemoryError((480, 640), dtype('float64'))",
+   "MemoryError((480, 640), dtype('float32'))"
+  ],
+  "run_id": "20261220_231109_v4base_rgb_only_scripted"
+ }
+}

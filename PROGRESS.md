@@ -1,4 +1,27 @@
-# Progress: V.I.S.O.R. v3 (branch `v3`)
+# Progress: V.I.S.O.R. v4 (branch `v4`)
+
+| Stage | Status | Notes |
+|---|---|---|
+| 0 Safeguard, verify, baseline | done | `reviews/stage_0.md`, `baseline_rgb_only.json` |
+| 1 Camera-mode plumbing | in progress |  |
+| 2 RGB-only overhead perception | perception done, closed loop open | `results/v4/perception_overhead.json`: 100 % found, 0.36 mm mean |
+| 3 Wrist perception branch | open |  |
+| 4 Wrist-informed planning | open |  |
+| 5 Fine-tuning, both modes | open |  |
+| 6 Mission Control camera modes | open |  |
+| 7 UI polish | open |  |
+| 8 Performance, both modes | open |  |
+| 9 Real-arm path on Mock | open |  |
+| 10 Prediction and training evidence | open |  |
+| 11 Freeze and one-time test | open |  |
+| 12 Reports and docs | open |  |
+| 13 Final launch | open |  |
+
+Resume note: final test seeds start at 995200 (see DECISIONS.md, v4).
+
+---
+
+# Earlier: V.I.S.O.R. v3 (branch `v3`)
 
 v1 and v2 are complete and frozen in `results/v1/`, `results/v2/`.
 

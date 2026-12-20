@@ -18,6 +18,7 @@ from visor.hw.robot import STALL_CURRENT_A, STALL_TORQUE_NM, RobotInterface, Rob
 class SimBackend:
     """The v1 path: the agent drives a MuJoCo :class:`~visor.sim.scene.Scene` directly (ground truth available)."""
     source = "sim"
+    use_depth = True              # False: the agent gets the colour picture only, like the real webcam (v4 default)
 
     def __init__(self, scene):
         self.scene = scene
@@ -48,7 +49,8 @@ class SimBackend:
         return self.scene.step(target)
 
     def observe_camera(self):
-        return self.scene.observe_camera()
+        rgb, depth = self.scene.observe_camera()
+        return rgb, (depth if self.use_depth else None)
 
     def camera_params(self) -> dict:
         return self.scene.camera_params()
@@ -156,6 +158,7 @@ class HardwareBackend:
     ``world`` (MockWorld) is only set for the mock: it provides ground truth for scoring and the operator's scene set-up.
     ``cam_params`` are the CALIBRATED camera parameters (never the hidden true pose of the mock world).
     """
+    use_depth = True
 
     def __init__(self, robot: RobotInterface, camera, ik, cam_params: dict, dt: float = 0.05, safety=None, world=None):
         self.robot = robot
@@ -206,7 +209,7 @@ class HardwareBackend:
         f = self.camera.read()
         if self.on_frame:
             self.on_frame(f)
-        return f.rgb, f.depth
+        return f.rgb, (f.depth if self.use_depth else None)
 
     def camera_params(self) -> dict:
         return dict(self.cam)

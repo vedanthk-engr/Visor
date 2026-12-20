@@ -9,10 +9,12 @@ import math
 import os
 from pathlib import Path
 
+import cv2
 import mujoco
 import numpy as np
 
 from visor.control.ik import HOME_Q, IKSolver
+from visor.profile import V4
 from visor.robot_spec import SPEC
 from visor.sim.randomize import COLORS, SceneConfig
 
@@ -82,6 +84,58 @@ class Scene:
         self.rgb_gain = None               # per-channel colour gain of the overhead camera
         self.cam_override: dict | None = None
         self._hist = [HOME_Q.copy()] * 3   # last three actuator targets (true joint frame)
+        self.webcam = V4 and SPEC.name == "so101"      # v4: webcam optics and sensor (visor.cameras); v3: ideal RGB-D
+        self.want_depth = False            # v4 debug option (perception.depth): also render a depth picture
+        if self.webcam:
+            self._init_cameras()
+
+    # ------------------------------------------------------------------ v4 cameras
+    def _init_cameras(self) -> None:
+        from visor.cameras import Lens, Look, Sensor, load_specs
+        self.specs = load_specs()
+        self.lens = {k: Lens(s) for k, s in self.specs.items()}
+        self.sensor = {k: Sensor(s.w, s.h, Look()) for k, s in self.specs.items()}
+        self.look_level = 1.0              # how much webcams differ from episode to episode (0 = always the same)
+        self.looks: dict | None = None     # fixed appearance instead of a random one (Mock rig, perception tests)
+        self.motion_blur = True
+        for s in self.specs.values():
+            c = self.m.camera(s.mj_name).id
+            self.m.cam_fovy[c] = s.fovy_render
+            if s.pos is not None:
+                self.m.cam_pos[c] = s.pos
+
+    def _new_looks(self, seed: int) -> None:
+        from visor.cameras import Look
+        for i, (k, s) in enumerate(self.sensor.items()):
+            r = np.random.default_rng([seed, 77 + i])
+            s.rng = np.random.default_rng([seed, 99 + i])
+            s.set_look(self.looks[k] if self.looks else Look.random(r, self.look_level, wrist=k == "wrist"))
+
+    def _photo(self, key: str) -> np.ndarray:
+        """One picture as the camera delivers it: lens distortion, exposure, colour cast, blur, noise, JPEG."""
+        s, d = self.specs[key], self.d
+        img = self.render(s.mj_name, s.w, s.h)
+        if self.motion_blur and np.abs(d.qvel[:6]).max() > 0.15:        # ~20 ms exposure: average of two arm poses
+            q = d.qpos.copy()
+            d.qpos[:6] -= 0.02 * d.qvel[:6]
+            mujoco.mj_kinematics(self.m, d)
+            mujoco.mj_camlight(self.m, d)
+            img = cv2.addWeighted(img, 0.5, self.render(s.mj_name, s.w, s.h), 0.5, 0)
+            d.qpos[:] = q
+            mujoco.mj_kinematics(self.m, d)
+            mujoco.mj_camlight(self.m, d)
+        if key == "overhead" and self.rgb_gain is not None:
+            img = np.clip(img * self.rgb_gain, 0, 255).astype(np.uint8)
+        return self.sensor[key](self.lens[key](img), float(d.time))
+
+    def observe_wrist(self) -> np.ndarray:
+        """Picture of the wrist camera (v4)."""
+        return self._photo("wrist")
+
+    def wrist_params(self) -> dict:
+        """True intrinsics of the wrist camera; its pose comes from forward kinematics (``wrist_mount``)."""
+        c = self.m.camera("wrist_cam").id
+        return self.specs["wrist"].params(self.d.cam_xpos[c], self.d.cam_xmat[c].reshape(3, 3))
 
     # ------------------------------------------------------------------ setup
     def apply_config(self, cfg: SceneConfig) -> None:
@@ -124,6 +178,8 @@ class Scene:
         mujoco.mj_forward(self.m, self.d)
         self.events = {"collision": 0, "estop": 0}
         self._noise_rng = np.random.default_rng(cfg.seed + 12345)
+        if self.webcam:
+            self._new_looks(cfg.seed)
         # settle cubes
         for _ in range(100):
             mujoco.mj_step(self.m, self.d)
@@ -347,7 +403,16 @@ class Scene:
         return r.render()
 
     def observe_camera(self, w: int = 640, h: int = 480, noise: bool = True) -> tuple[np.ndarray, np.ndarray]:
-        """Overhead RGB + metric depth as the robot sees them (with sensor noise: depth 1.5 mm, RGB 3/255)."""
+        """Overhead RGB + metric depth as the robot sees them (with sensor noise: depth 1.5 mm, RGB 3/255).
+
+        v4: a webcam picture and no depth (``want_depth`` adds a depth picture for debugging)."""
+        if self.webcam:
+            depth = None
+            if self.want_depth:
+                s = self.specs["overhead"]
+                z = self.lens["overhead"](self.render("overhead", s.w, s.h, depth=True))
+                depth = z + self._noise_rng.normal(0, 0.0015, z.shape).astype(np.float32)
+            return self._photo("overhead"), depth
         rgb = self.render("overhead", w, h)
         depth = self.render("overhead", w, h, depth=True)
         if self.rgb_gain is not None:
@@ -384,6 +449,8 @@ class Scene:
         cid = self.m.camera(camera).id
         mujoco.mj_kinematics(self.m, self.d)
         mujoco.mj_camlight(self.m, self.d)      # camera poses are computed here, not in mj_kinematics
+        if self.webcam and camera == "overhead" and (w, h) == (640, 480):
+            return self.specs["overhead"].params(self.d.cam_xpos[cid], self.d.cam_xmat[cid].reshape(3, 3))
         fovy = math.radians(self.m.cam_fovy[cid])
         f = 0.5 * h / math.tan(fovy / 2)
         return dict(fx=f, fy=f, cx=w / 2, cy=h / 2, pos=self.d.cam_xpos[cid].copy(),

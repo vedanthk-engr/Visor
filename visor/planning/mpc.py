@@ -91,6 +91,7 @@ class VisorAgent:
         else:
             self.sc = scene
         self.cfg = cfg
+        self.sc.use_depth = bool((cfg.get("perception") or {}).get("depth", True))
         if wm is not None and cfg.get("planner", {}).get("fused", True) and hasattr(wm, "members") \
                 and type(wm).__name__ == "WorldModelEnsemble":
             from visor.models.fused import FusedEnsemble
