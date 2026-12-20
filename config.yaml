@@ -1,20 +1,50 @@
-# V.I.S.O.R. v3 — Vision-Informed Sorting via Outcome Reasoning (SO-101 digital twin, sim-to-real).
-# Single source of configuration for every v3 script. Frozen: config_v2.yaml (v2), config_v1.yaml (v1, VISOR_ROBOT=so100).
+# V.I.S.O.R. v4 — Vision-Informed Sorting via Outcome Reasoning (SO-101 digital twin, sim-to-real).
+# Single source of configuration for every v4 script. Frozen: config_v3.yaml (v3, VISOR_PROFILE=v3), config_v2.yaml,
+# config_v1.yaml (v1, VISOR_ROBOT=so100).
 
 seed: 0
 robot: so101               # informational: the arm is selected by the VISOR_ROBOT env var (default so101)
 
-paths:                     # v3 artifacts never overwrite v1 / v2
-  data: data/v3
-  checkpoints: checkpoints/v3
-  results: results/v3
-  frozen: checkpoints/frozen/v3
+camera_mode: overhead_wrist  # overhead_wrist (default) | overhead_only; also --camera-mode and the switch in the app
+
+cameras:                   # what is mounted on the rig (visor/cameras.py turns this into lens and picture models)
+  overhead:                # Logitech C270 class webcam on its own stand, straight down
+    name: Logitech C270 class webcam
+    diag_fov_deg: 55.0
+    aspect: [16, 9]
+    height: 0.78           # m above the table
+    center: [0.0, 0.06]    # m: the picture covers 71 x 40 cm, centred on the work area
+    capture: [1280, 720]
+    process: [960, 540]    # size that perception works on
+    k1: -0.04              # radial lens distortion
+    fps: 30
+  wrist:                   # innomaker U20CAM-720P on the official one-piece SO-101 wrist mount
+    name: innomaker U20CAM-720P
+    hfov_deg: 102.0
+    capture: [640, 480]
+    process: [320, 240]
+    k1: -0.06
+    fps: 30
+
+perception:
+  depth: false             # debugging only: the real webcam has no depth
+  wrist_stale_ms: 500      # no new wrist picture for this long: fall back to overhead_only at the next decision
+
+wrist:                     # overhead_wrist only; each feature can be switched off (results/v4/wrist_features.csv)
+  fusion: true             # combine the two cameras' estimates of every cube
+  refine: true             # re-centre the last centimetres of a grasp on the wrist-measured offset
+  release_gate: true       # open the gripper only if the cube will land inside the bin
+  verify_grasp: true       # "held" needs touch and wrist camera to agree
+
+paths:                     # v4 artifacts never overwrite v1 / v2 / v3; <mode> folders below checkpoints and frozen
+  data: data/v4
+  checkpoints: checkpoints/v4
+  results: results/v4
+  frozen: checkpoints/frozen/v4
 
 sim:
   timestep: 0.002          # physics step (s)
   control_hz: 20           # control rate; one control step = 0.05 s
-  overhead_cam: {width: 640, height: 480}
-  wrist_cam: {width: 320, height: 240}
   table_size: 0.6          # m (square)
   cube_size: 0.025         # m (edge)
   cube_mass: 0.02          # kg
@@ -83,22 +113,20 @@ eval:
 hw:
   port: COM3                 # SO-101 follower serial port (Device Manager -> Ports); see HARDWARE_TODO.md
   robot_id: visor_so101      # LeRobot calibration id (lerobot-calibrate --robot.id=visor_so101)
-  camera_index: 0
-  camera_capture: [1280, 720]
-  camera_out: [640, 480]     # frames handed to perception (intrinsics are calibrated at this size)
+  cameras: calib/cameras.yaml  # which USB index is overhead / wrist, exposure lock (scripts/hw_cameras.py writes it)
   calib_dir: calib           # real calibration files; Mock calibration writes calib/mock/
   control_hz: 20
   slow_factor: 0.3
   unlock_after_clean_slow_episodes: 3
 
 upgrades:                  # v2 upgrades A-K; each can be switched off for the on/off ablation (results/v3/upgrades.csv)
-  touch: true              # A: proprioceptive touch classifier gates the "held" inference (checkpoints/v3/touch.pt)
-  touch_ckpt: checkpoints/v3/touch.pt
+  touch: true              # A: proprioceptive touch classifier gates the "held" inference (touch.pt)
+  touch_ckpt: auto         # auto = the touch classifier in the mode's model folder
   touch_veto_prob: 0.6     # jaw blocked + P(bin_wall or table) above this => not holding a cube
   stall: true              # C: stall detector + boredom penalty (detector always counts stalls; this makes it act)
-  conformal: true          # E: per-phase split-conformal surprise thresholds (results/v3/conformal.json)
+  conformal: true          # E: per-phase split-conformal surprise thresholds (conformal.json of the mode)
   conformal_alpha: 0.05
-  value: false             # B: learned value head (checkpoints/v3/value.pt): score += w * (V(s+16) - V(s))
+  value: false             # B: learned value head (checkpoints/v3/value.pt, not used): score += w * (V(s+16) - V(s))
   value_ckpt: checkpoints/v3/value.pt
   value_weight: 1.0
   ik_table: false          # J: precomputed top-down IK table (checkpoints/v3/ik_table_so101.npz) for latency

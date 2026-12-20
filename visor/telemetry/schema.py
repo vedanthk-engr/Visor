@@ -64,6 +64,23 @@ class PerceptionState(Header, tag="perception"):
     final: bool = False                           # last look after the episode: no decision follows
 
 
+class WristState(Header, tag="wrist"):
+    """What the wrist camera saw at a decision (overhead_wrist only)."""
+    visible: list[bool] = []
+    offset_mm: list[list[float]] = []             # cube relative to the jaw axis: along / across the jaw
+    sigma_mm: list[float] = []                    # fused uncertainty of every cube (both cameras)
+    shift_mm: list[float] = []                    # how far the wrist picture moved the overhead estimate
+    used: list[bool] = []
+    held: list[float] = []                        # probability that the cube is between the fingers
+    rim: str = ""                                 # where the held cube would land now: inside | rim | outside
+    clear_mm: float = 0.0
+    target: int = -1
+    age_ms: float = 0.0
+    latency_ms: float = 0.0
+    notes: list[str] = []                         # how this picture changed the plan
+    outlines: list[dict] = []                     # drawn over the picture, coordinates 0..1
+
+
 class Candidate(msgspec.Struct, omit_defaults=True):
     id: int
     kind: str
@@ -102,6 +119,7 @@ class Decision(Header, tag="decision"):
     latency_ms: float = 0.0
     mode: str = "full"
     phase: str = ""
+    why: str = ""                                 # evidence that changed the choice (wrist camera, release gate)
     pipelined: bool = False                       # planned ahead while the previous chunk was executing
     timing: dict = {}                             # ms: observe, plan, pause
 
@@ -154,14 +172,22 @@ class EpisodeSummary(Header, tag="episode_summary"):
     extra: dict = {}
 
 
+class ModeEvent(Header, tag="mode_fallback"):
+    """The wrist camera was lost: the overhead camera and its own models took over."""
+    to: str = "overhead_only"
+    reason: str = ""
+    age_ms: float = 0.0
+    checkpoint: str = ""
+
+
 class Marker(Header, tag="marker"):
-    """Timeline marker: grasp, place, retry, surprise, stall, safety_hold, look, estop, episode_start, episode_end."""
+    """Timeline marker: grasp, place, retry, release_gate, grasp_check, mode_fallback, surprise, stall, safety_hold, look, estop, episode_start, episode_end."""
     kind: str = ""
     label: str = ""
 
 
 Message = Union[JointState, Frame, PerceptionState, Decision, Outcome, SafetyEvent, StallEvent, CalibrationResult,
-                EpisodeSummary, Marker]
+                EpisodeSummary, Marker, WristState, ModeEvent]
 
 _JSON_ENC = msgspec.json.Encoder()
 _JSON_DEC = msgspec.json.Decoder(Message)

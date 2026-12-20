@@ -1,0 +1,20 @@
+time,tag,camera_mode,set,mode,ckpt,n,success,cubes,time_s,contact_steps,stalls,retries
+2026-12-20 23:34:31,s2_v3ckpt,overhead_only,val60,full,6806a3612796ecbb,60,60,180,20.6,213,22,53
+2026-12-20 23:34:31,s2_v3ckpt,overhead_only,val60,scripted,6806a3612796ecbb,60,60,180,19.2,98,0,21
+2026-12-20 23:34:31,s2_v3ckpt,overhead_only,std14,full,6806a3612796ecbb,14,14,42,20.2,0,6,14
+2026-12-20 23:34:31,s2_v3ckpt,overhead_only,std14,scripted,6806a3612796ecbb,14,14,42,20.4,116,0,7
+2026-12-20 23:34:31,s2_v3ckpt,overhead_only,dist,full,6806a3612796ecbb,24,23,71,27.1,224,30,29
+2026-12-20 23:34:31,s2_v3ckpt,overhead_only,dist,scripted,6806a3612796ecbb,24,23,71,21.8,204,0,11
+2026-12-20 23:34:31,s2_v3ckpt,overhead_only,wrist,full,6806a3612796ecbb,30,25,85,35.4,1477,79,50
+2026-12-20 23:34:31,s2_v3ckpt,overhead_only,wrist,scripted,6806a3612796ecbb,30,26,85,28.3,1887,0,26
+2026-12-20 23:40:30,s4_wrist_v3ckpt,overhead_wrist,val60,full,6806a3612796ecbb,60,59,179,18.3,141,7,28
+2026-12-20 23:40:30,s4_wrist_v3ckpt,overhead_wrist,std14,full,6806a3612796ecbb,14,13,41,17.4,0,0,3
+2026-12-20 23:40:30,s4_wrist_v3ckpt,overhead_wrist,dist,full,6806a3612796ecbb,24,22,70,23.4,99,25,26
+2026-12-20 23:40:30,s4_wrist_v3ckpt,overhead_wrist,wrist,full,6806a3612796ecbb,30,25,85,28.9,1610,64,40
+2026-12-20 23:40:30,s4_wrist_v3ckpt,overhead_wrist,mock,full,6806a3612796ecbb,10,10,30,26.3,6,6,9
+2026-12-20 23:41:23,s2_v3ckpt_mock,overhead_only,mock,full,6806a3612796ecbb,10,10,30,29.2,32,6,7
+2026-12-20 23:41:23,s2_v3ckpt_mock,overhead_only,mock,scripted,6806a3612796ecbb,10,10,30,29.2,58,0,3
+2026-12-20 23:45:53,s4_wrist_b,overhead_wrist,val60,full,6806a3612796ecbb,60,60,180,18.4,89,5,66
+2026-12-20 23:45:53,s4_wrist_b,overhead_wrist,std14,full,6806a3612796ecbb,14,14,42,19.3,0,2,17
+2026-12-20 23:45:53,s4_wrist_b,overhead_wrist,dist,full,6806a3612796ecbb,24,23,70,23.9,93,27,21
+2026-12-20 23:45:53,s4_wrist_b,overhead_wrist,wrist,full,6806a3612796ecbb,30,27,87,27.4,1390,51,41

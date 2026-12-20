@@ -13,3 +13,6 @@ node_modules/
 .venv_gpu/
 .v2_eval/
 .v3_final/
+results/v4/val/*.json
+calib/mock/camera_tests/
+results/v4/real/

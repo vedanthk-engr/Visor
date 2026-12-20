@@ -3,10 +3,10 @@
 | Stage | Status | Notes |
 |---|---|---|
 | 0 Safeguard, verify, baseline | done | `reviews/stage_0.md`, `baseline_rgb_only.json` |
-| 1 Camera-mode plumbing | in progress |  |
-| 2 RGB-only overhead perception | perception done, closed loop open | `results/v4/perception_overhead.json`: 100 % found, 0.36 mm mean |
-| 3 Wrist perception branch | open |  |
-| 4 Wrist-informed planning | open |  |
+| 1 Camera-mode plumbing | done | `reviews/stage_1.md`, live fallback tested on Mock |
+| 2 RGB-only overhead perception | done | `reviews/stage_2.md`: 60/60 without depth (v3 RGB-only: 56) |
+| 3 Wrist perception branch | in progress | geometry works; small network and its comparison open |
+| 4 Wrist-informed planning | in progress | fusion, release gate, grasp check work; on/off table open |
 | 5 Fine-tuning, both modes | open |  |
 | 6 Mission Control camera modes | open |  |
 | 7 UI polish | open |  |

@@ -24,12 +24,20 @@ from visor.sim.scene import CUBE_HALF
 
 TYPES = ("push_mid_grasp", "knock_carry", "bin_moved", "cube_on_rim", "cubes_touching", "wrong_bin",
          "lighting_change", "occlusion")
+# v4: scenes in which the view from the gripper matters (validation 965000+, test 999000+)
+#   rim               a cube lies across the wall of any bin, its own included
+#   near_edge         a cube stands 1-4 mm from the outside of a bin wall
+#   corner_wrong_bin  a cube sits in the corner of a wrong bin
+#   cubes_touching    two cubes touch face to face
+#   hand_over         a hand stays over the cubes for 8 s (the overhead camera sees nothing there)
+#   misaligned        the encoders read 0.6-1.5 degrees wrong per joint: the fingers are not where the arm believes
+WRIST_TYPES = ("rim", "near_edge", "corner_wrong_bin", "cubes_touching", "hand_over", "misaligned")
 BIN_HALF, TABLE_LIM = 0.044, (0.30, 0.22)
 
 
 class Disturber:
     def __init__(self, kind: str, seed: int):
-        assert kind in TYPES, kind
+        assert kind in TYPES + WRIST_TYPES, kind
         self.kind = kind
         self.rng = np.random.default_rng(seed + 4242)
         self.done = False
@@ -106,13 +114,59 @@ class Disturber:
                         break
                 if self.info["applied"]:
                     break
-        self.done = self.info["applied"] or self.kind in ("cube_on_rim", "cubes_touching", "wrong_bin")
+        elif self.kind == "rim":
+            i, j = int(self.rng.integers(3)), int(self.rng.integers(3))
+            to_base = np.asarray(sc.cfg.base[:2]) - bins[j]
+            for a, s in self.rng.permutation([(0, 1), (0, -1), (1, 1), (1, -1)]):
+                if s * to_base[a] < -0.10:                        # not the wall farthest from the arm
+                    continue
+                xy = bins[j].copy()
+                xy[a] += s * (BIN_HALF - 0.002)
+                xy[1 - a] += self.rng.uniform(-0.02, 0.02)
+                self._set_cube(sc, i, [xy[0], xy[1], 0.030 + CUBE_HALF + 0.001], float(self.rng.uniform(-0.3, 0.3)))
+                self._settle(sc, 300)
+                break
+            self.info.update(applied=True, cube=i, bin=j, settled=sc.cube_pos()[i].round(4).tolist())
+        elif self.kind == "near_edge":
+            for _ in range(60):
+                i, j = int(self.rng.integers(3)), int(self.rng.integers(3))
+                a, s = int(self.rng.integers(2)), int(self.rng.choice([-1, 1]))
+                xy = bins[j].copy()
+                xy[a] += s * (BIN_HALF + CUBE_HALF + self.rng.uniform(0.001, 0.004))
+                xy[1 - a] += self.rng.uniform(-0.025, 0.025)
+                far = all(np.any(np.abs(xy - b) > BIN_HALF + CUBE_HALF + 0.012) for k, b in enumerate(bins) if k != j)
+                if far and all(np.linalg.norm(xy - c[:2]) > 0.045 for k, c in enumerate(cp) if k != i) \
+                        and 0.12 < np.linalg.norm(xy - np.asarray(sc.cfg.base[:2])) < 0.29 and abs(xy[0]) < 0.28 and xy[1] > -0.12:
+                    self._set_cube(sc, i, [xy[0], xy[1], CUBE_HALF + 0.0005], 0.0)
+                    self._settle(sc)
+                    self.info.update(applied=True, cube=i, bin=j)
+                    break
+        elif self.kind == "corner_wrong_bin":
+            i = int(self.rng.integers(3))
+            j = int((i + 1 + self.rng.integers(2)) % 3)
+            s = self.rng.choice([-1, 1], 2)
+            off = 0.040 - CUBE_HALF - 0.0015
+            self._set_cube(sc, i, [bins[j][0] + s[0] * off, bins[j][1] + s[1] * off, 0.002 + CUBE_HALF + 0.001], 0.0)
+            self._settle(sc)
+            self.info.update(applied=True, cube=i, bin=j)
+        elif self.kind == "misaligned":
+            e = np.radians(self.rng.uniform(0.6, 1.5, 5)) * self.rng.choice([-1, 1], 5)
+            sc.q_offset = np.r_[e, 0.0]
+            self.info.update(applied=True, offset_deg=np.degrees(e).round(2).tolist())
+        self.done = self.info["applied"] or self.kind in ("cube_on_rim", "cubes_touching", "wrong_bin", "near_edge")
 
     def on_step(self, sc) -> None:
         """Called after every control step."""
         self.t += 1
         if self.kind == "occlusion" and self._hand_t0 is not None:
             self._move_hand(sc)
+        if self.kind == "hand_over" and self._hand_t0 is not None:
+            mid = sc.m.body("dist_hand").mocapid[0]
+            if self.t - self._hand_t0 > 160:
+                sc.d.mocap_pos[mid] = [-0.6, 0, -1]
+                self._hand_t0 = None
+            else:
+                sc.d.mocap_pos[mid] = [*self._spot, 0.30]
         if self.done:
             return
         g = sc.grasp_pos()
@@ -173,6 +227,14 @@ class Disturber:
                 m.light_diffuse[sc.fill_light] *= 0.6
                 self.info.update(applied=True, at=self.t)
                 self.done = True
+        elif self.kind == "hand_over":
+            if self.t >= 150:
+                left = np.flatnonzero(~sc.sorted_mask() & ~held)
+                if len(left):
+                    self._spot = cp[left[np.argmin(np.linalg.norm(cp[left][:, :2] - g[:2], axis=1))], :2].copy()
+                    self._hand_t0 = self.t
+                    self.info.update(applied=True, at=self.t)
+                self.done = True
         elif self.kind == "occlusion":
             if self.t >= 200:
                 self._hand_t0 = self.t
@@ -191,5 +253,7 @@ class Disturber:
 
     def restore(self, sc) -> None:
         """Undo model-level changes (bin pose, lights) so the next episode starts from the nominal model."""
+        if self.kind == "misaligned":
+            sc.q_offset = np.zeros(6)
         mid = sc.m.body("dist_hand").mocapid[0]
         sc.d.mocap_pos[mid] = [-0.6, 0, -1]

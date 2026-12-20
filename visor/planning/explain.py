@@ -34,6 +34,15 @@ def _label(c) -> str:
     return s
 
 
+def _with_wrist(d: dict, chosen) -> dict:
+    """v4: name the wrist camera's evidence when it changed the decision."""
+    w = getattr(chosen, "why", "")
+    if w:
+        d["wrist"] = w
+        d["reason"] += f" | {w}"
+    return d
+
+
 def explain(cands: list, scores: dict | None, chosen_id: int, weights: dict | None = None,
             use_uncertainty: bool = True, mode: str = "full") -> dict:
     """Chosen vs runner-up breakdown and a one-line reason."""
@@ -41,8 +50,8 @@ def explain(cands: list, scores: dict | None, chosen_id: int, weights: dict | No
     kc = idx.get(int(chosen_id), 0)
     chosen = cands[kc]
     if scores is None or len(cands) < 2:
-        return dict(chosen_terms={}, runner_up=-1, runner_up_terms={}, margin=None,
-                    reason=f"{mode}: {chosen.describe() if hasattr(chosen, 'describe') else _label(chosen)}")
+        return _with_wrist(dict(chosen_terms={}, runner_up=-1, runner_up_terms={}, margin=None,
+                                reason=f"{mode}: {chosen.describe() if hasattr(chosen, 'describe') else _label(chosen)}"), chosen)
     order = np.argsort(-np.asarray(scores["score"]))
     kr = next(int(k) for k in order if int(k) != kc)
     ct, rt = score_terms(scores, kc, weights, use_uncertainty), score_terms(scores, kr, weights, use_uncertainty)
@@ -53,5 +62,5 @@ def explain(cands: list, scores: dict | None, chosen_id: int, weights: dict | No
     reason = (f"{_label(chosen)} over {_label(cands[kr])} by {margin:+.2f}: mostly {top} ({diff.get(top, 0):+.2f})")
     if worst is not None and diff[worst] < -0.05:
         reason += f", despite {worst} ({diff[worst]:+.2f})"
-    return dict(chosen_terms=ct, runner_up=int(cands[kr].id), runner_up_terms=rt, margin=round(margin, 4),
-                reason=reason)
+    return _with_wrist(dict(chosen_terms=ct, runner_up=int(cands[kr].id), runner_up_terms=rt, margin=round(margin, 4),
+                            reason=reason), chosen)

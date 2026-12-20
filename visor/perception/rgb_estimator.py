@@ -19,7 +19,7 @@ import mujoco
 import numpy as np
 
 from visor.cameras import distort_points, undistort_points
-from visor.perception.geomfit import RULES, fit_box, label
+from visor.perception.geomfit import RULES, fit_box, label, near_hull
 from visor.perception.state_estimator import CUBE_HALF, StateEstimator
 
 BIN_HALF, BIN_H, BIN_FLOOR = 0.044, 0.030, 0.002
@@ -76,6 +76,7 @@ class ArmMask:
 
 
 class RGBEstimator(StateEstimator):
+    MIN_EDGE = 12                                        # outline pixels needed for a fit that ignores blocked edges
     SCALE = 4                                            # the arm mask is drawn at a quarter of the picture size
 
     def __init__(self, cam: dict, base_pose=(0.0, 0.22, 0.0), ik=None, colors: dict | None = None):
@@ -206,7 +207,7 @@ class RGBEstimator(StateEstimator):
                     continue
                 uv = self._outline(b)
                 hull = cv2.convexHull(uv.astype(np.float32))          # a cube across the rim opens the ring: keep outer edges
-                uv = uv[np.array([cv2.pointPolygonTest(hull, (float(a), float(c)), True) for a, c in uv]) < 2.5]
+                uv = uv[near_hull(uv, hull.reshape(-1, 2).astype(np.float64), 2.5)]
                 uv = uv[self._valid(uv)]
                 if len(uv) < 60:
                     continue
@@ -321,9 +322,13 @@ class RGBEstimator(StateEstimator):
         d = np.max(np.abs(self.bins_world - xy), axis=1).min()
         return (0.002, False) if d < WALL_LO else (RIM_Z0, True) if d < WALL_HI - 0.004 else (0.0, False)
 
+    def _side(self, x: float, y: float) -> float:
+        """Edge length (px) of a cube seen around pixel (x, y)."""
+        return 2 * CUBE_HALF * self.f / self.t[2]
+
     def _fit_cube(self, i: int, b, block, others=None) -> dict | None:
         x, y, w, h, area, _, _ = b
-        side = 2 * CUBE_HALF * self.f / self.t[2]
+        side = self._side(x + w / 2, y + h / 2)
         if max(w, h) > 2.6 * side or area > 3.2 * side * side:
             return None                                   # a bin that is not known yet
         uv0 = self._outline(b)
@@ -334,7 +339,7 @@ class RGBEstimator(StateEstimator):
             ok2 = ok & (o[(uv0[:, 1] - y0).astype(int), (uv0[:, 0] - x0).astype(int)] == 0)
             if ok2.sum() > 0.4 * len(uv0):
                 ok = ok2
-        uv = uv0[ok] if ok.sum() >= 12 else uv0
+        uv = uv0[ok] if ok.sum() >= self.MIN_EDGE else uv0
         pts = np.ascontiguousarray(self.ideal(uv))
         c = self.ray_plane(np.array([x + (w - 1) / 2, y + (h - 1) / 2]), CUBE_HALF)[0][:2]
         mem = self.last_cube_world[i]

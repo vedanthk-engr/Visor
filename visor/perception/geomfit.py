@@ -178,3 +178,22 @@ def fit_box(pts, x0, z0, half, h, R, t, f, yaw_free, bias0, bias_sig, c_rob, ite
     # outline pixels are correlated over ~3 px: the effective number of measurements is a third of the pixels
     cov = np.linalg.inv(A) * max(rms, 0.25) ** 2 * 3.0
     return p, rms, cov, nin / n
+
+
+@njit(cache=True, nogil=True)
+def near_hull(pts, hull, d):
+    """Which points (N,2) lie within ``d`` of the outline of the convex polygon ``hull`` (M,2)."""
+    out = np.zeros(len(pts), np.bool_)
+    m = len(hull)
+    for i in range(len(pts)):
+        px, py = pts[i, 0], pts[i, 1]
+        for k in range(m):
+            ax, ay = hull[k, 0], hull[k, 1]
+            bx, by = hull[(k + 1) % m, 0] - ax, hull[(k + 1) % m, 1] - ay
+            L = bx * bx + by * by
+            s = 0.0 if L < 1e-12 else min(1.0, max(0.0, ((px - ax) * bx + (py - ay) * by) / L))
+            ex, ey = px - ax - s * bx, py - ay - s * by
+            if ex * ex + ey * ey < d * d:
+                out[i] = True
+                break
+    return out

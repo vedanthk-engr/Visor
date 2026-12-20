@@ -49,6 +49,7 @@ def test_front_end_matches_v2_masks():
     from visor.sim.randomize import sample_scene
     from visor.sim.scene import Scene, make_reach_check
     sc = Scene()
+    sc.want_depth = True
     for seed, cond in ((850000, "standard"), (851200, "combined"), (850600, "lighting")):
         sc.reset(sample_scene(seed, cond, make_reach_check(sc)))
         rgb, depth = sc.observe_camera()

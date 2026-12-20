@@ -76,7 +76,7 @@ def test_torque_off_sags_and_load_synth(scene):
 def test_mock_camera_frame(scene):
     w, r = make(scene, rgb_noise=4.0, blur_px=0.8, color_gain=[1.05, 1.0, 0.95])
     f = MockCamera(w, with_depth=True).read()
-    assert f.rgb.shape == (480, 640, 3) and f.rgb.dtype == np.uint8 and f.depth.shape == (480, 640)
+    assert f.rgb.shape == (540, 960, 3) and f.rgb.dtype == np.uint8 and f.depth.shape == (540, 960)
     assert 0.3 < float(np.median(f.depth)) < 0.8
 
 
@@ -85,7 +85,7 @@ def test_scripted_episode_on_mock_hardware():
     from visor.planning.mpc import VisorAgent
     cfg = yaml.safe_load(open("config.yaml", encoding="utf-8"))
     gaps = Gaps(latency_s=0.05, pos_noise_rad=0.0015, rgb_noise=4.0)
-    be = make_mock_backend(gaps, seed=3)
+    be = make_mock_backend(gaps, seed=3, with_depth=False, wrist=True)
     agent = VisorAgent(be, cfg, None, mode="scripted", seed=11)
     scfg = sample_scene(8, "standard", make_reach_check(be.world.scene))
     s = agent.run_episode(scfg)
@@ -99,7 +99,7 @@ def test_rgb_only_episode_on_calibrated_mock():
     from visor.planning.mpc import VisorAgent
     cfg = yaml.safe_load(open("config.yaml", encoding="utf-8"))
     seed = 990022
-    be = make_mock_backend(Gaps.random(np.random.default_rng(seed), 1.0), seed=seed, with_depth=False)
+    be = make_mock_backend(Gaps.random(np.random.default_rng(seed), 1.0), seed=seed, with_depth=False, wrist=True)
     agent = VisorAgent(be, cfg, None, mode="scripted", seed=seed)
     s = agent.run_episode(sample_scene(seed, "standard", make_reach_check(be.world.scene)))
     assert s["calib"]["ok"] and s["calib"]["trans_err_mm"] < 8.0, s["calib"]

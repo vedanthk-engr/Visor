@@ -27,6 +27,7 @@ class Candidate:
     chunk: np.ndarray | None = None
     id: int = -1
     source: str = "generator"        # "expert" = scripted controller's proposal (P1), "expert_var" = its perturbation
+    why: str = ""                    # v4: what the wrist camera changed about this decision
 
     def describe(self) -> str:
         t = f"cube{self.cube}" if self.cube >= 0 else ""

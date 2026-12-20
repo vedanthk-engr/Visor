@@ -32,6 +32,13 @@ DIST = Path(__file__).resolve().parent / "frontend" / "dist"
 
 
 def pick_checkpoint(cfg) -> str | None:
+    if cfg.get("camera_mode"):                        # v4: one verified model set per camera mode
+        from visor.modes import find_pack
+        try:
+            return find_pack(cfg).wm
+        except Exception as e:
+            print(f"[app] no models for {cfg['camera_mode']}: {e}")
+            return None
     P = paths(cfg)
     for p in (P["frozen"] / "visor_wm.pt", P["checkpoints"] / "default.pt"):
         if (ROOT / p).exists():
@@ -62,7 +69,7 @@ def read_csv(p: Path) -> list[dict]:
 def collect_results() -> dict:
     """Every result table of v1, v2 and v3, straight from disk (nothing in the UI is typed in by hand)."""
     out: dict = {}
-    for ver in ("v1", "v2", "v3"):
+    for ver in ("v1", "v2", "v3", "v4"):
         d = ROOT / "results" / ver
         if not d.exists():
             continue
@@ -75,13 +82,16 @@ def collect_results() -> dict:
                           failures=(d / "failures.md").read_text(encoding="utf-8") if (d / "failures.md").exists() else "")
                      for d in sorted((ROOT / "results" / "v3" / "rounds").glob("round_*"))]
     out["validation"] = read_csv(ROOT / "results" / "v3" / "val" / "log.csv")
+    out["validation_v4"] = read_csv(ROOT / "results" / "v4" / "val" / "log.csv")
     return out
 
 
-def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None) -> FastAPI:
+def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None, camera_mode: str | None = None) -> FastAPI:
     """``gateway``: an :class:`visor.app.external.ExternalGateway` when another program owns the run (real arm)."""
     from visor.app.gateway import Client, Gateway
     cfg = load_config(ROOT / cfg_path)
+    if camera_mode:
+        cfg["camera_mode"] = camera_mode
     gw = gateway or Gateway(cfg, pick_checkpoint(cfg), ROOT)
 
     @asynccontextmanager
@@ -181,7 +191,7 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
             except Exception:
                 continue
             out.append(dict(run=f.parent.name, bytes=f.stat().st_size, mtime=f.stat().st_mtime, live=f.parent.name == live,
-                            **{k: m.get(k) for k in ("source", "condition", "seed", "mode", "disturb", "checkpoint")}))
+                            **{k: m.get(k) for k in ("source", "condition", "seed", "mode", "disturb", "checkpoint", "camera_mode", "pack")}))
         return out
 
     @app.get("/api/runs/{run}/stream")

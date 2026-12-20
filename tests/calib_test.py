@@ -8,7 +8,7 @@ from visor.control.safety import SafetyFilter
 from visor.perception.state_estimator import StateEstimator
 from visor.perception.wiggle_calib import run_wiggle
 
-sc = Scene(); chk = make_reach_check(sc); cb = ChunkBuilder(sc.ik); sf = SafetyFilter(sc.ik)
+sc = Scene(); sc.want_depth = True; chk = make_reach_check(sc); cb = ChunkBuilder(sc.ik); sf = SafetyFilter(sc.ik)
 te, ye = [], []
 for k in range(10):
     cond = "base_relocation" if k < 6 else "combined"

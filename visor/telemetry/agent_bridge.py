@@ -11,6 +11,8 @@ import cv2
 import numpy as np
 
 from visor.data.dataset import CUBE_DIM, ROBOT_DIM
+from visor.perception.wrist_estimator import LANDING
+from visor.profile import V4
 from visor.telemetry import schema as S
 
 TERM_NAMES = ("progress", "grasp", "place", "collision", "drop", "uncertainty", "commit", "value", "stall", "info")
@@ -51,6 +53,7 @@ class TelemetryBridge:
         self.last_overlay: dict = {}
         self._prev_cb = None
         self._prev_plan = None
+        self.last_rgb: dict = {}       # newest pictures the agent itself has taken (nothing is captured twice)
 
     # ------------------------------------------------------------------ wiring
     def attach(self) -> "TelemetryBridge":
@@ -68,7 +71,19 @@ class TelemetryBridge:
         self.agent.on_control_step = on_ctrl
         self.agent.on_plan = on_plan
         self.agent.on_final = lambda agent, obs: self.publish_perception(agent, obs, self.step, final=True)
+        self.agent.on_event = self.on_event
         return self
+
+    def on_event(self, agent, kind: str, e: dict) -> None:
+        """Camera mode events of the agent (fallback, release gate, grasp check) become markers."""
+        if kind == "mode_fallback":
+            self.bus.publish(S.ModeEvent(t=e["t"], step=self.step, to=e["to"], reason=str(e["reason"]),
+                                         age_ms=float(e["age_ms"]), checkpoint=str(e.get("checkpoint") or "")))
+            self.marker("mode_fallback", f"wrist camera {e['reason']}: overhead only")
+        elif kind == "release_gate" and e["action"] != "open":
+            self.marker("release_gate", f"would land {e['verdict']}: {e['action']}")
+        elif kind == "grasp_check":
+            self.marker("grasp_check", str(e["verdict"]))
 
     def marker(self, kind: str, label: str = "") -> None:
         self.bus.publish(S.Marker(kind=kind, label=label, step=self.step, t=self.agent.sc.time))
@@ -93,6 +108,9 @@ class TelemetryBridge:
     def publish_frames(self, agent) -> None:
         be = agent.sc
         t = be.time
+        if V4 and not getattr(be, "use_depth", True):
+            self._publish_webcams(agent, t)
+            return
         if getattr(be, "scene", None) is not None and hasattr(be.scene, "render") and be.source == "sim":
             rgb = be.scene.render("overhead", 640, 480)
         else:
@@ -105,6 +123,25 @@ class TelemetryBridge:
             w = be.scene.render("wrist_cam", 240, 180)
             jw = cv2.imencode(".jpg", cv2.cvtColor(w, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, self.q])[1]
             self.bus.publish(S.Frame(t=t, step=self.step, camera="wrist", jpeg=jw.tobytes(), w=240, h=180))
+
+    def _publish_webcams(self, agent, t: float) -> None:
+        """v4: the pictures of the active cameras, as the agent's own cameras deliver them."""
+        be = agent.sc
+        sim = getattr(be, "source", "") == "sim"          # the twin: an extra look must not touch the agent's frame queue
+        shots = dict(overhead=(lambda: be.scene.observe_camera()[0]) if sim else (lambda: be.observe_camera()[0]))
+        if agent.camera_mode == "overhead_wrist":
+            shots["wrist"] = be.scene.observe_wrist if sim else (lambda: getattr(be.observe_wrist(), "rgb", None))
+        for cam, take in shots.items():
+            rgb = take()
+            if rgb is None:
+                continue
+            h, w = rgb.shape[:2]
+            W = self.size[0] if cam == "overhead" else min(w, 480)
+            H = round(W * h / w)
+            img = rgb if (w, h) == (W, H) else cv2.resize(rgb, (W, H), interpolation=cv2.INTER_AREA)
+            jpg = cv2.imencode(".jpg", cv2.cvtColor(img, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, self.q])[1]
+            self.bus.publish(S.Frame(t=t, step=self.step, camera=cam, jpeg=jpg.tobytes(), w=W, h=H,
+                                     overlay=self.last_overlay if cam == "overhead" else {}))
 
     # ------------------------------------------------------------------ per decision
     def on_plan(self, agent, rec) -> None:
@@ -169,6 +206,7 @@ class TelemetryBridge:
                                     reason=reason, futures=futures, events=ev,
                                     uncertainty=cands[kk].uncertainty if sc_ is not None else 0.0,
                                     latency_ms=round(float(rec.latency_ms), 1), mode=agent.mode, phase=rec.phase,
+                                    why=getattr(rec.chosen, "why", "") or "",
                                     pipelined=bool(rec.pipelined), timing=dict(getattr(agent, "timing", {}))))
         # ---- overlay for the camera panel: detections + projected imagined cube paths (pixel coords)
         self.last_overlay = self._overlay(agent, obs, futures)
@@ -190,6 +228,21 @@ class TelemetryBridge:
         self.bus.publish(S.PerceptionState(t=agent.sc.time, step=step, cubes=cubes, bins=[_r(b) for b in obs.bin_xy],
                                            base_pose=_r(est.base) if est is not None else [],
                                            contact=str(obs.extra.get("contact", "none")) if obs.extra else "none", final=final))
+        self.publish_wrist(agent, obs, step)
+
+    def publish_wrist(self, agent, obs, step: int) -> None:
+        wf = getattr(agent, "wrist", None)
+        w = obs.extra.get("wrist") if obs.extra else None
+        if wf is None or w is None or wf.last is None:
+            return
+        W, f = wf.last, agent.wrist_frame
+        self.bus.publish(S.WristState(
+            t=agent.sc.time, step=step, visible=[bool(v) for v in w["visible"]],
+            offset_mm=[_r(1000 * o, 1) for o in np.asarray(w["offset"])], sigma_mm=_r(1000 * np.asarray(w["sigma"]), 2),
+            shift_mm=_r(w["shift_mm"], 2), used=[bool(v) for v in w["used"]], held=_r(w["held"], 2),
+            rim=LANDING[W.rim] if W.rim >= 0 else "", clear_mm=round(float(W.clear_mm), 1), target=int(W.target),
+            age_ms=round(1000 * max(0.0, agent.sc.time - f.t), 1) if f is not None else 0.0,
+            latency_ms=round(float(W.ms), 1), notes=list(wf.notes), outlines=wf.est.outlines(W)))
 
     def _reason(self, agent, rec, cands, chosen, runner) -> str:
         from visor.planning.explain import explain

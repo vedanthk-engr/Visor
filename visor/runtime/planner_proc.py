@@ -38,6 +38,7 @@ def run(ring_name: str, ports: dict, cfg: dict, wm_path: str | None, root: str) 
     from visor.runtime.mirror import Mirror
     from visor.runtime.remote import RemoteBackend, Stopped
     from visor.runtime.ring import Ring
+    from visor.profile import V4
     from visor.sim.randomize import sample_scene
     from visor.sim.scene import make_reach_check
     from visor.telemetry import schema as S
@@ -68,6 +69,15 @@ def run(ring_name: str, ports: dict, cfg: dict, wm_path: str | None, root: str) 
             models[path] = e
         return models[path]
 
+    packs: dict = {}
+
+    def pack(mode, which="auto"):
+        """Verified model set of a camera mode (refuses a set that was trained for the other mode)."""
+        from visor.modes import find_pack
+        if (mode, which) not in packs:
+            packs[mode, which] = find_pack(cfg, mode, which)
+        return packs[mode, which]
+
     job: dict = {}
     wake, quitting = threading.Event(), threading.Event()
 
@@ -81,6 +91,13 @@ def run(ring_name: str, ports: dict, cfg: dict, wm_path: str | None, root: str) 
                 wake.set()
             elif c["cmd"] == "stop":
                 be.stop.set()
+            elif c["cmd"] == "wrist_fault":         # demo and tests: unplug or freeze the wrist camera
+                from visor.hw.camera import StreamFault
+                f = be.wrist_fault
+                if f is not None:
+                    f.kind, f.at = c.get("kind", ""), 0.0
+                else:
+                    be.wrist_fault = StreamFault(c.get("kind", ""))
             elif c["cmd"] == "crash":               # tests: crash isolation
                 import os
                 os._exit(3)
@@ -90,16 +107,28 @@ def run(ring_name: str, ports: dict, cfg: dict, wm_path: str | None, root: str) 
                 wake.set()
     threading.Thread(target=listen, daemon=True).start()
     reach = make_reach_check(mir.scene)
-    if wm_path:
+    if V4:
+        for m in ("overhead_wrist", "overhead_only"):
+            model(pack(m).wm)
+    elif wm_path:
         model(wm_path)
     # compile the numba kernels now, not during the first decision
     mir.scene.reset(sample_scene(850000, "standard", reach))
     from visor.planning.mpc import VisorAgent, make_estimator
     from visor.hw.backend import SimBackend
     est = make_estimator(SimBackend(mir.scene))
+    if V4:
+        mir.scene.want_depth = False
+        b0 = SimBackend(mir.scene)
+        b0.use_depth = False
+        est = make_estimator(b0)
     rgb, depth = mir.scene.observe_camera()
     est.detect_bins(rgb, depth)
     est.seed_cubes(rgb, depth)
+    if V4:
+        from visor.control.primitives import PARK_Q
+        from visor.perception.wrist_estimator import WristEstimator
+        WristEstimator(mir.scene.wrist_mount(), be.ik).look(mir.scene.observe_wrist(), np.asarray(PARK_Q, float), np.zeros((3, 2)) + [0.1, -0.2])
     bus.raw(dict(type="proc", name="planner", status="ready"))
     status("idle")
     while not quitting.is_set():
@@ -113,9 +142,16 @@ def run(ring_name: str, ports: dict, cfg: dict, wm_path: str | None, root: str) 
         be.stop.clear()
         seed, cond, mode, source = int(c["seed"]), c["condition"], c.get("mode", "full"), c.get("source", "sim")
         run_id = c.get("run_id", "")
+        cam_mode = c.get("camera_mode") or cfg.get("camera_mode", "overhead_only")
         try:
             status("starting", seed=seed, condition=cond, mode=mode, source=source, run_id=run_id)
-            path = c.get("ckpt") or wm_path
+            ecfg, path, fb, pname = cfg, c.get("ckpt") or wm_path, None, ""
+            if V4:
+                pk = pack(cam_mode, c.get("pack", "auto"))
+                ecfg, path, pname = pk.config(cfg), c.get("ckpt") or pk.wm, pk.name
+                if cam_mode == "overhead_wrist":
+                    o = pack("overhead_only")
+                    fb = (o.config(cfg), model(o.wm))
             wm = model(path) if mode == "full" else None
             bus.header = dict(source=source, run_id=run_id, checkpoint_id=wm.checkpoint_id if wm else "")
             gaps = None
@@ -123,18 +159,21 @@ def run(ring_name: str, ports: dict, cfg: dict, wm_path: str | None, root: str) 
                 from visor.hw.mock_world import Gaps
                 gaps = Gaps.random(np.random.default_rng(seed), float(c.get("gaps_level", 1.0))).to_dict()
             be.prepare(source, seed, gaps, c.get("disturb", ""))
+            be.use_wrist = cam_mode == "overhead_wrist"
             from visor.hw.mock_world import Gaps as _G
             mir.configure(sample_scene(850000, "standard", reach)) if mir.mock is not None else None
             scfg = sample_scene(seed, cond, reach)
-            agent = VisorAgent(be, cfg, wm, mode=mode, seed=seed + 17)
+            agent = VisorAgent(be, ecfg, wm, mode=mode, seed=seed + 17)
+            agent.fallback = fb
             agent.realtime = True
             agent.disturber = None
             bridge = TelemetryBridge(agent, bus)
             bridge.size = (960, 720)
             agent.on_start = lambda ag, best, info, obs, rec: bridge.on_plan(ag, rec)
             agent.on_final = lambda ag, obs: bridge.publish_perception(ag, obs, bridge.step, final=True)
+            agent.on_event = bridge.on_event
             bridge.marker("episode_start", f"{source} {cond} seed {seed} {mode}")
-            status("running", seed=seed, condition=cond, mode=mode, source=source, run_id=run_id)
+            status("running", seed=seed, condition=cond, mode=mode, source=source, run_id=run_id, camera_mode=cam_mode, pack=pname)
             summ = agent.run_episode(scfg)
             bridge.marker("episode_end", "success" if summ["success"] else f"{summ['cubes_correct']}/3 sorted")
             bus.publish(S.EpisodeSummary(
@@ -144,7 +183,8 @@ def run(ring_name: str, ports: dict, cfg: dict, wm_path: str | None, root: str) 
                 latency_mean_ms=float(summ["latency_mean_ms"]), latency_p95_ms=float(summ["latency_p95_ms"]),
                 extra=dict(calib={k: v for k, v in (summ.get("calib") or {}).items() if k != "true_base"},
                            pipeline=summ["pipeline"], expert=summ["expert"], pause_p95_ms=summ["pause_p95_ms"],
-                           pause_mean_ms=summ["pause_mean_ms"])))
+                           pause_mean_ms=summ["pause_mean_ms"], camera_mode=summ.get("camera_mode"),
+                           fallback=summ.get("fallback"))))
             status("done", success=bool(summ["success"]), cubes_correct=int(summ["cubes_correct"]),
                    message=f"{summ['cubes_correct']}/3 sorted in {summ['sim_time_s']:.0f} s")
         except Stopped:

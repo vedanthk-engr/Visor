@@ -22,12 +22,14 @@ def main() -> None:
     ap.add_argument("--config", default="config.yaml")
     ap.add_argument("--browser", action="store_true")
     ap.add_argument("--headless", action="store_true")
+    from visor.modes import add_mode_arg
+    add_mode_arg(ap)
     a = ap.parse_args()
 
     import uvicorn
     from visor.app.server import create_app
 
-    app = create_app(a.config)
+    app = create_app(a.config, camera_mode=a.camera_mode)
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=a.port, log_level="warning"))
     th = threading.Thread(target=server.run, daemon=True)
     th.start()

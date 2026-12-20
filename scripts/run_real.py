@@ -6,6 +6,7 @@
     python scripts/run_real.py --real                       # normal speed: unlocked only after 3 clean slow episodes
                                                             # (recorded in calib/unlock.json)
     add --backend mock to run the identical code path on Mock hardware (hidden sim-to-real gaps; nothing physical)
+    --camera-mode overhead_wrist (default, two cameras) or overhead_only (one camera)
     add --app to serve Mission Control (http://127.0.0.1:8765) on this run's telemetry
 
 Safety (hardware safety is absolute):
@@ -27,6 +28,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from visor.modes import add_mode_arg, apply_mode, load_mode  # noqa: E402
 from visor.paths import load_config, paths  # noqa: E402
 
 UNLOCK_N = 3
@@ -115,34 +117,47 @@ def confirm(word: str, msg: str) -> None:
         sys.exit(2)
 
 
+def overhead_size() -> tuple:
+    from visor.cameras import load_specs
+    s = load_specs()["overhead"]
+    return s.w, s.h
+
+
 def build_backend(a, cfg):
     hw = cfg.get("hw", {})
-    from visor.hw.calibrate import load_camera
+    from visor.hw.calibrate import load_camera, load_wrist_camera
     if a.backend == "mock":
         from visor.hw.factory import make_mock_backend
         from visor.hw.mock_world import Gaps
         calib_dir = Path(hw.get("calib_dir", "calib")) / "mock"
         cam = load_camera(calib_dir) or "calibrate"
+        if cam != "calibrate" and (int(cam["w"]), int(cam["h"])) != overhead_size():
+            cam = "calibrate"                                               # calibrated with another camera (v3)
         gaps = Gaps.random(np.random.default_rng(a.mock_seed), level=1.0)   # the rig calibrated in calib/mock
-        be = make_mock_backend(gaps, seed=a.mock_seed, with_depth=False, cam_params=cam, slow=a.slow)
+        be = make_mock_backend(gaps, seed=a.mock_seed, with_depth=False, cam_params=cam, slow=a.slow,
+                               wrist=cfg["camera_mode"] == "overhead_wrist",
+                               wrist_cam=load_wrist_camera(calib_dir) or "calibrate")
         return be, calib_dir
     from visor.hw.factory import make_real_backend
     calib_dir = Path(hw.get("calib_dir", "calib"))
     cam = load_camera(calib_dir)
     if cam is None:
         sys.exit("No camera calibration in calib/ — run scripts/hw_calibrate.py intrinsics/table --real first.")
+    if (int(cam["w"]), int(cam["h"])) != overhead_size():
+        sys.exit("calib/ holds a calibration made at another picture size. Calibrate again: scripts/hw_calibrate.py "
+                 "intrinsics --real, then table --real.")
     be = make_real_backend(cfg, cam, slow=a.slow)
     return be, calib_dir
 
 
-def serve_app(cfg_path: str, bus, safety):
+def serve_app(cfg_path: str, bus, safety, cfg: dict | None = None):
     """Mission Control on this run's telemetry. The app can only watch and E-STOP."""
     import uvicorn
     from visor.app.external import ExternalGateway
     from visor.app.server import ROOT, create_app, pick_checkpoint
-    cfg = load_config(cfg_path)
+    cfg = cfg or load_config(cfg_path)
     gw = ExternalGateway(cfg, pick_checkpoint(cfg), ROOT, bus, safety)
-    server = uvicorn.Server(uvicorn.Config(create_app(cfg_path, gateway=gw), host="127.0.0.1", port=8765,
+    server = uvicorn.Server(uvicorn.Config(create_app(cfg_path, gateway=gw, camera_mode=cfg.get("camera_mode")), host="127.0.0.1", port=8765,
                                            log_level="warning"))
     threading.Thread(target=server.run, daemon=True).start()
     print("[run_real] Mission Control at http://127.0.0.1:8765/")
@@ -163,8 +178,11 @@ def main() -> None:
     ap.add_argument("--shadow_steps", type=int, default=12)
     ap.add_argument("--config", default="config.yaml")
     ap.add_argument("--app", action="store_true")
+    add_mode_arg(ap)
     a = ap.parse_args()
-    cfg = load_config(a.config)
+    cfg = apply_mode(load_config(a.config), a.camera_mode)
+    pack, cfg, wm, fallback = load_mode(cfg, models=a.mode == "full")      # refuses models of the other camera mode
+    print(f"[run_real] camera mode {pack.mode}, models: {pack.name}")
     P = paths(cfg)
     hw = cfg.get("hw", {})
     calib_dir = Path(hw.get("calib_dir", "calib")) / ("mock" if a.backend == "mock" else "")
@@ -185,7 +203,6 @@ def main() -> None:
     else:
         print(f"[run_real] backend=mock: Mock hardware with hidden gaps (seed {a.mock_seed}); nothing physical moves.")
 
-    from visor.models.ensemble import WorldModelEnsemble
     from visor.planning.mpc import VisorAgent
     from visor.sim.randomize import sample_scene
     from visor.sim.scene import make_reach_check
@@ -194,9 +211,8 @@ def main() -> None:
     from visor.control.primitives import PARK_Q
 
     be, calib_dir = build_backend(a, cfg)
-    wm = WorldModelEnsemble.load(str(P["checkpoints"] / "default.pt")) if a.mode == "full" else None
     bus = Bus()
-    gw = serve_app(a.config, bus, be.safety) if a.app else None
+    gw = serve_app(a.config, bus, be.safety, cfg) if a.app else None
     tag = "shadow" if a.shadow else ("slow" if a.slow else "normal")
     run_id = time.strftime("%Y%m%d_%H%M%S") + f"_{a.backend}_{tag}"
     results = []
@@ -213,6 +229,7 @@ def main() -> None:
                       f"(docs/print/layout_templates.pdf).")
                 input("Press Enter when the scene is set and nobody is in the workspace...")
             agent = VisorAgent(agent_be, cfg, wm, mode=a.mode, seed=seed)
+            agent.fallback = fallback
             base_file = calib_dir / "base_pose.json"
             if base_file.exists() and a.shadow:          # arm cannot move in shadow; moving runs wiggle-calibrate
                 agent.base_override = json.loads(base_file.read_text())["base"]
@@ -234,7 +251,7 @@ def main() -> None:
                        cubes_correct=int(s["cubes_correct"]), wall_s=round(time.time() - t0, 1),
                        plan_steps=s["plan_steps"], latency_mean_ms=round(s["latency_mean_ms"], 1),
                        safety={k: int(v) for k, v in safety_counts.items() if v},
-                       calib=s.get("calib", {}).get("source", "wiggle"))
+                       calib=s.get("calib", {}).get("source", "wiggle"), camera_mode=s["camera_mode"], fallback=s["fallback"])
             if a.shadow:
                 row.update(shadow_commands=agent_be.n_cmds,
                            arm_moved_rad=float(np.max(np.abs(be.joints() - PARK_Q))) if be.world is not None else None)

@@ -39,6 +39,10 @@ class RemoteBackend:
         self.stop = threading.Event()
         self.camera = None
         self.cam = None
+        self.use_depth = True              # set by the agent from its configuration (v4: False)
+        self.use_wrist = False             # overhead_wrist: calibrate and read the second camera
+        self.wrist = self.wrist_cal = None
+        self.wrist_fault = None            # StreamFault injected from the app
         self.disturb = ""
         self.gaps: dict | None = None
         self.seed = 0
@@ -113,12 +117,24 @@ class RemoteBackend:
             return f.rgb, f.depth
         return self.scene.observe_camera()
 
+    def observe_wrist(self):
+        """Newest wrist picture as a Frame (overhead_wrist)."""
+        from visor.hw.camera import Frame
+        r = self.flush()
+        self.mir.sync(r, full=False)
+        t = float(r["t"])
+        take = (lambda: self.wrist.read()) if self.wrist is not None else (lambda: Frame(rgb=self.scene.observe_wrist(), t=t))
+        return self.wrist_fault(t, take) if self.wrist_fault is not None else take()
+
+    def wrist_mount(self) -> dict:
+        return dict(self.wrist_cal) if self.wrist_cal is not None else self.scene.wrist_mount()
+
     def camera_params(self) -> dict:
         return dict(self.cam) if self.cam is not None else self.scene.camera_params()
 
     def prepare(self, source: str, seed: int, gaps: dict | None, disturb: str = "") -> None:
         self.source, self.seed, self.gaps, self.disturb = source, int(seed), gaps, disturb
-        self.camera = self.cam = self.safety = None
+        self.camera = self.cam = self.safety = self.wrist = self.wrist_cal = self.wrist_fault = None
 
     def reset_episode(self, scfg, park_q) -> None:
         from dataclasses import asdict
@@ -132,11 +148,17 @@ class RemoteBackend:
             self.mir.scene.reset(scfg)
             self.mir.mock.apply_gaps(self.mir.mock.gaps)
             self.cam = calibrate_camera_mock(self.mir.mock, MockCamera(self.mir.mock), self.seed)
+            if self.use_wrist:
+                from visor.hw.calibrate import calibrate_wrist_mock
+                self.mir.mock.reset(scfg, park_q)
+                self.wrist_cal = calibrate_wrist_mock(self.mir.mock, MockCamera(self.mir.mock, camera="wrist"), self.seed)
             self.safety = _SafetyView()
         self.mir.configure(scfg, self.source, self.seed, self.gaps)
         if self.mir.mock is not None:
             from visor.hw.camera import MockCamera
-            self.camera = MockCamera(self.mir.mock, with_depth=True)
+            self.camera = MockCamera(self.mir.mock, with_depth=self.use_depth)
+            if self.use_wrist:
+                self.wrist = MockCamera(self.mir.mock, camera="wrist")
         self.epoch += 1
         self.sent = 0
         self._snap = None

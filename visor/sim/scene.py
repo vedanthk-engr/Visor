@@ -103,6 +103,7 @@ class Scene:
             self.m.cam_fovy[c] = s.fovy_render
             if s.pos is not None:
                 self.m.cam_pos[c] = s.pos
+        self.wrist_mount()                 # measured on the nominal model, before any Mock gap is applied
 
     def _new_looks(self, seed: int) -> None:
         from visor.cameras import Look
@@ -131,6 +132,18 @@ class Scene:
     def observe_wrist(self) -> np.ndarray:
         """Picture of the wrist camera (v4)."""
         return self._photo("wrist")
+
+    def wrist_mount(self) -> dict:
+        """Nominal wrist camera relative to the grasp point: ``p``/``R`` (gripper frame <- camera) and the intrinsics."""
+        if getattr(self, "_mount", None) is None:
+            d = mujoco.MjData(self.m)
+            mujoco.mj_kinematics(self.m, d)
+            mujoco.mj_camlight(self.m, d)
+            c, s = self.m.camera("wrist_cam").id, self.site_grasp
+            Rg = d.site_xmat[s].reshape(3, 3)
+            sp = self.specs["wrist"]
+            self._mount = dict(sp.params(Rg.T @ (d.cam_xpos[c] - d.site_xpos[s]), Rg.T @ d.cam_xmat[c].reshape(3, 3)))
+        return dict(self._mount)
 
     def wrist_params(self) -> dict:
         """True intrinsics of the wrist camera; its pose comes from forward kinematics (``wrist_mount``)."""

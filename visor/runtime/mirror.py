@@ -23,6 +23,8 @@ class Mirror:
         self.scene.apply_config(scfg)
         if source == "mock":
             self.mock = MockWorld(Gaps(**(gaps or {})), self.scene, seed=seed)
+        if getattr(self.scene, "webcam", False):
+            self.scene._new_looks(scfg.seed)        # webcam appearance of this episode, the same in every process
 
     def sync(self, r, full: bool = True) -> None:
         sc = self.scene

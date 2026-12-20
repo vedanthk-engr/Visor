@@ -24,6 +24,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.run_real import build_backend, confirm, read_unlock  # noqa: E402
+from visor.modes import add_mode_arg, apply_mode, load_mode  # noqa: E402
 from visor.paths import load_config, paths  # noqa: E402
 
 PROMPTS = ["change the lighting (lamp on/off, curtains)", "change the table surface (cloth / paper / board)",
@@ -43,8 +44,10 @@ def main() -> None:
     ap.add_argument("--condition_every", type=int, default=10)
     ap.add_argument("--max_plan_steps", type=int, default=90)
     ap.add_argument("--config", default="config.yaml")
+    add_mode_arg(ap)
     a = ap.parse_args()
-    cfg = load_config(a.config)
+    cfg = apply_mode(load_config(a.config), a.camera_mode)
+    pack, cfg, wm, fallback = load_mode(cfg)
     P = paths(cfg)
     cfg["planner"] = dict(cfg["planner"], max_plan_steps=a.max_plan_steps)
     calib_dir = Path(cfg.get("hw", {}).get("calib_dir", "calib")) / ("mock" if a.backend == "mock" else "")
@@ -55,13 +58,11 @@ def main() -> None:
                 "while it runs; keep the power switch within reach.")
     from visor.control.self_reset import SelfReset
     from visor.data.real_record import RealStepRecorder
-    from visor.models.ensemble import WorldModelEnsemble
     from visor.planning.mpc import VisorAgent
     from visor.sim.randomize import sample_scene
     from visor.sim.scene import make_reach_check
 
     be, calib_dir = build_backend(a, cfg)
-    wm = WorldModelEnsemble.load(str(P["checkpoints"] / "default.pt"))
     out_dir = Path(a.out or ("data/mock_real" if a.backend == "mock" else "data/real")) / "episodes"
     out_dir.mkdir(parents=True, exist_ok=True)
     log_path = out_dir.parent / "collection.json"
@@ -86,6 +87,7 @@ def main() -> None:
                                mode="full" if policy == "planner" else "scripted", seed=seed)
             if policy == "planner":
                 agent.explore_eps = a.explore
+                agent.fallback = fallback
             else:
                 agent.expert.failure_rate = a.failure_rate
             rec = RealStepRecorder()
@@ -103,7 +105,7 @@ def main() -> None:
                         scene_config=dict(scfg.to_dict(), base=list(map(float, est.base)),
                                           bin_xy=np.asarray(est.bins_world).round(5).tolist()),
                         scene_config_id=f"{a.backend}_{seed}", success=bool(n_ok == 3), n_sorted=n_ok,
-                        steps=len(arr["target"]), estops=int(s["estops"]), explore_eps=a.explore if policy == "planner"
+                        camera_mode=s["camera_mode"], steps=len(arr["target"]), estops=int(s["estops"]), explore_eps=a.explore if policy == "planner"
                         else 0.0, wall_s=round(time.time() - t0, 1),
                         safety={k: int(v) for k, v in be.safety.counts.items() if v} if be.safety else {})
             arr["meta"] = np.array(json.dumps(meta))

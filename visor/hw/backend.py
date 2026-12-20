@@ -7,6 +7,7 @@ outcome is scored from the final camera image + operator confirmation).
 """
 from __future__ import annotations
 
+import time as _time
 from collections import deque
 
 import mujoco
@@ -19,6 +20,7 @@ class SimBackend:
     """The v1 path: the agent drives a MuJoCo :class:`~visor.sim.scene.Scene` directly (ground truth available)."""
     source = "sim"
     use_depth = True              # False: the agent gets the colour picture only, like the real webcam (v4 default)
+    wrist_fault = None            # StreamFault: the wrist camera fails during the episode (tests, demo)
 
     def __init__(self, scene):
         self.scene = scene
@@ -54,6 +56,17 @@ class SimBackend:
 
     def camera_params(self) -> dict:
         return self.scene.camera_params()
+
+    def observe_wrist(self):
+        """Newest wrist picture as a Frame (v4), or None."""
+        from visor.hw.camera import Frame
+        t = float(self.time)
+        take = lambda: Frame(rgb=self.scene.observe_wrist(), t=t)
+        return self.wrist_fault(t, take) if self.wrist_fault is not None else take()
+
+    def wrist_mount(self) -> dict:
+        """Wrist camera relative to the gripper + intrinsics, as calibrated."""
+        return self.scene.wrist_mount()
 
     def reset_episode(self, scfg, park_q: np.ndarray) -> None:
         sc = self.scene
@@ -133,6 +146,10 @@ class StreamSimBackend(SimBackend):
         self.flush()
         return super().observe_camera()
 
+    def observe_wrist(self):
+        self.flush()
+        return super().observe_wrist()
+
     def robot_state(self) -> RobotState:
         self.flush()
         return super().robot_state()
@@ -160,7 +177,10 @@ class HardwareBackend:
     """
     use_depth = True
 
-    def __init__(self, robot: RobotInterface, camera, ik, cam_params: dict, dt: float = 0.05, safety=None, world=None):
+    def __init__(self, robot: RobotInterface, camera, ik, cam_params: dict, dt: float = 0.05, safety=None, world=None,
+                 wrist=None, wrist_cam: dict | None = None):
+        self.wrist = wrist              # second camera (overhead_wrist) and its calibrated mount
+        self.wrist_cam = wrist_cam
         self.robot = robot
         self.camera = camera
         self.ik = ik
@@ -213,6 +233,23 @@ class HardwareBackend:
 
     def camera_params(self) -> dict:
         return dict(self.cam)
+
+    def observe_wrist(self):
+        if self.wrist is None:
+            return None
+        try:
+            f = self.wrist.read()
+        except Exception:                # unplugged: the agent falls back to the overhead camera alone
+            return None
+        if f is not None and self.on_frame:
+            f.meta["camera"] = "wrist"
+            self.on_frame(f)
+        if f is not None and self.source == "real":
+            f.t = self.time - (_time.time() - f.t)      # picture age on the robot's clock
+        return f
+
+    def wrist_mount(self) -> dict | None:
+        return self.wrist_cam
 
     def reset_episode(self, scfg, park_q: np.ndarray) -> None:
         if self.world is not None:       # mock: the "operator" lays out the scene; the arm starts parked
