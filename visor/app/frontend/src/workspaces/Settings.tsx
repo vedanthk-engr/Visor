@@ -43,8 +43,8 @@ export default function Settings() {
       </Panel>
       <Split id="settings-r" dir="col" sizes={[46, 54]}>
         <Panel title="Cameras" sub="as the robot uses them">
-          <table className="tbl"><thead><tr><th>Camera</th><th>Device</th><th className="r">Capture</th><th className="r">Used at</th><th className="r">Rate</th><th>Exposure</th><th>Now</th></tr></thead><tbody>{(s.cameras ?? []).map((c) => (
-            <tr key={c.camera}><td>{c.camera === "wrist" ? "Wrist" : "Overhead"}</td><td className="wrap">{c.name}{!s.external && <span className="t3"> (simulated)</span>}</td><td className="r">{c.capture.join(" × ")}</td><td className="r">{c.w} × {c.h}</td><td className="r">{c.fps} fps</td>
+          <table className="tbl"><thead><tr><th>Camera</th><th>Device</th><th className="r">Capture</th><th className="r">Used at</th><th>Exposure</th><th>Now</th></tr></thead><tbody>{(s.cameras ?? []).map((c) => (
+            <tr key={c.camera}><td>{c.camera === "wrist" ? "Wrist" : "Overhead"}</td><td className="wrap">{c.name}{!s.external && <span className="t3"> (simulated)</span>}</td><td className="r">{c.capture.join(" × ")}, {c.fps} fps</td><td className="r">{c.w} × {c.h}</td>
               <td>{c.exposure_locked == null ? <Badge>unknown</Badge> : c.exposure_locked ? <Badge tone="ok">locked</Badge> : <Badge tone="warn">automatic</Badge>}</td><td>{c.active ? <Badge tone="info">in use</Badge> : <Badge>off</Badge>}</td></tr>))}</tbody></table>
           <p className="t2 hint">Resolution, lens and USB index are part of <code>config.yaml</code> and <code>calib/cameras.yaml</code>, because the models were trained for them. <code>python scripts/hw_cameras.py</code> lists the connected webcams.</p>
         </Panel>

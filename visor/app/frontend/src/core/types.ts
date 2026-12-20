@@ -47,7 +47,7 @@ export interface SceneMsg extends Head {
 export interface Status {
   state: string; source: string; condition: string; seed: number | null; mode: string; run_id: string; message: string;
   external?: boolean; stepping: boolean; autoplay: boolean; speed: number; success: boolean | null; cubes_correct?: number;
-  camera_mode?: CameraMode; cameras?: CameraInfo[]; packs?: Record<CameraMode, Pack>; fallback?: { reason: string; age_ms: number; run_id?: string } | null;
+  camera_mode?: CameraMode; cameras?: CameraInfo[]; packs?: Record<CameraMode, Pack>; wrist_unplugged?: boolean; fallback?: { reason: string; age_ms: number; run_id?: string } | null;
 }
 export interface Perf {
   camera_fps?: Record<string, number>; camera_dropped?: Record<string, number>; camera_delay_ms?: Record<string, number>; rtf?: number; latency_mean?: number; latency_p95?: number; clients?: number;

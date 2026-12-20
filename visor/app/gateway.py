@@ -408,6 +408,14 @@ class Gateway:
                 return dict(ok=False, error=f"Unknown camera fault {kind!r}.")
             self.sv.send("render", cmd="wrist_fault", kind=kind)
             self.sv.send("planner", cmd="wrist_fault", kind=kind)
+        elif c == "wrist_plug":                       # simulated cable of the wrist camera (Hardware workspace)
+            if self.rig is None or self.status.get("source") == "real":
+                return dict(ok=False, error="Only the simulated wrist camera can be unplugged here.")
+            out = not bool(b.get("value"))
+            self.push_status(wrist_unplugged=out)
+            if out and st in ("running", "paused") and self.status.get("camera_mode") == "overhead_wrist":
+                self.sv.send("render", cmd="wrist_fault", kind="drop")
+                self.sv.send("planner", cmd="wrist_fault", kind="drop")
         elif c == "approve":
             return dict(ok=False, error="Real-arm approval is handled by scripts/run_real.py, which owns the arm.")
         elif c == "_crash_planner":                   # crash-isolation test hook
@@ -448,6 +456,8 @@ class Gateway:
             if not r["ok"]:
                 return r
         cam_mode = self.status.get("camera_mode")
+        if cam_mode == "overhead_wrist" and self.status.get("wrist_unplugged"):
+            return dict(ok=False, error="The wrist camera sends no pictures. Plug it in, or switch to Overhead only.")
         self._auto_at = None
         self._end_recording()
         ver = "v4" if cam_mode else "v3"

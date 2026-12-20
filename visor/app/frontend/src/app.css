@@ -416,3 +416,4 @@ button.joint:hover, .obj:hover { background: var(--raised); }
 .rewelcome { position: absolute; right: 20px; top: 14px; }
 main > * { animation: fadein var(--slow) var(--ease); }
 @keyframes fadein { from { opacity: 0; } }
+.warnbox { display: grid; gap: 8px; justify-items: start; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); border-radius: var(--r); background: color-mix(in srgb, var(--warn) 9%, transparent); }

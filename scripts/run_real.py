@@ -123,7 +123,49 @@ def overhead_size() -> tuple:
     return s.w, s.h
 
 
+def check_wrist(be, seconds: float = 2.0, min_fps: float = 20.0) -> None:
+    """overhead_wrist starts only with a live wrist stream; otherwise say what to do instead."""
+    why = ""
+    try:
+        f0, t0, n, last, pics = be.wrist.read(), time.time(), 0, None, []
+        if f0 is None:
+            why = "sends no pictures"
+        elif be.world is None:                               # real camera: rate, frozen picture, darkness
+            while time.time() - t0 < seconds:
+                f = be.wrist.read()
+                if last is not None and f.seq != last:
+                    n += 1
+                    pics.append(f.rgb[::16, ::16].astype(float))
+                last = f.seq
+                time.sleep(0.004)
+            if n / seconds < min_fps:
+                why = f"sends only {n / seconds:.0f} pictures per second"
+            elif max(np.abs(b - a).mean() for a, b in zip(pics, pics[1:])) < 1e-6:
+                why = "repeats the same picture"
+            elif pics[-1].mean() < 8:
+                why = "sends black pictures"
+        if not why:
+            print("[run_real] wrist camera: live")
+            return
+    except Exception as e:
+        why = f"cannot be read ({type(e).__name__})"
+    if be.safety is not None:
+        be.safety.stop(True, "wrist camera check")
+    sys.exit(f"The wrist camera {why}: overhead_wrist does not start. Check the cable and scripts/hw_cameras.py --check, "
+             "or run with --camera-mode overhead_only, which needs the overhead camera only.")
+
+
 def build_backend(a, cfg):
+    be, calib_dir = _build_backend(a, cfg)
+    if cfg["camera_mode"] == "overhead_wrist":
+        if getattr(a, "wrist_fault", None) is not None and be.world is not None:
+            from visor.hw.camera import StreamFault           # rehearsal on Mock: unplug the wrist camera at this second
+            be.wrist.fault = StreamFault("drop", a.wrist_fault)
+        check_wrist(be)
+    return be, calib_dir
+
+
+def _build_backend(a, cfg):
     hw = cfg.get("hw", {})
     from visor.hw.calibrate import load_camera, load_wrist_camera
     if a.backend == "mock":
@@ -175,6 +217,7 @@ def main() -> None:
     ap.add_argument("--episodes", type=int, default=1)
     ap.add_argument("--mode", default="full", choices=["full", "scripted"])
     ap.add_argument("--seed", type=int, default=940000, help="layout template seed (real protocol range 940000+)")
+    ap.add_argument("--wrist_fault", type=float, default=None, metavar="S", help="Mock only: unplug the wrist camera after S seconds of an episode (0 = from the start)")
     ap.add_argument("--shadow_steps", type=int, default=12)
     ap.add_argument("--config", default="config.yaml")
     ap.add_argument("--app", action="store_true")

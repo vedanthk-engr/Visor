@@ -161,6 +161,10 @@ def test_every_workspace_renders(page):
 
 def test_pause_stops_the_arm_and_resume_continues(app, page):
     page.evaluate("location.hash = '/operate'")
+    idle(app)
+    assert app.cmd(cmd="start", source="sim", condition="standard", seed=990013)["ok"]
+    app.until(lambda: app.status()["state"] == "running", 30)
+    page.wait_for_function("window.__visor.live.decisions.length > 2", timeout=40000)
     app.cmd(cmd="pause")
     app.until(lambda: app.status()["state"] == "paused", 3)
     time.sleep(0.4)
@@ -210,6 +214,21 @@ def test_every_workspace_in_overhead_only(app, page):
     page.wait_for_function("window.__visor.live.decisions.length > 2", timeout=40000)
     test_every_workspace_renders(page)
     idle(app)
+    app.cmd(cmd="camera_mode", value=WRIST)
+    app.until(lambda: app.status()["camera_mode"] == WRIST and app.status()["state"] != "booting", 60)
+
+
+def test_hardware_page_refuses_two_cameras_without_the_wrist_stream(app, page):
+    idle(app)
+    page.evaluate("location.hash = '/hardware'")
+    page.get_by_role("button", name="Unplug the simulated wrist camera").click()
+    page.get_by_text("no pictures").first.wait_for(timeout=5000)
+    r = app.cmd(cmd="start", source="mock", condition="standard", seed=990006)
+    assert not r["ok"] and "Overhead only" in r["error"]
+    page.get_by_role("button", name="Use Overhead only").click()
+    app.until(lambda: app.status()["camera_mode"] == OVER and app.status()["state"] != "booting", 60)
+    page.get_by_role("button", name="Plug the simulated wrist camera in").click()
+    app.until(lambda: not app.status()["wrist_unplugged"], 5)
     app.cmd(cmd="camera_mode", value=WRIST)
     app.until(lambda: app.status()["camera_mode"] == WRIST and app.status()["state"] != "booting", 60)
 

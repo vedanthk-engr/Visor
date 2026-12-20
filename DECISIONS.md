@@ -185,3 +185,5 @@ One line each: decision — why.
 - A change to a mode's models is accepted if it sorts more validation scenes and no category loses more than one. With equally many scenes it must need less contact and at most 3 % more time. Validation was extended (wrist2, dist2) because 128 scenes cannot show small gains.
 - While another program owns the arm, the app shows the camera mode but does not change it. Changing cameras under a running real robot program is a risk without a benefit; the program takes `--camera-mode`.
 - Final test seeds use steps of 10 to 100 so that the disturbance scenes (997000+) and the wrist scenes (999000+) cannot overlap.
+- Self-reset: the grasp planner got the cubes' new table positions as "bins" and did not know the real walls. It now gets the walls, frees a cube from a corner with a push, and changes side after a blocked attempt: 30 of 30 scenes in both modes (v3: 7 of 10).
+- Training samples in which a cube shot off the table (beyond 0.7 m) are dropped. Three such samples had made the height scale 100 times too large and the position error 50 % worse.

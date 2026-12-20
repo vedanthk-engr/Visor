@@ -41,8 +41,14 @@ def load_branch(dirs: list[str], splits=("train", "val", "test"), dim: int = 0) 
                     continue
                 x = {k: z[k] for k in ("X", "Xg", "A", "Y8", "Y16", "E", "kind", "src")}
                 x["X"] = fit_dim(x["X"], dim) if dim else x["X"]
+                # a cube squeezed against a wall can shoot off the table: one such sample ruins the scaling of all others
+                far = [np.abs(x[k][:, ROBOT_DIM:ROBOT_DIM + 21].reshape(-1, 3, CUBE_DIM)[:, :, :3]).max((1, 2)) for k in ("X", "Xg", "Y8", "Y16")]
+                low = [x[k][:, ROBOT_DIM:ROBOT_DIM + 21].reshape(-1, 3, CUBE_DIM)[:, :, 2].min(1) for k in ("Xg", "Y8", "Y16")]
+                keep = (np.max(far, 0) < 0.7) & (np.min(low, 0) > -0.02)
                 x["g"] = z["g"].astype(np.int64) + gid
                 gid = int(x["g"].max()) + 1
+                if not keep.all():
+                    x = {k: v[keep] for k, v in x.items()}
                 n = len(x["X"])
                 x["cond"] = np.array([m["disturb"] or m["condition"]] * n)
                 x["dr"] = np.full(n, m["domain"] is not None)

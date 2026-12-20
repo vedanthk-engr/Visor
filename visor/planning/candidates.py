@@ -91,13 +91,14 @@ class CandidateGenerator:
 
     def grasp(self, obs, i: int, flip: bool = False) -> tuple[float, float, float]:
         """(yaw, jaw opening, shift along the jaw axis) of the best obstacle-aware grasp of cube ``i``."""
-        key = (i, obs.cube_pos.tobytes(), obs.cube_yaw.tobytes(), obs.bin_xy.tobytes(), obs.held.tobytes())
+        walls = obs.extra.get("walls", obs.bin_xy)              # self-reset: the real bins (bin_xy then holds targets on the table)
+        key = (i, obs.cube_pos.tobytes(), obs.cube_yaw.tobytes(), walls.tobytes(), obs.held.tobytes())
         G = self._grasps.get(key)
         if G is None:
             if len(self._grasps) > 32:
                 self._grasps.clear()
             others = [obs.cube_pos[j][:2] for j in range(3) if j != i and not obs.held[j]]
-            G = self.b.ik.grasp_options(obs.cube_pos[i][:2], obs.cube_yaw[i], obs.bin_xy, others,
+            G = self.b.ik.grasp_options(obs.cube_pos[i][:2], obs.cube_yaw[i], walls, others,
                                         bin_yaw=float(obs.extra.get("bin_yaw", 0.0)))
             bad = [y for j, xy, y in self.failed if j == i and np.linalg.norm(xy - obs.cube_pos[i][:2]) < 0.010]
             last = self._side.get(i)
