@@ -1,0 +1,21 @@
+{
+ "mode": "overhead_wrist",
+ "inputs": [
+  "overhead RGB",
+  "joint encoders",
+  "gripper load",
+  "wrist RGB"
+ ],
+ "files": {
+  "visor_wm.pt": "6806a3612796ecbb",
+  "touch.pt": "5a22883fd3be6a5a",
+  "conformal.json": "21db4b9f56e2fe62",
+  "surprise_threshold.json": "9e081a1bc0aace44",
+  "wrist.onnx": "6d2461bbce05fca2",
+  "wrist.json": "38a3dbbd77ed18a0"
+ },
+ "settings": {},
+ "git_commit": "f2a888b9b11a95e69a3cc16356bad8cc2d24f85f",
+ "created": "2026-12-21 01:35:24",
+ "note": "v3 world model, v4 planner"
+}
