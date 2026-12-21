@@ -1,0 +1,7 @@
+run,scenes,general,disturbance,wrist_critical,cubes,time_s,contact,retries,rim,cube_on_rim,misaligned,near_edge,cubes_touching,hand_over,corner_wrong_bin,kept
+all_on,178/182,74,45,59,542,23.2,1487,153,10,5,10,10,16,10,9,-
+no_fusion,176/182,73,47,56,539,26.34,2873,201,9,6,10,9,15,10,8,yes
+no_refine,175/182,74,44,57,539,24.39,1522,201,10,5,10,10,16,10,7,yes
+no_release_gate,177/182,74,45,58,541,23.19,1627,149,10,5,10,10,16,10,8,yes
+no_verify_grasp,178/182,74,46,58,542,22.25,1470,107,10,6,10,9,16,10,9,no
+overhead_only,175/182,74,44,57,539,25.88,2296,191,9,6,10,10,16,10,8,-

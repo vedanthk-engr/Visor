@@ -34,7 +34,7 @@ wrist:                     # overhead_wrist only; each feature can be switched o
   fusion: true             # combine the two cameras' estimates of every cube
   refine: true             # re-centre the last centimetres of a grasp on the wrist-measured offset
   release_gate: true       # open the gripper only if the cube will land inside the bin
-  verify_grasp: true       # "held" needs touch and wrist camera to agree
+  verify_grasp: false      # off: same scenes with it off, less contact and time (results/v4/wrist_features.csv)
   held_head: network       # who answers "what is held": network | geometry (results/v4/wrist_heads.json)
 
 paths:                     # v4 artifacts never overwrite v1 / v2 / v3; <mode> folders below checkpoints and frozen

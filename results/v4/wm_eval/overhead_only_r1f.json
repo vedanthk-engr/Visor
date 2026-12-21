@@ -1,0 +1,90 @@
+{
+ "name": "overhead_only_r1f",
+ "camera_mode": "overhead_only",
+ "data": [
+  "data/v4/overhead_only/r0",
+  "data/v3/branch_r0"
+ ],
+ "checkpoint_id": "74ab86ff0980d2df",
+ "inputs": 42,
+ "val": {
+  "n": 11529,
+  "kind": "object_centric",
+  "params": 287552,
+  "members": 5,
+  "H8": {
+   "moving_mm": 10.297091484069824,
+   "moving_median_mm": 7.217942714691162,
+   "resting_mm": 3.2471866607666016,
+   "nothing_moves_mm": 46.38309860229492,
+   "n_moving": 4654,
+   "gripper_mm": 5.999758720397949
+  },
+  "H16": {
+   "moving_mm": 10.163311958312988,
+   "moving_median_mm": 6.290731430053711,
+   "resting_mm": 3.234398603439331,
+   "nothing_moves_mm": 72.70614624023438,
+   "n_moving": 4827,
+   "gripper_mm": 5.071878910064697
+  },
+  "auroc": {
+   "grasp": 0.9887853162052115,
+   "place": 0.9858331991291274,
+   "collision": 0.9738227721289431,
+   "drop": 0.963179451173132
+  },
+  "held_acc16": 0.9899095035707057,
+  "rho_uncertainty_error": 0.6745835370117017,
+  "ranking": {
+   "decisions": 1278,
+   "regret": 0.03716730698943138,
+   "random_regret": 0.2384224683046341,
+   "picks_best": 0.8685446009389671
+  }
+ },
+ "test": {
+  "n": 17982,
+  "kind": "object_centric",
+  "params": 287552,
+  "members": 5,
+  "H8": {
+   "moving_mm": 10.807719230651855,
+   "moving_median_mm": 7.449506759643555,
+   "resting_mm": 2.023869514465332,
+   "nothing_moves_mm": 44.81563186645508,
+   "n_moving": 6868,
+   "gripper_mm": 6.9396209716796875
+  },
+  "H16": {
+   "moving_mm": 10.334434509277344,
+   "moving_median_mm": 6.547629356384277,
+   "resting_mm": 1.9996393918991089,
+   "nothing_moves_mm": 69.23320007324219,
+   "n_moving": 7172,
+   "gripper_mm": 6.052720069885254
+  },
+  "auroc": {
+   "grasp": 0.9883841924909365,
+   "place": 0.9877042864153528,
+   "collision": 0.9657935270965805,
+   "drop": 0.9793376709967911
+  },
+  "held_acc16": 0.9891743595447299,
+  "rho_uncertainty_error": 0.6451067631465226,
+  "ranking": {
+   "decisions": 1982,
+   "regret": 0.06424258649349213,
+   "random_regret": 0.24583575129508972,
+   "picks_best": 0.8496468213925328
+  }
+ },
+ "train_seconds": 333.36575865745544,
+ "best_epochs": [
+  3,
+  4,
+  3,
+  2,
+  6
+ ]
+}
