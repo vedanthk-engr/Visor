@@ -135,7 +135,7 @@ def main():
             perc_err_mm = float(1000 * np.linalg.norm(cubes(s_now)[:, :3] - cubes(true_now)[:, :3], axis=1).max())
             held_mismatch = bool((cubes(s_now)[:, 3] > 0.5).tolist() != (cubes(true_now)[:, 3] > 0.5).tolist())
             dec = dict(scene=n, seed=seed, condition=scfg.condition, step=counter["k"], img=img, rows=[],
-                       est=copy.deepcopy(ag.est), base_true=scfg.base)
+                       est=lite(ag.est), base_true=scfg.base)
             for j, c in enumerate(picks):
                 sc.restore(snap)
                 ag.safety.estop, ag.safety.counts = saf[0], dict(saf[1])
@@ -273,6 +273,16 @@ def main():
     json.dump([{k: v for k, v in r.items() if k != "chunk"} for r in cases],
               open(f"logs/prediction_cases_{mode}.json", "w"))
     print(json.dumps({k: v for k, v in agg.items() if not k.startswith("example")}, indent=1))
+
+
+def lite(est):
+    """What the figures need of the estimator (base_to_world, project), without a deep copy per decision: copying the
+    whole estimator at every decision ran out of memory after about 260 decisions."""
+    e = copy.copy(est)
+    for k in ("base", "cam", "t", "R", "f", "off"):
+        if hasattr(est, k):
+            setattr(e, k, copy.deepcopy(getattr(est, k)))
+    return e
 
 
 def figure(d, path, title, highlight=None):

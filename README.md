@@ -5,10 +5,91 @@ what about 80 possible moves would do, makes the best one, and compares the resu
 
 CodeRed26 · Track 4 · PS-1 *World-Model-Based Robotic Sorting*.
 
-<p align="center"><img src="docs/images/v3/ui_rounds/round_3/operate_1920x1080.png" width="900" alt="Mission Control: live twin, cameras, surprise meter and the reason for the current decision"></p>
+<p align="center"><img src="docs/images/v4/operate_overhead_wrist.png" width="900" alt="Mission Control in Overhead + Wrist mode: live twin, both camera pictures, and the reason for the current decision"></p>
 
 **Everything here ran in simulation or on Mock hardware**, a second simulation with hidden errors behind the real arm's
 interface. Nothing has run on a physical SO-101 yet. [`HARDWARE_TODO.md`](HARDWARE_TODO.md) lists the steps for that.
+
+> **Use the `v4` branch.** The `main` and `v2` branches lack the `visor/data/` package (it was caught by an ignore rule there),
+> so their code does not run from a fresh clone.
+
+## v4: two camera modes
+
+v4 sees the way the real kit will: a plain webcam above the table (colour only, no depth) and, optionally, a small camera on the
+gripper. It runs in one of two modes, each with its own validated and frozen models (`checkpoints/frozen/v4/<mode>/`):
+
+* **Overhead + Wrist** (default): the wrist camera finds cubes the overhead camera cannot see, corrects the last centimetres of a
+  grasp, and checks before the jaws open that the cube will land inside the bin.
+* **Overhead only**: the webcam alone. If the wrist camera fails during a run, V.I.S.O.R. switches to this mode by itself and says so.
+
+The mode changes between episodes only, with `--camera-mode overhead_wrist|overhead_only` or the switch in Mission Control's top bar.
+
+### Results of the one-time test
+
+Both modes were frozen before the test, and the test ran once on scenes nobody had used. Every system got the same scenes.
+
+| Test | Overhead + Wrist | Overhead only | Scripted rules, one / two cameras | v3 (depth camera) |
+|---|---|---|---|---|
+| 25 unseen scenes | 25 sorted, 75/75 cubes, 18.0 s | 25, 75/75, 20.6 s | 25 / 25 | 25 |
+| 24 scenes disturbed on purpose | 22 sorted, 69/72 | 23, 71/72 | 24 / 24 | |
+| 18 scenes that need a close look | 18 sorted, 54/54 | 18, 54/54 | 17 / 16 | |
+| 10 scenes on Mock hardware | 10 sorted | 9 | 9 / 10 | |
+| Wrist camera cut after 8 s (5 scenes) | 5 finished in fallback | | | |
+| 10 scenes, prediction on and off | 10 against 0 | 10 against 0 | | |
+
+- **The two modes tie.** Paired over 92 scenes, each sorted one scene the other did not. The overhead webcam alone is already
+  good enough for these scenes; with the wrist camera the arm is faster on unseen scenes (18.0 against 20.6 s) but had more contact in
+  the close-look scenes.
+- **Neither mode beats the scripted rules.** Two and one disturbed scenes fewer, one or two close-look scenes more; none of it is
+  larger than chance.
+- **Prediction is what makes the planner work.** With random choice among the same proposals it sorts nothing (p = 0.002).
+- **What the wrist camera does, on validation:** switched off one use at a time on 182 scenes, fusion, refine and the release gate
+  each cost scenes (`results/v4/wrist_features.csv`). Hidden cubes: 94 % found, error 22 → 3 mm.
+
+<p align="center"><img src="results/v4/plots/modes_overview.png" width="900" alt="Both modes and the baselines on the three test sets"></p>
+
+| Speed (laptop, 12 cores, integrated graphics) | Overhead + Wrist | Overhead only | Target |
+|---|---|---|---|
+| Decision time, mean / 95th percentile | 42 / 49 ms | 43 / 70 ms | 60 / 100 ms |
+| Camera pictures | 30 fps | 30 fps | 28 fps |
+| Simulation speed with the app open | 1.00 × | 1.00 × | 0.98 × |
+| Pause between moves, 95th percentile | **112 ms** | **108 ms** | 50 ms (missed) |
+| 30-minute run: console errors, restarts | 0, 0 | 0, 0 | |
+
+Full table: [`results/v4/perf/MODES.md`](results/v4/perf/MODES.md). Report: `outputs/report_v4.html`.
+
+### Quick start
+
+```bash
+python -m venv .venv && .venv\Scripts\activate && pip install -r requirements.txt
+python scripts/launch_v4.py                               # Mission Control, the MuJoCo viewer and the report
+python scripts/launch_v4.py --camera-mode overhead_only   # the same with one camera
+python -m visor.app --camera-mode overhead_wrist          # Mission Control alone (--browser for a browser tab)
+```
+
+The frozen models in `checkpoints/frozen/v4/` are used automatically.
+
+| Task | Command |
+|---|---|
+| Tests (including the v3 regression guard) | `python -m pytest -q tests` |
+| Test tables and plots from the stored test run | `python scripts/evaluate_v4.py --tables_only`, `python scripts/plots_v4.py` |
+| Evidence for the predictions, per mode | `python scripts/prediction_evidence_v4.py --camera-mode overhead_wrist` |
+| Real arm (shadow, then slow, then normal) | `python scripts/run_real.py --shadow --camera-mode overhead_wrist` (see `HARDWARE_TODO.md`) |
+| Report, videos | `python scripts/make_report_v4.py`, `python scripts/make_videos_v4.py` |
+
+Design: [`docs/ARCHITECTURE_V4.md`](docs/ARCHITECTURE_V4.md). Reasons for decisions: [`DECISIONS.md`](DECISIONS.md).
+
+### Limitations
+
+- No result from a physical arm; the webcam and wrist pictures are simulated (lens, noise, exposure, blur), without real glare or printed colours.
+- The two camera modes tie on the test, and so does the scripted rule set.
+- Models trained or fine-tuned on v4 data predicted better but sorted fewer validation scenes, so both modes use v3's world model.
+- The calibrated collision veto cost scenes and is off; the safety filter protects the arm.
+- The pause between moves misses its target (112 ms against 50 ms), and the fallback takes 0.4–0.8 s, not 0.5 s at most.
+
+---
+
+# v3 (kept as published)
 
 ## v3 results
 
