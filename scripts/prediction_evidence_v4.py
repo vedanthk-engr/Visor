@@ -122,7 +122,8 @@ def main():
             idx = {id(c): int(np.flatnonzero([cc is c for cc in info["cands"]])[0]) for c in picks}
             snap = sc.snapshot()
             saf = (ag.safety.estop, dict(ag.safety.counts))  # the only mutable safety-filter state
-            img = sc.render("overhead", 640, 480)
+            sp = sc.specs["overhead"]
+            img = sc.lens["overhead"](sc.render(sp.mj_name, sp.w, sp.h))      # the webcam picture without noise: matches est.project
             true_now = state_from_obs(gt_observation(sc), sc.ik.fk(sc.joints()[:5])[0])
             # same candidates predicted from the TRUE simulator state: isolates dynamics error from perception error
             before = (obs.extra.get("wrist") or {}).get("overhead")
