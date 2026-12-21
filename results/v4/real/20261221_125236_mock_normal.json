@@ -1,0 +1,210 @@
+{
+ "run_id": "20261221_125236_mock_normal",
+ "args": {
+  "shadow": false,
+  "real": true,
+  "slow": false,
+  "backend": "mock",
+  "mock_seed": 0,
+  "episodes": 10,
+  "mode": "full",
+  "seed": 940100,
+  "wrist_fault": null,
+  "shadow_steps": 12,
+  "config": "config.yaml",
+  "app": false,
+  "camera_mode": "overhead_wrist"
+ },
+ "episodes": [
+  {
+   "episode": 0,
+   "seed": 940100,
+   "tag": "normal",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 16.4,
+   "plan_steps": 24,
+   "latency_mean_ms": 50.6,
+   "safety": {
+    "clamp_limit": 166,
+    "clamp_accel": 3,
+    "geofence": 1
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": null
+  },
+  {
+   "episode": 1,
+   "seed": 940101,
+   "tag": "normal",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 15.8,
+   "plan_steps": 23,
+   "latency_mean_ms": 49.0,
+   "safety": {
+    "clamp_limit": 332,
+    "clamp_accel": 6,
+    "geofence": 1
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": null
+  },
+  {
+   "episode": 2,
+   "seed": 940102,
+   "tag": "normal",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 14.2,
+   "plan_steps": 26,
+   "latency_mean_ms": 48.2,
+   "safety": {
+    "clamp_limit": 498,
+    "clamp_accel": 9,
+    "geofence": 1
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": null
+  },
+  {
+   "episode": 3,
+   "seed": 940103,
+   "tag": "normal",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 14.5,
+   "plan_steps": 28,
+   "latency_mean_ms": 49.5,
+   "safety": {
+    "clamp_limit": 664,
+    "clamp_accel": 11,
+    "geofence": 1
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": null
+  },
+  {
+   "episode": 4,
+   "seed": 940104,
+   "tag": "normal",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 14.2,
+   "plan_steps": 27,
+   "latency_mean_ms": 50.4,
+   "safety": {
+    "clamp_limit": 830,
+    "clamp_accel": 13,
+    "geofence": 1
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": null
+  },
+  {
+   "episode": 5,
+   "seed": 940105,
+   "tag": "normal",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 13.6,
+   "plan_steps": 25,
+   "latency_mean_ms": 49.2,
+   "safety": {
+    "clamp_limit": 996,
+    "clamp_accel": 16,
+    "geofence": 1
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": null
+  },
+  {
+   "episode": 6,
+   "seed": 940106,
+   "tag": "normal",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 14.6,
+   "plan_steps": 27,
+   "latency_mean_ms": 53.0,
+   "safety": {
+    "clamp_limit": 1162,
+    "clamp_accel": 21,
+    "geofence": 1
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": null
+  },
+  {
+   "episode": 7,
+   "seed": 940107,
+   "tag": "normal",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 13.0,
+   "plan_steps": 24,
+   "latency_mean_ms": 51.9,
+   "safety": {
+    "clamp_limit": 1329,
+    "clamp_accel": 25,
+    "geofence": 1
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": null
+  },
+  {
+   "episode": 8,
+   "seed": 940108,
+   "tag": "normal",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 14.4,
+   "plan_steps": 28,
+   "latency_mean_ms": 49.3,
+   "safety": {
+    "clamp_limit": 1497,
+    "clamp_accel": 28,
+    "geofence": 1
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": null
+  },
+  {
+   "episode": 9,
+   "seed": 940109,
+   "tag": "normal",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 16.6,
+   "plan_steps": 33,
+   "latency_mean_ms": 50.7,
+   "safety": {
+    "clamp_limit": 1663,
+    "clamp_accel": 32,
+    "geofence": 1
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": null
+  }
+ ]
+}

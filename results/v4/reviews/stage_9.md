@@ -1,7 +1,7 @@
 # Stage 9 review: the real-arm path, rehearsed on Mock in both modes
 
 `scripts/run_real.py --backend mock` (the same code and safety layer as the real arm, Mock hardware with hidden offsets and
-noise), results in `results/v4/real/2026122112*.json`, log of the run: `/tmp/stage9.sh` (commands below).
+noise), results in `results/v4/real/2026122112*.json`, commands in `results/v4/real/stage9_commands.sh`.
 Two files of a run interrupted by a memory shortage (caused by another job, not by this code) are kept in `results/v4/real/aborted/`.
 
 | Step | Overhead + Wrist | Overhead only |
