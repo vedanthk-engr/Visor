@@ -31,7 +31,7 @@ export default function Hardware() {
     setBusy(""); reload();
   };
   const mode = s.camera_mode ?? "overhead_wrist", two = mode === "overhead_wrist", steps = STEPS.filter((x) => two || x.id !== "wrist"), dead = two && !!s.wrist_unplugged, lock = modeLock(s);
-  const unlock = h?.calib?.["unlock.json"]?.data ?? h?.calib?.["slow_unlock.json"]?.data;
+  const real = h?.calib?.["unlock.json"]?.data ?? h?.calib?.["slow_unlock.json"]?.data, unlock = real ?? h?.calib?.["mock/unlock.json"]?.data;
   return (
     <Split id="hardware" sizes={[58, 42]}>
       <Split id="hw-l" dir="col" sizes={[66, 34]}>
@@ -60,7 +60,7 @@ export default function Hardware() {
         </div></Panel>
         <Panel title="Getting to full speed" sub="the app never moves the real arm" pad><div className="stack">
           {GATES.map((g, i) => <div key={g.name} className="gate"><Badge tone={i === 0 ? "info" : undefined}>{i + 1}</Badge><div><h3>{g.name}</h3><p className="t2">{g.what}</p><code className="cmd">{g.cmd} --camera-mode {mode}</code></div></div>)}
-          <dl className="kv"><div><dt>Clean slow episodes so far</dt><dd className="num">{unlock?.clean_slow_episodes ?? 0} / 3</dd></div><div><dt>Port</dt><dd className="num">{h?.hw?.port ?? "–"}</dd></div></dl>
+          <dl className="kv"><div><dt>Clean slow episodes so far{unlock && !real ? " (Mock rig)" : ""}</dt><dd className="num">{unlock?.clean_slow_episodes ?? 0} / 3</dd></div><div><dt>Port</dt><dd className="num">{h?.hw?.port ?? "–"}</dd></div></dl>
         </div></Panel>
         <Panel title="Saved calibration" sub="files in calib/">{h && Object.keys(h.calib).length ? <div className="files">{Object.entries<any>(h.calib).map(([k, v]) => <details key={k}><summary><span className="num">{k}</span><span className="t3">{new Date(v.mtime * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</span></summary>
           <dl className="kv">{Object.entries(v.data ?? {}).slice(0, 14).map(([a, b]) => <div key={a}><dt>{a.replaceAll("_", " ")}</dt><dd className="num clip" title={show(b)}>{show(b)}</dd></div>)}</dl></details>)}</div> : <Empty title="No calibration files">Run the steps on the left.</Empty>}</Panel>
