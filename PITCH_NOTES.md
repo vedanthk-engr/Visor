@@ -1,3 +1,57 @@
+# V.I.S.O.R. v4: pitch notes
+
+Numbers come from `results/v4/`. The v3, v2 and v1 notes follow unchanged below.
+
+## 2-minute pitch
+
+Most robots that sort things follow rules: see a red cube, go to the red bin. V.I.S.O.R. asks a different question before every
+move: *what would happen if I did this?*
+
+[Live scene, Overhead + Wrist.] Every 0.4 seconds it considers about 80 moves. A learned world model predicts where the cubes will
+be after each one and how likely a grasp, a place or a drop is. The faint arm is the future it picked; the panel says why.
+
+v4 sees the way the real kit will: a plain webcam above the table, no depth, and a small camera on the gripper. [Point at the wrist
+picture.] The wrist camera measures how far the cube sits from the jaws and checks, before the jaws open, that the cube will land
+inside the bin. When the overhead camera cannot see a cube, the wrist camera finds it: 94 % of such cubes, and their position error
+drops from 22 to 3 mm.
+
+[Unplug the wrist camera on the Hardware page.] If that camera fails, V.I.S.O.R. notices within a decision, switches to the overhead
+camera and its own one-camera models, and keeps working. In the test it finished all five such scenes.
+
+Does it work? We froze both modes and tested them once on scenes nobody had used. Both sorted all 25 unseen scenes and all 18 scenes that
+need a close look: cubes on rims, in corners, touching, a hand over the table. If we switch the prediction off, it sorts none.
+
+What we will not claim: the two camera modes tie on this test, and so does a good hand-written rule. The world model gives what rules do
+not: an expectation that can be checked, and a reason for every move.
+
+## v4 questions
+
+1. **Why two camera modes?** The kit has a webcam and a wrist camera, and the rules of a competition, a broken cable or a bad mount
+   can take the wrist camera away. Each mode has its own trained, validated and frozen models, so either one is a complete system, and
+   the switch between them is automatic and visible.
+2. **What does the wrist camera change?** On the test, nothing in the score: both modes sorted 25/25 unseen and 18/18 close-look scenes,
+   and 22 and 23 of 24 disturbed scenes. On validation, switching each wrist use off lost scenes: fusion (176 instead of 178 of 182, and twice the
+   contact), refine (175), release gate (177). It finds cubes the overhead camera cannot see (94 %) and measures a cube to about 1 mm
+   from the jaws. The honest answer is that the overhead camera is already good enough for these scenes.
+3. **What if the judges allow one camera?** Run `--camera-mode overhead_only`. It is not a degraded mode: it has its own models and
+   sorted the same unseen and close-look scenes, and one disturbed scene more.
+4. **Did the wrist camera make anything worse?** In the close-look scenes the wrist mode had more unwanted contact (769 against 297
+   steps of 0.05 s), although it sorted the same scenes.
+5. **Do you beat the scripted rules?** No. 25 to 25 on unseen scenes; 22 and 23 to 24 on disturbed scenes; 18 to 17 and 16 on close-look
+   scenes. None of these differences is larger than chance.
+6. **Did you train new models for v4?** Yes, three rounds per mode: from scratch, fine-tuned, and calibrated. They predicted better
+   (0.8 s error 17 → 14 mm) but sorted fewer validation scenes, so both modes use v3's world model with the v4 planner and
+   perception. We stopped by our own rule after rounds without improvement.
+7. **Does the model now predict collisions?** After calibration, 90 % of real collisions are above the veto threshold at 7 % false vetoes
+   (Overhead + Wrist; 79 % at 8 % with Overhead only). Used as a veto it cost scenes, so it is measured but off. The safety filter protects the arm.
+8. **How fast does the fallback happen?** 0.7 to 0.8 s after the last wrist picture: it is checked once per decision. The brief asked
+   for 0.5 s.
+9. **Without depth, how good is the overhead camera?** Cube positions 0.36 mm mean error on simulated webcam pictures in nine conditions,
+   every cube found. Real glare and printed colours are not modelled; expect worse on the real table.
+10. **Has it run on a real arm?** No. Everything is simulation or Mock hardware. `HARDWARE_TODO.md` lists the steps for both cameras.
+
+---
+
 # V.I.S.O.R. v3: pitch notes
 
 Numbers come from `results/v3/`. v2's and v1's notes follow unchanged below.

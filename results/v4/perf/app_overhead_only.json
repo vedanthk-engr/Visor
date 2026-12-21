@@ -1,0 +1,96 @@
+{
+ "camera_mode": "overhead_only",
+ "gpu": "ANGLE (AMD, AMD Radeon 740M Graphics (0x00001901) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "throttle": 1,
+ "viewport": "1920x1080",
+ "workspaces": {
+  "operate": {
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "cpu_percent": 178.9,
+   "decision_ms_p95": 49.3,
+   "long_tasks": 0,
+   "long_task_ms_total": 0,
+   "states_per_s": 59.6,
+   "data_age_ms_p50_p95": [
+    35.89,
+    36.69
+   ],
+   "real_time_factor": 1.0,
+   "camera_fps": {
+    "overhead": 30.0
+   },
+   "decision_ms_mean": 44.3
+  },
+  "twin": {
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "cpu_percent": 189.0,
+   "decision_ms_p95": 72.5,
+   "long_tasks": 0,
+   "long_task_ms_total": 0,
+   "states_per_s": 59.6,
+   "data_age_ms_p50_p95": [
+    35.93,
+    36.73
+   ],
+   "real_time_factor": 1.0,
+   "camera_fps": {
+    "overhead": 30.0
+   },
+   "decision_ms_mean": 51.0
+  },
+  "planner": {
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "cpu_percent": 151.7,
+   "decision_ms_p95": null,
+   "long_tasks": 0,
+   "long_task_ms_total": 0,
+   "states_per_s": 59.6,
+   "data_age_ms_p50_p95": [
+    35.84,
+    36.64
+   ],
+   "real_time_factor": 1.0,
+   "camera_fps": {
+    "overhead": 30.0
+   },
+   "decision_ms_mean": null
+  },
+  "telemetry": {
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.07,
+   "cpu_percent": 156.1,
+   "decision_ms_p95": 52.3,
+   "long_tasks": 0,
+   "long_task_ms_total": 0,
+   "states_per_s": 59.6,
+   "data_age_ms_p50_p95": [
+    35.93,
+    36.73
+   ],
+   "real_time_factor": 1.0,
+   "camera_fps": {
+    "overhead": 30.0
+   },
+   "decision_ms_mean": 44.3
+  }
+ },
+ "ui_fps_median": 59.9,
+ "ui_fps_p5": 59.9,
+ "frames_over_33ms_pct": 0.02,
+ "data_age_ms_p50_p95": [
+  35.9,
+  36.7
+ ],
+ "sim_realtime_factor": 1.0,
+ "js_heap_MB": 38.8,
+ "app_rss_MB": 1971,
+ "console_errors": [],
+ "websocket_closed": 0
+}
