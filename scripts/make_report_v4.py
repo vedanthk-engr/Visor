@@ -168,15 +168,17 @@ outline of a cube or bin is projected through the calibrated lens and fitted to 
     # ------------------------------------------------------------------ collision calibration
     body = ""
     for m in (W, O):
-        ev = (load(Path("checkpoints/frozen/v4") / m / "events.json").get("report") or {}).get("collision") or {}
+        ev = (load(R / f"calibration_{m}.json").get("report") or {}).get("collision") or {}
         if ev:
             body += f"<h3>{NAMES[m]}</h3>" + table(["Measure (validation episodes)", "Value"], [
-                ["Ranking of collisions, AUROC", f1(ev.get("auroc"), "", 3)], ["Veto threshold after calibration", f1(ev.get("veto"), "", 3)],
+                ["Ranking of collisions, AUROC", f1(ev.get("auroc"), "", 3)], ["Veto threshold (calibrated probability)", f1(ev.get("veto"), "", 3)],
                 ["True collisions above the threshold", f1(100 * ev['recall'] if ev.get("recall") is not None else None, " %", 0)],
-                ["Safe moves wrongly vetoed", f1(100 * ev['false_veto'] if ev.get("false_veto") is not None else None, " %", 1)]])
+                ["Safe moves above the threshold", f1(100 * ev['false_veto'] if ev.get("false_veto") is not None else None, " %", 1)]])
     body = """<p>In v3 the model ranked risky moves well but almost never gave a collision a probability above 50 %. v4 calibrates the four event
-outputs on validation episodes (isotonic regression) and vetoes a move whose calibrated collision chance is above a threshold chosen so that at most
-5 % of safe moves are vetoed. The safety filter on the arm is unchanged; the veto only keeps the planner from choosing such moves.</p>""" + body + \
+outputs on validation episodes (isotonic regression) and sets a veto threshold so that 5 % of safe moves on validation would be
+vetoed. The table shows held-out episodes. <b>The veto is not used:</b> with it the planner sorted fewer validation scenes in both modes
+(173 and 164 of 182 instead of 178 and 175), because a cube in a bin corner sometimes needs a grasp with light wall contact.
+The safety filter on the arm is unchanged.</p>""" + body + \
         img(R / "plots/collision_calibration.png", "Reliability of the calibrated event probabilities, both modes")
     sec("collision", "Collision prediction, calibrated", body)
 
