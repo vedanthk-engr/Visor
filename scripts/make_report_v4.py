@@ -123,7 +123,7 @@ Every system got the same scenes. A scene counts as sorted when all three cubes 
         body += "<h3>Unseen scenes by condition, scenes sorted</h3>" + table(["Condition"] + [NAMES[v] for v in vs], [[COND[c]] + [of(pc.get(v, {}).get(c)) for v in vs] for c in COND])
     small = [(s, v) for s in ("norecal", "mock", "fallback", "ablation") for v in (W, O, "scripted_wrist", "scripted", "random_wrist", "random_only") if su.get(s, {}).get(v)]
     body += "<h3>Smaller tests</h3>" + table(["Test", "System", "Scenes sorted", "Cubes"], [[SUITES[s], NAMES[v], of(su[s][v]), of(su[s][v], "c")] for s, v in small])
-    body += """<p><b>Fallback.</b> In the fallback scenes the wrist camera is cut 8 s into the episode. The runtime notices within 0.5 s, finishes the
+    body += """<p><b>Fallback.</b> In the fallback scenes the wrist camera is cut 8 s into the episode. The runtime switches at the next decision (0.4 to 0.8 s after the last wrist picture in our measurements), finishes the
 episode with the overhead camera and the Overhead only models, and says so in the app and the log.</p>"""
     sec("modes", "Two camera modes, tested", body)
 
@@ -170,7 +170,7 @@ outline of a cube or bin is projected through the calibrated lens and fitted to 
     for m in (W, O):
         ev = (load(R / f"calibration_{m}.json").get("report") or {}).get("collision") or {}
         if ev:
-            body += f"<h3>{NAMES[m]}</h3>" + table(["Measure (validation episodes)", "Value"], [
+            body += f"<h3>{NAMES[m]}</h3>" + table(["Measure (held-out episodes)", "Value"], [
                 ["Ranking of collisions, AUROC", f1(ev.get("auroc"), "", 3)], ["Veto threshold (calibrated probability)", f1(ev.get("veto"), "", 3)],
                 ["True collisions above the threshold", f1(100 * ev['recall'] if ev.get("recall") is not None else None, " %", 0)],
                 ["Safe moves above the threshold", f1(100 * ev['false_veto'] if ev.get("false_veto") is not None else None, " %", 1)]])
@@ -226,7 +226,7 @@ The safety filter on the arm is unchanged.</p>""" + body + \
         ["Arm (simulated)", "SO-ARM100", "SO-101", "SO-101", "SO-101 with wrist camera mount", "SO-101"],
         ["Overhead camera in simulation", "colour + depth", "colour + depth", "colour + depth", "webcam pictures", "webcam pictures"],
         ["Own final test, unseen scenes sorted", "20/25", of(v2s), of(v3s), of(su.get("gen", {}).get(W)), of(su.get("gen", {}).get(O))],
-        ["Disturbed scenes sorted", "–", "–", "21/24 (v3 test)", of(su.get("disturbance", {}).get(W)), of(su.get("disturbance", {}).get(O))],
+        ["Disturbed scenes sorted (each version's own test)", "–", "–", of(load(R3 / "summary.json").get("disturbance", {}).get("all", {}).get("full")), of(su.get("disturbance", {}).get(W)), of(su.get("disturbance", {}).get(O))],
         ["v3 on v4's unseen scenes", "", "", of(su.get("gen", {}).get("v3")), "", ""]]) + \
         "<p>Each version had its own test scenes, and v1 used another arm. Only the last row compares v3 and v4 on the same scenes; v3 runs there with its depth camera.</p>"
     sec("history", "v1 to v4", body)
