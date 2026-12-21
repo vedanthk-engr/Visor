@@ -1,0 +1,57 @@
+{
+ "wrist": {
+  "file": "demo_v4_operate_wrist.mp4",
+  "seconds": 32.0,
+  "captured_frames": 765,
+  "captured_fps": 23.9,
+  "MB": 4.5,
+  "result": "3/3 sorted in 29 s",
+  "seed": 990005,
+  "condition": "combined",
+  "camera_mode": "overhead_wrist",
+  "fallback": null,
+  "run_id": "v4_20261221_131024_sim_combined_990005"
+ },
+ "overhead": {
+  "file": "demo_v4_operate_overhead.mp4",
+  "seconds": 49.7,
+  "captured_frames": 1480,
+  "captured_fps": 29.8,
+  "MB": 6.5,
+  "result": "3/3 sorted in 47 s",
+  "seed": 990005,
+  "condition": "combined",
+  "camera_mode": "overhead_only",
+  "fallback": null,
+  "run_id": "v4_20261221_131118_sim_combined_990005"
+ },
+ "fallback": {
+  "file": "demo_v4_fallback.mp4",
+  "seconds": 25.5,
+  "captured_frames": 754,
+  "captured_fps": 29.6,
+  "MB": 4.7,
+  "result": "3/3 sorted in 23 s",
+  "seed": 990006,
+  "condition": "combined",
+  "camera_mode": "overhead_only",
+  "fallback": {
+   "reason": "no picture",
+   "age_ms": 576.0,
+   "wall": 1797838963.8537989,
+   "run_id": "v4_20261221_131234_sim_combined_990006"
+  },
+  "run_id": "v4_20261221_131234_sim_combined_990006"
+ },
+ "two_eyes": {
+  "file": "demo_v4_two_eyes.mp4",
+  "seconds": 31.9,
+  "captured_frames": 803,
+  "captured_fps": 25.2,
+  "MB": 17.5,
+  "wrist": "v4_20261221_131313_sim_standard_965000",
+  "overhead": "v4_20261221_131339_sim_standard_965000",
+  "seed": 965000,
+  "disturb": "rim"
+ }
+}

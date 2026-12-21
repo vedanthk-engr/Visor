@@ -1,3 +1,55 @@
+# V.I.S.O.R. v4: final summary
+
+v4 sorts cubes from a plain webcam (no depth) and, optionally, a wrist camera, in two separately trained and frozen camera modes.
+Both modes sorted every unseen and every close-look test scene; they tie with each other and with the scripted rules. Nothing has
+run on a physical SO-101 yet.
+
+## Results (frozen at code commit `cdee16f`, test run once, `results/v4/summary.json`)
+
+| Test | Overhead + Wrist | Overhead only | Scripted, one / two cameras | v3 (depth) | Random choice |
+|---|---|---|---|---|---|
+| 25 unseen scenes | 25 | 25 | 25 / 25 | 25 | |
+| 24 disturbed scenes | 22 | 23 | 24 / 24 | | |
+| 18 close-look scenes | 18 | 18 | 17 / 16 | | |
+| 10 Mock hardware scenes | 10 | 9 | 9 / 10 | | |
+| 5 scenes, wrist camera cut after 8 s | 5 (fallback) | | | | |
+| 10 scenes, prediction on and off | 10 | 10 | | | 0 / 0 |
+
+Two modes paired over 92 scenes: one scene each way (p = 1.0). Prediction on against off: p = 0.002 in both modes.
+
+## Stages
+
+| Stage | Result | Evidence |
+|---|---|---|
+| 0-2 | v3 regression guard passes; colour-only perception 60/60 on validation (v3 without depth: 56) | `reviews/stage_0..2.md` |
+| 3 | Wrist offset 0.9 mm mean, landing 99 %, held 100 % (network), hidden cubes 94 % found, 22 → 3 mm | `wrist_heads.json`, `wrist_geometry.json` |
+| 4 | Fusion, refine, release gate kept; grasp check off; 42 model inputs, not 57 | `wrist_features.csv`, `reviews/stage_4.md` |
+| 5 | Three rounds per mode, none kept (better prediction, fewer scenes); collision veto measured (AUROC 0.97 / 0.96) and off; self-reset 30/30 per mode | `finetune_<mode>.csv`, `reviews/stage_5.md` |
+| 6-7 | Mode switch, fallback banner, Hardware per mode; three UI review rounds at three sizes; 16 browser tests pass | `reviews/stage_6.md`, `ui_round_1..3.md` |
+| 8 | Decisions 42 / 43 ms, cameras 30 fps, 1.00 × real time, 30-minute soaks without errors; **pause 112 / 108 ms against 50 ms (missed)** | `perf/MODES.md` |
+| 9 | Mock: shadow, slow 3/3, normal 10/10 per mode, wrist unplug 2/2 | `reviews/stage_9.md` |
+| 10 | 389 / 385 decisions with executed alternatives; 0.8 s error 6.9 / 7.4 mm | `prediction_evidence_<mode>.json` |
+| 11 | Frozen, rehearsed, tested once | `freeze.json`, `reviews/stage_11.md` |
+| 12 | `outputs/report_v4.html`, README, PITCH_NOTES, HARDWARE_TODO, DECISIONS, `docs/ARCHITECTURE_V4.md` | `reviews/stage_12.md` |
+| 13 | `scripts/launch_v4.py/.bat/.sh`; videos `outputs/demo_v4_operate_wrist.mp4`, `_operate_overhead.mp4`, `_fallback.mp4`, `_two_eyes.mp4` | this file |
+
+## Honest limits
+
+- No physical arm; simulated pictures without real glare. The test cannot separate the two modes or beat the scripted rules.
+- Models trained on v4 data predicted better but sorted fewer scenes, so both modes run v3's world model with v4 planning and perception.
+- Pause between moves misses its target; the fallback switches 0.4-0.8 s after the last wrist picture (target 0.5 s).
+- A seed mistake used test seeds 995000-995110 and 996000-996110 in a perception check before the test; the test starts at 995200.
+
+## Housekeeping
+
+- Branch `v4` is committed locally and **not pushed** (only v3 and its tag were pushed, as asked).
+- `main` and `v2` lack `visor/data/`; use `v4`.
+- Left on disk: `V:\tmp_ref2.json` (a stray reference file of mine, deletion was refused by the sandbox) and the worktree
+  `.v3_final` (detached at the v3 tag, used to record the v3 reference): `git worktree remove .v3_final` removes it.
+- Videos in `outputs/` are not committed (size).
+
+---
+
 # V.I.S.O.R. v3: final summary
 
 v3 sorted all 25 unseen test scenes, up from 20 for v2 on the same scenes, in half the time. It is level with the hand-written scripted

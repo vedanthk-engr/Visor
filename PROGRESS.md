@@ -6,18 +6,18 @@
 | 1 Camera-mode plumbing | done | `reviews/stage_1.md`, live fallback tested on Mock |
 | 2 RGB-only overhead perception | done | `reviews/stage_2.md`: 60/60 without depth (v3 RGB-only: 56) |
 | 3 Wrist perception branch | done | `reviews/stage_3.md`, `wrist_heads.json`, `wrist_geometry.json` |
-| 4 Wrist-informed planning | in progress | 42 vs 57 inputs decided (DECISIONS.md); on/off table `wrist_features.csv` queued |
-| 5 Fine-tuning, both modes | in progress | self-reset 30/30 both modes; rounds in `finetune_<mode>.csv` (r0n/r0w/r0o rejected; r1f, c1 running) |
-| 6 Mission Control camera modes | in progress | mode switch, fallback banner, Hardware per mode, 16 browser tests pass; screenshots open |
-| 7 UI polish | in progress | round 1 reviewed and fixed (`reviews/ui_round_1.md`) |
-| 8 Performance, both modes | open |  |
-| 9 Real-arm path on Mock | open |  |
-| 10 Prediction and training evidence | open |  |
-| 11 Freeze and one-time test | open |  |
-| 12 Reports and docs | in progress | `scripts/make_report_v4.py` written; `docs/ARCHITECTURE_V4.md` done |
-| 13 Final launch | open |  |
+| 4 Wrist-informed planning | done | `reviews/stage_4.md`, `wrist_features.csv`; 42 inputs, grasp check off |
+| 5 Fine-tuning, both modes | done, stopped by rule | `reviews/stage_5.md`: 3 rounds per mode, none kept; veto measured, not used; self-reset 30/30 |
+| 6 Mission Control camera modes | done | `reviews/stage_6.md` |
+| 7 UI polish | done | `ui_round_1..3.md`, 16 browser tests |
+| 8 Performance, both modes | done, pause missed | `perf/MODES.md`, `reviews/stage_8.md` |
+| 9 Real-arm path on Mock | done | `reviews/stage_9.md` |
+| 10 Prediction and training evidence | done | `reviews/stage_10.md` |
+| 11 Freeze and one-time test | done, run once | `reviews/stage_11.md`, `summary.json` |
+| 12 Reports and docs | done | `outputs/report_v4.html`, `reviews/stage_12.md` |
+| 13 Final launch | done | videos in `outputs/`, launched, `FINAL_SUMMARY.md` |
 
-Resume note: final test seeds start at 995200 (see DECISIONS.md, v4). Run heavy jobs one at a time (one 10-worker pool; two ran out of memory). Background chains: /tmp/chain2.sh (fine-tune r1f), then /tmp/chain3.sh (calibrated v3 model c1, wrist on/off table).
+Resume note: final test seeds start at 995200 (see DECISIONS.md, v4). Run heavy jobs one at a time (one 10-worker pool; two ran out of memory). If results/v4/eval_raw.json exists the test has run: only `--tables_only` from then on.
 
 ---
 
