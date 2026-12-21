@@ -1,5 +1,5 @@
 {
- "clean_slow_episodes": 5,
+ "clean_slow_episodes": 13,
  "history": [
   {
    "time": "2026-12-14 20:02:12",
@@ -94,6 +94,62 @@
   },
   {
    "time": "2026-12-20 23:59:48",
+   "success": true,
+   "cubes": 3,
+   "hard_safety": {},
+   "clean": true
+  },
+  {
+   "time": "2026-12-21 12:45:05",
+   "success": true,
+   "cubes": 3,
+   "hard_safety": {},
+   "clean": true
+  },
+  {
+   "time": "2026-12-21 12:45:42",
+   "success": true,
+   "cubes": 3,
+   "hard_safety": {},
+   "clean": true
+  },
+  {
+   "time": "2026-12-21 12:51:27",
+   "success": true,
+   "cubes": 3,
+   "hard_safety": {},
+   "clean": true
+  },
+  {
+   "time": "2026-12-21 12:51:57",
+   "success": true,
+   "cubes": 3,
+   "hard_safety": {},
+   "clean": true
+  },
+  {
+   "time": "2026-12-21 12:52:29",
+   "success": true,
+   "cubes": 3,
+   "hard_safety": {},
+   "clean": true
+  },
+  {
+   "time": "2026-12-21 12:55:51",
+   "success": true,
+   "cubes": 3,
+   "hard_safety": {},
+   "clean": true
+  },
+  {
+   "time": "2026-12-21 12:56:13",
+   "success": true,
+   "cubes": 3,
+   "hard_safety": {},
+   "clean": true
+  },
+  {
+   "time": "2026-12-21 12:56:47",
    "success": true,
    "cubes": 3,
    "hard_safety": {},
