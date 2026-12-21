@@ -91,7 +91,7 @@ export function WristPanel({ feed, mode }: { feed: Feed; mode?: string }) {
   if (!on) return (
     <div className="wristoff" data-testid="wrist-off"><CameraOff size={26} /><b>{feed.live && s.fallback ? "Wrist camera lost" : "Wrist camera off"}</b>
       <p>In {MODE_NAME.overhead_only} the robot works from the overhead picture alone, with models trained for one camera. It cannot check a grasp or a release from close up.</p>
-      {feed.live && !s.external && <button className="btn sm" disabled={!!lock} title={lock} onClick={() => setCameraMode("overhead_wrist")}><Camera />Use both cameras</button>}</div>
+      {feed.live && !s.external && (s.wrist_unplugged ? <p className="t3">The wrist camera is unplugged (Hardware).</p> : <button className="btn sm" disabled={!!lock} title={lock} onClick={() => setCameraMode("overhead_wrist")}><Camera />Use both cameras</button>)}</div>
   );
   const w = feed.wrist, k = w ? w.held.indexOf(Math.max(...w.held)) : -1, p = w?.held[k] ?? 0;
   const near = w ? [0, 1, 2].filter((i) => w.visible[i] && i !== (p > 0.6 ? k : -1) && Math.hypot(...w.offset_mm[i]) < 70).sort((a, b) => Math.hypot(...w.offset_mm[a]) - Math.hypot(...w.offset_mm[b]))[0] : undefined;
