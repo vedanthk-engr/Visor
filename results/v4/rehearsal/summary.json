@@ -1,0 +1,1783 @@
+{
+ "freeze": {},
+ "suites": {
+  "ablation": {
+   "overhead_wrist": {
+    "n": 2,
+    "success": 2,
+    "cubes": 6,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 17.400000000001235,
+    "mean_time_success_s": 17.400000000001235,
+    "retries": 0,
+    "estops": 1,
+    "collisions": 0,
+    "surprises": 5,
+    "stalls": 0,
+    "errors": 0
+   },
+   "overhead_only": {
+    "n": 2,
+    "success": 2,
+    "cubes": 6,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 19.200000000000237,
+    "mean_time_success_s": 19.200000000000237,
+    "retries": 1,
+    "estops": 1,
+    "collisions": 0,
+    "surprises": 4,
+    "stalls": 1,
+    "errors": 0
+   },
+   "random_wrist": {
+    "n": 2,
+    "success": 0,
+    "cubes": 0,
+    "cube_accuracy": 0.0,
+    "mean_time_s": 54.80000000002101,
+    "mean_time_success_s": null,
+    "retries": 0,
+    "estops": 3,
+    "collisions": 7,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "random_only": {
+    "n": 2,
+    "success": 0,
+    "cubes": 0,
+    "cube_accuracy": 0.0,
+    "mean_time_s": 55.80000000002223,
+    "mean_time_success_s": null,
+    "retries": 0,
+    "estops": 5,
+    "collisions": 9,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   }
+  },
+  "disturbance": {
+   "overhead_wrist": {
+    "n": 8,
+    "success": 8,
+    "cubes": 24,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 25.249999999999794,
+    "mean_time_success_s": 25.249999999999794,
+    "retries": 11,
+    "estops": 10,
+    "collisions": 60,
+    "surprises": 23,
+    "stalls": 10,
+    "errors": 0
+   },
+   "overhead_only": {
+    "n": 8,
+    "success": 8,
+    "cubes": 24,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 27.293750000000472,
+    "mean_time_success_s": 27.293750000000472,
+    "retries": 9,
+    "estops": 5,
+    "collisions": 18,
+    "surprises": 23,
+    "stalls": 8,
+    "errors": 0
+   },
+   "scripted": {
+    "n": 8,
+    "success": 8,
+    "cubes": 24,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 21.799999999998796,
+    "mean_time_success_s": 21.799999999998796,
+    "retries": 5,
+    "estops": 0,
+    "collisions": 70,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "scripted_wrist": {
+    "n": 8,
+    "success": 8,
+    "cubes": 24,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 21.100000000000207,
+    "mean_time_success_s": 21.100000000000207,
+    "retries": 3,
+    "estops": 1,
+    "collisions": 38,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   }
+  },
+  "fallback": {
+   "overhead_wrist": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 17.200000000001346,
+    "mean_time_success_s": 17.200000000001346,
+    "retries": 0,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   }
+  },
+  "gen": {
+   "overhead_wrist": {
+    "n": 2,
+    "success": 2,
+    "cubes": 6,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 24.199999999997466,
+    "mean_time_success_s": 24.199999999997466,
+    "retries": 2,
+    "estops": 2,
+    "collisions": 9,
+    "surprises": 5,
+    "stalls": 3,
+    "errors": 0
+   },
+   "overhead_only": {
+    "n": 2,
+    "success": 2,
+    "cubes": 6,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 19.600000000000016,
+    "mean_time_success_s": 19.600000000000016,
+    "retries": 2,
+    "estops": 1,
+    "collisions": 0,
+    "surprises": 3,
+    "stalls": 0,
+    "errors": 0
+   },
+   "scripted": {
+    "n": 2,
+    "success": 2,
+    "cubes": 6,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 19.400000000000126,
+    "mean_time_success_s": 19.400000000000126,
+    "retries": 1,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "scripted_wrist": {
+    "n": 2,
+    "success": 2,
+    "cubes": 6,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 17.200000000001346,
+    "mean_time_success_s": 17.200000000001346,
+    "retries": 1,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "v3": {
+    "n": 2,
+    "success": 2,
+    "cubes": 6,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 21.399999999999018,
+    "mean_time_success_s": 21.399999999999018,
+    "retries": 4,
+    "estops": 3,
+    "collisions": 0,
+    "surprises": 8,
+    "stalls": 1,
+    "errors": 0
+   }
+  },
+  "mock": {
+   "overhead_wrist": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 23.19999999999802,
+    "mean_time_success_s": 23.19999999999802,
+    "retries": 1,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 2,
+    "stalls": 0,
+    "errors": 0
+   },
+   "overhead_only": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 21.999999999998685,
+    "mean_time_success_s": 21.999999999998685,
+    "retries": 0,
+    "estops": 1,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "scripted": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 23.19999999999802,
+    "mean_time_success_s": 23.19999999999802,
+    "retries": 0,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "scripted_wrist": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 23.19999999999802,
+    "mean_time_success_s": 23.19999999999802,
+    "retries": 0,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   }
+  },
+  "norecal": {
+   "overhead_wrist": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 17.200000000001346,
+    "mean_time_success_s": 17.200000000001346,
+    "retries": 0,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "overhead_only": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 18.80000000000046,
+    "mean_time_success_s": 18.80000000000046,
+    "retries": 1,
+    "estops": 2,
+    "collisions": 0,
+    "surprises": 2,
+    "stalls": 0,
+    "errors": 0
+   }
+  },
+  "wrist_critical": {
+   "overhead_wrist": {
+    "n": 6,
+    "success": 6,
+    "cubes": 18,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 21.483333333334585,
+    "mean_time_success_s": 21.483333333334585,
+    "retries": 0,
+    "estops": 4,
+    "collisions": 3,
+    "surprises": 11,
+    "stalls": 2,
+    "errors": 0
+   },
+   "overhead_only": {
+    "n": 6,
+    "success": 6,
+    "cubes": 18,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 29.05000000000227,
+    "mean_time_success_s": 29.05000000000227,
+    "retries": 6,
+    "estops": 5,
+    "collisions": 95,
+    "surprises": 18,
+    "stalls": 8,
+    "errors": 0
+   },
+   "scripted": {
+    "n": 6,
+    "success": 5,
+    "cubes": 16,
+    "cube_accuracy": 0.8888888888888888,
+    "mean_time_s": 35.383333333340616,
+    "mean_time_success_s": 30.64000000000349,
+    "retries": 6,
+    "estops": 0,
+    "collisions": 478,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "scripted_wrist": {
+    "n": 6,
+    "success": 4,
+    "cubes": 15,
+    "cube_accuracy": 0.8333333333333334,
+    "mean_time_s": 30.98333333334072,
+    "mean_time_success_s": 18.925000000000388,
+    "retries": 2,
+    "estops": 0,
+    "collisions": 601,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   }
+  }
+ },
+ "per_condition": {
+  "overhead_wrist": {
+   "standard": {
+    "n": 2,
+    "success": 2,
+    "cubes": 6,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 24.199999999997466,
+    "mean_time_success_s": 24.199999999997466,
+    "retries": 2,
+    "estops": 2,
+    "collisions": 9,
+    "surprises": 5,
+    "stalls": 3,
+    "errors": 0
+   }
+  },
+  "overhead_only": {
+   "standard": {
+    "n": 2,
+    "success": 2,
+    "cubes": 6,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 19.600000000000016,
+    "mean_time_success_s": 19.600000000000016,
+    "retries": 2,
+    "estops": 1,
+    "collisions": 0,
+    "surprises": 3,
+    "stalls": 0,
+    "errors": 0
+   }
+  },
+  "scripted": {
+   "standard": {
+    "n": 2,
+    "success": 2,
+    "cubes": 6,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 19.400000000000126,
+    "mean_time_success_s": 19.400000000000126,
+    "retries": 1,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   }
+  },
+  "scripted_wrist": {
+   "standard": {
+    "n": 2,
+    "success": 2,
+    "cubes": 6,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 17.200000000001346,
+    "mean_time_success_s": 17.200000000001346,
+    "retries": 1,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   }
+  },
+  "v3": {
+   "standard": {
+    "n": 2,
+    "success": 2,
+    "cubes": 6,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 21.399999999999018,
+    "mean_time_success_s": 21.399999999999018,
+    "retries": 4,
+    "estops": 3,
+    "collisions": 0,
+    "surprises": 8,
+    "stalls": 1,
+    "errors": 0
+   }
+  }
+ },
+ "per_disturbance": {
+  "overhead_wrist": {
+   "push_mid_grasp": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 32.39999999999363,
+    "mean_time_success_s": 32.39999999999363,
+    "retries": 4,
+    "estops": 3,
+    "collisions": 0,
+    "surprises": 7,
+    "stalls": 2,
+    "errors": 0
+   },
+   "knock_carry": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 29.599999999994473,
+    "mean_time_success_s": 29.599999999994473,
+    "retries": 5,
+    "estops": 2,
+    "collisions": 8,
+    "surprises": 6,
+    "stalls": 2,
+    "errors": 0
+   },
+   "bin_moved": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 17.600000000001124,
+    "mean_time_success_s": 17.600000000001124,
+    "retries": 0,
+    "estops": 1,
+    "collisions": 0,
+    "surprises": 1,
+    "stalls": 0,
+    "errors": 0
+   },
+   "cube_on_rim": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 17.400000000001235,
+    "mean_time_success_s": 17.400000000001235,
+    "retries": 0,
+    "estops": 1,
+    "collisions": 0,
+    "surprises": 2,
+    "stalls": 0,
+    "errors": 0
+   },
+   "cubes_touching": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 25.499999999996746,
+    "mean_time_success_s": 25.499999999996746,
+    "retries": 0,
+    "estops": 1,
+    "collisions": 44,
+    "surprises": 1,
+    "stalls": 1,
+    "errors": 0
+   },
+   "wrong_bin": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 44.700000000008664,
+    "mean_time_success_s": 44.700000000008664,
+    "retries": 1,
+    "estops": 0,
+    "collisions": 8,
+    "surprises": 3,
+    "stalls": 5,
+    "errors": 0
+   },
+   "lighting_change": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 17.600000000001124,
+    "mean_time_success_s": 17.600000000001124,
+    "retries": 1,
+    "estops": 1,
+    "collisions": 0,
+    "surprises": 1,
+    "stalls": 0,
+    "errors": 0
+   },
+   "occlusion": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 17.200000000001346,
+    "mean_time_success_s": 17.200000000001346,
+    "retries": 0,
+    "estops": 1,
+    "collisions": 0,
+    "surprises": 2,
+    "stalls": 0,
+    "errors": 0
+   }
+  },
+  "overhead_only": {
+   "push_mid_grasp": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 31.199999999993587,
+    "mean_time_success_s": 31.199999999993587,
+    "retries": 2,
+    "estops": 2,
+    "collisions": 0,
+    "surprises": 3,
+    "stalls": 1,
+    "errors": 0
+   },
+   "knock_carry": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 18.80000000000046,
+    "mean_time_success_s": 18.80000000000046,
+    "retries": 1,
+    "estops": 1,
+    "collisions": 0,
+    "surprises": 2,
+    "stalls": 0,
+    "errors": 0
+   },
+   "bin_moved": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 18.000000000000902,
+    "mean_time_success_s": 18.000000000000902,
+    "retries": 0,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 1,
+    "stalls": 0,
+    "errors": 0
+   },
+   "cube_on_rim": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 35.79999999999779,
+    "mean_time_success_s": 35.79999999999779,
+    "retries": 1,
+    "estops": 0,
+    "collisions": 1,
+    "surprises": 4,
+    "stalls": 2,
+    "errors": 0
+   },
+   "cubes_touching": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 27.499999999995637,
+    "mean_time_success_s": 27.499999999995637,
+    "retries": 3,
+    "estops": 0,
+    "collisions": 12,
+    "surprises": 5,
+    "stalls": 1,
+    "errors": 0
+   },
+   "wrong_bin": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 49.45000000001447,
+    "mean_time_success_s": 49.45000000001447,
+    "retries": 1,
+    "estops": 0,
+    "collisions": 5,
+    "surprises": 6,
+    "stalls": 4,
+    "errors": 0
+   },
+   "lighting_change": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 18.000000000000902,
+    "mean_time_success_s": 18.000000000000902,
+    "retries": 0,
+    "estops": 1,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "occlusion": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 19.600000000000016,
+    "mean_time_success_s": 19.600000000000016,
+    "retries": 1,
+    "estops": 1,
+    "collisions": 0,
+    "surprises": 2,
+    "stalls": 0,
+    "errors": 0
+   }
+  },
+  "scripted": {
+   "push_mid_grasp": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 22.399999999998464,
+    "mean_time_success_s": 22.399999999998464,
+    "retries": 0,
+    "estops": 0,
+    "collisions": 1,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "knock_carry": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 23.999999999997577,
+    "mean_time_success_s": 23.999999999997577,
+    "retries": 2,
+    "estops": 0,
+    "collisions": 16,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "bin_moved": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 19.200000000000237,
+    "mean_time_success_s": 19.200000000000237,
+    "retries": 0,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "cube_on_rim": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 24.199999999997466,
+    "mean_time_success_s": 24.199999999997466,
+    "retries": 0,
+    "estops": 0,
+    "collisions": 43,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "cubes_touching": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 23.899999999997632,
+    "mean_time_success_s": 23.899999999997632,
+    "retries": 2,
+    "estops": 0,
+    "collisions": 10,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "wrong_bin": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 20.299999999999628,
+    "mean_time_success_s": 20.299999999999628,
+    "retries": 0,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "lighting_change": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 20.79999999999935,
+    "mean_time_success_s": 20.79999999999935,
+    "retries": 1,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "occlusion": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 19.600000000000016,
+    "mean_time_success_s": 19.600000000000016,
+    "retries": 0,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   }
+  },
+  "scripted_wrist": {
+   "push_mid_grasp": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 19.200000000000237,
+    "mean_time_success_s": 19.200000000000237,
+    "retries": 0,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "knock_carry": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 20.399999999999572,
+    "mean_time_success_s": 20.399999999999572,
+    "retries": 2,
+    "estops": 0,
+    "collisions": 6,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "bin_moved": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 18.40000000000068,
+    "mean_time_success_s": 18.40000000000068,
+    "retries": 0,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "cube_on_rim": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 36.599999999998765,
+    "mean_time_success_s": 36.599999999998765,
+    "retries": 0,
+    "estops": 1,
+    "collisions": 32,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "cubes_touching": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 18.300000000000736,
+    "mean_time_success_s": 18.300000000000736,
+    "retries": 0,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "wrong_bin": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 19.50000000000007,
+    "mean_time_success_s": 19.50000000000007,
+    "retries": 0,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "lighting_change": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 18.80000000000046,
+    "mean_time_success_s": 18.80000000000046,
+    "retries": 1,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "occlusion": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 17.600000000001124,
+    "mean_time_success_s": 17.600000000001124,
+    "retries": 0,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   }
+  }
+ },
+ "per_wrist": {
+  "overhead_wrist": {
+   "rim": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 20.199999999999683,
+    "mean_time_success_s": 20.199999999999683,
+    "retries": 0,
+    "estops": 2,
+    "collisions": 0,
+    "surprises": 4,
+    "stalls": 0,
+    "errors": 0
+   },
+   "near_edge": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 17.1000000000014,
+    "mean_time_success_s": 17.1000000000014,
+    "retries": 0,
+    "estops": 1,
+    "collisions": 0,
+    "surprises": 1,
+    "stalls": 0,
+    "errors": 0
+   },
+   "corner_wrong_bin": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 39.700000000002554,
+    "mean_time_success_s": 39.700000000002554,
+    "retries": 0,
+    "estops": 0,
+    "collisions": 3,
+    "surprises": 4,
+    "stalls": 2,
+    "errors": 0
+   },
+   "cubes_touching": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 17.900000000000958,
+    "mean_time_success_s": 17.900000000000958,
+    "retries": 0,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "hand_over": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 16.40000000000179,
+    "mean_time_success_s": 16.40000000000179,
+    "retries": 0,
+    "estops": 1,
+    "collisions": 0,
+    "surprises": 1,
+    "stalls": 0,
+    "errors": 0
+   },
+   "misaligned": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 17.600000000001124,
+    "mean_time_success_s": 17.600000000001124,
+    "retries": 0,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 1,
+    "stalls": 0,
+    "errors": 0
+   }
+  },
+  "overhead_only": {
+   "rim": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 35.54999999999748,
+    "mean_time_success_s": 35.54999999999748,
+    "retries": 1,
+    "estops": 2,
+    "collisions": 0,
+    "surprises": 5,
+    "stalls": 2,
+    "errors": 0
+   },
+   "near_edge": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 20.699999999999406,
+    "mean_time_success_s": 20.699999999999406,
+    "retries": 1,
+    "estops": 1,
+    "collisions": 4,
+    "surprises": 1,
+    "stalls": 0,
+    "errors": 0
+   },
+   "corner_wrong_bin": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 53.750000000019725,
+    "mean_time_success_s": 53.750000000019725,
+    "retries": 1,
+    "estops": 0,
+    "collisions": 91,
+    "surprises": 5,
+    "stalls": 6,
+    "errors": 0
+   },
+   "cubes_touching": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 18.300000000000736,
+    "mean_time_success_s": 18.300000000000736,
+    "retries": 0,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 2,
+    "stalls": 0,
+    "errors": 0
+   },
+   "hand_over": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 22.399999999998464,
+    "mean_time_success_s": 22.399999999998464,
+    "retries": 0,
+    "estops": 1,
+    "collisions": 0,
+    "surprises": 1,
+    "stalls": 0,
+    "errors": 0
+   },
+   "misaligned": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 23.5999999999978,
+    "mean_time_success_s": 23.5999999999978,
+    "retries": 3,
+    "estops": 1,
+    "collisions": 0,
+    "surprises": 4,
+    "stalls": 0,
+    "errors": 0
+   }
+  },
+  "scripted": {
+   "rim": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 69.00000000002059,
+    "mean_time_success_s": 69.00000000002059,
+    "retries": 2,
+    "estops": 0,
+    "collisions": 165,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "near_edge": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 18.300000000000736,
+    "mean_time_success_s": 18.300000000000736,
+    "retries": 0,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "corner_wrong_bin": {
+    "n": 1,
+    "success": 0,
+    "cubes": 1,
+    "cube_accuracy": 0.3333333333333333,
+    "mean_time_s": 59.10000000002626,
+    "mean_time_success_s": null,
+    "retries": 3,
+    "estops": 0,
+    "collisions": 293,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "cubes_touching": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 19.89999999999985,
+    "mean_time_success_s": 19.89999999999985,
+    "retries": 0,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "hand_over": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 22.399999999998464,
+    "mean_time_success_s": 22.399999999998464,
+    "retries": 0,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "misaligned": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 23.5999999999978,
+    "mean_time_success_s": 23.5999999999978,
+    "retries": 1,
+    "estops": 0,
+    "collisions": 20,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   }
+  },
+  "scripted_wrist": {
+   "rim": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 21.799999999998796,
+    "mean_time_success_s": 21.799999999998796,
+    "retries": 0,
+    "estops": 0,
+    "collisions": 52,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "near_edge": {
+    "n": 1,
+    "success": 0,
+    "cubes": 2,
+    "cube_accuracy": 0.6666666666666666,
+    "mean_time_s": 55.100000000021375,
+    "mean_time_success_s": null,
+    "retries": 0,
+    "estops": 0,
+    "collisions": 322,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "corner_wrong_bin": {
+    "n": 1,
+    "success": 0,
+    "cubes": 1,
+    "cube_accuracy": 0.3333333333333333,
+    "mean_time_s": 55.100000000021375,
+    "mean_time_success_s": null,
+    "retries": 1,
+    "estops": 0,
+    "collisions": 227,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "cubes_touching": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 18.700000000000514,
+    "mean_time_success_s": 18.700000000000514,
+    "retries": 0,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "hand_over": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 16.40000000000179,
+    "mean_time_success_s": 16.40000000000179,
+    "retries": 0,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   },
+   "misaligned": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_accuracy": 1.0,
+    "mean_time_s": 18.80000000000046,
+    "mean_time_success_s": 18.80000000000046,
+    "retries": 1,
+    "estops": 0,
+    "collisions": 0,
+    "surprises": 0,
+    "stalls": 0,
+    "errors": 0
+   }
+  }
+ },
+ "paired": [
+  {
+   "a": "overhead_wrist",
+   "b": "overhead_only",
+   "suite": "gen",
+   "n": 2,
+   "only_a": 0,
+   "only_b": 0,
+   "p": 1.0,
+   "success_diff": 0.0,
+   "success_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "cubes_diff": 0.0,
+   "cubes_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "p_cubes": 1.0
+  },
+  {
+   "a": "overhead_wrist",
+   "b": "v3",
+   "suite": "gen",
+   "n": 2,
+   "only_a": 0,
+   "only_b": 0,
+   "p": 1.0,
+   "success_diff": 0.0,
+   "success_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "cubes_diff": 0.0,
+   "cubes_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "p_cubes": 1.0
+  },
+  {
+   "a": "overhead_wrist",
+   "b": "scripted",
+   "suite": "gen",
+   "n": 2,
+   "only_a": 0,
+   "only_b": 0,
+   "p": 1.0,
+   "success_diff": 0.0,
+   "success_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "cubes_diff": 0.0,
+   "cubes_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "p_cubes": 1.0
+  },
+  {
+   "a": "overhead_wrist",
+   "b": "scripted_wrist",
+   "suite": "gen",
+   "n": 2,
+   "only_a": 0,
+   "only_b": 0,
+   "p": 1.0,
+   "success_diff": 0.0,
+   "success_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "cubes_diff": 0.0,
+   "cubes_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "p_cubes": 1.0
+  },
+  {
+   "a": "overhead_wrist",
+   "b": "overhead_only",
+   "suite": "disturbance",
+   "n": 8,
+   "only_a": 0,
+   "only_b": 0,
+   "p": 1.0,
+   "success_diff": 0.0,
+   "success_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "cubes_diff": 0.0,
+   "cubes_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "p_cubes": 1.0
+  },
+  {
+   "a": "overhead_wrist",
+   "b": "scripted",
+   "suite": "disturbance",
+   "n": 8,
+   "only_a": 0,
+   "only_b": 0,
+   "p": 1.0,
+   "success_diff": 0.0,
+   "success_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "cubes_diff": 0.0,
+   "cubes_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "p_cubes": 1.0
+  },
+  {
+   "a": "overhead_wrist",
+   "b": "scripted_wrist",
+   "suite": "disturbance",
+   "n": 8,
+   "only_a": 0,
+   "only_b": 0,
+   "p": 1.0,
+   "success_diff": 0.0,
+   "success_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "cubes_diff": 0.0,
+   "cubes_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "p_cubes": 1.0
+  },
+  {
+   "a": "overhead_wrist",
+   "b": "overhead_only",
+   "suite": "wrist_critical",
+   "n": 6,
+   "only_a": 0,
+   "only_b": 0,
+   "p": 1.0,
+   "success_diff": 0.0,
+   "success_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "cubes_diff": 0.0,
+   "cubes_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "p_cubes": 1.0
+  },
+  {
+   "a": "overhead_wrist",
+   "b": "scripted",
+   "suite": "wrist_critical",
+   "n": 6,
+   "only_a": 1,
+   "only_b": 0,
+   "p": 1.0,
+   "success_diff": 0.16666666666666666,
+   "success_diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "cubes_diff": 0.3333333333333333,
+   "cubes_diff_ci95": [
+    0.0,
+    1.0
+   ],
+   "p_cubes": 1.0
+  },
+  {
+   "a": "overhead_wrist",
+   "b": "scripted_wrist",
+   "suite": "wrist_critical",
+   "n": 6,
+   "only_a": 2,
+   "only_b": 0,
+   "p": 0.5,
+   "success_diff": 0.3333333333333333,
+   "success_diff_ci95": [
+    0.0,
+    0.6666666666666666
+   ],
+   "cubes_diff": 0.5,
+   "cubes_diff_ci95": [
+    0.0,
+    1.1666666666666667
+   ],
+   "p_cubes": 0.5
+  },
+  {
+   "a": "overhead_wrist",
+   "b": "overhead_only",
+   "suite": "mock",
+   "n": 1,
+   "only_a": 0,
+   "only_b": 0,
+   "p": 1.0,
+   "success_diff": 0.0,
+   "success_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "cubes_diff": 0.0,
+   "cubes_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "p_cubes": 1.0
+  },
+  {
+   "a": "overhead_wrist",
+   "b": "scripted",
+   "suite": "mock",
+   "n": 1,
+   "only_a": 0,
+   "only_b": 0,
+   "p": 1.0,
+   "success_diff": 0.0,
+   "success_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "cubes_diff": 0.0,
+   "cubes_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "p_cubes": 1.0
+  },
+  {
+   "a": "overhead_wrist",
+   "b": "scripted_wrist",
+   "suite": "mock",
+   "n": 1,
+   "only_a": 0,
+   "only_b": 0,
+   "p": 1.0,
+   "success_diff": 0.0,
+   "success_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "cubes_diff": 0.0,
+   "cubes_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "p_cubes": 1.0
+  },
+  {
+   "a": "overhead_wrist",
+   "b": "overhead_only",
+   "suite": "ablation",
+   "n": 2,
+   "only_a": 0,
+   "only_b": 0,
+   "p": 1.0,
+   "success_diff": 0.0,
+   "success_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "cubes_diff": 0.0,
+   "cubes_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "p_cubes": 1.0
+  },
+  {
+   "a": "overhead_wrist",
+   "b": "random_wrist",
+   "suite": "ablation",
+   "n": 2,
+   "only_a": 2,
+   "only_b": 0,
+   "p": 0.5,
+   "success_diff": 1.0,
+   "success_diff_ci95": [
+    1.0,
+    1.0
+   ],
+   "cubes_diff": 3.0,
+   "cubes_diff_ci95": [
+    3.0,
+    3.0
+   ],
+   "p_cubes": 0.5
+  },
+  {
+   "a": "overhead_wrist",
+   "b": "overhead_only",
+   "suite": "norecal",
+   "n": 1,
+   "only_a": 0,
+   "only_b": 0,
+   "p": 1.0,
+   "success_diff": 0.0,
+   "success_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "cubes_diff": 0.0,
+   "cubes_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "p_cubes": 1.0
+  },
+  {
+   "a": "overhead_wrist",
+   "b": "overhead_only",
+   "suite": "all",
+   "n": 20,
+   "only_a": 0,
+   "only_b": 0,
+   "p": 1.0,
+   "success_diff": 0.0,
+   "success_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "cubes_diff": 0.0,
+   "cubes_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "p_cubes": 1.0
+  },
+  {
+   "a": "overhead_wrist",
+   "b": "v3",
+   "suite": "all",
+   "n": 2,
+   "only_a": 0,
+   "only_b": 0,
+   "p": 1.0,
+   "success_diff": 0.0,
+   "success_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "cubes_diff": 0.0,
+   "cubes_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "p_cubes": 1.0
+  },
+  {
+   "a": "overhead_wrist",
+   "b": "scripted",
+   "suite": "all",
+   "n": 17,
+   "only_a": 1,
+   "only_b": 0,
+   "p": 1.0,
+   "success_diff": 0.058823529411764705,
+   "success_diff_ci95": [
+    0.0,
+    0.17647058823529413
+   ],
+   "cubes_diff": 0.11764705882352941,
+   "cubes_diff_ci95": [
+    0.0,
+    0.35294117647058826
+   ],
+   "p_cubes": 1.0
+  },
+  {
+   "a": "overhead_wrist",
+   "b": "scripted_wrist",
+   "suite": "all",
+   "n": 17,
+   "only_a": 2,
+   "only_b": 0,
+   "p": 0.5,
+   "success_diff": 0.11764705882352941,
+   "success_diff_ci95": [
+    0.0,
+    0.29411764705882354
+   ],
+   "cubes_diff": 0.17647058823529413,
+   "cubes_diff_ci95": [
+    0.0,
+    0.47058823529411764
+   ],
+   "p_cubes": 0.5
+  },
+  {
+   "a": "overhead_wrist",
+   "b": "random_wrist",
+   "suite": "all",
+   "n": 2,
+   "only_a": 2,
+   "only_b": 0,
+   "p": 0.5,
+   "success_diff": 1.0,
+   "success_diff_ci95": [
+    1.0,
+    1.0
+   ],
+   "cubes_diff": 3.0,
+   "cubes_diff_ci95": [
+    3.0,
+    3.0
+   ],
+   "p_cubes": 0.5
+  },
+  {
+   "a": "overhead_only",
+   "b": "v3",
+   "suite": "gen",
+   "n": 2,
+   "only_a": 0,
+   "only_b": 0,
+   "p": 1.0,
+   "success_diff": 0.0,
+   "success_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "cubes_diff": 0.0,
+   "cubes_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "p_cubes": 1.0
+  },
+  {
+   "a": "overhead_only",
+   "b": "scripted",
+   "suite": "gen",
+   "n": 2,
+   "only_a": 0,
+   "only_b": 0,
+   "p": 1.0,
+   "success_diff": 0.0,
+   "success_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "cubes_diff": 0.0,
+   "cubes_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "p_cubes": 1.0
+  },
+  {
+   "a": "overhead_only",
+   "b": "scripted",
+   "suite": "disturbance",
+   "n": 8,
+   "only_a": 0,
+   "only_b": 0,
+   "p": 1.0,
+   "success_diff": 0.0,
+   "success_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "cubes_diff": 0.0,
+   "cubes_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "p_cubes": 1.0
+  },
+  {
+   "a": "overhead_only",
+   "b": "scripted",
+   "suite": "wrist_critical",
+   "n": 6,
+   "only_a": 1,
+   "only_b": 0,
+   "p": 1.0,
+   "success_diff": 0.16666666666666666,
+   "success_diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "cubes_diff": 0.3333333333333333,
+   "cubes_diff_ci95": [
+    0.0,
+    1.0
+   ],
+   "p_cubes": 1.0
+  },
+  {
+   "a": "overhead_only",
+   "b": "scripted",
+   "suite": "mock",
+   "n": 1,
+   "only_a": 0,
+   "only_b": 0,
+   "p": 1.0,
+   "success_diff": 0.0,
+   "success_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "cubes_diff": 0.0,
+   "cubes_diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "p_cubes": 1.0
+  },
+  {
+   "a": "overhead_only",
+   "b": "random_only",
+   "suite": "ablation",
+   "n": 2,
+   "only_a": 2,
+   "only_b": 0,
+   "p": 0.5,
+   "success_diff": 1.0,
+   "success_diff_ci95": [
+    1.0,
+    1.0
+   ],
+   "cubes_diff": 3.0,
+   "cubes_diff_ci95": [
+    3.0,
+    3.0
+   ],
+   "p_cubes": 0.5
+  }
+ ]
+}
