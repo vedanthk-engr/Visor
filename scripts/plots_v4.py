@@ -86,7 +86,7 @@ def categories(S: dict) -> None:
 
 
 def reliability() -> None:
-    P = {m: next((p for p in (Path(f"checkpoints/frozen/v4/{m}/events.json"), Path(f"checkpoints/v4/{m}/events.json")) if p.exists()), None) for m in COL}
+    P = {m: next((p for p in (Path(f"checkpoints/frozen/v4/{m}/events.json"), Path(f"results/v4/calibration_{m}.json")) if p.exists()), None) for m in COL}
     P = {m: json.loads(p.read_text())["report"]["collision"] for m, p in P.items() if p}
     if not P:
         return
@@ -97,12 +97,12 @@ def reliability() -> None:
             b = [x for x in r[k]["bins"] if x["n"] >= 8]
             a.plot([100 * x["p"] for x in b], [100 * x["freq"] for x in b], "-o", color=c, lw=2, ms=7, mec="white", mew=1, label=lab)
         a.axvline(100 * r["veto"], color=MUTE, lw=1)
-        a.text(100 * r["veto"] + 1.5, 97, "avoided from here", color=MUTE, fontsize=9, va="top")
+        a.text(100 * r["veto"] + 1.5, 97, "veto threshold", color=MUTE, fontsize=9, va="top")
         a.set(xlim=(0, 100), ylim=(0, 100), xlabel="Collision probability given by the model (%)", ylabel="Share that did collide (%)", title=NAME[m])
         a.grid(color=GRID, lw=0.8)
         a.set_axisbelow(True)
         a.legend(frameon=False, loc="lower right", labelcolor=MUTE)
-        a.text(0, -0.24, f"New episodes: {100 * r['recall']:.0f} % of real collisions avoided, {100 * r['false_veto']:.1f} % of harmless actions refused, AUROC {r['auroc']:.3f}",
+        a.text(0, -0.24, f"New episodes: {100 * r['recall']:.0f} % of real collisions above it, {100 * r['false_veto']:.1f} % of harmless actions above it, AUROC {r['auroc']:.3f}",
                transform=a.transAxes, color=MUTE, fontsize=9)
     f.tight_layout(w_pad=3)
     save(f, "collision_calibration.png")
