@@ -1,0 +1,213 @@
+{
+ "run_id": "20261222_181419_mock_slow",
+ "args": {
+  "shadow": false,
+  "real": true,
+  "slow": true,
+  "backend": "mock",
+  "mock_seed": 0,
+  "episodes": 5,
+  "mode": "full",
+  "seed": 1301700,
+  "wrist_fault": 20.0,
+  "shadow_steps": 12,
+  "config": "config.yaml",
+  "app": false,
+  "profile": null,
+  "no_guard": false,
+  "camera_mode": "overhead_wrist"
+ },
+ "episodes": [
+  {
+   "episode": 0,
+   "seed": 1301700,
+   "tag": "slow",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 34.6,
+   "plan_steps": 31,
+   "latency_mean_ms": 48.5,
+   "safety": {
+    "clamp_speed": 1167,
+    "clamp_accel": 185,
+    "clamp_limit": 91
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": {
+    "reason": "no new wrist picture for 500 ms (heartbeat)",
+    "age_ms": 500
+   },
+   "profile": "demo",
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 0
+   },
+   "twin": {
+    "n": 31,
+    "link_p50_mm": 1.0,
+    "link_p95_mm": 2.1,
+    "cube_p50_mm": 0.0,
+    "cube_p95_mm": 4.1,
+    "cube_max_mm": 29.0
+   },
+   "collision_steps": 0,
+   "unlock": "1/3"
+  },
+  {
+   "episode": 1,
+   "seed": 1301701,
+   "tag": "slow",
+   "backend": "mock",
+   "success": false,
+   "cubes_correct": 2,
+   "wall_s": 99.4,
+   "plan_steps": 120,
+   "latency_mean_ms": 43.5,
+   "safety": {
+    "clamp_speed": 2563,
+    "clamp_accel": 404,
+    "clamp_limit": 224
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": {
+    "reason": "no new wrist picture for 500 ms (heartbeat)",
+    "age_ms": 500
+   },
+   "profile": "demo",
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 1
+   },
+   "twin": {
+    "n": 119,
+    "link_p50_mm": 0.6,
+    "link_p95_mm": 1.6,
+    "cube_p50_mm": 0.0,
+    "cube_p95_mm": 1.5,
+    "cube_max_mm": 166.5
+   },
+   "collision_steps": 0,
+   "unlock": "0/3"
+  },
+  {
+   "episode": 2,
+   "seed": 1301702,
+   "tag": "slow",
+   "backend": "mock",
+   "success": false,
+   "cubes_correct": 1,
+   "wall_s": 91.0,
+   "plan_steps": 120,
+   "latency_mean_ms": 46.7,
+   "safety": {
+    "clamp_speed": 3276,
+    "clamp_accel": 548,
+    "clamp_limit": 316
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": {
+    "reason": "no new wrist picture for 500 ms (heartbeat)",
+    "age_ms": 500
+   },
+   "profile": "demo",
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 2
+   },
+   "twin": {
+    "n": 119,
+    "link_p50_mm": 0.8,
+    "link_p95_mm": 1.2,
+    "cube_p50_mm": 0.0,
+    "cube_p95_mm": 0.3,
+    "cube_max_mm": 2.2
+   },
+   "collision_steps": 0,
+   "unlock": "0/3"
+  },
+  {
+   "episode": 3,
+   "seed": 1301703,
+   "tag": "slow",
+   "backend": "mock",
+   "success": false,
+   "cubes_correct": 2,
+   "wall_s": 124.8,
+   "plan_steps": 120,
+   "latency_mean_ms": 60.0,
+   "safety": {
+    "clamp_speed": 4701,
+    "clamp_accel": 754,
+    "clamp_limit": 488
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": {
+    "reason": "no new wrist picture for 500 ms (heartbeat)",
+    "age_ms": 500
+   },
+   "profile": "demo",
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 3
+   },
+   "twin": {
+    "n": 119,
+    "link_p50_mm": 0.9,
+    "link_p95_mm": 3.5,
+    "cube_p50_mm": 0.0,
+    "cube_p95_mm": 108.8,
+    "cube_max_mm": 232.2
+   },
+   "collision_steps": 258,
+   "unlock": "0/3"
+  },
+  {
+   "episode": 4,
+   "seed": 1301704,
+   "tag": "slow",
+   "backend": "mock",
+   "success": false,
+   "cubes_correct": 2,
+   "wall_s": 69.6,
+   "plan_steps": 120,
+   "latency_mean_ms": 33.4,
+   "safety": {
+    "clamp_speed": 5521,
+    "clamp_accel": 901,
+    "clamp_limit": 581,
+    "geofence": 1
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": {
+    "reason": "no new wrist picture for 500 ms (heartbeat)",
+    "age_ms": 500
+   },
+   "profile": "demo",
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 4
+   },
+   "twin": {
+    "n": 119,
+    "link_p50_mm": 0.7,
+    "link_p95_mm": 1.2,
+    "cube_p50_mm": 2.9,
+    "cube_p95_mm": 5.1,
+    "cube_max_mm": 57.1
+   },
+   "collision_steps": 0,
+   "unlock": "0/3"
+  }
+ ]
+}

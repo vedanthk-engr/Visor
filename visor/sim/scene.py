@@ -83,6 +83,7 @@ class Scene:
         self.contact_load: list[float] = []     # v5: peak servo load / torque limit in that step
         self._noise_rng = np.random.default_rng(0)
         # v3 domain randomisation (visor.sim.domain_rand); neutral by default
+        self.wrist_gain = None             # RGB gain of the wrist picture (None: normal light)
         self.q_offset = np.zeros(6)        # encoder zero error: measured = true + offset
         self.latency_sub = 0               # command latency in physics substeps (0-50 = 0-100 ms)
         self.rgb_gain = None               # per-channel colour gain of the overhead camera
@@ -131,6 +132,8 @@ class Scene:
             mujoco.mj_camlight(self.m, d)
         if key == "overhead" and self.rgb_gain is not None:
             img = np.clip(img * self.rgb_gain, 0, 255).astype(np.uint8)
+        if key == "wrist" and self.wrist_gain is not None:           # v5 suite "dark_wrist"
+            img = np.clip(img * self.wrist_gain, 0, 255).astype(np.uint8)
         return self.sensor[key](self.lens[key](img), float(d.time))
 
     def observe_wrist(self) -> np.ndarray:

@@ -105,6 +105,11 @@ class SafetyGuard:
             return True
         return False
 
+    def set_base(self, base_pose=None) -> None:
+        """The calibrated arm base (None: not calibrated yet) for the expected-arm mask of the exclusion zone."""
+        if self.zone is not None:
+            self.zone.set_base(base_pose)
+
     def new_scene(self, rgb, q=None) -> None:
         """A new scene was placed and the operator confirmed the workspace is clear: the exclusion zone re-learns its
         background from this picture (otherwise the new layout itself looks like an intrusion), and a zone hold left

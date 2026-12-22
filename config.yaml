@@ -154,6 +154,7 @@ upgrades:                  # v2 upgrades A-K; each can be switched off for the o
   early_look_hw: true      # v5: early looks on the Mock / real arm (StreamHardwareBackend; real: a drain thread keeps the arm moving)
   surprise_fresh_once: true  # v5: after a surprise on a look that was already fresh, do not look a second time
   twin_lockstep: true          # v5 Stage 7: ideal twin replays every command sent to the real / Mock arm (Twin Divergence Monitor)
+  hold_wait_s: 60              # v5: during a safety hold the planner waits for the operator this long (sim/robot seconds)
   twin_surprise_mm: 40        # a perceived cube this far from the twin counts as a surprise (look again, replan)
   stall_cube_steps: 15     # a cube the planner loops on is put aside for this many decisions (0 = off)
   stall_contact_relax: 0.2 # every cube left has stalled: predicted contact counts this much of its normal cost (1 = off)

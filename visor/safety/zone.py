@@ -9,6 +9,8 @@ Method (quarter-resolution picture, ~1 ms per frame):
    gain and the median colour shift between frame and background are divided / subtracted out; a change over most of
    the picture re-learns the background instead of raising an alarm.
 3. **Foreground.** Colour (chromaticity) change, or a brightness change too large for a shadow.
+   Not foreground: a pixel that got brighter and now looks like the bare table. That is the arm's own shadow (parked
+   arm, learnt into the background) moving away, or a cube that was taken away; nothing has covered the table there.
 4. **Intrusion.** A foreground blob larger than a few cubes that comes from outside - within a band of the picture
    edge, or touching the ignored arm region (a forearm reaching in next to the robot is partly hidden under it) - or
    a palm-sized blob anywhere. Cubes that the arm moves and dropped cubes are far below that size.
@@ -36,6 +38,10 @@ class ZoneConfig:
     border_px: int = 10            # "comes from outside": within this band of the picture edge (a dark glove against a
                                    # dark table edge loses contrast in the last few pixels) ...
     arm_touch_px: int = 2          # ... or touching the ignored arm region (a hand reaching in beside the arm)
+    uncover: bool = True           # brighter than the background and table-coloured = table uncovered, not an intruder
+    table_chroma: float = 0.030    # ... |delta chromaticity| to the table colour
+    table_bright: tuple = (0.55, 1.25)   # ... brightness relative to the table (low end: still in half shadow)
+    unknown_base_px: int = 36      # arm margin until the base pose is calibrated (base up to 4 cm / 15 deg off nominal)
     alpha: float = 0.08            # background learning rate per frame
     relearn_frac: float = 0.45     # foreground over this fraction of the picture = global change: re-learn
     clear_s: float = 1.0           # free this long before a resume may be confirmed
@@ -55,10 +61,15 @@ class ZoneMonitor:
         self.last: dict = {}
         self.n_intrusions = 0
         self.mask: np.ndarray | None = None
+        self.table: tuple | None = None   # (brightness, r, g chromaticity) of the bare table
+        self.base_known = True
+        self._nominal = tuple(base_pose)
 
-    def set_base(self, base_pose) -> None:
-        """Arm base pose in the world (from the wiggle calibration) for the expected-arm mask."""
-        self.est.set_base_pose(base_pose)
+    def set_base(self, base_pose=None) -> None:
+        """Arm base pose in the world (from the wiggle calibration) for the expected-arm mask. None = not calibrated
+        yet: the arm is expected around the nominal pose, with a wide margin."""
+        self.base_known = base_pose is not None
+        self.est.set_base_pose(base_pose if base_pose is not None else self._nominal)
 
     # ------------------------------------------------------------------ helpers
     def _small(self, rgb: np.ndarray) -> np.ndarray:
@@ -72,13 +83,24 @@ class ZoneMonitor:
         m = self.est.arm_small
         if m.shape != shape:
             m = cv2.resize(m, (shape[1], shape[0]), interpolation=cv2.INTER_NEAREST)
-        k = 2 * self.cfg.arm_dilate_px + 1
+        k = 2 * (self.cfg.arm_dilate_px if self.base_known else self.cfg.unknown_base_px) + 1
         return cv2.dilate(m, np.ones((k, k), np.uint8)) > 0
 
     def reset(self, rgb: np.ndarray, q=None) -> None:
         """Start (or restart) with a frame of the empty workspace (arm parked)."""
         self.bg = self._small(rgb)
+        self.table = self._table(self.bg)
         self.state, self.free_since, self.last = "clear", None, {}
+
+    @staticmethod
+    def _table(bg: np.ndarray) -> tuple:
+        """The table is the most common colour of the empty scene: median around the peak of the brightness histogram."""
+        L = bg.sum(2)
+        n, e = np.histogram(L, bins=32, range=(0.0, 771.0))
+        k = int(np.argmax(n))
+        px = bg[(L >= e[max(0, k - 1)]) & (L <= e[min(32, k + 2)])]
+        S = px.sum(1)
+        return float(np.median(S)), float(np.median(px[:, 0] / S)), float(np.median(px[:, 1] / S))
 
     # ------------------------------------------------------------------ per frame
     def foreground(self, f: np.ndarray, arm: np.ndarray) -> tuple[np.ndarray, bool]:
@@ -92,6 +114,12 @@ class ZoneMonitor:
         dch = np.linalg.norm(cf - cb - shift, axis=2)
         ratio = (Lf / gain) / Lb
         fg = ((dch > self.cfg.chroma_thr) | (ratio > self.cfg.bright_hi) | (ratio < self.cfg.bright_lo)) & ok
+        if self.cfg.uncover and self.table is not None:
+            T, r, g = self.table
+            lt = (Lf / gain) / T
+            dt = np.hypot(cf[..., 0] - shift[0] - r, cf[..., 1] - shift[1] - g)
+            lo, hi = self.cfg.table_bright
+            fg &= ~((ratio > 1.05) & (dt < self.cfg.table_chroma) & (lt > lo) & (lt < hi))
         fg = cv2.morphologyEx(fg.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
         glob = fg.mean() > self.cfg.relearn_frac or abs(np.log(max(gain, 1e-3))) > np.log(1.8)
         return fg, glob
@@ -105,6 +133,7 @@ class ZoneMonitor:
         fg, glob = self.foreground(f, arm)
         if glob:                                 # lamp switched, camera re-exposed: learn the new scene
             self.bg = f.copy()
+            self.table = self._table(self.bg)
             fg[:] = False
         n, lab, st, _ = cv2.connectedComponentsWithStats(fg.astype(np.uint8), connectivity=8)
         h, w = fg.shape

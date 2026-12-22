@@ -46,7 +46,17 @@ So I compared settings on the **contact set**: the 15 scenes that ever collided,
 
 - `perception.wrist_deadline_ms: 450`. Every 50 ms control step checks the age of the newest wrist picture, so a lost camera is caught inside a chunk rather than at the next look.
 - On the real camera, a frozen driver that repeats the same picture counts as lost: the grab thread tracks the time of the last *changed* frame.
-- Measured on the Mock rig (`run_real --backend mock --real --slow --wrist_fault S`, practice seeds): FALLBACK_RESULTS
+- Measured on the Mock rig (`run_real --backend mock --real --slow --wrist_fault S`, practice seeds): detected after 450 ms (fault at 15 s) and 500 ms (fault at 20 s), so within the 0.5 s limit.
+- Sorted all three, `overhead_wrist`, seeds 1301700-1301704:
+
+  | | no fault | wrist camera lost at 20 s | `overhead_only` |
+  |---|---|---|---|
+  | before the zone fix | 4/5 | 1/5 | 3/5 |
+  | after the zone fix | 5/5 | 5/5 | 5/5 |
+
+  The 1/5 looked like a fallback problem and was not one. In every failed Mock episode the exclusion zone had raised a false alarm and the arm was waiting for a confirmation that nobody gave. Two causes: the parked arm's own shadow is part of the learnt background, so the table looks "changed" when the arm swings away; and the zone was never told the calibrated base pose, so with a moved base it expected the arm in the wrong place. Both are fixed and have regression tests (`tests/test_safety_zone.py`).
+- During a real hold the planner now waits (up to 60 s) instead of using up its plan steps on moves that are not executed.
+- `zone_eval`, 24 episodes: hand-free episodes stopped by a false alarm 5 -> 0. Hand frames detected 93.4 % (93.5 % without the shadow rule), hand events 227/232. The per-frame rate is below the 95 % target of Stage 4; the earlier 97.4 % came from 12 episodes.
 
 ## Honest gaps and what would work
 

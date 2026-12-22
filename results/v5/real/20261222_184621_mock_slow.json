@@ -1,0 +1,57 @@
+{
+ "run_id": "20261222_184621_mock_slow",
+ "args": {
+  "shadow": false,
+  "real": true,
+  "slow": true,
+  "backend": "mock",
+  "mock_seed": 0,
+  "episodes": 1,
+  "mode": "full",
+  "seed": 1301704,
+  "wrist_fault": null,
+  "shadow_steps": 12,
+  "config": "config.yaml",
+  "app": false,
+  "profile": null,
+  "no_guard": false,
+  "camera_mode": "overhead_wrist"
+ },
+ "episodes": [
+  {
+   "episode": 0,
+   "seed": 1301704,
+   "tag": "slow",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 63.9,
+   "plan_steps": 38,
+   "latency_mean_ms": 71.3,
+   "safety": {
+    "clamp_speed": 1244,
+    "clamp_accel": 183,
+    "clamp_limit": 109
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": null,
+   "profile": "demo",
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 0
+   },
+   "twin": {
+    "n": 38,
+    "link_p50_mm": 1.1,
+    "link_p95_mm": 16.4,
+    "cube_p50_mm": 0.2,
+    "cube_p95_mm": 19.7,
+    "cube_max_mm": 117.2
+   },
+   "collision_steps": 26,
+   "unlock": "9/3 UNLOCKED"
+  }
+ ]
+}

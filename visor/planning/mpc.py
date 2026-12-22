@@ -212,6 +212,7 @@ class VisorAgent:
         # v5 Stage 3: a reach / descend the collision head calls risky runs at half speed, so a touch of a wall stays light
         self.careful_p = float(up.get("careful_p", 1.0))
         self.n_careful = 0
+        self.hold_wait_s = float(up.get("hold_wait_s", 0.0))     # v5: longest wait for the operator during a safety hold
         # v5 Stage 7: Twin Divergence Monitor on the real / Mock arm (an ideal twin replays every command sent)
         self.twin = None
         tw_mm = up.get("twin_surprise_mm")
@@ -363,6 +364,28 @@ class VisorAgent:
         self.last_obs = obs
         return obs, g2
 
+    def _guard(self):
+        """The safety guard of the hardware / Mock backend, if one is attached."""
+        return getattr(getattr(self.sc, "inner", self.sc), "guard", None)
+
+    def _wait_hold(self) -> bool:
+        """v5: while the guard holds the arm (hand in the zone, force), wait instead of planning moves nobody executes.
+        True if there was a hold; the caller then starts again from a fresh look. The hold itself ends only the way the
+        guard allows it (1 s clear + the operator's confirmation)."""
+        guard = self._guard()
+        if self.hold_wait_s <= 0 or guard is None or not guard.holding:
+            return False
+        t0, jaw = float(self.sc.time), float(self.sc.ctrl[5])
+        self.event("safety_wait", causes=sorted(guard.holding))
+        while guard.holding and guard.safety.state == "hold" and self.sc.time - t0 < self.hold_wait_s:
+            self._exec(np.repeat(np.asarray(self.sc.ctrl, float)[None], 4, 0))
+            self.observe()                                   # the zone monitor needs pictures to see that it is clear
+        self.event("safety_resume" if not guard.holding else "safety_wait_timeout", waited_s=round(float(self.sc.time) - t0, 1))
+        q = np.asarray(self.sc.joints(), float).copy()
+        q[5] = jaw                                           # same jaw command as before: a carried cube is gripped again
+        self.sc.ctrl = q
+        return True
+
     def _speed_scale(self) -> float:
         """Hardware slow mode (RealSafety.slow): < 1. Chunks are then time-stretched instead of being clamped."""
         sf = getattr(self.sc, "safety", None)
@@ -437,6 +460,9 @@ class VisorAgent:
         self.est = make_estimator(sc)
         rgb, depth = sc.observe_camera()
         self.est.detect_bins(rgb, depth)
+        guard = self._guard()
+        if guard is not None:
+            guard.set_base(None)             # the arm may have moved: wide arm margin until the wiggle has finished
         self.est.seed_cubes(rgb, depth)      # arm parked: full views of every cube before anything occludes them
         cal = dict(ok=False)
         if self.base_override is not None:
@@ -447,6 +473,8 @@ class VisorAgent:
                              step_cb=(lambda t: self.on_control_step(self)) if self.on_control_step else None)
             if cal["ok"]:
                 self.est.set_base_pose(cal["base"])
+        if guard is not None:
+            guard.set_base(cal["base"] if cal["ok"] else (NOMINAL_BASE if self.nominal_base else None))
         cal["true_base"] = list(scfg.base)
         if cal.get("ok"):
             cal["trans_err_mm"] = 1000 * math.hypot(cal["base"][0] - scfg.base[0], cal["base"][1] - scfg.base[1])
@@ -682,6 +710,10 @@ class VisorAgent:
             early = self.early and slow == 0 and not fresh and prev_best is not None \
                 and prev_best.kind not in self.no_early
             obs, g = self.observe_ahead() if early else self.observe(fresh=fresh)
+            if self._wait_hold():
+                pipe["discarded"] += ahead is not None
+                last_pred, ahead, t_free, prev_best, pending = None, None, None, None, None
+                obs, g = self.observe(fresh=True)
             t_obs = (time.perf_counter() - t_obs) * 1000
             t_log = time.perf_counter()
             if pending is not None:

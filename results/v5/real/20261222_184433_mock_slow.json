@@ -1,0 +1,61 @@
+{
+ "run_id": "20261222_184433_mock_slow",
+ "args": {
+  "shadow": false,
+  "real": true,
+  "slow": true,
+  "backend": "mock",
+  "mock_seed": 0,
+  "episodes": 1,
+  "mode": "full",
+  "seed": 1301701,
+  "wrist_fault": 20.0,
+  "shadow_steps": 12,
+  "config": "config.yaml",
+  "app": false,
+  "profile": null,
+  "no_guard": false,
+  "camera_mode": "overhead_wrist"
+ },
+ "episodes": [
+  {
+   "episode": 0,
+   "seed": 1301701,
+   "tag": "slow",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 87.2,
+   "plan_steps": 52,
+   "latency_mean_ms": 75.9,
+   "safety": {
+    "clamp_speed": 2018,
+    "clamp_accel": 349,
+    "clamp_limit": 112,
+    "geofence": 2
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": {
+    "reason": "no new wrist picture for 500 ms (heartbeat)",
+    "age_ms": 500
+   },
+   "profile": "demo",
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 0
+   },
+   "twin": {
+    "n": 52,
+    "link_p50_mm": 1.2,
+    "link_p95_mm": 4.9,
+    "cube_p50_mm": 0.0,
+    "cube_p95_mm": 7.0,
+    "cube_max_mm": 26.2
+   },
+   "collision_steps": 211,
+   "unlock": "4/3 UNLOCKED"
+  }
+ ]
+}

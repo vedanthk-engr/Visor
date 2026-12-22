@@ -175,21 +175,48 @@ def evaluate(eps, rng_seed: int = 0, hand_every: int = 9, hand_len: int = 4, cfg
                 per_condition=per_cond, ms_per_frame=dict(mean=round(float(np.mean(lat)), 2), p95=round(float(np.percentile(lat, 95)), 2)))
 
 
+def clean_pass(eps, cfg=None, base="calibrated") -> dict:
+    """The episodes as they are, without any hand: one alarm is enough to stop the arm, so episodes are counted, not
+    frames. ``base``: calibrated = the true base; nominal = never told (the v5 bug before Stage 12)."""
+    from visor.safety.zone import ZoneConfig, ZoneMonitor
+    from visor.sim.scene import Scene
+    ik = Scene().ik
+    bad = []
+    for e in eps:
+        mon = ZoneMonitor(e["cam"], e["base"] if base == "calibrated" else (0.0, 0.22, 0.0), ik, cfg or ZoneConfig())
+        mon.reset(*e["frames"][0])
+        hits = [k for k, (rgb, q) in enumerate(e["frames"][1:], 1) if mon.update(0.2 * k, rgb, q)["intrusion"]]
+        if hits:
+            bad.append(dict(seed=e["seed"], condition=e["condition"], frames=len(hits), first=hits[0]))
+    return dict(episodes=len(eps), stopped=len(bad), which=bad)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--episodes", type=int, default=12)
     ap.add_argument("--every", type=int, default=4)
+    ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--out", default="results/v5/safety/zone_eval.json")
     a = ap.parse_args()
     os.environ.setdefault("VISOR_QUIET", "1")
-    eps = capture(a.episodes, a.every)
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(a.workers) as ex:              # six conditions per part, so every part sees all of them
+        eps = sum(ex.map(capture, [6] * (a.episodes // 6), [a.every] * (a.episodes // 6),
+                         [1090000 + 60 * k for k in range(a.episodes // 6)]), [])
+    from visor.safety.zone import ZoneConfig
     r = evaluate(eps)
+    old = evaluate(eps, cfg=ZoneConfig(uncover=False))
+    r["clean_episodes"] = clean_pass(eps)
+    r["before_fix"] = dict(tp_rate=old["tp_rate"], fp_rate=old["fp_rate"], per_tone=old["per_tone"],
+                           clean_shadow_rule_off=clean_pass(eps, ZoneConfig(uncover=False)),
+                           clean_as_shipped=clean_pass(eps, ZoneConfig(uncover=False), "nominal"))
     r.update(episodes=a.episodes, frames=sum(len(e["frames"]) for e in eps), conditions=sorted({e["condition"] for e in eps}),
-             accept=dict(tp_rate=">= 0.95", fp_rate="<= 0.02"), passed=bool(r["tp_rate"] >= 0.95 and r["fp_rate"] <= 0.02))
+             accept=dict(tp_rate=">= 0.95", fp_rate="<= 0.02", clean_episodes_stopped=0),
+             passed=bool(r["tp_rate"] >= 0.95 and r["fp_rate"] <= 0.02 and r["clean_episodes"]["stopped"] == 0))
     p = ROOT / a.out
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(r, indent=1))
-    print(json.dumps({k: r[k] for k in ("tp_rate", "fp_rate", "events", "events_detected", "per_tone", "ms_per_frame", "passed")}, indent=1))
+    print(json.dumps({k: r[k] for k in ("tp_rate", "fp_rate", "events", "events_detected", "per_tone", "ms_per_frame", "clean_episodes", "before_fix", "passed")}, indent=1))
 
 
 if __name__ == "__main__":
