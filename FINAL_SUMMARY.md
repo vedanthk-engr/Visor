@@ -63,7 +63,7 @@ No difference between v5, v4 and the scripted controller is larger than chance (
 - Two problems would have hurt at the venue and were found late: the arm's own shadow counted as a hand and stopped 12 of 41 Mock episodes, and
   `requirements.txt` lacked three packages, so a fresh laptop could not have started the program. Both are fixed and tested.
 - `outputs/demo_v5_judge_mode.mp4` is a second take. In the first, the robot counted three sorted cubes where two were, and the operator corrected it.
-- `launch_v4.py` and the frozen v3 and v4 models are unchanged.
+- The frozen v3 and v4 models and results are unchanged. `launch_v4.py` still works; it got one new line, so that it uses `config_v4.yaml`.
 
 ## Housekeeping
 
