@@ -39,3 +39,7 @@ time,tag,camera_mode,set,arm,ckpt,n,success,cubes,time_s,contact_light,collision
 2026-12-22 17:58:20,s3c_careful0.15_overhead_only,overhead_only,contact:contact,full,6806a3612796ecbb,45,42,132,25.1,24,381,45,45,109.6,148.9,upgrades.careful_p=0.15
 2026-12-22 17:59:32,s3c_base_overhead_wrist,overhead_wrist,contact:contact,full,6806a3612796ecbb,45,45,135,19.4,12,117,39,21,102.9,125.9,
 2026-12-22 18:00:46,s3c_careful0.15_overhead_wrist,overhead_wrist,contact:contact,full,6806a3612796ecbb,45,45,135,19.2,9,129,48,21,103.9,126.1,upgrades.careful_p=0.15
+2026-12-22 18:53:32,s12_hard_overhead_only,overhead_only,hard:hard,full,6806a3612796ecbb,30,28,88,31.7,59,983,54,37,88.6,108.8,
+2026-12-22 18:53:32,s12_hard_overhead_only,overhead_only,hard:hard,scripted,6806a3612796ecbb,30,28,87,23.5,56,540,0,16,1.0,1.7,
+2026-12-22 18:55:06,s12_hard_overhead_wrist,overhead_wrist,hard:hard,full,6806a3612796ecbb,30,28,88,28.2,60,745,35,23,92.0,111.4,
+2026-12-22 18:55:06,s12_hard_overhead_wrist,overhead_wrist,hard:hard,scripted,6806a3612796ecbb,30,28,86,21.7,19,110,0,14,1.1,1.9,

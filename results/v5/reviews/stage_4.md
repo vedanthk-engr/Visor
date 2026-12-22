@@ -33,3 +33,6 @@ in a thread, stopped arm ignores commands), `test_safety_force.py` (4), `test_sa
    entering; palm-sized blobs count anywhere. TP 89 % -> 97.4 %, FP still 0.
 4. Open: the zone relies on the overhead camera; something entering under the wrist camera only is not seen. The
    physical tape line and the operator's stop remain the primary protection; stated in the runbook.
+
+## Correction (Stage 12 preparation)
+"No false intrusion while sorting" above was one episode and does not hold in general. On more Mock scenes 12 of 41 episodes had a false alarm, always for the same two reasons: the parked arm's own shadow in the learnt background, and an arm mask drawn at the nominal base although the base had moved. Both fixed; 15/15 Mock episodes without a false alarm afterwards, 0/24 hand-free episodes stopped in `zone_eval`. On that larger set 93.4 % of hand frames and 227/232 hand events are detected, so the 95 % per-frame target is **not** met. Counts and causes: `stage_3.md`.
