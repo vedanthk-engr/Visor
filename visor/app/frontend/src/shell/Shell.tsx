@@ -1,6 +1,6 @@
 /** App frame: workspace rail, command bar, status bar, command palette, shortcut sheet and the inspector. */
 import { Command } from "cmdk";
-import { Activity, AlertTriangle, BarChart3, Camera, Box, BrainCircuit, CircleStop, Cpu, Eye, Gauge, History, Keyboard, ListTree, Pause, Play, Presentation, Search, ShieldCheck, Settings as Cog, SidebarClose, SidebarOpen, Square, StepForward, X, Zap } from "lucide-react";
+import { Activity, AlertTriangle, Gavel, BarChart3, Camera, Box, BrainCircuit, CircleStop, Cpu, Eye, Gauge, History, Keyboard, ListTree, Pause, Play, Presentation, Search, ShieldCheck, Settings as Cog, SidebarClose, SidebarOpen, Square, StepForward, X, Zap } from "lucide-react";
 import { lazy, type ReactNode, Suspense, useEffect, useState } from "react";
 import { Toaster } from "sonner";
 import { command, FLAG_INFO, go, isBusy, live, MODE_NAME, modeLock, setCameraMode, start, useUi, type Workspace } from "../core/store";
@@ -22,6 +22,7 @@ export const WORKSPACES: { id: Workspace; label: string; icon: typeof Box; hot: 
   { id: "replay", label: "Replay", icon: History, hot: "9", about: "Scrub, compare and export recorded runs" },
   { id: "results", label: "Results", icon: BarChart3, hot: "0", about: "Every version and both camera modes, measured side by side" },
   { id: "present", label: "Present", icon: Presentation, hot: "`", about: "The scrolling story for judges" },
+  { id: "judge", label: "Judge", icon: Gavel, hot: "j", about: "Finale trials: placement guide, scoring and the live scoreboard" },
 ];
 export const DISTURB: [string, string][] = [["push_mid_grasp", "Push the cube during a grasp"], ["knock_carry", "Knock the carried cube away"], ["bin_moved", "Move a bin"], ["cube_on_rim", "Cube starts on a bin rim"],
   ["cubes_touching", "Two cubes start touching"], ["wrong_bin", "Cube starts in a wrong bin"], ["lighting_change", "Dim the lights"], ["occlusion", "Pass a hand over the table"]];
@@ -218,7 +219,7 @@ function useShortcuts() {
 }
 
 const VIEWS: Record<Workspace, React.LazyExoticComponent<() => ReactNode>> = {
-  operate: lazy(() => import("../workspaces/Operate")), twin: lazy(() => import("../workspaces/Twin")),
+  judge: lazy(() => import("../workspaces/Judge")), operate: lazy(() => import("../workspaces/Operate")), twin: lazy(() => import("../workspaces/Twin")),
   planner: lazy(() => import("../workspaces/Planner")), model: lazy(() => import("../workspaces/Model")),
   telemetry: lazy(() => import("../workspaces/Telemetry")), perception: lazy(() => import("../workspaces/Perception")),
   safety: lazy(() => import("../workspaces/Safety")), hardware: lazy(() => import("../workspaces/Hardware")),

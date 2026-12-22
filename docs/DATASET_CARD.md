@@ -38,4 +38,14 @@ Sources: full 352, scripted 348 (planner episodes with exploration and injected 
 
 ## Real-arm data (venue)
 
-No real episodes yet. `scripts/realdata_collect.py` records them after assembly (target 60-120 complete episodes); this section is rewritten after every episode.
+### `data/real_mock/overhead_only` (mock, overhead_only)
+
+- Episodes: 30 (30 confirmed by the operator); split by episode and scene config: train 16, val 7, test 7.
+- Outcomes: grasp ok 96, grasp failed 7, place ok 83, place failed 8, recoveries 13, contact 66, fully sorted 30.
+- Injected failures: 10; conditions: {'standard': 10, 'lighting': 10, 'surface': 10}.
+
+### `data/real_mock/overhead_wrist` (mock, overhead_wrist)
+
+- Episodes: 30 (30 confirmed by the operator); split by episode and scene config: train 16, val 7, test 7.
+- Outcomes: grasp ok 95, grasp failed 7, place ok 87, place failed 3, recoveries 7, contact 53, fully sorted 30.
+- Injected failures: 11; conditions: {'standard': 10, 'lighting': 10, 'surface': 10}.

@@ -8,7 +8,7 @@ import type { CameraMode, Manifest, Perf, Status } from "./types";
 
 export const live = new LiveFeed();
 
-export type Workspace = "operate" | "twin" | "planner" | "model" | "telemetry" | "perception" | "safety" | "hardware"
+export type Workspace = "judge" | "operate" | "twin" | "planner" | "model" | "telemetry" | "perception" | "safety" | "hardware"
   | "replay" | "results" | "present" | "settings" | "styleguide";
 
 export interface Flags {

@@ -110,6 +110,9 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
     app.mount("/results", StaticFiles(directory=str(ROOT / "results")), name="results")
     app.mount("/outputs", StaticFiles(directory=str(ROOT / "outputs")), name="outputs")
 
+    from visor.app.judge_api import mount as mount_judge
+    mount_judge(app)                       # v5 Judge Mode: sessions, scoreboard, operator questions
+
     # ------------------------------------------------------------------ live
     @app.get("/api/status")
     def status():
