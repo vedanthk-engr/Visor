@@ -29,7 +29,7 @@
  "values": {
   "gate_mm": 5.0
  },
- "seconds": 1.6,
+ "seconds": 3.5,
  "truth_check": {
   "hidden_offsets_deg": [
    -1.377,
@@ -40,5 +40,5 @@
   ]
  },
  "source": "mock",
- "time": "2026-12-20 23:57:28"
+ "time": "2026-12-22 15:51:06"
 }

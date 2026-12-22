@@ -122,6 +122,8 @@ safety:
   zone:
     enabled: true            # overhead-camera exclusion zone: a hand in the workspace -> hold; resume after 1 s + confirm (C)
   force:
+    enabled: false           # v5: closed-loop Mock test found 20 false holds in 10 episodes (static-gravity baseline does not
+                             # separate contact from motion near the table); off until a command-conditioned model passes
     baseline: force_baseline.json   # in calib/ (calib/mock/ for Mock): written by scripts/preflight.py --force-calibrate
 
 # ---------------------------------------------------------------- v2: hardware (Stages 2-4, 11)

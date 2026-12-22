@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import zlib
 import sys
 import time
 from pathlib import Path
@@ -171,7 +172,7 @@ def main() -> None:
             pages = write_sheets(scenes, folder / "sheets.pdf", session=sess.data["id"], paper=a.sheets)
             print(f"[judge] placement sheets: {folder / 'sheets.pdf'} ({sum(p['pages'] for p in pages.values())} pages)")
     op_kind = a.operator or ("human" if a.backend == "real" else "mock")
-    op = MockOperator(seed=hash(sess.data["id"]) % 2**31, misplace=a.misplace) if op_kind == "mock" else HumanOperator(sess.dir)
+    op = MockOperator(seed=zlib.crc32(sess.data["id"].encode()), misplace=a.misplace) if op_kind == "mock" else HumanOperator(sess.dir)
 
     gw = None
     if a.app:

@@ -6,14 +6,6 @@ import { Badge, Empty, fmt, Live, LiveBar, loadTone, Panel } from "../design/ui"
 import { Split } from "../shell/Split";
 import { useApi } from "./api";
 
-const STEPS: { id: string; name: string; what: string; real: string }[] = [
-  { id: "intrinsics", name: "Camera lens", what: "Checkerboard shown at 12 poses; solves focal length and distortion.", real: "python scripts/hw_calibrate.py intrinsics --real" },
-  { id: "table", name: "Table plane", what: "Marker board flat on the table; solves where the camera is.", real: "python scripts/hw_calibrate.py table --real" },
-  { id: "base", name: "Robot base", what: "The arm moves a marked wrist to 5 poses; solves the base position and rotation.", real: "python scripts/hw_calibrate.py base --real --slow" },
-  { id: "joints", name: "Joint zeros", what: "Compares encoder angles with the camera; solves the zero offsets.", real: "python scripts/hw_calibrate.py joints --real --slow" },
-  { id: "wrist", name: "Wrist camera", what: "Focus at 8 to 15 cm, lens, and its tilt on the gripper, found with a cube between the fingers.", real: "python scripts/hw_calibrate.py wrist --real" },
-  { id: "colors", name: "Cube colours", what: "Measures the cubes' hue under the current light.", real: "python scripts/hw_calibrate.py colors --real" },
-];
 const GATES = [
   { name: "Shadow", what: "Torque off. The planner watches the real camera and only moves the twin.", cmd: "python scripts/run_real.py --shadow" },
   { name: "Slow", what: "30 % speed through the safety layer after typing MOVE. Three clean episodes unlock normal speed.", cmd: "python scripts/run_real.py --real --slow" },
@@ -23,25 +15,30 @@ const show = (v: unknown): string => typeof v === "number" ? fmt(v, Math.abs(v) 
 
 export default function Hardware() {
   const { data: h, reload } = useApi<any>("/api/hardware"), s = useUi((x) => x.status);
-  const [busy, setBusy] = useState(""), [res, setRes] = useState<Record<string, any>>({});
+  const { data: wz } = useApi<{ steps: { id: string; name: string; what: string; real: string; motion: boolean; wrist?: boolean }[] }>("/api/wizard");
+  const [busy, setBusy] = useState(""), [res, setRes] = useState<Record<string, any>>({}), [at, setAt] = useState(0);
   const run = async (id: string) => {
     setBusy(id);
-    try { const r = await fetch(`/api/calibrate/${id}`, { method: "POST" }).then((x) => x.json()); setRes((p) => ({ ...p, [id]: r })); }
+    try { const r = await fetch(`/api/wizard/${id}`, { method: "POST" }).then((x) => x.json()); setRes((p) => ({ ...p, [id]: r })); }
     catch (e) { setRes((p) => ({ ...p, [id]: { ok: false, error: String(e) } })); }
     setBusy(""); reload();
   };
-  const mode = s.camera_mode ?? "overhead_wrist", two = mode === "overhead_wrist", steps = STEPS.filter((x) => two || x.id !== "wrist"), dead = two && !!s.wrist_unplugged, lock = modeLock(s);
+  const mode = s.camera_mode ?? "overhead_wrist", two = mode === "overhead_wrist", steps = (wz?.steps ?? []).filter((x) => two || !x.wrist), dead = two && !!s.wrist_unplugged, lock = modeLock(s);
   const real = h?.calib?.["unlock.json"]?.data ?? h?.calib?.["slow_unlock.json"]?.data, unlock = real ?? h?.calib?.["mock/unlock.json"]?.data;
   return (
     <Split id="hardware" sizes={[58, 42]}>
       <Split id="hw-l" dir="col" sizes={[66, 34]}>
-        <Panel title="Calibration" sub="these buttons run on the Mock rig; the commands run on the real one">
-          <ol className="steps">{steps.map((x, i) => { const r = res[x.id]; return (
-            <li key={x.id}>
+        <Panel title="Bring-up wizard" sub={`step ${Math.min(at + 1, steps.length)} of ${steps.length} · the buttons run on the Mock rig; the commands run on the real one`}
+          actions={<span className="num t3">{steps.filter((x) => res[x.id]?.ok).length} passed</span>}>
+          <ol className="steps wizard" data-testid="wizard">{steps.map((x, i) => { const r = res[x.id], open = i === at; return (
+            <li key={x.id} className={open ? "open" : ""} aria-current={open ? "step" : undefined}>
               <span className={`st ${r ? (r.ok ? "ok" : "danger") : ""}`}>{busy === x.id ? <LoaderCircle className="spin" /> : r ? (r.ok ? <Check /> : <X />) : <Circle />}</span>
-              <div><h3>{i + 1}. {x.name}</h3><p className="t2">{x.what}</p><code className="cmd">{x.real}</code>
-                {r && <dl className="kv resid">{r.error ? <div><dt className="danger">{r.error}</dt><dd /></div> : Object.entries(r.residuals ?? {}).filter(([, v]) => typeof v !== "object").map(([k, v]) => <div key={k}><dt>{k.replaceAll("_", " ")}</dt><dd className="num">{show(v)}</dd></div>)}</dl>}</div>
-              <button className="btn" disabled={!!busy} onClick={() => run(x.id)}>{busy === x.id ? "Running" : "Run on Mock"}</button>
+              <div><h3><button className="linkish" onClick={() => setAt(i)}>{i + 1}. {x.name}</button>{x.motion && <Badge tone="warn">moves the arm</Badge>}</h3>
+                {open && <><p className="t2">{x.what}</p><code className="cmd">{x.real}</code></>}
+                {r && (open || !r.ok) && <dl className="kv resid">{r.error ? <div><dt className="danger">{r.error}</dt><dd /></div> : Object.entries(r.residuals ?? {}).filter(([, v]) => typeof v !== "object").map(([k, v]) => <div key={k}><dt>{k.replaceAll("_", " ")}</dt><dd className="num">{show(v)}</dd></div>)}</dl>}
+                {r && open && r.fixes?.length ? <ul className="fixes">{r.fixes.map((f: string) => <li key={f} className="t2">{f}</li>)}</ul> : null}</div>
+              {open ? <div className="wzbtns"><button className="btn" disabled={!!busy} onClick={() => run(x.id)}>{busy === x.id ? "Running" : r ? "Run again" : "Run on Mock"}</button>
+                <button className="btn primary" disabled={!!busy || i === steps.length - 1} onClick={() => setAt(i + 1)} data-testid="wizard-next">{r?.ok ? "Next" : "Skip"}</button></div> : <span />}
             </li>); })}</ol>
         </Panel>
         <Panel title="Servos" sub={s.source === "mock" ? "Mock rig: synthesised bus readings with hidden offsets and noise" : "twin values; the Mock rig and the real arm report bus readings"}>

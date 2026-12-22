@@ -108,7 +108,7 @@ def free_space(ik, q, min_z: float = 0.10) -> bool:
 
 
 def calibrate(backend, poses: np.ndarray | None = None, approach_steps: int = 40, hold_steps: int = 20, measure_steps: int = 6,
-              is_safe=None, n: int = 45) -> ForceBaseline:
+              is_safe=None, n: int = 45, settle_max: int = 160) -> ForceBaseline:
     """Drive ``backend`` (HardwareBackend, through RealSafety) to ``n`` free-space poses, hold still, average the load.
     ``is_safe(q)``: extra pose filter (default: the geofence)."""
     if poses is None:
@@ -120,6 +120,11 @@ def calibrate(backend, poses: np.ndarray | None = None, approach_steps: int = 40
         q0 = backend.joints()
         for k in range(1, approach_steps + 1):
             backend.step(q0 + (q - q0) * min(1.0, k / (approach_steps * 0.6)))
+        for _ in range(settle_max):                     # slow speed profiles take longer: wait until there and still
+            st = backend.robot_state()
+            if np.abs(st.q[:5] - q[:5]).max() < 0.01 and np.abs(st.qd[:5]).max() < 0.02:
+                break
+            backend.step(q)
         loads = []
         for i in range(hold_steps):
             backend.step(q)

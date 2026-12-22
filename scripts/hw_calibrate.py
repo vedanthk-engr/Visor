@@ -7,6 +7,7 @@
     python scripts/hw_calibrate.py wrist --real             # wrist camera: focus, lens, tilt (arm limp, no motion)
     python scripts/hw_calibrate.py base --real              # MOVES THE ARM (slow, through RealSafety): typed confirmation
     python scripts/hw_calibrate.py joints --real            # MOVES THE ARM: the autonomy gate (RMS < 5 mm)
+    python scripts/hw_calibrate.py directions --real        # MOVES THE ARM: each joint +5 deg and back (sign check)
 
 Real sub-commands write to ``hw.calib_dir`` (calib/); Mock ones to calib/mock/ and also print the error against the
 hidden truth. Results are published to Mission Control when it is running (CalibrationResult telemetry).
@@ -26,7 +27,7 @@ from visor.cameras import mode_of  # noqa: E402
 from visor.hw import calibrate as C  # noqa: E402
 from visor.paths import load_config  # noqa: E402
 
-ARM_STEPS = {"base", "joints"}
+ARM_STEPS = {"base", "joints", "directions"}
 
 
 def confirm_real(steps) -> None:
@@ -88,7 +89,10 @@ def run_real(steps, cfg) -> dict:
                     backend = make_real_backend(dict(cfg, camera_mode="overhead_only"), camp, slow=True, camera=cam)
                     backend.safety.connect()          # torque on (after confirm_real)
                     C.move_to(backend, SPEC.park_q, max_steps=200)
-                if name == "base":
+                if name == "directions":
+                    from visor.hw.wizard import check_directions
+                    r = check_directions(backend)
+                elif name == "base":
                     r = C.cal_base(backend, cam, camp, backend.ik)
                 else:
                     b = json.loads((out / "base_pose.json").read_text(encoding="utf-8"))["base"]
@@ -96,7 +100,7 @@ def run_real(steps, cfg) -> dict:
             else:
                 raise ValueError(name)
             r["source"] = "real"
-            if r.get("ok"):
+            if r.get("ok") and name != "directions":
                 C.write_result(r, out)
             results[name] = r
     finally:
@@ -125,7 +129,7 @@ def publish(results: dict) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["all", "intrinsics", "table", "base", "joints", "colors", "wrist"])
+    ap.add_argument("step", choices=["all", "intrinsics", "table", "base", "joints", "colors", "wrist", "directions"])
     ap.add_argument("--real", action="store_true", help="real camera / arm (default: Mock rig)")
     ap.add_argument("--seed", type=int, default=0, help="Mock: hidden-gap seed")
     ap.add_argument("--config", default="config.yaml")
@@ -142,7 +146,11 @@ def main() -> None:
             for d in need.get(s, []) + [s]:
                 if d not in full:
                     full.append(d)
-        res = C.run_all_mock(seed=a.seed, steps=full)
+        if a.step == "directions":
+            from visor.hw.wizard import run_mock
+            res = {"directions": run_mock("directions")}
+        else:
+            res = C.run_all_mock(seed=a.seed, steps=full)
     for name, r in res.items():
         flag = "PASS" if r.get("ok") else "FAIL"
         print(f"{name:11s} {flag}  residuals={json.dumps(r.get('residuals', {}), default=float)}"

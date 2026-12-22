@@ -44,11 +44,13 @@ class SafetyGuard:
         self.counts = dict(operator_estop=0, auto_hard_stop=0, safety_hold=0)
 
     # ------------------------------------------------------------------ bookkeeping
-    def _log(self, kind: str, **kw) -> None:
+    def _log(self, kind: str, count: bool = True, **kw) -> None:
+        """Record a guard event; ``count=False`` for information (confirmations, re-learning) that is not a stop/hold."""
         e = dict(kind=kind, t=float(self.safety.clock()), **kw)
         self.events.append(e)
-        tax = "operator_estop" if kind == "operator_estop" else "auto_hard_stop" if kind == "auto_hard_stop" else "safety_hold"
-        self.counts[tax] += 1
+        if count:
+            tax = "operator_estop" if kind == "operator_estop" else "auto_hard_stop" if kind == "auto_hard_stop" else "safety_hold"
+            self.counts[tax] += 1
         if self.on_event:
             self.on_event(e)
 
@@ -98,11 +100,22 @@ class SafetyGuard:
         t = self.safety.clock() if t is None else t
         if self.zone.confirm(t):
             self.holding.discard("zone")
-            self._log("zone_clear_confirmed")
-            self.counts["safety_hold"] -= 1          # a confirmation is not a hold
+            self._log("zone_clear_confirmed", count=False)
             self._maybe_release()
             return True
         return False
+
+    def new_scene(self, rgb, q=None) -> None:
+        """A new scene was placed and the operator confirmed the workspace is clear: the exclusion zone re-learns its
+        background from this picture (otherwise the new layout itself looks like an intrusion), and a zone hold left
+        from the placement (hands in the workspace) is cleared."""
+        if self.zone is None:
+            return
+        self.zone.reset(rgb, q)
+        if "zone" in self.holding:                 # hands in the workspace while placing: expected, cleared here
+            self.holding.discard("zone")
+            self._maybe_release()
+        self._log("zone_relearned", count=False)
 
     def _maybe_release(self) -> None:
         if not self.holding and self.safety.state == "hold":
@@ -136,8 +149,10 @@ def from_config(backend, cfg: dict, calib_dir, profile: str | None = None, on_ev
     sc = S.get("stop") or {}
     stop_cfg = StopConfig(hid_keys=list(sc.get("hid_keys", ["f9", "pause", "scroll_lock"])), serial_port=sc.get("serial_port"),
                           serial_baud=int(sc.get("serial_baud", 115200)), heartbeat_s=float(sc.get("heartbeat_s", 0.3)))
-    fpath = Path(calib_dir) / (S.get("force") or {}).get("baseline", "force_baseline.json")
-    g = attach(backend, profile or S.get("profile", "demo"), stop_cfg, fpath if fpath.exists() else None,
+    fcfg = S.get("force") or {}
+    fpath = Path(calib_dir) / fcfg.get("baseline", "force_baseline.json")
+    use_force = bool(fcfg.get("enabled", True)) and fpath.exists()     # v5: disabled by default (see DECISIONS.md)
+    g = attach(backend, profile or S.get("profile", "demo"), stop_cfg, fpath if use_force else None,
                zone=bool((S.get("zone") or {}).get("enabled", True)), on_event=on_event)
     if start_devices:
         g.stop.start_hid()

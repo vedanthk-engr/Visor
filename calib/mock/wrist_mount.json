@@ -84,11 +84,11 @@
    "cy": 119.66000518241626
   }
  },
- "seconds": 1.8,
+ "seconds": 3.0,
  "truth_check": {
   "fingertip_err_mm_mean": 0.733412369425599,
   "fingertip_err_mm_max": 1.0755300056504487
  },
  "source": "mock",
- "time": "2026-12-20 23:57:30"
+ "time": "2026-12-22 15:51:09"
 }

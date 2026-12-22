@@ -299,6 +299,22 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
                                        values=res.get("values", {}), source="mock"))
         return res
 
+    @app.get("/api/wizard")
+    def wizard_steps():
+        from visor.hw.wizard import STEPS
+        return dict(steps=STEPS)
+
+    @app.post("/api/wizard/{step}")
+    def wizard_step(step: str):
+        """One bring-up wizard step on the Mock rig (the real rig: the step's command, typed confirmation)."""
+        from visor.hw.wizard import run_mock
+        try:
+            res = run_mock(step, cfg.get("camera_mode", "overhead_wrist"))
+        except Exception as e:  # report, never crash the app
+            res = dict(name=step, ok=False, residuals={}, error=repr(e))
+        res = json.loads(json.dumps(res, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o)))
+        return res
+
     @app.post("/api/calibration_result")
     def calibration_result(body: dict):
         """Results pushed by scripts/hw_calibrate.py (real or Mock)."""

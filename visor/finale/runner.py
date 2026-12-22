@@ -294,6 +294,37 @@ class HumanOperator:
 
 
 # ---------------------------------------------------------------------- video
+class _H264:
+    """MP4 (H.264, yuv420p) through ffmpeg from imageio-ffmpeg - plays in every browser; OpenCV mp4v as a fallback."""
+
+    def __init__(self, path: Path, size: tuple, fps: int):
+        import subprocess
+        self.cv = None
+        try:
+            import imageio_ffmpeg
+            self.p = subprocess.Popen([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-f", "rawvideo",
+                                       "-pix_fmt", "bgr24", "-s", f"{size[0]}x{size[1]}", "-r", str(fps), "-i", "-",
+                                       "-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-pix_fmt", "yuv420p",
+                                       "-movflags", "+faststart", str(path)], stdin=subprocess.PIPE)
+        except Exception:                          # pragma: no cover - no ffmpeg
+            import cv2
+            self.p = None
+            self.cv = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), fps, size)
+
+    def write(self, bgr) -> None:
+        if self.p is not None:
+            self.p.stdin.write(np.ascontiguousarray(bgr).tobytes())
+        else:
+            self.cv.write(bgr)
+
+    def release(self) -> None:
+        if self.p is not None:
+            self.p.stdin.close()
+            self.p.wait(timeout=60)
+        else:
+            self.cv.release()
+
+
 class VideoTap:
     """Records what the cameras deliver during an episode: overhead (+ wrist) side by side, plus an optional screen
     capture of Mission Control (``screen=True``, PIL ImageGrab at ~2 Hz) into ``screen.mp4``."""
@@ -346,7 +377,7 @@ class VideoTap:
                     cv2.LINE_AA)
         if self.vw is None:
             self.size = (img.shape[1] // 2 * 2, img.shape[0] // 2 * 2)
-            self.vw = cv2.VideoWriter(str(self.path), cv2.VideoWriter_fourcc(*"mp4v"), 10, self.size)
+            self.vw = _H264(self.path, self.size, 10)
         self.vw.write(cv2.resize(img, self.size))
         self.n += 1
 
@@ -416,8 +447,11 @@ class Runner:
             log["exact"] = True
             return target, log
         is_mock = getattr(self.be, "world", None) is not None
-        placed = self.op.place(target, 0) if is_mock else target
-        for r in range(self.place_rounds):
+        auto = hasattr(self.op, "fix")                  # the mock operator places and fixes by itself
+        # Mock rig + human operator: nobody can reach into the hidden world, so it is placed exactly; the human still
+        # reads the guide and decides
+        placed = self.op.place(target, 0) if (is_mock and auto) else target
+        for r in range(self.place_rounds if auto else 10 ** 6):
             if is_mock:
                 self.be.reset_episode(SceneConfig.from_dict(placed), PARK_Q)
             m = guide.measure(self.be, base=ts.base_after, frames=1)
@@ -431,22 +465,20 @@ class Runner:
                 cv2.imwrite(str(self.s.unit_dir(u) / "guide.png"), img[:, :, ::-1])
             except Exception:
                 pass
-            if st["placed"]:
-                if is_mock:
+            if auto:
+                if st["placed"]:
                     return placed, log
-                a = self.op.placed_ok(st)
-                if (a.get("text") or a.get("answer") or "").lower().startswith("go"):
-                    return placed, log
-            elif is_mock:
                 placed = self.op.fix(target, placed, st)
                 continue
-            else:
-                a = self.op.placed_ok(st)
-                txt = (a.get("text") or a.get("answer") or "")
-                if txt.lower().startswith("override"):
-                    log["override"] = dict(reason=txt[8:].strip() or "no reason given", by=a.get("by"), status=st)
-                    self.s.journal("placement_override", uid=u["uid"], **log["override"])
-                    return placed, log
+            a = self.op.placed_ok(st)
+            txt = (a.get("text") or a.get("answer") or "").strip()
+            log["by"] = a.get("by")
+            if st["placed"] and txt.lower().startswith("go"):
+                return placed, log
+            if txt.lower().startswith("override"):
+                log["override"] = dict(reason=txt[8:].strip() or "no reason given", by=a.get("by"), status=st)
+                self.s.journal("placement_override", uid=u["uid"], **log["override"])
+                return placed, log
         raise RuntimeError(f"{u['uid']}: scene not placed in tolerance after {self.place_rounds} rounds")
 
     def _auto_score(self, agent) -> dict:
@@ -483,6 +515,9 @@ class Runner:
             zone = self.guard.status().get("zone")
         if not self.op.zone_clear():
             raise RuntimeError(f"{u['uid']}: operator did not confirm a clear workspace")
+        if self.guard is not None:                  # the zone re-learns the empty workspace of THIS scene
+            self.guard.new_scene(self.be.observe_camera()[0], self.be.joints())
+            zone = self.guard.status().get("zone")
         # 4. autonomous run
         s.set_state(u, "running")
         _crash_point(u["uid"], "running")
@@ -494,6 +529,7 @@ class Runner:
         tap = VideoTap(self.be, d / "video.mp4", f"{s.data['id']}  {u['uid']}  {ts.condition}",
                        wrist=cfg.get("camera_mode") == "overhead_wrist", screen=self.screen) if self.video else None
         counts0 = dict(self.be.safety.counts) if getattr(self.be, "safety", None) is not None else {}
+        guard0 = dict(self.guard.counts) if self.guard is not None else {}
         t0 = time.time()
         try:
             summ = agent.run_episode(SceneConfig.from_dict(placed), episode_id=0)
@@ -530,7 +566,8 @@ class Runner:
                    latency=dict(mean=round(float(lat.mean()), 1) if len(lat) else None,
                                 p95=round(float(np.percentile(lat, 95)), 1) if len(lat) else None, n=int(len(lat))),
                    decision_ms=[round(float(x), 1) for x in lat],
-                   safety_counts=safety_counts, guard=dict(self.guard.counts) if self.guard is not None else None,
+                   safety_counts=safety_counts,
+                   guard={k: int(v) - int(guard0.get(k, 0)) for k, v in self.guard.counts.items()} if self.guard is not None else None,
                    video="video.mp4" if tap is not None and tap.n else None, frames=tap.n if tap is not None else 0,
                    logs="logs/", scene=ts.cfg, placed=placed, instruction=ts.instruction)
         _atomic(d / "record.json", rec)

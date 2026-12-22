@@ -271,7 +271,7 @@ def main() -> None:
                 start_terminal_keys(guard)
                 print(f"[run_real] safety: profile {guard.profile.name} ({guard.profile.max_speed} rad/s), stop devices "
                       f"{guard.stop.status}, zone {'on' if guard.zone else 'off'}, force supervisor "
-                      f"{'on' if guard.force else 'OFF (no calib/force_baseline.json: run scripts/preflight.py --force-calibrate)'}; "
+                      f"{'on' if guard.force else ('off (config safety.force.enabled: false)' if not ((cfg.get('safety') or {}).get('force') or {}).get('enabled', True) else 'OFF (no force_baseline.json: run scripts/preflight.py --force-calibrate)')}; "
                       "Space/Esc = stop, C = confirm a clear zone")
         agent_be = ShadowBackend(be) if a.shadow else be
         for ep in range(a.episodes):
@@ -282,6 +282,10 @@ def main() -> None:
                 print(f"\nEpisode {ep}: place cubes/bins per layout template seed {seed} "
                       f"(docs/print/layout_templates.pdf).")
                 input("Press Enter when the scene is set and nobody is in the workspace...")
+            if getattr(be, "guard", None) is not None:   # the zone re-learns the empty workspace of this new scene
+                if be.world is not None:
+                    be.reset_episode(scfg, PARK_Q)          # Mock: the scene the operator has just laid out
+                be.guard.new_scene(be.observe_camera()[0], be.joints())
             agent = VisorAgent(agent_be, cfg, wm, mode=a.mode, seed=seed)
             agent.fallback = fallback
             base_file = calib_dir / "base_pose.json"
