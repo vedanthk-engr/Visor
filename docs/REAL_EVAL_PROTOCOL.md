@@ -1,11 +1,21 @@
-# Real-arm evaluation protocol (V.I.S.O.R. v2)
+# Real-arm evaluation protocol (V.I.S.O.R. v4)
 
-The sim test (Stage 14) has a physical counterpart with the same structure. It runs only after
+The simulated test has a physical counterpart with the same structure. It runs only after
 HARDWARE_TODO §1–§4 pass. Normal speed must be unlocked: 3 consecutive clean slow episodes.
 
+## Camera mode
+| situation | protocol |
+|---|---|
+| Any cameras allowed | `--camera-mode overhead_wrist` for every part |
+| Comparison of the two modes | Both modes on the same seeds. Alternate which mode goes first from scene to scene, and lay the scene out again in between |
+| Rules require the same single camera for every team | `--camera-mode overhead_only` for every part. Unplug the wrist camera, so that nobody has to take our word for it |
+
+Report the mode with every number. Never mix trials of both modes in one total. If a trial falls back to one camera, it counts
+for the mode it was started in, and the fallback is reported.
+
 ## Freeze
-- Use the frozen checkpoints in `checkpoints/frozen/v2/` (hashes in `results/v2/freeze.json`). If real
-  fine-tuning (`scripts/train_v2.py --real`) is used, freeze its output the same way **before** evaluating, and
+- Use the frozen models in `checkpoints/frozen/v4/<mode>/` (hashes in `results/v4/freeze.json`). If real
+  fine-tuning (`scripts/finetune_v3.py`) is used, freeze its output the same way **before** evaluating, and
   report the variant used.
 - No tuning between trials. Calibration runs once before the session. The no-recalibration part is the exception:
   it allows only the automatic wiggle calibration.

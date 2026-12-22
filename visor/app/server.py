@@ -13,6 +13,7 @@ from __future__ import annotations
 import asyncio
 import csv
 import json
+import sys
 import struct
 import time
 from contextlib import asynccontextmanager
@@ -32,6 +33,13 @@ DIST = Path(__file__).resolve().parent / "frontend" / "dist"
 
 
 def pick_checkpoint(cfg) -> str | None:
+    if cfg.get("camera_mode"):                        # v4: one verified model set per camera mode
+        from visor.modes import find_pack
+        try:
+            return find_pack(cfg).wm
+        except Exception as e:
+            print(f"[app] no models for {cfg['camera_mode']}: {e}")
+            return None
     P = paths(cfg)
     for p in (P["frozen"] / "visor_wm.pt", P["checkpoints"] / "default.pt"):
         if (ROOT / p).exists():
@@ -60,14 +68,14 @@ def read_csv(p: Path) -> list[dict]:
 
 
 def collect_results() -> dict:
-    """Every result table of v1, v2 and v3, straight from disk (nothing in the UI is typed in by hand)."""
+    """Every result table of v1 to v5, straight from disk (nothing in the UI is typed in by hand)."""
     out: dict = {}
-    for ver in ("v1", "v2", "v3"):
+    for ver in ("v1", "v2", "v3", "v4", "v5"):
         d = ROOT / "results" / ver
         if not d.exists():
             continue
         r: dict = {p.stem: read_json(p) for p in sorted(d.glob("*.json"))
-                   if p.stat().st_size < 60_000}              # per-decision dumps (MBs) stay on disk
+                   if p.stat().st_size < (60_000 if ver != "v5" else 250_000)}              # per-decision dumps (MBs) stay on disk
         r.update({p.stem: read_csv(p) for p in sorted(d.glob("*.csv"))})
         r["plots"] = [f"/results/{ver}/plots/{p.name}" for p in sorted((d / "plots").glob("*.png"))]
         out[ver] = r
@@ -75,13 +83,16 @@ def collect_results() -> dict:
                           failures=(d / "failures.md").read_text(encoding="utf-8") if (d / "failures.md").exists() else "")
                      for d in sorted((ROOT / "results" / "v3" / "rounds").glob("round_*"))]
     out["validation"] = read_csv(ROOT / "results" / "v3" / "val" / "log.csv")
+    out["validation_v4"] = read_csv(ROOT / "results" / "v4" / "val" / "log.csv")
     return out
 
 
-def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None) -> FastAPI:
+def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None, camera_mode: str | None = None) -> FastAPI:
     """``gateway``: an :class:`visor.app.external.ExternalGateway` when another program owns the run (real arm)."""
     from visor.app.gateway import Client, Gateway
     cfg = load_config(ROOT / cfg_path)
+    if camera_mode:
+        cfg["camera_mode"] = camera_mode
     gw = gateway or Gateway(cfg, pick_checkpoint(cfg), ROOT)
 
     @asynccontextmanager
@@ -100,6 +111,9 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
     app.mount("/results", StaticFiles(directory=str(ROOT / "results")), name="results")
     app.mount("/outputs", StaticFiles(directory=str(ROOT / "outputs")), name="outputs")
 
+    from visor.app.judge_api import mount as mount_judge
+    mount_judge(app)                       # v5 Judge Mode: sessions, scoreboard, operator questions
+
     # ------------------------------------------------------------------ live
     @app.get("/api/status")
     def status():
@@ -109,6 +123,21 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
     @app.post("/api/control")
     async def control(body: dict):
         return JSONResponse(gw.command(body))
+
+    @app.get("/api/guard")
+    def guard_status():
+        """Exclusion zone, stop devices, speed profile and stop/hold counters of a hardware or Mock run."""
+        g = getattr(gw, "guard", None)
+        return dict(active=False) if g is None else dict(g.status(), active=True)
+
+    @app.post("/api/guard/confirm")
+    def guard_confirm():
+        g = getattr(gw, "guard", None)
+        if g is None:
+            return JSONResponse(dict(ok=False, error="No hardware or Mock run is connected."), 409)
+        if not g.request_confirm():
+            return JSONResponse(dict(ok=False, error="Not yet: the workspace has to be clear for one second first."), 409)
+        return dict(ok=True)
 
     async def serve(sock: WebSocket, client: Client, group: set, on_cmd=None):
         async def sender():
@@ -181,7 +210,7 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
             except Exception:
                 continue
             out.append(dict(run=f.parent.name, bytes=f.stat().st_size, mtime=f.stat().st_mtime, live=f.parent.name == live,
-                            **{k: m.get(k) for k in ("source", "condition", "seed", "mode", "disturb", "checkpoint")}))
+                            **{k: m.get(k) for k in ("source", "condition", "seed", "mode", "disturb", "checkpoint", "camera_mode", "pack")}))
         return out
 
     @app.get("/api/runs/{run}/stream")
@@ -194,6 +223,15 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
     def results():
         return collect_results()
 
+    def held_out(cid: str):
+        """Test-episode errors of the loaded world model (files are matched by the checkpoint's hash)."""
+        for p in (ROOT / "results" / "v4" / "wm_eval").glob("*.json"):
+            r = read_json(p) or {}
+            if r.get("checkpoint_id") == cid:
+                return r.get("test")
+        r = read_json(ROOT / "results" / "v3" / "world_model_eval.json") or {}
+        return r if r.get("checkpoint_id", cid) == cid else None
+
     @app.get("/api/model")
     def model():
         from visor.models.ensemble import WorldModelEnsemble
@@ -204,14 +242,36 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
         return dict(kind=e.kind, params=e.n_params, members=len(e.members), checkpoint=Path(gw.wm_path).name,
                     checkpoint_id=e.checkpoint_id, config=e.mcfg, train_seconds=info.get("train_seconds"),
                     n_train=info.get("n_train"), upgrades=cfg.get("upgrades", {}), planner=cfg["planner"],
-                    eval=read_json(ROOT / "results" / "v3" / "world_model_eval.json"),
-                    conformal=read_json(ROOT / "results" / "v3" / "conformal.json"))
+                    eval=held_out(e.checkpoint_id), conformal=read_json(Path(gw.wm_path).with_name("conformal.json")),
+                    calibration=((read_json(Path(gw.wm_path).with_name("events.json")) or {}).get("report") or {}).get("collision"))
 
     @app.get("/api/perf")
     def perf():
-        d = ROOT / "results" / "v3" / "perf"
+        d = ROOT / "results" / "v4" / "perf"
+        d = d if d.exists() else ROOT / "results" / "v3" / "perf"
         return {str(p.relative_to(d)).replace("\\", "/"): read_json(p) for p in sorted(d.rglob("*.json"))
                 if "speedscope" not in p.name}
+
+    @app.get("/api/about")
+    def about():
+        import importlib.metadata as im
+        import os
+        import platform
+
+        from visor.modes import git_commit
+
+        def ver(p):
+            try:
+                return im.version(p)
+            except im.PackageNotFoundError:
+                return None
+        try:
+            from serial.tools import list_ports
+            ports = [p.device for p in list_ports.comports()]
+        except Exception:
+            ports = []
+        return dict(version="VISOR v5", commit=git_commit()[:10], python=platform.python_version(), mujoco=ver("mujoco"), torch=ver("torch"),
+                    onnxruntime=ver("onnxruntime"), cpus=os.cpu_count(), serial_ports=ports)
 
     @app.get("/api/hardware")
     def hardware():
@@ -237,8 +297,8 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
 
     @app.get("/api/doc/{name}")
     def doc(name: str):
-        allowed = {"report": "outputs/report_v3.html", "pitch": "PITCH_NOTES.md", "readme": "README.md",
-                   "decisions": "DECISIONS.md", "architecture": "docs/ARCHITECTURE_V3.md"}
+        allowed = {"report": "outputs/report_v4.html" if (ROOT / "outputs/report_v4.html").exists() else "outputs/report_v3.html", "pitch": "PITCH_NOTES.md", "readme": "README.md",
+                   "decisions": "DECISIONS.md", "architecture": "docs/ARCHITECTURE_V4.md"}
         p = ROOT / allowed.get(name, "-")
         return FileResponse(p) if p.is_file() else JSONResponse({"error": "not available yet"}, 404)
 
@@ -254,6 +314,159 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
         gw.publish(S.CalibrationResult(name=name, ok=bool(res.get("ok")), residuals=res.get("residuals", {}),
                                        values=res.get("values", {}), source="mock"))
         return res
+
+    @app.get("/api/wizard")
+    def wizard_steps():
+        from visor.hw.wizard import STEPS
+        return dict(steps=STEPS)
+
+    @app.post("/api/wizard/{step}")
+    def wizard_step(step: str):
+        """One bring-up wizard step on the Mock rig (the real rig: the step's command, typed confirmation)."""
+        from visor.hw.wizard import run_mock
+        try:
+            res = run_mock(step, cfg.get("camera_mode", "overhead_wrist"))
+        except Exception as e:  # report, never crash the app
+            res = dict(name=step, ok=False, residuals={}, error=repr(e))
+        res = json.loads(json.dumps(res, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o)))
+        return res
+
+    @app.get("/api/preflight")
+    def preflight_latest():
+        """The newest pre-flight result (scripts/preflight.py writes it; the real rig's run is the one that counts)."""
+        p = ROOT / "results" / "v5" / "preflight" / "latest.json"
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else dict(verdict="none", checks=[])
+
+    @app.post("/api/preflight/run")
+    def preflight_run(body: dict | None = None):
+        """Run the pre-flight on the Mock rig (read-only; the real rig: scripts/preflight.py --real on the robot laptop).
+        ``inject`` rehearses a fault (camera_unplugged, wrist_unplugged, stale_calibration, wrong_checkpoint, hot_servo)."""
+        import subprocess
+        body = body or {}
+        args = [sys.executable, str(ROOT / "scripts" / "preflight.py"), "--json", "--camera-mode", str(body.get("mode") or cfg.get("camera_mode", "overhead_wrist"))]
+        if body.get("inject"):
+            args += ["--inject", str(body["inject"])]
+        try:
+            r = subprocess.run(args, cwd=str(ROOT), capture_output=True, text=True, timeout=240)
+        except subprocess.TimeoutExpired:
+            return dict(verdict="error", checks=[], error="pre-flight took longer than 4 minutes")
+        k = r.stdout.find("{\n")                     # the JSON block printed last (log lines come before it)
+        out = r.stdout[k:] if k >= 0 else ""
+        try:
+            return json.loads(out)
+        except json.JSONDecodeError:
+            return dict(verdict="error", checks=[], error=(r.stderr or r.stdout)[-800:])
+
+    @app.get("/api/realdata")
+    def realdata():
+        """Real (or Mock) data, its fine-tunes, the freezes and the arm runs, for the Real Data workspace (read-only)."""
+        def rd(p):
+            try:
+                return json.loads(Path(p).read_text(encoding="utf-8"))
+            except Exception:
+                return None
+        sets = []
+        for kind in ("real", "real_mock"):
+            for d in sorted((ROOT / "data" / kind).glob("*")):
+                if d.is_dir():
+                    eps = sorted(d.glob("ep_*.npz"))
+                    meta = rd(d / "dataset.json") or {}
+                    sets.append(dict(source="real" if kind == "real" else "mock", camera_mode=d.name, episodes=len(eps),
+                                     mb=round(sum(p.stat().st_size for p in eps) / 1e6, 1),
+                                     updated=time.strftime("%F %H:%M", time.localtime(max((p.stat().st_mtime for p in eps), default=0))) if eps else None,
+                                     windows=meta.get("windows"), seeds=meta.get("seeds", [])[:3] if isinstance(meta.get("seeds"), list) else None))
+        tunes = []
+        for p in sorted((ROOT / "results" / "v5" / "real").glob("finetune_*.json"), reverse=True):
+            d = rd(p) or {}
+            pick = lambda s, k: {m: round(float((d.get(s) or {}).get(m, {}).get(k, float("nan"))), 2) for m in ("base", "finetune")}
+            tunes.append(dict(name=p.stem, camera_mode=d.get("camera_mode"), backend=d.get("backend"), episodes=d.get("episodes"),
+                              val_cube_h16=pick("val", "moving_cube_err_mm_h16"), test_cube_h16=pick("test", "moving_cube_err_mm_h16"),
+                              closed_loop={k: (d.get("closed_loop") or {}).get(k) for k in ("base", "candidate")},
+                              decision=d.get("decision"), minutes=d.get("total_minutes")))
+        freezes = []
+        for f in sorted((ROOT / "checkpoints" / "frozen").glob("real_*/freeze.json"), reverse=True):
+            d = rd(f) or {}
+            freezes.append(dict(name=d.get("name", f.parent.name), modes=d.get("modes"), created=d.get("created") or d.get("at"),
+                                n_files=len(d.get("files") or {}), code_hash=d.get("code_hash")))
+        active = rd(ROOT / "checkpoints" / "frozen" / "real_active.json")
+        runs = []
+        for p in sorted((ROOT / "results" / "v5" / "real").glob("2*_*.json"), reverse=True)[:20]:
+            d = rd(p) or {}
+            E, a = d.get("episodes") or [], d.get("args") or {}
+            runs.append(dict(name=p.stem, backend=a.get("backend"), drive="shadow" if a.get("shadow") else "slow" if a.get("slow") else "normal",
+                             camera_mode=a.get("camera_mode"), episodes=len(E), success=sum(bool(e.get("success")) for e in E),
+                             cubes=sum(int(e.get("cubes_correct") or 0) for e in E), fallbacks=sum(bool(e.get("fallback")) for e in E)))
+        return dict(datasets=sets, finetunes=tunes, freezes=freezes, active=active, runs=runs)
+
+    UNC = ROOT / "results" / "v5" / "uncertainty"
+
+    @app.get("/api/uncertainty")
+    def uncertainty_list():
+        """Uncertainty heat-maps written by scripts/uncertainty_map.py (newest first)."""
+        out = []
+        for p in sorted(UNC.glob("*.json"), key=lambda q: q.stat().st_mtime, reverse=True):
+            try:
+                d = json.loads(p.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            if (UNC / f"{p.stem}.png").exists():
+                out.append(dict(name=p.stem, seed=d.get("seed"), camera_mode=d.get("camera_mode"), cube=d.get("cube"),
+                                checkpoint=d.get("checkpoint"), cells=d.get("cells")))
+        return dict(items=out)
+
+    @app.get("/api/uncertainty/{name}.png")
+    def uncertainty_png(name: str):
+        p = (UNC / f"{name}.png").resolve()
+        if p.parent != UNC.resolve() or not p.exists():
+            return JSONResponse(dict(error="not found"), status_code=404)
+        return FileResponse(p, media_type="image/png")
+
+    WHATIF = ROOT / "results" / "v5" / "whatif"
+
+    @app.get("/api/whatif")
+    def whatif_list():
+        """Saved What-If explorations (scripts/whatif.py writes them), newest first, without pictures."""
+        out = []
+        for p in sorted(WHATIF.glob("*.json"), key=lambda q: q.stat().st_mtime, reverse=True)[:60]:
+            try:
+                d = json.loads(p.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            ch = next((r for r in d.get("rows", []) if r.get("chosen")), {})
+            out.append(dict(name=p.stem, seed=d.get("seed"), condition=d.get("condition"), step=d.get("step"),
+                            camera_mode=d.get("camera_mode"), n_candidates=d.get("n_candidates"), chosen=ch.get("label", "")))
+        return dict(items=out)
+
+    @app.get("/api/whatif/{name}")
+    def whatif_get(name: str):
+        p = WHATIF / f"{name}.json"
+        if not p.exists() or p.parent != WHATIF:
+            return JSONResponse(dict(error="not found"), status_code=404)
+        return json.loads(p.read_text(encoding="utf-8"))
+
+    @app.post("/api/whatif/run")
+    def whatif_run(body: dict | None = None):
+        """Re-simulate a scene to a decision and run the chosen action and its rivals from the same snapshot (sim only)."""
+        import subprocess
+        body = body or {}
+        try:
+            seed, step = int(body.get("seed", 1300000)), max(1, int(body.get("step", 5)))
+        except (TypeError, ValueError):
+            return dict(error="seed and step must be whole numbers")
+        cond = str(body.get("condition") or "standard")
+        mode = str(body.get("mode") or cfg.get("camera_mode", "overhead_wrist"))
+        if mode not in ("overhead_wrist", "overhead_only"):
+            return dict(error="unknown camera mode")
+        args = [sys.executable, str(ROOT / "scripts" / "whatif.py"), "--json", "--seed", str(seed), "--condition", cond,
+                "--step", str(step), "--camera-mode", mode]
+        try:
+            r = subprocess.run(args, cwd=str(ROOT), capture_output=True, text=True, timeout=300)
+        except subprocess.TimeoutExpired:
+            return dict(error="the exploration took longer than 5 minutes")
+        line = [x for x in r.stdout.splitlines() if x.startswith("{")]
+        if r.returncode != 0 or not line:
+            return dict(error=(r.stderr or r.stdout)[-800:])
+        return whatif_get(Path(json.loads(line[-1])["path"]).stem)
 
     @app.post("/api/calibration_result")
     def calibration_result(body: dict):

@@ -1,3 +1,166 @@
+# V.I.S.O.R. v5: pitch notes
+
+Numbers come from `results/v5/`. The v4, v3, v2 and v1 notes follow unchanged below. **If real trials exist, use their numbers
+first** and say "simulation" with every number from this page.
+
+## 2-minute pitch
+
+Most robots that sort things follow rules: see a red cube, go to the red bin. V.I.S.O.R. asks something else before every move:
+*what would happen if I did this?*
+
+[Imagination Theatre on the big screen.] Every 0.4 seconds it considers about 80 moves. A learned world model predicts where the
+cubes will be after each one, and how likely a grasp, a placement or a drop is. The thin lines are the futures it looked at. The
+bright one is the future it picked.
+
+[What-If page.] You do not have to believe that. Pick any past decision, pick a move the robot rejected, and we play it out from
+the same moment. The ring is what the model imagined, the dot is what physics did.
+
+[Trial runs. Hold a hand over the table.] A hand in the workspace stops the arm. It goes on when the table is clear and one of
+us confirms it. That check is separate from the model, on purpose.
+
+Does it work? We froze the models and the code and ran the finale protocol once on simulated scenes nobody had used:
+50 of 50 scenes with two cameras and 50 of 50 with one. With the predictions switched off, the same candidates and the same number of
+steps sort 0 of 10 scenes; with them, 10.
+
+What we do not claim: that this beats a good hand-written rule at sorting three cubes. It does not, and our tables show it.
+What a rule cannot give you is an expectation that can be checked, and a reason for every move.
+
+## 30 questions
+
+### The world model
+
+1. **What exactly is the world model?** Five small networks with 287,552 parameters each. Input: the positions the camera
+   sees, the arm's joints and one candidate move of 0.8 s. Output: where everything will be after 0.4 and 0.8 s, which cube is held or
+   sorted, and the chance of a grasp, a placement, a collision and a drop.
+2. **How do the predictions influence the action?** They are the score. Each candidate is ranked by its predicted progress and
+   events, minus a penalty where the five networks disagree. The app shows the terms for every decision.
+3. **Prove that it matters.** Same scenes, same candidates, same number of steps: 10 of 10 with prediction, 0 of 10 with a
+   random choice (p = 0.002).
+4. **Random is a weak opponent, isn't it?** Yes. It shows that the candidates do not solve the task by themselves. The strong
+   opponent is the scripted controller, and against that one we tie.
+5. **Some of your candidates come from a script. Is this not a scripted robot?** The script suggests one move and gets a fixed bonus
+   of 0.5 points. On validation the planner takes the suggestion in about 71 % of decisions and overrides it in about 29 %. In v3 we
+   removed the script altogether: 83 of 84 validation scenes were still sorted. The script saves search; it does not decide.
+6. **Do you beat the scripted controller?** No. In the test both sorted 50 of 50 finale scenes. Over all 114 scenes per mode, v5 sorted 112 and 113 and the scripted controller 114 and 113. None of the differences is larger than chance.
+7. **Then why use a world model?** It says in advance what should happen, so it can notice when something else does. It gives a
+   reason for each choice. And nobody has to write a new rule for a new situation. On three cubes and three bins, that does
+   not show up as a higher score.
+8. **How good are the predictions?** On held-out episodes, a moving cube is on average 12 mm (one camera) or 17 mm (two cameras) from its predicted place
+   after 0.8 s. The same cubes move 66 to 69 mm in that time. The report shows correct and wrong examples for the same picture.
+9. **What does it predict badly?** Collisions and drops, in absolute numbers. It ranks risky moves above safe ones (AUROC about 0.95), but
+   a rule that forbids moves above a risk limit cost scenes or never fired, so it is off.
+10. **What is a "surprise"?** The cube is not where the model expected it, by more than a limit set beforehand per phase. The robot
+    drops the plan, looks again, and makes the next moves at half speed.
+11. **Is it trained on our scenes?** No. Training, validation, practice, test and real trials use separate number ranges. A program
+    keeps the register and refuses a test scene to every other tool.
+12. **Did more training help?** Not in the score. Six candidates per camera mode predicted better (for example 17 to 14 mm) and all twelve sorted fewer of the 144
+    validation scenes than the model in use (at most 136 against 139). By our own rule none was taken over. Part of the reason may be that the
+    planner was tuned together with the old model.
+13. **Why not a video model or a language model?** Positions are what the decision needs. They are cheap enough to compare 80 futures
+    in about 40 ms on a laptop processor. No language model is involved anywhere.
+
+### The real arm
+
+14. **Has it run on a real arm?** Before the finale, no. Everything up to 22 December is simulation or Mock hardware. The Judge page
+    marks every session as SIM, MOCK or REAL, and those never mix in a table.
+15. **What is the Mock rig?** A second, hidden simulation behind the same interface as the servos. It has wrong calibration, play in the
+    joints, delays, other friction and dropped pictures. It checks the software path. It does not prove anything about the real table.
+16. **How do you cross from simulation to the real arm?** In steps: calibrate cameras, table, base and joints; shadow mode with
+    torque off; 30 % speed; full speed after three clean episodes; about 60 recorded episodes; a short fine-tune.
+17. **What if the fine-tune makes it worse?** It is thrown away. A new model is used only if it predicts held-out real episodes better
+    *and* does no worse in closed loop. In the Mock rehearsal one of two was rejected because it touched the bins more.
+18. **What do you expect to break first?** Reading colours under the hall lights, and play in the joints near the bin walls. Both have a
+    calibration step and an entry in the failure playbook.
+19. **Where is the leader arm?** We were told verbally that it is not needed, and we do not use one. The data comes from the planner and
+    the scripted controller moving the arm themselves. Nobody steers the arm in a trial.
+20. **What if the base is moved?** The arm wiggles its wrist for a few seconds at the start of each episode, and the camera finds the base
+    from that. In the test: 5/5 and 5/5 scenes (two cameras and one).
+
+### Two cameras
+
+21. **Why two cameras?** The overhead camera sees the table; the wrist camera sees the last centimetres of a grasp and where a cube will
+    land before the jaws open.
+22. **Does the second camera improve the score?** Not measurably. Both sorted 50 of 50 finale scenes and 23 of 24 disturbed ones; two cameras were a little faster (17.9 against 19.3 s). We also wrote harder close-look scenes to find a difference,
+    and there both sorted 29/30 and 30/30.
+23. **What happens if the wrist camera fails?** The robot notices after about 0.5 s without a new picture and goes on with the
+    overhead camera and the models for one camera. In the test: 5/5 scenes finished, noticed after 500 to 800 ms.
+24. **What if other teams have one camera only?** `--camera-mode overhead_only` is a complete system with its own test results.
+
+### Safety
+
+25. **How do you stop it?** Keyboard, a red button in the app, a foot pedal, a mushroom button on its own board, and the power switch. If
+    the button's cable is cut, the arm stops too.
+26. **Does it always see a hand?** No. In simulated tests it noticed 227 of 232 hands and 93 % of single pictures; our target was 95 %.
+    Black gloves and very light skin are the weak cases. That is why there is also tape on the table and a person at the button.
+27. **Do "emergency stops" in your table mean somebody pressed the button?** We count three things separately: stops by a person, automatic hard
+    stops, and short holds by the safety layer. v4's table mixed them, and we corrected that.
+28. **Does the model decide what is safe?** No. A fixed filter limits joints, speed, acceleration and workspace for every command,
+    whatever the planner wants.
+
+### Honesty
+
+29. **What went wrong while building this?** The hand detector took the arm's own shadow for a hand and stopped 12 of 41 Mock
+    episodes. We had already written that it had no false alarms. We found it because the Mock rehearsal scored lower than the simulation,
+    fixed it, and corrected the text. The pause between moves is another miss: The pause between moves misses its target of 50 ms: 95 % are shorter than 79 ms (two cameras) and 67 ms (one). About 84 % of the hand-overs have no pause at all.
+30. **What would you do with another month?** Real pictures first: record, label, retrain perception and the model on them. Then a task that
+    rules handle badly, such as stacking or unknown objects, where a world model should finally pay off in the score.
+
+---
+
+# V.I.S.O.R. v4: pitch notes
+
+Numbers come from `results/v4/`. The v3, v2 and v1 notes follow unchanged below.
+
+## 2-minute pitch
+
+Most robots that sort things follow rules: see a red cube, go to the red bin. V.I.S.O.R. asks a different question before every
+move: *what would happen if I did this?*
+
+[Live scene, Overhead + Wrist.] Every 0.4 seconds it considers about 80 moves. A learned world model predicts where the cubes will
+be after each one and how likely a grasp, a place or a drop is. The faint arm is the future it picked; the panel says why.
+
+v4 sees the way the real kit will: a plain webcam above the table, no depth, and a small camera on the gripper. [Point at the wrist
+picture.] The wrist camera measures how far the cube sits from the jaws and checks, before the jaws open, that the cube will land
+inside the bin. When the overhead camera cannot see a cube, the wrist camera finds it: 94 % of such cubes, and their position error
+drops from 22 to 3 mm.
+
+[Unplug the wrist camera on the Hardware page.] If that camera fails, V.I.S.O.R. notices within a decision, switches to the overhead
+camera and its own one-camera models, and keeps working. In the test it finished all five such scenes.
+
+Does it work? We froze both modes and tested them once on scenes nobody had used. Both sorted all 25 unseen scenes and all 18 scenes that
+need a close look: cubes on rims, in corners, touching, a hand over the table. If we switch the prediction off, it sorts none.
+
+What we will not claim: the two camera modes tie on this test, and so does a good hand-written rule. The world model gives what rules do
+not: an expectation that can be checked, and a reason for every move.
+
+## v4 questions
+
+1. **Why two camera modes?** The kit has a webcam and a wrist camera, and the rules of a competition, a broken cable or a bad mount
+   can take the wrist camera away. Each mode has its own trained, validated and frozen models, so either one is a complete system, and
+   the switch between them is automatic and visible.
+2. **What does the wrist camera change?** On the test, nothing in the score: both modes sorted 25/25 unseen and 18/18 close-look scenes,
+   and 22 and 23 of 24 disturbed scenes. On validation, switching each wrist use off lost scenes: fusion (176 instead of 178 of 182, and twice the
+   contact), refine (175), release gate (177). It finds cubes the overhead camera cannot see (94 %) and measures a cube to about 1 mm
+   from the jaws. The honest answer is that the overhead camera is already good enough for these scenes.
+3. **What if the judges allow one camera?** Run `--camera-mode overhead_only`. It is not a degraded mode: it has its own models and
+   sorted the same unseen and close-look scenes, and one disturbed scene more.
+4. **Did the wrist camera make anything worse?** In the close-look scenes the wrist mode had more unwanted contact (769 against 297
+   steps of 0.05 s), although it sorted the same scenes.
+5. **Do you beat the scripted rules?** No. 25 to 25 on unseen scenes; 22 and 23 to 24 on disturbed scenes; 18 to 17 and 16 on close-look
+   scenes. None of these differences is larger than chance.
+6. **Did you train new models for v4?** Yes, three rounds per mode: from scratch, fine-tuned, and calibrated. They predicted better
+   (0.8 s error 17 → 14 mm) but sorted fewer validation scenes, so both modes use v3's world model with the v4 planner and
+   perception. We stopped by our own rule after rounds without improvement.
+7. **Does the model now predict collisions?** After calibration, 90 % of real collisions are above the veto threshold at 7 % false vetoes
+   (Overhead + Wrist; 79 % at 8 % with Overhead only). Used as a veto it cost scenes, so it is measured but off. The safety filter protects the arm.
+8. **How fast does the fallback happen?** 0.7 to 0.8 s after the last wrist picture: it is checked once per decision. The brief asked
+   for 0.5 s.
+9. **Without depth, how good is the overhead camera?** Cube positions 0.36 mm mean error on simulated webcam pictures in nine conditions,
+   every cube found. Real glare and printed colours are not modelled; expect worse on the real table.
+10. **Has it run on a real arm?** No. Everything is simulation or Mock hardware. `HARDWARE_TODO.md` lists the steps for both cameras.
+
+---
+
 # V.I.S.O.R. v3: pitch notes
 
 Numbers come from `results/v3/`. v2's and v1's notes follow unchanged below.

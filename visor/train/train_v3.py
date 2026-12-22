@@ -17,8 +17,8 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from visor.data.dataset import CUBE_DIM, ROBOT_DIM, STATE_DIM, Normalizer
-from visor.models.ensemble import WorldModelEnsemble, build_model
+from visor.data.dataset import CUBE_DIM, ROBOT_DIM, STATE_DIM, Normalizer, extra_feats
+from visor.models.ensemble import WorldModelEnsemble, build_model, fit_dim
 
 
 def split_of(seed: int) -> str:
@@ -26,8 +26,8 @@ def split_of(seed: int) -> str:
     return "train" if r < 0.85 else "val" if r < 0.925 else "test"
 
 
-def load_branch(dirs: list[str], splits=("train", "val", "test")) -> dict[str, dict]:
-    """Whole episodes go to one split (by seed)."""
+def load_branch(dirs: list[str], splits=("train", "val", "test"), dim: int = 0) -> dict[str, dict]:
+    """Whole episodes go to one split (by seed). ``dim``: input size to bring every data set to."""
     parts: dict = {s: [] for s in splits}
     gid = 0
     for d in dirs:
@@ -40,8 +40,15 @@ def load_branch(dirs: list[str], splits=("train", "val", "test")) -> dict[str, d
                 if s not in parts:
                     continue
                 x = {k: z[k] for k in ("X", "Xg", "A", "Y8", "Y16", "E", "kind", "src")}
+                x["X"] = fit_dim(x["X"], dim) if dim else x["X"]
+                # a cube squeezed against a wall can shoot off the table: one such sample ruins the scaling of all others
+                far = [np.abs(x[k][:, ROBOT_DIM:ROBOT_DIM + 21].reshape(-1, 3, CUBE_DIM)[:, :, :3]).max((1, 2)) for k in ("X", "Xg", "Y8", "Y16")]
+                low = [x[k][:, ROBOT_DIM:ROBOT_DIM + 21].reshape(-1, 3, CUBE_DIM)[:, :, 2].min(1) for k in ("Xg", "Y8", "Y16")]
+                keep = (np.max(far, 0) < 0.7) & (np.min(low, 0) > -0.02)
                 x["g"] = z["g"].astype(np.int64) + gid
                 gid = int(x["g"].max()) + 1
+                if not keep.all():
+                    x = {k: v[keep] for k, v in x.items()}
                 n = len(x["X"])
                 x["cond"] = np.array([m["disturb"] or m["condition"]] * n)
                 x["dr"] = np.full(n, m["domain"] is not None)
@@ -73,7 +80,7 @@ def loss_fn(out, tg, E, pos_w, ew, w=None):
     return (ls + 0.5 * lf + ew * le).mean()
 
 
-def noisy_truth(Xg: torch.Tensor, gen, sigma: float, perc: bool) -> torch.Tensor:
+def noisy_truth(Xg: torch.Tensor, gen, sigma: float, perc: int) -> torch.Tensor:
     s = Xg.clone()
     B = len(s)
     c = s[:, ROBOT_DIM:ROBOT_DIM + 21].view(B, 3, CUBE_DIM)
@@ -85,7 +92,7 @@ def noisy_truth(Xg: torch.Tensor, gen, sigma: float, perc: bool) -> torch.Tensor
     c[:, :, 5:7] = b - c[:, :, :2]
     if perc:
         z = torch.zeros(B, 3, device=s.device)
-        s = torch.cat([s, z, z + 1], 1)
+        s = torch.cat([s, z, z + 1] + ([z, z, z, z, z + 0.2] if perc > 2 else []), 1)
     return s
 
 
@@ -98,7 +105,8 @@ def train(kind: str, mcfg: dict, D: dict, members: int = 5, minutes: float = 3.0
     st = {k: torch.as_tensor(np.asarray(v), dtype=torch.float32, device=dev) for k, v in norm.stats.items()}
     T = lambda d: {k: torch.as_tensor(d[k], dtype=torch.float32, device=dev) for k in ("X", "Xg", "A", "Y8", "Y16", "E")}
     Tr, Va = T(tr), T(va)
-    perc, dim = bool(mcfg.get("perc_feats")), STATE_DIM + (6 if mcfg.get("perc_feats") else 0)
+    perc = extra_feats(mcfg)
+    dim = STATE_DIM + 3 * perc
     rate = np.clip(tr["E"].mean(0), 1e-3, 0.5)
     pw = np.minimum((1 - rate) / rate, 10.0)
     pos_w = torch.as_tensor(pw, dtype=torch.float32, device=dev)

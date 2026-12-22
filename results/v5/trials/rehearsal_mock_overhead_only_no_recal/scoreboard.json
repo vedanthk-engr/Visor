@@ -1,0 +1,90 @@
+{
+ "blocks": {
+  "no_recal": {
+   "n": 5,
+   "success": 5,
+   "cubes": 15,
+   "cube_acc": 1.0,
+   "full_rate": 1.0,
+   "time_s": 24.6,
+   "time_success_s": 24.6,
+   "retries": 1,
+   "operator_estop": 0,
+   "auto_hard_stop": 0,
+   "safety_hold": 3,
+   "contact_light": 22,
+   "collision": 45,
+   "contact_steps": 67,
+   "stalls": 0,
+   "surprises": 5,
+   "latency": {
+    "mean": 142.0,
+    "p95": 210.2,
+    "max": 355.8,
+    "n": 141
+   },
+   "latency_e2e": {
+    "mean": null,
+    "p95": null,
+    "max": null,
+    "n": 0
+   }
+  }
+ },
+ "per_condition": {
+  "no_recal": {
+   "base_relocation": {
+    "n": 5,
+    "success": 5,
+    "cubes": 15,
+    "cube_acc": 1.0,
+    "full_rate": 1.0,
+    "time_s": 24.6,
+    "time_success_s": 24.6,
+    "retries": 1,
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 3,
+    "contact_light": 22,
+    "collision": 45,
+    "contact_steps": 67,
+    "stalls": 0,
+    "surprises": 5,
+    "latency": {
+     "mean": 142.0,
+     "p95": 210.2,
+     "max": 355.8,
+     "n": 141
+    },
+    "latency_e2e": {
+     "mean": null,
+     "p95": null,
+     "max": null,
+     "n": 0
+    }
+   }
+  }
+ },
+ "score_estimate": {},
+ "progress": {
+  "done": 5,
+  "total": 5,
+  "per_block": {
+   "no_recal": "5/5"
+  }
+ },
+ "so_far": {
+  "autonomous_sorting": "from 0/0 standard trials",
+  "generalization": "from 0/0 changed-condition trials",
+  "mixed_full_success": "from 0/0 mixed trials"
+ },
+ "overrides": 0,
+ "void_attempts": 0,
+ "session": {
+  "id": "rehearsal_mock_overhead_only_no_recal",
+  "protocol": "no_recal",
+  "backend": "mock",
+  "camera_mode": "overhead_only",
+  "freeze": "rehearsal_rehearsal_mock_overhead_only_no_recal"
+ }
+}

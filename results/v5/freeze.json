@@ -1,0 +1,61 @@
+{
+ "version": "v5",
+ "modes": {
+  "overhead_wrist": {
+   "name": "v4 frozen 6806a361",
+   "files": {
+    "visor_wm.pt": "6806a3612796ecbb",
+    "touch.pt": "5a22883fd3be6a5a",
+    "conformal.json": "21db4b9f56e2fe62",
+    "surprise_threshold.json": "9e081a1bc0aace44",
+    "wrist.onnx": "6d2461bbce05fca2",
+    "wrist.json": "38a3dbbd77ed18a0"
+   },
+   "settings": {},
+   "manifest": "4c6acfd1fd19e70c"
+  },
+  "overhead_only": {
+   "name": "v4 frozen 6806a361",
+   "files": {
+    "visor_wm.pt": "6806a3612796ecbb",
+    "touch.pt": "5a22883fd3be6a5a",
+    "conformal.json": "21db4b9f56e2fe62",
+    "surprise_threshold.json": "9e081a1bc0aace44"
+   },
+   "settings": {},
+   "manifest": "8f42275e6826266c"
+  }
+ },
+ "config": "46503042ce4ceb81",
+ "git_commit": "c9bd132fd8ad46293438c3177a001434dc31d2d9",
+ "code_hash": "1dc8bcb5747dc00a5679c2177a8dd0bd64fb852d6781a96f45dda861572dbfa8",
+ "code_paths": [
+  "visor/planning",
+  "visor/models",
+  "visor/perception",
+  "visor/control",
+  "visor/sim",
+  "visor/hw",
+  "visor/eval",
+  "visor/data",
+  "visor/safety",
+  "visor/finale/protocol.py",
+  "visor/finale/simrun.py",
+  "visor/finale/taxonomy.py",
+  "visor/cameras.py",
+  "visor/modes.py",
+  "visor/robot_spec.py",
+  "scripts/evaluate_v5.py",
+  "scripts/validate_v5.py"
+ ],
+ "frozen_at": "2026-12-22 20:49:52",
+ "test_base_seeds": {
+  "official": 1100000,
+  "norecal": 1100000,
+  "mock": 1105000,
+  "fallback": 1106000,
+  "disturbance": 1150000,
+  "hard": 1200000
+ },
+ "infra_rule": "MemoryError|Insufficient memory|OutOfMemory|bad_alloc|returned a result with an exception set|BrokenProcessPool|paging file"
+}

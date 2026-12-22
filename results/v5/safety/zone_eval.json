@@ -1,0 +1,192 @@
+{
+ "tp": 867,
+ "fn": 61,
+ "fp": 0,
+ "tn": 1346,
+ "tp_rate": 0.9343,
+ "fp_rate": 0.0,
+ "events": 232,
+ "events_detected": 227,
+ "per_tone": {
+  "light": {
+   "detected": 104,
+   "frames": 120,
+   "rate": 0.867
+  },
+  "medium": {
+   "detected": 88,
+   "frames": 96,
+   "rate": 0.917
+  },
+  "tan": {
+   "detected": 158,
+   "frames": 164,
+   "rate": 0.963
+  },
+  "dark": {
+   "detected": 128,
+   "frames": 132,
+   "rate": 0.97
+  },
+  "very_dark": {
+   "detected": 130,
+   "frames": 136,
+   "rate": 0.956
+  },
+  "glove_blue": {
+   "detected": 147,
+   "frames": 148,
+   "rate": 0.993
+  },
+  "glove_black": {
+   "detected": 112,
+   "frames": 132,
+   "rate": 0.848
+  }
+ },
+ "per_condition": {
+  "standard": {
+   "tp": 140,
+   "fn": 4,
+   "fp": 0,
+   "tn": 216
+  },
+  "lighting": {
+   "tp": 125,
+   "fn": 15,
+   "fp": 0,
+   "tn": 204
+  },
+  "surface": {
+   "tp": 148,
+   "fn": 0,
+   "fp": 0,
+   "tn": 226
+  },
+  "combined": {
+   "tp": 128,
+   "fn": 20,
+   "fp": 0,
+   "tn": 214
+  },
+  "base_relocation": {
+   "tp": 182,
+   "fn": 10,
+   "fp": 0,
+   "tn": 268
+  },
+  "layout": {
+   "tp": 144,
+   "fn": 12,
+   "fp": 0,
+   "tn": 218
+  }
+ },
+ "ms_per_frame": {
+  "mean": 6.55,
+  "p95": 7.95
+ },
+ "clean_episodes": {
+  "episodes": 24,
+  "stopped": 0,
+  "which": []
+ },
+ "before_fix": {
+  "tp_rate": 0.9353,
+  "fp_rate": 0.0,
+  "per_tone": {
+   "light": {
+    "detected": 104,
+    "frames": 120,
+    "rate": 0.867
+   },
+   "medium": {
+    "detected": 88,
+    "frames": 96,
+    "rate": 0.917
+   },
+   "tan": {
+    "detected": 158,
+    "frames": 164,
+    "rate": 0.963
+   },
+   "dark": {
+    "detected": 128,
+    "frames": 132,
+    "rate": 0.97
+   },
+   "very_dark": {
+    "detected": 130,
+    "frames": 136,
+    "rate": 0.956
+   },
+   "glove_blue": {
+    "detected": 147,
+    "frames": 148,
+    "rate": 0.993
+   },
+   "glove_black": {
+    "detected": 113,
+    "frames": 132,
+    "rate": 0.856
+   }
+  },
+  "clean_shadow_rule_off": {
+   "episodes": 24,
+   "stopped": 0,
+   "which": []
+  },
+  "clean_as_shipped": {
+   "episodes": 24,
+   "stopped": 5,
+   "which": [
+    {
+     "seed": 1090090,
+     "condition": "combined",
+     "frames": 39,
+     "first": 2
+    },
+    {
+     "seed": 1090150,
+     "condition": "combined",
+     "frames": 72,
+     "first": 1
+    },
+    {
+     "seed": 1090160,
+     "condition": "base_relocation",
+     "frames": 27,
+     "first": 114
+    },
+    {
+     "seed": 1090210,
+     "condition": "combined",
+     "frames": 5,
+     "first": 2
+    },
+    {
+     "seed": 1090220,
+     "condition": "base_relocation",
+     "frames": 1,
+     "first": 2
+    }
+   ]
+  }
+ },
+ "episodes": 24,
+ "frames": 2298,
+ "conditions": [
+  "base_relocation",
+  "combined",
+  "layout",
+  "lighting",
+  "standard",
+  "surface"
+ ],
+ "accept": {
+  "tp_rate": ">= 0.95",
+  "fp_rate": "<= 0.02",
+  "clean_episodes_stopped": 0
+ },
+ "passed": false
+}

@@ -1,0 +1,202 @@
+{
+ "run_id": "20261222_183009_mock_slow",
+ "args": {
+  "shadow": false,
+  "real": true,
+  "slow": true,
+  "backend": "mock",
+  "mock_seed": 0,
+  "episodes": 5,
+  "mode": "full",
+  "seed": 1301700,
+  "wrist_fault": null,
+  "shadow_steps": 12,
+  "config": "config.yaml",
+  "app": false,
+  "profile": null,
+  "no_guard": false,
+  "camera_mode": "overhead_only"
+ },
+ "episodes": [
+  {
+   "episode": 0,
+   "seed": 1301700,
+   "tag": "slow",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 22.6,
+   "plan_steps": 31,
+   "latency_mean_ms": 35.5,
+   "safety": {
+    "clamp_speed": 1063,
+    "clamp_accel": 187,
+    "clamp_limit": 86,
+    "geofence": 1
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_only",
+   "fallback": null,
+   "profile": "demo",
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 0
+   },
+   "twin": {
+    "n": 31,
+    "link_p50_mm": 1.0,
+    "link_p95_mm": 4.3,
+    "cube_p50_mm": 0.0,
+    "cube_p95_mm": 0.3,
+    "cube_max_mm": 44.3
+   },
+   "collision_steps": 0,
+   "unlock": "4/3 UNLOCKED"
+  },
+  {
+   "episode": 1,
+   "seed": 1301701,
+   "tag": "slow",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 16.7,
+   "plan_steps": 22,
+   "latency_mean_ms": 33.9,
+   "safety": {
+    "clamp_speed": 1865,
+    "clamp_accel": 339,
+    "clamp_limit": 172,
+    "geofence": 2
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_only",
+   "fallback": null,
+   "profile": "demo",
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 0
+   },
+   "twin": {
+    "n": 22,
+    "link_p50_mm": 1.2,
+    "link_p95_mm": 2.6,
+    "cube_p50_mm": 0.0,
+    "cube_p95_mm": 5.3,
+    "cube_max_mm": 5.5
+   },
+   "collision_steps": 0,
+   "unlock": "5/3 UNLOCKED"
+  },
+  {
+   "episode": 2,
+   "seed": 1301702,
+   "tag": "slow",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 40.8,
+   "plan_steps": 51,
+   "latency_mean_ms": 35.1,
+   "safety": {
+    "clamp_speed": 3813,
+    "clamp_accel": 589,
+    "clamp_limit": 342,
+    "geofence": 4
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_only",
+   "fallback": null,
+   "profile": "demo",
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 0
+   },
+   "twin": {
+    "n": 51,
+    "link_p50_mm": 1.1,
+    "link_p95_mm": 13.6,
+    "cube_p50_mm": 0.0,
+    "cube_p95_mm": 39.2,
+    "cube_max_mm": 40.4
+   },
+   "collision_steps": 289,
+   "unlock": "6/3 UNLOCKED"
+  },
+  {
+   "episode": 3,
+   "seed": 1301703,
+   "tag": "slow",
+   "backend": "mock",
+   "success": false,
+   "cubes_correct": 0,
+   "wall_s": 96.8,
+   "plan_steps": 120,
+   "latency_mean_ms": 37.2,
+   "safety": {
+    "clamp_speed": 4436,
+    "clamp_accel": 707,
+    "clamp_limit": 435,
+    "geofence": 4
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_only",
+   "fallback": null,
+   "profile": "demo",
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 1
+   },
+   "twin": {
+    "n": 119,
+    "link_p50_mm": 1.7,
+    "link_p95_mm": 2.5,
+    "cube_p50_mm": 0.0,
+    "cube_p95_mm": 0.1,
+    "cube_max_mm": 93.9
+   },
+   "collision_steps": 0,
+   "unlock": "0/3"
+  },
+  {
+   "episode": 4,
+   "seed": 1301704,
+   "tag": "slow",
+   "backend": "mock",
+   "success": false,
+   "cubes_correct": 1,
+   "wall_s": 75.3,
+   "plan_steps": 120,
+   "latency_mean_ms": 35.7,
+   "safety": {
+    "clamp_speed": 5967,
+    "clamp_accel": 925,
+    "clamp_limit": 572,
+    "geofence": 5
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_only",
+   "fallback": null,
+   "profile": "demo",
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 2
+   },
+   "twin": {
+    "n": 119,
+    "link_p50_mm": 1.4,
+    "link_p95_mm": 2.7,
+    "cube_p50_mm": 0.0,
+    "cube_p95_mm": 6.9,
+    "cube_max_mm": 91.9
+   },
+   "collision_steps": 16,
+   "unlock": "0/3"
+  }
+ ]
+}

@@ -1,0 +1,100 @@
+{
+ "camera_mode": "overhead_wrist",
+ "gpu": "ANGLE (AMD, AMD Radeon 740M Graphics (0x00001901) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "throttle": 1,
+ "viewport": "1920x1080",
+ "workspaces": {
+  "operate": {
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.13,
+   "cpu_percent": 237.2,
+   "decision_ms_p95": 69.0,
+   "long_tasks": 1,
+   "long_task_ms_total": 96,
+   "states_per_s": 59.6,
+   "data_age_ms_p50_p95": [
+    36.23,
+    37.07
+   ],
+   "real_time_factor": 1.0,
+   "camera_fps": {
+    "wrist": 29.0,
+    "overhead": 29.0
+   },
+   "decision_ms_mean": 57.1
+  },
+  "twin": {
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.5,
+   "frames_over_33ms_pct": 0.0,
+   "cpu_percent": 209.6,
+   "decision_ms_p95": 70.2,
+   "long_tasks": 0,
+   "long_task_ms_total": 0,
+   "states_per_s": 59.4,
+   "data_age_ms_p50_p95": [
+    36.95,
+    37.82
+   ],
+   "real_time_factor": 1.0,
+   "camera_fps": {
+    "wrist": 29.0,
+    "overhead": 28.0
+   },
+   "decision_ms_mean": 54.5
+  },
+  "planner": {
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.5,
+   "frames_over_33ms_pct": 0.07,
+   "cpu_percent": 220.0,
+   "decision_ms_p95": null,
+   "long_tasks": 0,
+   "long_task_ms_total": 0,
+   "states_per_s": 59.7,
+   "data_age_ms_p50_p95": [
+    36.16,
+    36.8
+   ],
+   "real_time_factor": 1.0,
+   "camera_fps": {
+    "wrist": 30.0,
+    "overhead": 30.0
+   },
+   "decision_ms_mean": null
+  },
+  "telemetry": {
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.5,
+   "frames_over_33ms_pct": 0.07,
+   "cpu_percent": 236.6,
+   "decision_ms_p95": 58.8,
+   "long_tasks": 0,
+   "long_task_ms_total": 0,
+   "states_per_s": 59.7,
+   "data_age_ms_p50_p95": [
+    36.11,
+    36.85
+   ],
+   "real_time_factor": 1.0,
+   "camera_fps": {
+    "wrist": 30.0,
+    "overhead": 29.0
+   },
+   "decision_ms_mean": 53.2
+  }
+ },
+ "ui_fps_median": 59.9,
+ "ui_fps_p5": 59.5,
+ "frames_over_33ms_pct": 0.07,
+ "data_age_ms_p50_p95": [
+  36.31,
+  37.42
+ ],
+ "sim_realtime_factor": 1.0,
+ "js_heap_MB": 20.6,
+ "app_rss_MB": 2088,
+ "console_errors": [],
+ "websocket_closed": 0
+}

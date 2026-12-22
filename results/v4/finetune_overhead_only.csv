@@ -1,0 +1,5 @@
+time,name,change,ckpt,n,success,cubes,contact,stalls,retries,time_s,worst_category,accepted,reason,val60,std14,dist,dist2,wrist,wrist2
+2026-12-21 01:39:28,base,"v3 world model, v4 planner",6806a361,182,175,539,2296,192,191,25.88,,yes,baseline,60,14,21,23,28,29
+2026-12-21 02:01:43,r0o,"world model trained on v4 data, calibrated collisions",4a8aabe7,182,168,523,1586,293,207,27.89,corner_wrong_bin -4,no,corner_wrong_bin lost 4 scenes,59,14,21,21,26,27
+2026-12-21 04:02:19,r1f,v3 world model fine-tuned on v4 data (lr 3e-4),74ab86ff,182,170,532,1218,263,210,28.12,cube_on_rim -2,no,cube_on_rim lost 2 scenes,60,14,20,23,24,29
+2026-12-21 04:12:04,c1,"v3 world model, events calibrated on v4 data, collision veto",6806a361,182,164,525,2752,315,213,29.75,corner_wrong_bin -6,no,corner_wrong_bin lost 6 scenes,60,14,22,21,22,25

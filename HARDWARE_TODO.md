@@ -1,5 +1,18 @@
 # HARDWARE_TODO: everything that can only be verified on the physical SO-101
 
+**v5: follow [`docs/FINALE_RUNBOOK.md`](docs/FINALE_RUNBOOK.md) for the order of work** (Mission Control → Hardware → Bring-up wizard
+runs the same steps). The sections below explain each step and its pass limit. What only the real rig can tell us:
+
+| Open question | How to answer it | If it fails |
+|---|---|---|
+| Does the exclusion zone see real hands, and stay quiet without them? | one sorted episode without hands (0 holds), then ten reaches with the arm parked and torque off | `safety.zone` thresholds; keep people behind the tape |
+| Do the stop devices cut torque? | press each one once in shadow mode, then once at slow speed | do not run at normal speed until each works |
+| Is the force supervisor quiet at rest? | `preflight.py --force-calibrate` | leave it off (the default) |
+| Does the wrist picture help on real pictures? | 10 practice trials per mode, seeds 1300000+ | score with `overhead_only` |
+| Is the pause between moves about as on Mock? | `judge_mode.py` scoreboard, pause column | not a safety matter; report the measured value |
+| Does real data improve the model? | `quick_finetune_real.py` decides on held-out real episodes and rolls back by itself | keep the base model |
+| Is the lock-step twin in step? | Twin page, divergence panel below 5° | re-run `hw_calibrate.py joints` |
+
 **Rehearsed on Mock with v3 (2026-12-16):** shadow, then 3 of 3 slow episodes (which unlocked normal speed), then 3 of 3 at
 normal speed. 20 practice episodes, 15 fully sorted with failures injected on purpose. Fine-tuning ran. The 10-trial
 protocol run gave 9 of 10 scenes, 29 of 30 cubes. Files: `results/v3/real/`, `results/v3/real_eval/`.
@@ -19,8 +32,13 @@ Keep the power switch within reach. Nobody's hands go in the workspace while tor
       port in `config.yaml → hw.port` (default `COM3`).
 - [ ] LeRobot calibration file for `hw.robot_id` (`visor_so101`) exists (`lerobot-calibrate --robot.type=so101_follower`).
       VISOR's joint map (`visor/hw/joint_map.py`) converts LeRobot degrees and range to twin radians.
-- [ ] USB camera mounted overhead, about 0.65 m above the table, looking straight down, rigid (it must not move
-      after calibration). Set `hw.camera_index`.
+- [ ] **Overhead webcam** (Logitech C270 class, 55° diagonal view) about 0.78 m above the table, straight down, centred on
+      the work area, rigid. It sees about 71 × 40 cm from there.
+- [ ] **Wrist webcam** (innomaker U20CAM-720P) on the official one-piece SO-101 wrist mount, cable with slack for a full
+      wrist turn. Needed for `overhead_wrist` only.
+- [ ] Plug the two webcams into ports of different USB controllers. Run `python scripts/hw_cameras.py`: it shows a picture of
+      each camera, saves which is which and locks exposure and white balance (`calib/cameras.yaml`). Then run
+      `python scripts/hw_cameras.py --check`. Pass: both cameras at 28 pictures per second or more for 10 s.
 - [ ] Printables from `docs/print/` printed at **100 % scale**. Check the 10 cm ruler on each sheet with a caliper
       (±0.5 mm). Glue the boards to something flat.
 - [ ] Wrist marker: 20 mm magenta disc on the printed clip (`assets/calib/wrist_marker_clip.stl`), on the wrist
@@ -45,6 +63,15 @@ Keep the power switch within reach. Nobody's hands go in the workspace while tor
 | intrinsics | `python scripts/hw_calibrate.py intrinsics --real` (show the checkerboard at 15 poses) | reprojection RMS < 0.8 px |
 | table | `python scripts/hw_calibrate.py table --real` (ArUco board at the table origin) | reprojection mean < 1.5 px; table points < 2 mm (Mock: 0.9–1.2 mm) |
 | colours | `python scripts/hw_calibrate.py colors --real` | every cube and bin detected; hue windows written to `calib/colors.yaml` |
+
+| wrist focus, lens, tilt (`overhead_wrist` only) | `python scripts/hw_calibrate.py wrist --real` | sharpness passes at 8 to 15 cm (turn the M12 lens until it does); lens RMS < 0.8 px; tilt fit RMS < 1.5 mm |
+
+**Which mode?** Every command below takes `--camera-mode overhead_wrist` (default) or `--camera-mode overhead_only`. With two
+cameras the program checks the wrist stream before the arm may move. If the stream is dead, slow, frozen or black, it stops and
+names the one-camera command. If the wrist camera fails during an episode, VISOR finishes it with the overhead camera.
+Wrist pictures from the real camera have never been tested. If "held" or the offset looks wrong in the app, label about 100
+pictures: `python scripts/label_real.py --capture 100`, then `python scripts/label_real.py`, then
+`python scripts/train_wrist.py real` and `train`.
 
 ## 3. Single-joint moves, base and joint check (arm MOVES, slow)
 | step | command | pass |
@@ -81,6 +108,9 @@ E-stop: the space bar in Mission Control, Ctrl-C in the terminal, or the power s
       against 9 of 10. Compare both with `eval_real.py --ckpt` before you copy one to `checkpoints/v3/default.pt`.
 
 ## 7. Real evaluation (see docs/REAL_EVAL_PROTOCOL.md)
+- [ ] Decide the camera mode before the first trial, or run both modes on the same seeds.
+- [ ] Unplug test, once per session with the arm in slow mode: pull the wrist camera's plug during an episode. Pass: the app
+      shows the orange notice within a second and the arm keeps working.
 - [ ] `python scripts/eval_real.py`: 25 generalization + 10 paired ablation + no-recalibration trials from the
       printed templates (seeds 940100+, 940300+ and 940500+). No human help during a trial.
 - [ ] Report cube accuracy, full success, time, retries, safety holds, surprises, stalls and latency, alongside the

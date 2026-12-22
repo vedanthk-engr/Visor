@@ -1,0 +1,219 @@
+[judge] freeze rehearsal_rehearsal_mock_overhead_wrist_ps_official verified (code 5b77f30aec43, models {'overhead_only': '6806a3612796', 'overhead_wrist': '6806a3612796'})
+[run_real] wrist camera: live
+[judge] 60 trials, scenes checked in 7.2 s on calib/mock (measured base)
+[judge] placement sheets: results\v5\trials\rehearsal_mock_overhead_wrist_ps_official\sheets.pdf (182 pages)
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS01_full  standard        auto 3/3 -> final 3/3  27.2 s robot, 4.8 s wall, latency 35.2 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS02_full  standard        auto 3/3 -> final 2/3 (override)  22.0 s robot, 3.4 s wall, latency 32.3 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS03_full  standard        auto 3/3 -> final 3/3  22.8 s robot, 3.7 s wall, latency 33.9 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS04_full  standard        auto 3/3 -> final 3/3  22.8 s robot, 3.8 s wall, latency 33.1 ms
+[safety] {'kind': 'intrusion', 't': 0.20000000000000015, 'area': 1006, 'blobs': 1}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS05_full  standard        auto 3/3 -> final 3/3  23.2 s robot, 3.9 s wall, latency 33.9 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS06_full  standard        auto 3/3 -> final 3/3  23.2 s robot, 3.9 s wall, latency 35.8 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS07_full  standard        auto 3/3 -> final 3/3  21.6 s robot, 3.8 s wall, latency 37.9 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS08_full  standard        auto 3/3 -> final 3/3  22.0 s robot, 3.5 s wall, latency 33.7 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS09_full  standard        auto 3/3 -> final 3/3  22.4 s robot, 3.6 s wall, latency 32.6 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS10_full  standard        auto 3/3 -> final 3/3  21.6 s robot, 3.3 s wall, latency 33.4 ms
+[safety] {'kind': 'intrusion', 't': 0.20000000000000015, 'area': 1060, 'blobs': 1}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS11_full  standard        auto 3/3 -> final 3/3  22.0 s robot, 3.5 s wall, latency 35.8 ms
+[safety] {'kind': 'intrusion', 't': 0.20000000000000015, 'area': 1016, 'blobs': 1}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS12_full  standard        auto 3/3 -> final 3/3  24.4 s robot, 4.0 s wall, latency 34.6 ms
+[safety] {'kind': 'intrusion', 't': 0.20000000000000015, 'area': 1316, 'blobs': 1}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS13_full  standard        auto 3/3 -> final 3/3  23.6 s robot, 5.5 s wall, latency 53.4 ms
+[safety] {'kind': 'intrusion', 't': 0.20000000000000015, 'area': 1256, 'blobs': 1}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS14_full  standard        auto 3/3 -> final 3/3  24.0 s robot, 4.2 s wall, latency 35.1 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS15_full  standard        auto 3/3 -> final 3/3  21.6 s robot, 3.5 s wall, latency 34.1 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS16_full  standard        auto 3/3 -> final 3/3  23.2 s robot, 4.0 s wall, latency 35.1 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS17_full  standard        auto 3/3 -> final 3/3  22.4 s robot, 4.4 s wall, latency 39.0 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS18_full  standard        auto 3/3 -> final 3/3  22.4 s robot, 4.5 s wall, latency 43.5 ms
+[safety] {'kind': 'intrusion', 't': 0.20000000000000015, 'area': 1099, 'blobs': 1}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS19_full  standard        auto 3/3 -> final 3/3  23.2 s robot, 4.2 s wall, latency 35.2 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS20_full  standard        auto 3/3 -> final 3/3  22.0 s robot, 3.6 s wall, latency 35.3 ms
+[safety] {'kind': 'intrusion', 't': 0.20000000000000015, 'area': 2083, 'blobs': 2}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS21_full  standard        auto 3/3 -> final 3/3  22.0 s robot, 3.5 s wall, latency 34.1 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS22_full  standard        auto 3/3 -> final 3/3  22.8 s robot, 3.7 s wall, latency 36.5 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS23_full  standard        auto 3/3 -> final 3/3  22.0 s robot, 3.4 s wall, latency 33.2 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS24_full  standard        auto 3/3 -> final 3/3  23.2 s robot, 3.7 s wall, latency 33.3 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS25_full  standard        auto 3/3 -> final 3/3  23.2 s robot, 3.9 s wall, latency 36.1 ms
+[safety] {'kind': 'intrusion', 't': 0.20000000000000015, 'area': 1053, 'blobs': 1}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC01_full  layout          auto 3/3 -> final 3/3  23.6 s robot, 3.8 s wall, latency 32.5 ms
+[safety] {'kind': 'intrusion', 't': 0.20000000000000015, 'area': 1766, 'blobs': 1}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC02_full  lighting        auto 3/3 -> final 3/3  22.8 s robot, 3.8 s wall, latency 33.3 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC03_full  surface         auto 3/3 -> final 3/3  22.8 s robot, 3.6 s wall, latency 33.4 ms
+[safety] {'kind': 'intrusion', 't': 0.20000000000000015, 'area': 2362, 'blobs': 2}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'intrusion', 't': 11.600000000000543, 'area': 280, 'blobs': 1}
+[judge] TC04_full  base_relocation auto 0/3 -> final 0/3  72.4 s robot, 20.3 s wall, latency 43.4 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'intrusion', 't': 23.5999999999978, 'area': 260, 'blobs': 1}
+[judge] TC05_full  combined        auto 3/3 -> final 3/3  23.6 s robot, 4.4 s wall, latency 40.9 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC06_full  layout          auto 3/3 -> final 3/3  22.8 s robot, 4.2 s wall, latency 40.6 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC07_full  lighting        auto 3/3 -> final 3/3  22.0 s robot, 3.9 s wall, latency 40.0 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC08_full  surface         auto 3/3 -> final 3/3  23.2 s robot, 4.7 s wall, latency 40.8 ms
+[safety] {'kind': 'intrusion', 't': 0.20000000000000015, 'area': 1016, 'blobs': 1}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC09_full  base_relocation auto 3/3 -> final 3/3  22.8 s robot, 4.2 s wall, latency 40.3 ms
+[safety] {'kind': 'intrusion', 't': 0.20000000000000015, 'area': 2850, 'blobs': 2}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC10_full  combined        auto 3/3 -> final 3/3  32.0 s robot, 6.5 s wall, latency 42.3 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC11_full  layout          auto 3/3 -> final 3/3  24.0 s robot, 4.1 s wall, latency 34.1 ms
+[safety] {'kind': 'intrusion', 't': 0.20000000000000015, 'area': 3417, 'blobs': 2}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC12_full  lighting        auto 3/3 -> final 3/3  22.8 s robot, 3.5 s wall, latency 34.4 ms
+[safety] {'kind': 'intrusion', 't': 0.20000000000000015, 'area': 3564, 'blobs': 4}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC13_full  surface         auto 3/3 -> final 3/3  22.8 s robot, 3.6 s wall, latency 32.1 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'intrusion', 't': 2.0999999999999903, 'area': 335, 'blobs': 1}
+[judge] TC14_full  base_relocation auto 0/3 -> final 0/3  72.4 s robot, 19.2 s wall, latency 41.1 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'intrusion', 't': 15.200000000001745, 'area': 324, 'blobs': 1}
+[judge] TC15_full  combined        auto 1/3 -> final 1/3  70.4 s robot, 17.8 s wall, latency 37.7 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC16_full  layout          auto 3/3 -> final 3/3  21.6 s robot, 3.5 s wall, latency 36.9 ms
+[safety] {'kind': 'intrusion', 't': 0.20000000000000015, 'area': 4031, 'blobs': 3}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC17_full  lighting        auto 2/3 -> final 3/3 (override)  23.2 s robot, 4.7 s wall, latency 43.0 ms
+[safety] {'kind': 'intrusion', 't': 0.20000000000000015, 'area': 1933, 'blobs': 2}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC18_full  surface         auto 3/3 -> final 3/3  23.6 s robot, 4.3 s wall, latency 36.7 ms
+[safety] {'kind': 'intrusion', 't': 0.20000000000000015, 'area': 262, 'blobs': 1}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'intrusion', 't': 14.000000000001345, 'area': 318, 'blobs': 1}
+[judge] TC19_full  base_relocation auto 0/3 -> final 0/3  84.4 s robot, 17.5 s wall, latency 35.3 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'intrusion', 't': 2.0999999999999903, 'area': 523, 'blobs': 1}
+[judge] TC20_full  combined        auto 0/3 -> final 0/3  70.4 s robot, 21.4 s wall, latency 47.7 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC21_full  layout          auto 3/3 -> final 3/3  26.4 s robot, 5.4 s wall, latency 40.0 ms
+[safety] {'kind': 'intrusion', 't': 0.20000000000000015, 'area': 3668, 'blobs': 3}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC22_full  lighting        auto 3/3 -> final 3/3  22.4 s robot, 5.4 s wall, latency 59.7 ms
+[safety] {'kind': 'intrusion', 't': 0.20000000000000015, 'area': 9262, 'blobs': 5}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC23_full  surface         auto 3/3 -> final 3/3  21.6 s robot, 4.9 s wall, latency 57.1 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'intrusion', 't': 23.19999999999802, 'area': 588, 'blobs': 2}
+[judge] TC24_full  base_relocation auto 3/3 -> final 3/3  23.2 s robot, 5.7 s wall, latency 57.1 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'intrusion', 't': 2.0999999999999903, 'area': 458, 'blobs': 1}
+[judge] TC25_full  combined        auto 0/3 -> final 0/3  72.4 s robot, 24.8 s wall, latency 54.6 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA01_full  standard        auto 3/3 -> final 3/3  21.2 s robot, 3.5 s wall, latency 33.7 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA01_random standard        auto 0/3 -> final 0/3  60.4 s robot, 10.8 s wall, latency 7.6 ms
+[safety] {'kind': 'intrusion', 't': 0.20000000000000015, 'area': 1241, 'blobs': 1}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA02_full  layout          auto 3/3 -> final 3/3  24.8 s robot, 4.4 s wall, latency 34.4 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA02_random layout          auto 0/3 -> final 0/3  60.4 s robot, 10.8 s wall, latency 8.4 ms
+[safety] {'kind': 'intrusion', 't': 0.20000000000000015, 'area': 4107, 'blobs': 3}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA03_full  lighting        auto 3/3 -> final 3/3  23.2 s robot, 4.2 s wall, latency 39.8 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA03_random lighting        auto 0/3 -> final 0/3  60.4 s robot, 11.3 s wall, latency 9.2 ms
+[safety] {'kind': 'intrusion', 't': 0.20000000000000015, 'area': 5081, 'blobs': 4}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA04_full  surface         auto 3/3 -> final 3/3  23.2 s robot, 4.7 s wall, latency 39.8 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA04_random surface         auto 0/3 -> final 0/3  60.4 s robot, 12.1 s wall, latency 10.0 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA05_full  base_relocation auto 3/3 -> final 3/3  22.8 s robot, 5.0 s wall, latency 53.0 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA05_random base_relocation auto 0/3 -> final 0/3  60.8 s robot, 16.0 s wall, latency 16.6 ms
+[safety] {'kind': 'intrusion', 't': 0.20000000000000015, 'area': 6571, 'blobs': 5}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA06_full  combined        auto 3/3 -> final 3/3  26.8 s robot, 9.9 s wall, latency 76.6 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+V:\Project\Visor_rh\visor\perception\rgb_estimator.py:271: RuntimeWarning: invalid value encountered in cast
+  cv2.fillConvexPoly(m, cv2.convexHull(np.round(outer * 16).astype(np.int32)), 1, shift=4)
+V:\Project\Visor_rh\visor\perception\rgb_estimator.py:275: RuntimeWarning: invalid value encountered in cast
+  cv2.fillConvexPoly(o, np.round(sq(e, z) * 16).astype(np.int32), 1, shift=4)
+[safety] torque_off stop joint=-1 value=0 limit=0 judge_mode exit
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 1.48 MiB for an array with shape (540, 960, 3) and data type uint8
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "V:\Project\Visor_rh\scripts\judge_mode.py", line 203, in <module>
+    main()
+  File "V:\Project\Visor_rh\scripts\judge_mode.py", line 187, in main
+    sb = runner.run(max_units=a.max_units)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "V:\Project\Visor_rh\visor\finale\runner.py", line 596, in run
+    rec = self.run_unit(u)
+          ^^^^^^^^^^^^^^^^
+  File "V:\Project\Visor_rh\visor\finale\runner.py", line 535, in run_unit
+    summ = agent.run_episode(SceneConfig.from_dict(placed), episode_id=0)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "V:\Project\Visor_rh\visor\planning\mpc.py", line 637, in run_episode
+    obs, g = self.observe_ahead() if early else self.observe(fresh=fresh)
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "V:\Project\Visor_rh\visor\planning\mpc.py", line 289, in observe
+    rgb, depth = sc.observe_camera()  # always a fresh camera frame (``fresh`` kept for logging clarity)
+                 ^^^^^^^^^^^^^^^^^^^
+  File "V:\Project\Visor_rh\visor\finale\runner.py", line 358, in _cam
+    out = self.orig_cam(*a, **k)
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "V:\Project\Visor_rh\visor\hw\backend.py", line 232, in observe_camera
+    f = self.camera.read()
+        ^^^^^^^^^^^^^^^^^^
+  File "V:\Project\Visor_rh\visor\hw\camera.py", line 101, in read
+    return self.fault(self.world.time, self._shoot)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "V:\Project\Visor_rh\visor\hw\camera.py", line 35, in __call__
+    self.last = take()
+                ^^^^^^
+  File "V:\Project\Visor_rh\visor\hw\camera.py", line 81, in _shoot
+    rgb = sc._photo("wrist" if self.camera == "wrist" else "overhead")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "V:\Project\Visor_rh\visor\sim\scene.py", line 127, in _photo
+    img = cv2.addWeighted(img, 0.5, self.render(s.mj_name, s.w, s.h), 0.5, 0)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SystemError: <built-in function addWeighted> returned a result with an exception set

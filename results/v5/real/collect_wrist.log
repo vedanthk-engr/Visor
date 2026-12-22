@@ -1,0 +1,70 @@
+[run_real] wrist camera: live
+[realdata] self-reset: {'steps': 120, 'cubes_in_bins': 2, 'held': False, 'ok': False}
+[realdata]   0 expert  standard        auto 3/3 -> confirmed 3/3  grasp fail 2 recov 1  27.2 s robot time (10.2 s wall)
+[realdata] self-reset: {'steps': 57, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]   1 planner standard        auto 3/3 -> confirmed 3/3  grasp fail 0 recov 0  23.2 s robot time (8.2 s wall)
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[realdata] self-reset: {'steps': 77, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]   2 expert  standard        auto 3/3 -> confirmed 3/3  grasp fail 0 recov 0  24.0 s robot time (5.3 s wall)
+[realdata] self-reset: {'steps': 32, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]   3 planner standard        auto 3/3 -> confirmed 3/3  grasp fail 0 recov 0  22.8 s robot time (7.2 s wall)
+[realdata] self-reset: {'steps': 32, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]   4 expert  standard        auto 3/3 -> confirmed 3/3  grasp fail 0 recov 0  23.2 s robot time (6.7 s wall)
+[realdata] self-reset: {'steps': 63, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]   5 planner standard        auto 3/3 -> confirmed 3/3  grasp fail 0 recov 0  21.2 s robot time (6.0 s wall)
+[realdata] self-reset: {'steps': 71, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]   6 expert  standard        auto 3/3 -> confirmed 3/3  grasp fail 0 recov 0  23.6 s robot time (4.3 s wall)
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[realdata] self-reset: {'steps': 39, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]   7 planner standard        auto 3/3 -> confirmed 3/3  grasp fail 0 recov 0  25.2 s robot time (8.2 s wall)
+[realdata] self-reset: {'steps': 34, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]   8 expert  standard        auto 3/3 -> confirmed 3/3  grasp fail 1 recov 1  30.0 s robot time (6.9 s wall)
+[realdata] self-reset: {'steps': 74, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]   9 planner standard        auto 3/3 -> confirmed 3/3  grasp fail 0 recov 0  27.2 s robot time (10.6 s wall)
+[realdata] self-reset: {'steps': 36, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]  10 expert  lighting        auto 3/3 -> confirmed 3/3  grasp fail 0 recov 0  23.6 s robot time (4.3 s wall)
+[realdata] self-reset: {'steps': 42, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]  11 planner lighting        auto 3/3 -> confirmed 3/3  grasp fail 0 recov 0  23.6 s robot time (7.6 s wall)
+[realdata] self-reset: {'steps': 38, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]  12 expert  lighting        auto 3/3 -> confirmed 3/3  grasp fail 0 recov 0  24.4 s robot time (4.9 s wall)
+[realdata] self-reset: {'steps': 49, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]  13 planner lighting        auto 3/3 -> confirmed 3/3  grasp fail 0 recov 1  24.0 s robot time (8.7 s wall)
+[realdata] self-reset: {'steps': 35, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]  14 expert  lighting        auto 3/3 -> confirmed 3/3  grasp fail 0 recov 0  23.6 s robot time (4.4 s wall)
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[realdata] self-reset: {'steps': 33, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]  15 planner lighting        auto 3/3 -> confirmed 3/3  grasp fail 0 recov 0  26.8 s robot time (10.9 s wall)
+[realdata] self-reset: {'steps': 36, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]  16 expert  lighting        auto 3/3 -> confirmed 3/3  grasp fail 0 recov 0  23.2 s robot time (4.7 s wall)
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[realdata] self-reset: {'steps': 32, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]  17 planner lighting        auto 3/3 -> confirmed 3/3  grasp fail 0 recov 0  26.0 s robot time (18.3 s wall)
+[realdata] self-reset: {'steps': 35, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]  18 expert  lighting        auto 3/3 -> confirmed 3/3  grasp fail 2 recov 1  31.2 s robot time (8.9 s wall)
+[realdata] self-reset: {'steps': 32, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]  19 planner lighting        auto 3/3 -> confirmed 3/3  grasp fail 0 recov 0  29.6 s robot time (11.0 s wall)
+[realdata] self-reset: {'steps': 52, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]  20 expert  surface         auto 3/3 -> confirmed 3/3  grasp fail 0 recov 0  22.8 s robot time (4.6 s wall)
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[realdata] self-reset: {'steps': 30, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]  21 planner surface         auto 3/3 -> confirmed 3/3  grasp fail 0 recov 0  22.4 s robot time (6.6 s wall)
+[realdata] self-reset: {'steps': 36, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]  22 expert  surface         auto 3/3 -> confirmed 3/3  grasp fail 0 recov 0  23.6 s robot time (4.2 s wall)
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[realdata] self-reset: {'steps': 70, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]  23 planner surface         auto 3/3 -> confirmed 3/3  grasp fail 0 recov 1  45.2 s robot time (18.8 s wall)
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[realdata] self-reset: {'steps': 34, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]  24 expert  surface         auto 3/3 -> confirmed 3/3  grasp fail 1 recov 1  31.2 s robot time (6.3 s wall)
+[realdata] self-reset: {'steps': 34, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]  25 planner surface         auto 3/3 -> confirmed 3/3  grasp fail 0 recov 0  24.8 s robot time (7.5 s wall)
+[realdata] self-reset: {'steps': 37, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]  26 expert  surface         auto 3/3 -> confirmed 3/3  grasp fail 1 recov 1  26.4 s robot time (4.8 s wall)
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[realdata] self-reset: {'steps': 34, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]  27 planner surface         auto 3/3 -> confirmed 3/3  grasp fail 0 recov 0  26.0 s robot time (7.1 s wall)
+[realdata] self-reset: {'steps': 35, 'cubes_in_bins': 0, 'held': False, 'ok': True}
+[realdata]  28 expert  surface         auto 3/3 -> confirmed 3/3  grasp fail 0 recov 0  22.8 s robot time (3.4 s wall)
+[realdata]  29 planner surface         auto 3/3 -> confirmed 3/3  grasp fail 0 recov 0  24.0 s robot time (6.2 s wall)
+[safety] torque_off stop joint=-1 value=0 limit=0 realdata_collect exit
+[realdata] 30 episodes in V:\Project\Visor\data\real_mock\overhead_wrist: train 16 / val 7 / test 7, 30 fully sorted, 7 failed grasps, 7 recoveries, 1 corrected

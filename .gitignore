@@ -12,3 +12,21 @@ node_modules/
 .pytest_cache/
 .venv_gpu/
 .v2_eval/
+.v3_final/
+results/v4/val/*.json
+calib/mock/camera_tests/
+results/v4/real/
+results/v5/val/*.json
+
+# v5 Judge Mode sessions: keep records/scoreboards, not videos, frozen model copies or decision logs
+results/v5/trials/*/freeze/
+results/v5/trials/**/*.mp4
+results/v5/trials/**/logs/
+results/v5/trials/**/*.png
+results/v5/trials/*/sheets.pdf
+
+# offline bundle output (scripts/bundle_offline.py)
+/dist/
+
+# built by scripts/make_report_v5.py --pack judge_pack
+/judge_pack/

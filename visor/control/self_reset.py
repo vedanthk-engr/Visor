@@ -15,6 +15,8 @@ from dataclasses import replace
 import numpy as np
 
 from visor.data.expert import ScriptedExpert
+from visor.planning import nudge
+from visor.profile import V4
 
 BIN_CLEAR = 0.044 + 0.0125 + 0.02     # cube centre stays this far (inf-norm) from any bin centre
 CUBE_CLEAR = 0.05
@@ -55,12 +57,13 @@ class SelfReset:
                 bins[i] = targets[i]
             else:
                 in_bin[i, i] = True          # already on the table: "done" for the routine
-        return replace(obs, bin_xy=bins, in_bin=in_bin)
+        return replace(obs, bin_xy=bins, in_bin=in_bin, extra=dict(obs.extra, walls=obs.bin_xy) if V4 else obs.extra)
 
     def run(self, max_steps: int = 120) -> dict:
         ag = self.agent
         exe = ag.pc["execute_steps"]
         targets: dict = {}
+        self.nudged, self.stuck = [0, 0, 0], set()
         self.expert.reset()
         steps = 0
         for steps in range(max_steps):
@@ -79,10 +82,22 @@ class SelfReset:
             if not targets:
                 break
             remapped = self._remap(obs, targets)
-            c, _ = self.expert.act(remapped, ag.sc.ctrl.copy(), q_meas=obs.joints)
+            t = self.expert.target
+            if V4 and not obs.held.any() and t in targets and in_any[t] and self.nudged[t] < 4 and (t in self.stuck or nudge.needed(ag.gen, remapped, t)):
+                self.stuck.discard(t)
+                path = nudge.plan(ag.builder, obs, t, ag.sc.ctrl.copy())         # no finger fits around it: drag it free first
+                if path is not None:
+                    self.nudged[t] += 1
+                    ag._exec(path)
+                    continue
+            c, src = self.expert.act(remapped, ag.sc.ctrl.copy(), q_meas=obs.joints)
             if c.kind == "place":
                 c.params["dz"] = PUT_DOWN_DZ
                 c = ag.gen.build(c, ag.sc.ctrl.copy(), remapped)
+            elif V4:
+                if src in ("blocked", "recover") and self.expert.target is not None:
+                    ag.gen.grasp_failed(remapped, self.expert.target)       # next time from another side ...
+                    self.stuck.add(self.expert.target)                       # ... after a push to the middle of the bin
             elif c.kind in ("reach", "descend") and c.cube >= 0 and in_any[c.cube]:
                 c.params["jaw"] = IN_BIN_JAW
                 c = ag.gen.build(c, ag.sc.ctrl.copy(), remapped)

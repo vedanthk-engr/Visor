@@ -1,6 +1,6 @@
 """Headless benchmark of the live runtime (no browser): real-time factor, camera rate, control jitter, pauses, delay.
 
-    python scripts/bench_runtime.py --episodes 2 --out results/v3/perf/runtime/bench.json
+    python scripts/bench_runtime.py --camera-mode overhead_wrist --episodes 2 --out results/v4/perf/runtime/bench.json
 """
 import argparse
 import json
@@ -26,9 +26,12 @@ def main() -> None:
     ap.add_argument("--source", default="sim")
     ap.add_argument("--condition", default="combined")
     ap.add_argument("--mode", default="full")
-    ap.add_argument("--out", default="results/v3/perf/runtime/bench.json")
+    ap.add_argument("--out", default="results/v4/perf/runtime/bench.json")
+    ap.add_argument("--wrist-fault", default="", choices=["", "drop", "freeze"], help="break the wrist camera after the 8th decision")
+    from visor.modes import add_mode_arg, apply_mode
+    add_mode_arg(ap)
     a = ap.parse_args()
-    cfg = load_config("config.yaml")
+    cfg = apply_mode(load_config("config.yaml"), a.camera_mode)
     sv = Supervisor(cfg, pick_checkpoint(cfg), ".").start()
     ev = wire.sub(sv.ctx, [sv.ports["world_ev"], sv.ports["planner_ev"]], hwm=5000)
     fr = wire.sub(sv.ctx, sv.ports["frames"], hwm=50)
@@ -45,7 +48,7 @@ def main() -> None:
         runs = []
         for k in range(a.episodes):
             sv.send("planner", cmd="start", seed=990000 + 5 + 10 * k, condition=a.condition, mode=a.mode, source=a.source)
-            st = dict(done=False)
+            st, broken, events = dict(done=False), not a.wrist_fault, []
             frames = {"overhead": [], "wrist": []}
             late, pauses, delay, fdelay, pubgap, lat = [], [], [], [], [], []
             t_start = wall0 = None
@@ -55,6 +58,8 @@ def main() -> None:
                     if m["type"] == "session":
                         if m["state"] in ("done", "stopped", "error"):
                             st = dict(m, done=True)
+                    elif m["type"] in ("mode_fallback", "wrist"):
+                        events.append(m)
                     elif m["type"] == "decision":
                         lat.append(m["latency_ms"])
                         delay.append(1000 * (time.time() - m["wall"]))
@@ -62,6 +67,10 @@ def main() -> None:
                     if m["type"] == "frame":
                         frames[m["camera"]].append(time.perf_counter())
                         fdelay.append(1000 * (time.time() - m["wall"]))
+                if not broken and len(lat) >= 8:
+                    broken = True
+                    for p in ("render", "planner"):
+                        sv.send(p, cmd="wrist_fault", kind=a.wrist_fault)
                 n = sv.ring.n
                 for i in range(max(last_n + 1, n - 200), n + 1):
                     r = sv.ring.get(i)
@@ -82,7 +91,9 @@ def main() -> None:
                 last_n = n
                 time.sleep(0.004)
             fps = {c: round((len(f) - 1) / (f[-1] - f[0]), 1) if len(f) > 2 else 0 for c, f in frames.items()}
-            res = dict(seed=990005 + 10 * k, result=st.get("message"), success=st.get("success"),
+            res = dict(camera_mode=cfg.get("camera_mode"), wrist_messages=sum(m["type"] == "wrist" for m in events),
+                       fallback=[dict(reason=m["reason"], age_ms=m["age_ms"]) for m in events if m["type"] == "mode_fallback"],
+                       seed=990005 + 10 * k, result=st.get("message"), success=st.get("success"),
                        real_time_factor=round((t_sim1 - t_sim0) / (t_end - t_start), 4), camera_fps=fps,
                        state_hz=round(1000 / np.mean(pubgap), 1), state_gap_ms_p95_max=pct(pubgap, 95, 100),
                        control_jitter_ms_p50_p95_max=pct(late, 50, 95, 100), pause_ms_mean=round(float(np.mean(pauses)), 1),

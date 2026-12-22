@@ -11,8 +11,8 @@ export const TwinView = forwardRef<TwinEngine | null, Props>(function TwinView({
   const [err, setErr] = useState("");
   const ui = useUi((s) => s.flags), selected = useUi((s) => s.selected), set = useUi((s) => s.set);
   useImperativeHandle(ref, () => eng.current as TwinEngine);
-  const merged = { ...ui, ...flags }, latest = useRef({ feed, flags: merged });
-  latest.current = { feed, flags: merged };          // the engine starts late (manifest): it must not keep the first render's feed
+  const merged = { ...ui, ...flags }, latest = useRef({ feed, flags: merged, wristOn: true });
+  latest.current = { feed, flags: merged, wristOn: feed.live ? useUi.getState().status.camera_mode !== "overhead_only" : (feed as any).meta?.camera_mode !== "overhead_only" };          // the engine starts late (manifest): it must not keep the first render's feed
   useEffect(() => {
     let dead = false;
     loadManifest().then((m) => {
@@ -20,6 +20,8 @@ export const TwinView = forwardRef<TwinEngine | null, Props>(function TwinView({
       try {
         const e = new TwinEngine(host.current, m, latest.current.feed, { labels: labels.current, interactive });
         e.flags = latest.current.flags;
+        e.wristOn = latest.current.wristOn;
+        e.quality = useUi.getState().prefs.quality;
         if (interactive) e.onSelect = (b) => set({ selected: b });
         if (view) e.setView(view, 0);
         eng.current = e;
@@ -31,7 +33,8 @@ export const TwinView = forwardRef<TwinEngine | null, Props>(function TwinView({
     });
     return () => { dead = true; eng.current?.dispose(); eng.current = null; };
   }, []);
-  useEffect(() => { if (eng.current) eng.current.flags = merged; });
+  const quality = useUi((s) => s.prefs.quality), live = useUi((s) => s.status.camera_mode) !== "overhead_only", meta = (feed as any).meta, wristOn = feed.live ? live : meta?.camera_mode !== "overhead_only";
+  useEffect(() => { if (eng.current) { eng.current.flags = merged; eng.current.wristOn = wristOn; eng.current.quality = quality; } });
   useEffect(() => { if (eng.current) eng.current.selected = selected; }, [selected]);
   useEffect(() => { if (eng.current && eng.current.feed !== feed) eng.current.setFeed(feed); }, [feed]);
   return (

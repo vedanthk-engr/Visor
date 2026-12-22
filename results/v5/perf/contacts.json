@@ -1,0 +1,95 @@
+{
+ "s2_on_overhead_only": {
+  "episodes": 85,
+  "steps": {
+   "finger-bin": 104
+  },
+  "collision_steps": {
+   "finger-bin": 96
+  },
+  "episodes_with": {
+   "finger-bin": 9
+  },
+  "per_condition": {
+   "combined": {
+    "finger-bin": 11
+   },
+   "layout": {
+    "finger-bin": 4
+   },
+   "surface": {
+    "finger-bin": 20
+   },
+   "base_relocation": {
+    "finger-bin": 16
+   },
+   "lighting": {
+    "finger-bin": 7
+   },
+   "standard": {
+    "finger-bin": 46
+   }
+  }
+ },
+ "s3c_base_overhead_only": {
+  "episodes": 45,
+  "steps": {
+   "finger-bin": 312
+  },
+  "collision_steps": {
+   "finger-bin": 288
+  },
+  "episodes_with": {
+   "finger-bin": 27
+  },
+  "per_condition": {
+   "standard": {
+    "finger-bin": 138
+   },
+   "combined": {
+    "finger-bin": 33
+   },
+   "layout": {
+    "finger-bin": 12
+   },
+   "surface": {
+    "finger-bin": 60
+   },
+   "base_relocation": {
+    "finger-bin": 48
+   },
+   "lighting": {
+    "finger-bin": 21
+   }
+  }
+ },
+ "s3c_base_overhead_wrist": {
+  "episodes": 45,
+  "steps": {
+   "finger-bin": 129
+  },
+  "collision_steps": {
+   "finger-bin": 117
+  },
+  "episodes_with": {
+   "finger-bin": 21
+  },
+  "per_condition": {
+   "standard": {
+    "finger-bin": 12
+   },
+   "surface": {
+    "finger-bin": 51
+   },
+   "lighting": {
+    "finger-bin": 18
+   },
+   "layout": {
+    "finger-bin": 39
+   },
+   "combined": {
+    "finger-bin": 9
+   }
+  }
+ }
+}

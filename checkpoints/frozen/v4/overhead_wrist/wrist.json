@@ -1,0 +1,7 @@
+{
+ "pictures": 40500,
+ "epochs": 14,
+ "heldout_loss": 3.303471219266323,
+ "params": 308958,
+ "seconds": 568
+}

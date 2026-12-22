@@ -92,6 +92,15 @@ class HumanOperator:
     def remove_boards(self) -> None:
         self.say("remove the boards from the table")
 
+    def place_checker_wrist(self, k: int, n: int) -> None:
+        self.say(f"[{k + 1}/{n}] hold the checkerboard 12-25 cm in front of the WRIST camera in a new pose (tilt up to 35 deg)")
+
+    def hold_cube(self, k: int = 0) -> None:
+        self.say(f"clear the table, then put a cube between the fingers, flush with the fingertips ({['red', 'green', 'blue'][k % 3]}), and close the gripper on it by hand")
+
+    def release_cube(self) -> None:
+        self.say("take the cube out of the gripper")
+
     def show_color(self, name: str) -> None:
         self.say(f"put the {name} under the camera, alone, in the middle of the workspace")
 
@@ -121,13 +130,19 @@ class MockOperator:
         eul = np.radians([r.uniform(-35, 35), r.uniform(-35, 35), r.uniform(-180, 180)])
         q = np.zeros(4)
         mujoco.mju_euler2Quat(q, eul, "xyz")
+        if self.world.scene.webcam:                     # v4 webcam: 71 x 40 cm on the table, centred on y = 0.06
+            z = r.uniform(0.05, 0.30)
+            k = (0.78 - z) / 0.78
+            self._mocap("calib_checker", [k * r.uniform(-0.24, 0.24), 0.06 + k * r.uniform(-0.10, 0.10), z], q)
+            return
         self._mocap("calib_checker", [r.uniform(-0.08, 0.08), r.uniform(-0.12, 0.06), r.uniform(0.10, 0.30)], q)
 
     def place_table_board(self) -> None:
         # the operator clears the table, then tapes the board: centre = table origin (Mock world origin), long side = x
         self._clear_table()
         self._mocap("calib_checker", [0, 0, -1])
-        self._mocap("calib_aruco", [0.0, 0.0, SIM_BOARD_HALF_T])     # resting on the table
+        y = 0.04 if self.world.scene.webcam else 0.0                 # v4: the board must lie inside the picture
+        self._mocap("calib_aruco", [0.0, y, SIM_BOARD_HALF_T])        # resting on the table
 
     def remove_boards(self) -> None:
         self._mocap("calib_checker", [0, 0, -1])
@@ -162,6 +177,55 @@ class MockOperator:
     def show_color(self, name: str) -> None:
         pass
 
+    # ---- wrist camera (v4)
+    def wrist_pose(self) -> None:
+        """The arm stands above the empty middle of the table while the wrist camera is calibrated."""
+        sc = self.world.scene
+        q, _, _ = sc.ik.solve_robust(np.array([0.0, -0.17, 0.14]), 0.0, None)
+        sc.d.qpos[:6] = np.r_[q, SPEC.jaw_open]
+        sc.d.qvel[:6] = 0
+        mujoco.mj_forward(sc.m, sc.d)
+
+    def place_checker_wrist(self, k: int, n: int) -> None:
+        sc, r = self.world.scene, self.rng
+        c = sc.m.camera("wrist_cam").id
+        R, p = sc.d.cam_xmat[c].reshape(3, 3), sc.d.cam_xpos[c]
+        z = r.uniform(0.13, 0.24)
+        loc = np.array([z * r.uniform(-0.45, 0.45), z * r.uniform(-0.1, 0.45), -z])     # in front of the lens, clear of the fingers
+        q, e, out = np.zeros(4), np.zeros(4), np.zeros(4)
+        mujoco.mju_mat2Quat(q, R.ravel())
+        mujoco.mju_euler2Quat(e, np.radians([r.uniform(-35, 35), r.uniform(-35, 35), r.uniform(-40, 40)]), "xyz")
+        mujoco.mju_mulQuat(out, q, e)
+        self._mocap("calib_checker", p + R @ loc, out)
+
+    def hold_cube(self, k: int = 0) -> None:
+        """A cube between the closed fingers, as well as a person (or the gripper itself) centres it."""
+        from visor.perception.wrist_estimator import HELD_LOCAL, SITE_TO_JAW
+        sc, r = self.world.scene, self.rng
+        d = sc.d
+        self._clear_table()
+        if getattr(self, "_hq", None) is None:
+            self._hq = d.qpos.copy()
+        d.qpos[5] = 0.10
+        mujoco.mj_kinematics(sc.m, d)
+        s = sc.site_grasp
+        R = d.site_xmat[s].reshape(3, 3) @ SITE_TO_JAW
+        a = sc.cube_qadr[k % 3]
+        for i in range(3):
+            d.qpos[sc.cube_qadr[i]:sc.cube_qadr[i] + 3] = [1.5, -1.5 + 0.1 * i, 0.0125]
+        d.qpos[a:a + 3] = d.site_xpos[s] + R @ (HELD_LOCAL + r.normal(0, 0.0005, 3))
+        q = np.zeros(4)
+        mujoco.mju_mat2Quat(q, R.ravel())
+        d.qpos[a + 3:a + 7] = q
+        mujoco.mj_forward(sc.m, d)
+
+    def release_cube(self) -> None:
+        if getattr(self, "_hq", None) is not None:
+            self.world.scene.d.qpos[:] = self._hq
+            mujoco.mj_forward(self.world.scene.m, self.world.scene.d)
+            self._hq = None
+        self._restore_table()
+
     def hidden_camera(self) -> dict:
         """The TRUE camera of the Mock world (for scoring the calibration only)."""
         sc = self.world.scene
@@ -169,6 +233,11 @@ class MockOperator:
         mujoco.mj_kinematics(m, d)
         mujoco.mj_camlight(m, d)
         cid = m.camera("overhead").id
+        if sc.webcam:                                   # v4: lens model; a wrong field of view scales the focal length
+            s = sc.specs["overhead"]
+            f = s.f * math.tan(math.radians(s.fovy_render) / 2) / math.tan(math.radians(m.cam_fovy[cid]) / 2)
+            return dict(fx=f, fy=f, cx=s.w / 2 - 0.5, cy=s.h / 2 - 0.5, pos=d.cam_xpos[cid].copy(), w=s.w, h=s.h,
+                        R=d.cam_xmat[cid].reshape(3, 3).copy(), px_offset=0.0, dist=np.array([s.k1, 0, 0, 0, 0.0]))
         h, w = 480, 640
         f = 0.5 * h / math.tan(math.radians(m.cam_fovy[cid]) / 2)
         # OpenCV pixel convention (pixel centres at integer coordinates; MuJoCo renders pixel i centred at i + 0.5)
@@ -203,15 +272,28 @@ def cal_intrinsics(camera, op, n_views: int = 15, max_tries: int = 80) -> dict:
     op.remove_boards()
     if len(obj) < 6:
         return dict(name="intrinsics", ok=False, error=f"only {len(obj)} usable checkerboard views", residuals={}, values={})
-    rms, K, dist, _, _ = cv2.calibrateCamera(obj, img, size, None, None, flags=cv2.CALIB_FIX_K3)
+    fl = cv2.CALIB_FIX_K3
+    K0 = None
+    if size[0] != 640 or size[1] != 480:                # v4 webcams: square pixels, one radial term (a plain lens)
+        K0 = np.array([[size[0], 0, size[0] / 2 - 0.5], [0, size[0], size[1] / 2 - 0.5], [0, 0, 1.0]])
+        fl |= cv2.CALIB_FIX_ASPECT_RATIO | cv2.CALIB_ZERO_TANGENT_DIST | cv2.CALIB_FIX_K2 | cv2.CALIB_USE_INTRINSIC_GUESS
+    rms, K, dist, rv, tv = cv2.calibrateCamera(obj, img, size, K0, None, flags=fl)
+    if K0 is not None and len(obj) > 8:                 # v4: leave out single bad views (mis-detected corners)
+        e = np.array([np.sqrt(np.mean(np.sum((cv2.projectPoints(o, r, t, K, dist)[0].reshape(-1, 2) - c.reshape(-1, 2)) ** 2, -1)))
+                      for o, c, r, t in zip(obj, img, rv, tv)])
+        keep = np.flatnonzero(e < max(0.5, 2 * np.median(e)))
+        if 6 <= len(keep) < len(obj):
+            obj, img = [obj[k] for k in keep], [img[k] for k in keep]
+            rms, K, dist, _, _ = cv2.calibrateCamera(obj, img, size, K0, None, flags=fl)
     res = dict(name="intrinsics", ok=bool(rms < 0.8), w=size[0], h=size[1], K=K.tolist(), dist=dist.ravel().tolist(),
                residuals=dict(rms_px=float(rms), views=len(obj)),
                values=dict(fx=float(K[0, 0]), fy=float(K[1, 1]), cx=float(K[0, 2]), cy=float(K[1, 2])))
     return res
 
 
-def cal_table(camera, intr: dict, op, board_half_t: float = 0.0) -> dict:
-    """Camera pose in the table frame from the ArUco board (board centre = table origin, face = table + thickness)."""
+def cal_table(camera, intr: dict, op, board_half_t: float = 0.0, board_y: float = 0.0) -> dict:
+    """Camera pose in the table frame from the ArUco board (face = table + thickness). ``board_y``: where the board's
+    centre lies on the table's y axis."""
     op.place_table_board()
     rgb = grab(camera, 3)
     gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
@@ -230,6 +312,7 @@ def cal_table(camera, intr: dict, op, board_half_t: float = 0.0) -> dict:
     off = aruco_board_offset()
     # cv2 board coords (x right, y down, z into board) -> board frame (centre origin, y up, z out of the face)
     ob = np.c_[objp[:, 0] - off[0], -(objp[:, 1] - off[1]), np.zeros(len(objp))]
+    ob[:, 1] += board_y
     ob[:, 2] += 2 * board_half_t           # the printed face is above the table plane by the board thickness
     K = np.asarray(intr["K"], float)
     dist = np.asarray(intr.get("dist", np.zeros(5)), float)
@@ -426,10 +509,113 @@ def calibrate_camera_mock(world, camera, seed: int = 0) -> dict | None:
     intr = cal_intrinsics(camera, op, n_views=12)
     if not intr.get("ok"):
         return None
-    tab = cal_table(camera, intr, op, board_half_t=SIM_BOARD_HALF_T)
+    tab = cal_table(camera, intr, op, board_half_t=SIM_BOARD_HALF_T, board_y=0.04 if world.scene.webcam else 0.0)
     if not tab.get("ok"):
         return None
     return cam_dict(np.asarray(intr["K"]), intr["w"], intr["h"], np.asarray(tab["R"]), np.asarray(tab["pos"]), intr["dist"])
+
+
+# ---------------------------------------------------------------------- wrist camera (v4, overhead_wrist)
+def cal_wrist_intrinsics(camera, op, n_views: int = 12) -> dict:
+    """Checkerboard held 12-25 cm in front of the wrist camera."""
+    place, op.place_checker = op.place_checker, op.place_checker_wrist
+    try:
+        r = cal_intrinsics(camera, op, n_views=n_views, max_tries=120)
+    finally:
+        op.place_checker = place
+    return dict(r, name="wrist_intrinsics")
+
+
+def cal_wrist_mount(camera, intr: dict, nominal: dict, op, jaw_q, n: int = 3) -> dict:
+    """Orientation of the camera on its mount: the operator lets the gripper hold a cube; its place between the fingers
+    is known, so its outline tells how the camera is tilted against the CAD mount. Independent of the arm's encoders."""
+    from visor.perception.geomfit import _residuals
+    from visor.perception.wrist_estimator import HELD_LOCAL, SITE_TO_JAW, WristEstimator
+    from visor.perception.state_estimator import CUBE_HALF
+    K = np.asarray(intr["K"], float)
+    cam = dict(nominal, fx=float(K[0, 0]), fy=float(K[0, 0]), cx=float(K[0, 2]), cy=float(K[1, 2]), dist=np.asarray(intr["dist"], float).ravel())
+    pts_all, per = [], []
+    rv = np.zeros(3)
+    R0, p0 = SITE_TO_JAW.T @ np.asarray(nominal["R"], float), SITE_TO_JAW.T @ np.asarray(nominal["pos"], float)
+    pics = []
+    for k in range(n):
+        op.hold_cube(k)
+        pics.append((grab(camera, 2), float(jaw_q())))
+    op.release_cube()
+
+    def fit(pts, x0):
+        poly, buf = np.empty((16, 2)), np.empty((8, 2))
+
+        def res(p):
+            R = np.ascontiguousarray(R0 @ cv2.Rodrigues(p[:3].astype(float))[0])
+            out = []
+            for P in pts:
+                r = np.empty(len(P))
+                _residuals(np.array([0.0, 0.0, 0.0, p[3]]), P, HELD_LOCAL[2] - CUBE_HALF, CUBE_HALF, 2 * CUBE_HALF, R, p0, cam["fx"], r, poly, buf)
+                out.append(r.copy())
+            return np.r_[np.concatenate(out), 30 * p[:3], 3 * (p[3] - 0.3)]
+        return least_squares(res, x0, loss="soft_l1", f_scale=1.0, diff_step=1e-4)
+    x = np.r_[rv, 0.3]
+    for it in range(3):
+        est = WristEstimator(dict(cam, R=np.asarray(nominal["R"]) @ cv2.Rodrigues(x[:3])[0]), None)
+        pts_all = []
+        for rgb, jaw in pics:
+            est.gm = est.mask.mask(jaw) if it else cv2.dilate(est.mask.mask(jaw), np.ones((7, 7), np.uint8))
+            lab = est.labels(rgb)
+            c = est.held_pixel()
+            best = None
+            for i in range(3):
+                for b in est._blobs_px(((lab >> i) & 1).astype(np.uint8), 150)[:2]:
+                    d = np.hypot(b[0] + b[2] / 2 - c[0], b[1] + b[3] / 2 - c[1])
+                    if d < 25 and (best is None or d < best[0]):
+                        best = (d, b)
+            if best is None:
+                continue
+            uv = est._outline(best[1])
+            uv = uv[est._valid(uv)]
+            if len(uv) > 15:
+                pts_all.append(np.ascontiguousarray(est.ideal(uv)))
+        if not pts_all:
+            return dict(name="wrist_mount", ok=False, error="no cube seen between the fingers", residuals={}, values={})
+        s = fit(pts_all, x)
+        x = s.x
+    rms = float(np.sqrt(np.mean(np.square(s.fun[:-4]))))
+    R = np.asarray(nominal["R"]) @ cv2.Rodrigues(x[:3])[0]
+    return dict(name="wrist_mount", ok=bool(rms < 1.5 and np.linalg.norm(x[:3]) < 0.12), R=R.tolist(), pos=np.asarray(nominal["pos"]).tolist(),
+                residuals=dict(rms_px=rms, pictures=len(pts_all)), values=dict(tilt_deg=float(np.degrees(np.linalg.norm(x[:3])))),
+                fx=cam["fx"], cx=cam["cx"], cy=cam["cy"], w=cam["w"], h=cam["h"], dist=np.asarray(cam["dist"]).tolist())
+
+
+def cal_wrist_focus(camera, op=None) -> dict:
+    """Sharpness of the picture at working distance (8-15 cm); the M12 lens is turned by hand until it is highest."""
+    g = cv2.cvtColor(grab(camera, 1), cv2.COLOR_RGB2GRAY).astype(np.float32)
+    h, w = g.shape
+    g = g[h // 4:3 * h // 4, w // 4:3 * w // 4]
+    v = float(cv2.Laplacian(g, cv2.CV_32F).var() / max(1.0, g.mean()))
+    return dict(name="wrist_focus", ok=v > 0.5, residuals=dict(sharpness=v),
+                values=dict(advice="good" if v > 0.5 else "turn the lens ring a little in either direction and measure again"))
+
+
+def wrist_cam_dict(r: dict) -> dict:
+    return dict(fx=r["fx"], fy=r["fx"], cx=r["cx"], cy=r["cy"], w=r["w"], h=r["h"], px_offset=0.0, pos=np.asarray(r["pos"], float),
+                R=np.asarray(r["R"], float), dist=np.asarray(r["dist"], float))
+
+
+def load_wrist_camera(out_dir: str | Path) -> dict | None:
+    p = Path(out_dir) / "wrist_mount.json"
+    return wrist_cam_dict(json.loads(p.read_text(encoding="utf-8"))) if p.exists() else None
+
+
+def calibrate_wrist_mock(world, camera, seed: int = 0) -> dict | None:
+    """Intrinsics + mount check of the Mock rig's wrist camera, as the operator does it on the real arm."""
+    op = MockOperator(world, seed + 1)
+    nominal = world.scene.wrist_mount()
+    op.wrist_pose()
+    intr = cal_wrist_intrinsics(camera, op)
+    if not intr.get("ok"):
+        return None
+    r = cal_wrist_mount(camera, intr, nominal, op, lambda: world.scene.d.qpos[5])
+    return wrist_cam_dict(r) if r["ok"] else None
 
 
 # ---------------------------------------------------------------------- Mock rig (used by the app + tests)
@@ -439,6 +625,7 @@ class MockRig:
     backend: object
     camera: object
     op: MockOperator
+    wrist: object = None
 
 
 def make_mock_rig(gaps=None, seed: int = 0) -> MockRig:
@@ -447,10 +634,24 @@ def make_mock_rig(gaps=None, seed: int = 0) -> MockRig:
     from visor.sim.randomize import sample_scene
     from visor.sim.scene import make_reach_check
     gaps = gaps or Gaps.random(np.random.default_rng(seed), level=1.0)
-    be = make_mock_backend(gaps, seed=seed, with_depth=False)
+    be = make_mock_backend(gaps, seed=seed, with_depth=False, wrist=True, wrist_cam=None)
     scfg = sample_scene(seed, "standard", make_reach_check(be.world.scene))
     be.reset_episode(scfg, SPEC.park_q)
-    return MockRig(be.world, be, be.camera, MockOperator(be.world, seed))
+    return MockRig(be.world, be, be.camera, MockOperator(be.world, seed), be.wrist)
+
+
+def cal_wrist(camera, op, jaw_q, nominal: dict, n_views: int = 12) -> dict:
+    """Everything the wrist camera needs once it is mounted: sharpness, lens, tilt on the mount."""
+    if hasattr(op, "wrist_pose"):
+        op.wrist_pose()
+    focus = cal_wrist_focus(camera, op)
+    intr = cal_wrist_intrinsics(camera, op, n_views)
+    if not intr.get("ok"):
+        return dict(name="wrist_mount", ok=False, error="wrist intrinsics: " + str(intr.get("error", "reprojection error too large")),
+                    residuals=dict(intr.get("residuals", {}), **focus["residuals"]), values={}, intrinsics=intr)
+    r = cal_wrist_mount(camera, intr, nominal, op, jaw_q)
+    r["residuals"] = dict(r.get("residuals", {}), **focus["residuals"], intrinsics_rms_px=intr["residuals"].get("rms_px"))
+    return dict(r, intrinsics=intr)
 
 
 def score_against_truth(res: dict, rig: MockRig) -> dict:
@@ -484,6 +685,22 @@ def score_against_truth(res: dict, rig: MockRig) -> dict:
         s["base_yaw_err_deg"] = abs(math.degrees(res["base"][2] - tb[2]))
         # a shoulder-pan encoder offset is indistinguishable from base yaw (reading = true + offset)
         s["base_yaw_err_deg_pan_offset_adjusted"] = abs(math.degrees(res["base"][2] - (tb[2] + rig.world.gaps.joint_offset_rad[0])))
+    if res["name"] == "wrist_mount" and res.get("ok"):
+        from visor.perception.wrist_estimator import HELD_LOCAL, SITE_TO_JAW
+        sc = rig.world.scene
+        c, g = sc.m.camera("wrist_cam").id, sc.site_grasp
+        Rg = sc.d.site_xmat[g].reshape(3, 3)
+        p, R = Rg.T @ (sc.d.cam_xpos[c] - sc.d.site_xpos[g]), Rg.T @ sc.d.cam_xmat[c].reshape(3, 3)
+        hit = []                                       # points around the fingertips: true picture -> calibrated ray
+        for x in (-0.03, 0.0, 0.03):
+            for y in (-0.03, 0.0, 0.03):
+                q = SITE_TO_JAW @ np.array([x, y, HELD_LOCAL[2]])
+                d_true = R.T @ (q - p)
+                d_cal = np.asarray(res["R"]).T @ (q - np.asarray(res["pos"]))
+                f = sc.specs["wrist"].f * np.tan(np.radians(sc.specs["wrist"].fovy_render) / 2) / np.tan(np.radians(sc.m.cam_fovy[c]) / 2)
+                uv = f * d_true[:2] / -d_true[2]
+                hit.append(1000 * -d_cal[2] * np.linalg.norm(uv / res["fx"] - d_cal[:2] / -d_cal[2]))
+        s["fingertip_err_mm_mean"], s["fingertip_err_mm_max"] = float(np.mean(hit)), float(np.max(hit))
     if res["name"] == "joints":
         s["hidden_offsets_deg"] = [round(math.degrees(o), 3) for o in rig.world.gaps.joint_offset_rad[:5]]
     return s
@@ -493,7 +710,7 @@ def run_all_mock(seed: int = 0, gaps=None, out_dir: str | Path = "calib/mock", s
     rig = make_mock_rig(gaps, seed)
     out = Path(out_dir)
     results = {}
-    steps = steps or ["intrinsics", "table", "base", "joints", "colors"]
+    steps = steps or ["intrinsics", "table", "base", "joints", "colors", "wrist"]
     cam = None
     for name in steps:
         t0 = time.time()
@@ -501,7 +718,8 @@ def run_all_mock(seed: int = 0, gaps=None, out_dir: str | Path = "calib/mock", s
             r = cal_intrinsics(rig.camera, rig.op)
         elif name == "table":
             intr = results.get("intrinsics") or yaml.safe_load((out / "camera.yaml").read_text(encoding="utf-8"))
-            r = cal_table(rig.camera, intr, rig.op, board_half_t=SIM_BOARD_HALF_T)
+            r = cal_table(rig.camera, intr, rig.op, board_half_t=SIM_BOARD_HALF_T,
+                          board_y=0.04 if rig.world.scene.webcam else 0.0)
         elif name in ("base", "joints"):
             cam = cam or load_camera(out)
             if cam is None:
@@ -513,6 +731,8 @@ def run_all_mock(seed: int = 0, gaps=None, out_dir: str | Path = "calib/mock", s
                 r = cal_joints(rig.backend, rig.camera, cam, rig.backend.ik, b)
         elif name == "colors":
             r = cal_colors(rig.camera, rig.op)
+        elif name == "wrist":
+            r = cal_wrist(rig.wrist, rig.op, lambda: rig.world.scene.d.qpos[5], rig.world.scene.wrist_mount())
         else:
             raise ValueError(name)
         r["seconds"] = round(time.time() - t0, 1)
@@ -533,7 +753,7 @@ def run_mock_calibration(name: str, seed: int = 0) -> dict:
     if name == "wiggle":
         name = "base"
     steps = {"intrinsics": ["intrinsics"], "table": ["intrinsics", "table"], "base": ["intrinsics", "table", "base"],
-             "joints": ["intrinsics", "table", "base", "joints"], "colors": ["colors"]}[name]
+             "joints": ["intrinsics", "table", "base", "joints"], "colors": ["colors"], "wrist": ["wrist"]}[name]
     res = run_all_mock(seed=seed, steps=steps)
     r = res[name]
     r["residuals"] = dict(r.get("residuals", {}), **{k: v for k, v in r.get("truth_check", {}).items()

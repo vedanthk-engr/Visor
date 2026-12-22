@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from visor.control.primitives import HOVER_Z, JAW_IN_BIN, JAW_OPEN, ChunkBuilder
+from visor.profile import V4
 
 KINDS = ["reach", "descend", "grasp", "lift", "carry", "place", "release", "look", "home", "perturb"]
 
@@ -27,6 +28,7 @@ class Candidate:
     chunk: np.ndarray | None = None
     id: int = -1
     source: str = "generator"        # "expert" = scripted controller's proposal (P1), "expert_var" = its perturbation
+    why: str = ""                    # v4: what the wrist camera changed about this decision
 
     def describe(self) -> str:
         t = f"cube{self.cube}" if self.cube >= 0 else ""
@@ -89,13 +91,14 @@ class CandidateGenerator:
 
     def grasp(self, obs, i: int, flip: bool = False) -> tuple[float, float, float]:
         """(yaw, jaw opening, shift along the jaw axis) of the best obstacle-aware grasp of cube ``i``."""
-        key = (i, obs.cube_pos.tobytes(), obs.cube_yaw.tobytes(), obs.bin_xy.tobytes(), obs.held.tobytes())
+        walls = obs.extra.get("walls", obs.bin_xy)              # self-reset: the real bins (bin_xy then holds targets on the table)
+        key = (i, obs.cube_pos.tobytes(), obs.cube_yaw.tobytes(), walls.tobytes(), obs.held.tobytes())
         G = self._grasps.get(key)
         if G is None:
             if len(self._grasps) > 32:
                 self._grasps.clear()
             others = [obs.cube_pos[j][:2] for j in range(3) if j != i and not obs.held[j]]
-            G = self.b.ik.grasp_options(obs.cube_pos[i][:2], obs.cube_yaw[i], obs.bin_xy, others,
+            G = self.b.ik.grasp_options(obs.cube_pos[i][:2], obs.cube_yaw[i], walls, others,
                                         bin_yaw=float(obs.extra.get("bin_yaw", 0.0)))
             bad = [y for j, xy, y in self.failed if j == i and np.linalg.norm(xy - obs.cube_pos[i][:2]) < 0.010]
             last = self._side.get(i)
@@ -181,7 +184,9 @@ class CandidateGenerator:
                 out.append(("reach", i, -1))
                 if np.linalg.norm(g[:2] - obs.cube_pos[i][:2]) < 0.03 and g[2] > 0.032:  # still above grasp height
                     out.append(("descend", i, -1))
-            if g[2] < 0.045 and not jaw_closed:
+            # v4: closing is proposed only if some cube is at finger height; v3 also closed far above the cube, in cycles
+            low = g[2] < 0.045 and (not V4 or any(np.linalg.norm(g[:2] - p[:2]) < 0.03 and g[2] - p[2] < 0.019 for p in obs.cube_pos))
+            if low and not jaw_closed:
                 out += [("grasp", -1, -1)]
             if g[2] < 0.05:
                 out += [("lift", -1, -1)]

@@ -2,12 +2,12 @@
 import { ChevronRight, Crosshair } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import type { Feed } from "../core/feed";
-import { frameTimes, live, loadManifest, useFeed, useUi } from "../core/store";
+import { ang, frameTimes, live, loadManifest, useFeed, useUi } from "../core/store";
 import { CUBES, JOINTS, type Manifest } from "../core/types";
 import { CONDITIONS, MODES } from "./labels";
 import { Badge, Cube, fmt, Live, LiveBar, loadTone, Spark } from "../design/ui";
 
-const deg = (r: number) => (r * 180) / Math.PI;
+const deg = (r: number) => r * ang().k;
 
 function Section({ name, children, note }: { name: string; children: ReactNode; note?: ReactNode }) {
   const open = useUi((s) => !!s.sections[name]), set = useUi((s) => s.set);
@@ -62,10 +62,10 @@ export function Inspector({ feed = live }: { feed?: Feed }) {
         <button className="obj" onClick={() => sel("gripper")}><Crosshair size={11} /><span>Grasp point</span><Live get={() => [0, 1, 2].map((a) => fmt(feed.value(`grasp.${a}`) * 1000, 0).padStart(4)).join(" ")} /></button>
         <dl className="kv"><Row k="Jaw gap"><Live get={v("jaw_mm")} unit="mm" /></Row></dl>
       </Section>
-      <Section name="Joints" note="position and command, degrees">
+      <Section name="Joints" note={`position and command, ${ang().u === "°" ? "degrees" : "radians"}`}>
         {JOINTS.map((n, i) => (
           <button key={n} className={`joint ${selected === BODY[i] ? "sel" : ""}`} onClick={() => sel(BODY[i])}>
-            <span>{n}</span><Live get={v(`q.${i}`, 1, deg)} /><Live className="t3" get={v(`ctrl.${i}`, 1, deg)} />
+            <span>{n}</span><Live get={v(`q.${i}`, 1 + ang().d, deg)} /><Live className="t3" get={v(`ctrl.${i}`, 1 + ang().d, deg)} />
             <LiveBar get={() => feed.value(`q.${i}`)} mark={() => feed.value(`ctrl.${i}`)} lo={L?.[i][0] ?? -2} hi={L?.[i][1] ?? 2} center />
           </button>
         ))}

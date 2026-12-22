@@ -171,3 +171,66 @@ One line each: decision — why.
 - The model fine-tuned on Mock is not used: it predicts slightly better (33.6 vs 36.4 mm) but sorted 7/10 against 9/10 trials.
 - Contact steps are reported with all test parts side by side: zero on the 25 unseen scenes alone would suggest a general ability that the disturbed scenes (427 against 452) and Mock (31 against 3) do not show.
 - The model's collision probability is far too low (0 of 19 collisions above 50 %). It was found after the freeze, so it is reported and not fixed.
+
+## v4
+- v3 stays reproducible through a profile switch (`VISOR_PROFILE=v3`, `config_v3.yaml`): v4 changes the arm geometry and both cameras, which would otherwise alter v3's results.
+- "Bit-identical" is checked with a reference recorded from the untouched `v3-final` tag (`tests/v3_reference/`), confirmed deterministic by a second recording.
+- **Seed mistake, recorded:** my first perception evaluation used seeds 991000+1000k+10i and so rendered scenes 995000-995110 and 996000-996110, part of the reserved v4 test range. Only perception was run and nothing was tuned on those scenes, but they are no longer unseen. Perception validation moved to 851000+, and the final test uses untouched seeds from **995200** on.
+- Overhead camera: centred at (0, 0.06) m, 78 cm up, because a 55 deg diagonal webcam sees only about 71 x 40 cm there and the work area must fit. FOV, height and resolution are in `config.yaml`.
+- Wrist camera pose measured from the official mount's CAD file: lens at (2.5, -67.0, -6.7) mm in the gripper frame, tilted 25 deg towards the fingertips.
+- No learned segmenter exists in v3, although the plan mentions one. RGB perception fits geometry instead (outline of a cube of known size, refined by least squares), which meets the target in every condition.
+- A cube on a rim sits flat on the wall in the twin (20 of 20), so its assumed centre height is 42 mm.
+- Depth is off by default in v4 for sim and Mock (`perception.depth: false`), and stays available for debugging.
+- Wrist picture: geometry gives offset and landing spot, a small network says what is held. Each was better at its job on validation pictures (`results/v4/wrist_heads.json`).
+- A change to a mode's models is accepted if it sorts more validation scenes and no category loses more than one. With equally many scenes it must need less contact and at most 3 % more time. Validation was extended (wrist2, dist2) because 128 scenes cannot show small gains.
+- While another program owns the arm, the app shows the camera mode but does not change it. Changing cameras under a running real robot program is a risk without a benefit; the program takes `--camera-mode`.
+- Final test seeds use steps of 10 to 100 so that the disturbance scenes (997000+) and the wrist scenes (999000+) cannot overlap.
+- Self-reset: the grasp planner got the cubes' new table positions as "bins" and did not know the real walls. It now gets the walls, frees a cube from a corner with a push, and changes side after a blocked attempt: 30 of 30 scenes in both modes (v3: 7 of 10).
+- Training samples in which a cube shot off the table (beyond 0.7 m) are dropped. Three such samples had made the height scale 100 times too large and the position error 50 % worse.
+- 42 or 57 inputs (wrist values as model inputs): both trained on the same v4 data. On the test episodes of that data the 57-input model is about equal (H16 13.9 against 14.0 mm, collision AUROC 0.978 against 0.975), and in closed loop both lost scenes against the v3 model (166 and 167 of 182 against 178, mostly wrong-bin scenes). The wrist camera therefore acts through the planner (fusion, refine, release gate, grasp check), not as model inputs; both modes use 42 inputs (`results/v4/finetune_overhead_wrist.csv`).
+- Models trained from scratch on v4 data predict better (H16 14.0 mm against 17.3 mm) but plan worse; the next round fine-tunes the v3 model at a lower learning rate instead.
+- Wrist grasp check off: on 182 validation scenes it sorts 178 with or without it, and without it needs less contact (1470 against 1487 steps) and time (22.3 against 23.2 s). Fusion, refine and the release gate each lose scenes when switched off and stay on (`results/v4/wrist_features.csv`).
+- Collision calibration is measured but the veto is not used: with it the planner sorted 173 and 164 of 182 validation scenes (instead of 178 and 175), losing scenes where a cube sits in a bin corner and the grasp needs light wall contact. The safety filter is unchanged.
+- Fine-tuning stopped after three rounds per mode without an improvement (r0 from scratch, r1f fine-tuned, c1 calibrated veto); the rule is to stop after two. Both modes keep the v3 world model with the v4 planner and perception.
+
+## v5
+- `results/v4/val/log.csv` had 12 uncommitted rows (r1f validation runs, 2026-12-21): genuine runs, committed on v4 before the `v4-final` tag.
+- v4 regression guard: 10 seeds 850000-850009 (validation), conditions cycled by seed, both camera modes, frozen v4 config; deterministic (checked twice).
+- Every v5 behaviour change is behind its own config key; the frozen v4 config lacks them, so v4 replays bit-identically from the v5 code.
+- `config_v4.yaml` = frozen v4 config; `VISOR_CONFIG` env var replaces the default `config.yaml` (launch_v4 sets it) so v4 keeps running unchanged.
+- Seed registry ranges: v5 validation 1050000-1099999 (official/mixed 1050000+, hard 1060000+, disturbance 1070000+, Mock 1080000+); v5 test 1100000+, 1150000+, 1200000+; real practice 1300000+; real scored trials 1400000+ (need the real freeze record).
+- Validation protocol mirrors the finale: ps_official = 25 standard + 25 changed (conditions cycled) + 10 ablation pairs (full vs random choice among the same candidates, same plan-step budget); ps_mixed = 25 in v4's proportions.
+- Safety taxonomy: contact steps split at 10 N peak normal force (~ static push limit of a 3.35 N m servo at 0.3 m) or any non-finger link contact. Sim servo load saturates at every contact, so it cannot be the criterion in sim; the real force supervisor still uses servo load.
+- Latency in parallel validation pools is not planning latency (4-5x inflated); PS latency comes from a single-process pass over the same deterministic scenes.
+- PS latency per condition = single-process re-run of the same scenes (`scripts/latency_pass.py`), which also verifies identical outcomes; pool latency is never reported as planning latency.
+- A lost serial-e-stop heartbeat is logged as `auto_hard_stop`, not `operator_estop` (nobody pressed anything); the PS "emergency stops" column is operator + automatic hard stops.
+- Force supervisor: gravity baseline from 45 free-space poses + a calibrated motion envelope; sensitive at rest / slow phases only, because Mock servo loads in fast free motion reach ~0.9 of stall. RealSafety's absolute load limit still covers fast motion.
+- Zone monitor counts a blob as "entering" if it is near the picture edge or touches the ignored arm region; synthetic hands (7 tones incl. gloves) composited on twin frames are the test (no real images exist yet).
+- Speed profiles: demo 0.8 rad/s, trial 1.4 rad/s (= planner chunk peak, no clamping), both under RealSafety's 1.5 rad/s.
+- Stage 5 split: by episode 16/7/7 (train/val/test) per mode; decision on real validation + closed loop on practice seeds 1350000+ (never test seeds).
+- Residual correction model is measured but the planner cannot load it; only full fine-tunes can be accepted.
+- Fine-tune acceptance also requires closed-loop contacts <= base + max(5, 25 %) (first run accepted 21 vs 0 contacts).
+- Force supervisor off by default (`safety.force.enabled: false`): closed-loop Mock test gave 20 false holds in 10 episodes (at-rest residual p95 0.26-0.60 vs 0.08 threshold). Stage 4 validated it on offline residuals only; RealSafety load limits, zone, stops remain.
+- Zone monitor re-learns its background at every new scene (`SafetyGuard.new_scene`): carried-over background caused a false hold during the base wiggle.
+- The optional wrist "look before grasp" motion is not implemented; cubes the overhead view is unsure about are flagged to the operator instead.
+- Judge rehearsals run from a git worktree at a commit: the freeze's code hash correctly rejects a working tree being edited.
+- Mock calibration redone with `hw_calibrate all` (deterministic; was 40 h old, preflight fails after 36 h).
+- Mock + human operator: the Mock world places the scene exactly (no simulated hand error); the human answers go/override as on the real rig.
+- Stage 2 pause: reported twice, with and without camera capture. In sim and Mock the picture is rendered inside the decision loop (MuJoCo, 20-40 ms); on the real arm a grab thread holds the newest frame and the live runtime renders in another process, so "without camera capture" is what the arm waits for. Both numbers are in `results/v5/perf/pause_breakdown.md`.
+- Stage 2 changes, each behind its own key (absent from config_v4.yaml, so v4 replays unchanged): `upgrades.pipeline_fresh` (plan ahead during grasp/release chunks, whose next look is fresh), `upgrades.early_look_hw` (StreamHardwareBackend: early looks on Mock/real; real uses a drain thread, every target still through RealSafety), `upgrades.surprise_fresh_once` (no second look after a surprise on a look that was already fresh).
+- Stage 3 fallback: wrist heartbeat checked every 50 ms control step (`perception.wrist_deadline_ms: 450`), no picture taken; real camera = time of the newest *changed* frame in the grab thread (a frozen driver repeats pictures exactly).
+- Stage 3 measurement: total collision steps are not a usable A/B metric on 85 episodes. Veto at 0.6 never fires (no candidate's P(collision) reaches 0.6 on the probe), yet its run gave 52 vs 96 collision steps for the unchanged baseline. Settings are compared on the `contact` set instead (every validation scene that collided in an earlier v5 run, x3), then confirmed on official+mixed.
+- Stage 3 contacts are all finger-bin, in tight geometry: picking a cube that lies inside a bin (finger clearance about 4 mm), or a cube whose every grasp is blocked. A stricter clearance preference cannot make room there; vetoing the only grasp does not help either. New key `upgrades.careful_p`: a reach/descend/look whose P(collision) is above it runs at half speed (the existing surprise slow-down), so a touch stays light.
+- Validation rows that failed with MemoryError (my e2e browser run overlapped a 10-worker validation) are infrastructure failures; that cell (s3_veto0.6 overhead_wrist standard) is re-run, never counted. Browser tests and validation pools no longer run at the same time.
+- What-If Explorer: sim only, re-simulated from the scene seed with early look off (so the fork point is exact), every option executed for 16 steps from one MuJoCo snapshot; refuses test seeds (seed guard). Hotkey `\`.
+- v5 zone: a pixel that got brighter and has the table colour is "table uncovered", not an intruder (own shadow of the parked arm); costs 1 of 928 hand frames in zone_eval.
+- v5 zone: until the base is calibrated the expected arm gets a 36 px margin (base may be 4 cm / 15 deg off); afterwards the zone uses the calibrated base. During the few seconds of the wiggle a hand close to the arm is therefore not seen by the zone; the stop keys always work.
+- v5 `hold_wait_s: 60`: during a safety hold the planner waits for the operator instead of planning; after 60 s it goes on counting plan steps (the hold itself stays).
+- v5 `twin_lockstep`, `twin_surprise_mm: 40`: cubes on Mock stay within 4-17 mm (p95) of the twin, so 40 mm means something else moved them.
+- v5 harder wrist suite (`HARD_TYPES`): wall_flush, rim_corner, wedged, grasp_occluded, misaligned_more, dark_wrist; designed before looking at any result, not tuned afterwards.
+- v5 Stage 12: a trial is repeated only after an infrastructure error (out of memory, dead worker), logged in eval_raw_infra.jsonl; every other exception is a failed trial.
+- calib/mock/unlock.json counts clean slow Mock episodes and changes with every run_real Mock run; the committed copy is restored after my measurement runs.
+- Zone confirmation from the app or a terminal key only sets a flag; the control loop acts on it with its next picture, because only that thread may talk to the servos.
+- Mission Control projector presets (text 1 / 1.25 / 1.5, high contrast) scale the whole judge-facing area instead of single font sizes, so the layout stays in proportion.
+- Honest wording about the scripted controller: its suggestion is one of about 80 candidates and gets a fixed bonus (`expert_weight` 0.5). On validation the planner takes it in about 71 % of decisions and overrides it in about 29 %. JUDGE_GUIDE and PITCH_NOTES say so; with prediction off (random choice among the same candidates) nothing is sorted.
+- requirements.txt lacked numba, scikit-learn and pillow (present in the development environment only); found by installing the offline bundle in a clean venv, checked against every import in the repository.

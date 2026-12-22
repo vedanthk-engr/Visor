@@ -1,0 +1,350 @@
+{
+ "rehearsal_sim_overhead_only_ps_official": {
+  "returncode": 0,
+  "minutes": 9.2,
+  "progress": {
+   "done": 70,
+   "total": 70,
+   "per_block": {
+    "standard": "25/25",
+    "changed": "25/25",
+    "ablation": "20/20"
+   }
+  },
+  "score_estimate": {
+   "autonomous_sorting": 25.0,
+   "generalization": 25.0
+  },
+  "blocks": {
+   "ablation": {
+    "n": 10,
+    "success": 10,
+    "cubes": 30,
+    "time_s": 22.3,
+    "collision": 10,
+    "contact_light": 3,
+    "safety_hold": 8,
+    "latency": {
+     "mean": 64.6,
+     "p95": 79.4,
+     "max": 100.1,
+     "n": 339
+    }
+   },
+   "changed": {
+    "n": 25,
+    "success": 25,
+    "cubes": 75,
+    "time_s": 21.4,
+    "collision": 34,
+    "contact_light": 3,
+    "safety_hold": 8,
+    "latency": {
+     "mean": 65.3,
+     "p95": 79.4,
+     "max": 124.5,
+     "n": 764
+    }
+   },
+   "standard": {
+    "n": 25,
+    "success": 25,
+    "cubes": 75,
+    "time_s": 19.3,
+    "collision": 33,
+    "contact_light": 5,
+    "safety_hold": 20,
+    "latency": {
+     "mean": 92.3,
+     "p95": 176.1,
+     "max": 2784.7,
+     "n": 708
+    }
+   }
+  },
+  "ablation": {
+   "full": 10,
+   "off": 0,
+   "p_mcnemar": 0.002
+  },
+  "overrides": 0,
+  "void_attempts": 0
+ },
+ "rehearsal_sim_overhead_wrist_ps_official": {
+  "returncode": 0,
+  "minutes": 8.5,
+  "progress": {
+   "done": 70,
+   "total": 70,
+   "per_block": {
+    "changed": "25/25",
+    "standard": "25/25",
+    "ablation": "20/20"
+   }
+  },
+  "score_estimate": {
+   "autonomous_sorting": 25.0,
+   "generalization": 25.0
+  },
+  "blocks": {
+   "ablation": {
+    "n": 10,
+    "success": 10,
+    "cubes": 30,
+    "time_s": 18.6,
+    "collision": 1,
+    "contact_light": 0,
+    "safety_hold": 10,
+    "latency": {
+     "mean": 68.4,
+     "p95": 80.8,
+     "max": 116.7,
+     "n": 287
+    }
+   },
+   "changed": {
+    "n": 25,
+    "success": 25,
+    "cubes": 75,
+    "time_s": 19.0,
+    "collision": 166,
+    "contact_light": 3,
+    "safety_hold": 12,
+    "latency": {
+     "mean": 68.6,
+     "p95": 79.7,
+     "max": 170.9,
+     "n": 727
+    }
+   },
+   "standard": {
+    "n": 25,
+    "success": 25,
+    "cubes": 75,
+    "time_s": 17.6,
+    "collision": 0,
+    "contact_light": 0,
+    "safety_hold": 16,
+    "latency": {
+     "mean": 56.2,
+     "p95": 77.0,
+     "max": 127.5,
+     "n": 669
+    }
+   }
+  },
+  "ablation": {
+   "full": 10,
+   "off": 0,
+   "p_mcnemar": 0.002
+  },
+  "overrides": 0,
+  "void_attempts": 0
+ },
+ "rehearsal_mock_overhead_only_ps_official": {
+  "returncode": 0,
+  "minutes": 7.8,
+  "progress": {
+   "done": 70,
+   "total": 70,
+   "per_block": {
+    "changed": "25/25",
+    "ablation": "20/20",
+    "standard": "25/25"
+   }
+  },
+  "score_estimate": {
+   "autonomous_sorting": 24.0,
+   "generalization": 25.0
+  },
+  "blocks": {
+   "ablation": {
+    "n": 10,
+    "success": 10,
+    "cubes": 30,
+    "time_s": 27.5,
+    "collision": 27,
+    "contact_light": 2,
+    "safety_hold": 4,
+    "latency": {
+     "mean": 42.1,
+     "p95": 54.8,
+     "max": 63.4,
+     "n": 312
+    }
+   },
+   "changed": {
+    "n": 25,
+    "success": 25,
+    "cubes": 75,
+    "time_s": 27.4,
+    "collision": 71,
+    "contact_light": 16,
+    "safety_hold": 36,
+    "latency": {
+     "mean": 44.2,
+     "p95": 68.2,
+     "max": 112.7,
+     "n": 825
+    }
+   },
+   "standard": {
+    "n": 25,
+    "success": 24,
+    "cubes": 74,
+    "time_s": 26.3,
+    "collision": 38,
+    "contact_light": 5,
+    "safety_hold": 34,
+    "latency": {
+     "mean": 42.9,
+     "p95": 58.6,
+     "max": 147.5,
+     "n": 768
+    }
+   }
+  },
+  "ablation": {
+   "full": 10,
+   "off": 0,
+   "p_mcnemar": 0.002
+  },
+  "overrides": 1,
+  "void_attempts": 0
+ },
+ "rehearsal_mock_overhead_wrist_ps_official": {
+  "returncode": 0,
+  "minutes": 8.4,
+  "progress": {
+   "done": 70,
+   "total": 70,
+   "per_block": {
+    "changed": "25/25",
+    "ablation": "20/20",
+    "standard": "25/25"
+   }
+  },
+  "score_estimate": {
+   "autonomous_sorting": 25.0,
+   "generalization": 25.0
+  },
+  "blocks": {
+   "ablation": {
+    "n": 10,
+    "success": 10,
+    "cubes": 30,
+    "time_s": 23.4,
+    "collision": 0,
+    "contact_light": 0,
+    "safety_hold": 10,
+    "latency": {
+     "mean": 43.1,
+     "p95": 58.1,
+     "max": 67.2,
+     "n": 272
+    }
+   },
+   "changed": {
+    "n": 25,
+    "success": 25,
+    "cubes": 75,
+    "time_s": 23.5,
+    "collision": 113,
+    "contact_light": 6,
+    "safety_hold": 21,
+    "latency": {
+     "mean": 43.5,
+     "p95": 58.9,
+     "max": 71.1,
+     "n": 685
+    }
+   },
+   "standard": {
+    "n": 25,
+    "success": 25,
+    "cubes": 75,
+    "time_s": 22.9,
+    "collision": 19,
+    "contact_light": 7,
+    "safety_hold": 24,
+    "latency": {
+     "mean": 44.3,
+     "p95": 62.9,
+     "max": 119.6,
+     "n": 658
+    }
+   }
+  },
+  "ablation": {
+   "full": 10,
+   "off": 0,
+   "p_mcnemar": 0.002
+  },
+  "overrides": 1,
+  "void_attempts": 0
+ },
+ "rehearsal_mock_overhead_only_no_recal": {
+  "returncode": 0,
+  "minutes": 1.9,
+  "progress": {
+   "done": 5,
+   "total": 5,
+   "per_block": {
+    "no_recal": "5/5"
+   }
+  },
+  "score_estimate": {},
+  "blocks": {
+   "no_recal": {
+    "n": 5,
+    "success": 5,
+    "cubes": 15,
+    "time_s": 24.6,
+    "collision": 45,
+    "contact_light": 22,
+    "safety_hold": 3,
+    "latency": {
+     "mean": 142.0,
+     "p95": 210.2,
+     "max": 355.8,
+     "n": 141
+    }
+   }
+  },
+  "ablation": null,
+  "overrides": 0,
+  "void_attempts": 0
+ },
+ "rehearsal_mock_overhead_wrist_no_recal": {
+  "returncode": 0,
+  "minutes": 1.6,
+  "progress": {
+   "done": 5,
+   "total": 5,
+   "per_block": {
+    "no_recal": "5/5"
+   }
+  },
+  "score_estimate": {},
+  "blocks": {
+   "no_recal": {
+    "n": 5,
+    "success": 5,
+    "cubes": 15,
+    "time_s": 23.0,
+    "collision": 0,
+    "contact_light": 0,
+    "safety_hold": 5,
+    "latency": {
+     "mean": 101.1,
+     "p95": 169.8,
+     "max": 410.0,
+     "n": 133
+    }
+   }
+  },
+  "ablation": null,
+  "overrides": 0,
+  "void_attempts": 0
+ }
+}

@@ -1,0 +1,282 @@
+{"t": "2026-12-22 15:57:29", "ts": 1797935249.524, "event": "session_created", "protocol": "ps_official", "backend": "sim", "camera_mode": "overhead_wrist", "units": 70}
+{"t": "2026-12-22 15:57:48", "ts": 1797935268.162, "event": "state", "uid": "TS01_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:57:48", "ts": 1797935268.176, "event": "state", "uid": "TS01_full", "state": "running"}
+{"t": "2026-12-22 15:57:51", "ts": 1797935271.584, "event": "state", "uid": "TS01_full", "state": "scoring"}
+{"t": "2026-12-22 15:57:51", "ts": 1797935271.675, "event": "state", "uid": "TS01_full", "state": "done", "record": "units/TS01_full/record.json"}
+{"t": "2026-12-22 15:57:51", "ts": 1797935271.734, "event": "state", "uid": "TS02_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:57:51", "ts": 1797935271.741, "event": "state", "uid": "TS02_full", "state": "running"}
+{"t": "2026-12-22 15:57:54", "ts": 1797935274.84, "event": "state", "uid": "TS02_full", "state": "scoring"}
+{"t": "2026-12-22 15:57:54", "ts": 1797935274.937, "event": "state", "uid": "TS02_full", "state": "done", "record": "units/TS02_full/record.json"}
+{"t": "2026-12-22 15:57:54", "ts": 1797935274.996, "event": "state", "uid": "TS03_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:57:55", "ts": 1797935275.003, "event": "state", "uid": "TS03_full", "state": "running"}
+{"t": "2026-12-22 15:57:58", "ts": 1797935278.504, "event": "state", "uid": "TS03_full", "state": "scoring"}
+{"t": "2026-12-22 15:57:58", "ts": 1797935278.614, "event": "state", "uid": "TS03_full", "state": "done", "record": "units/TS03_full/record.json"}
+{"t": "2026-12-22 15:57:58", "ts": 1797935278.69, "event": "state", "uid": "TS04_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:57:58", "ts": 1797935278.697, "event": "state", "uid": "TS04_full", "state": "running"}
+{"t": "2026-12-22 15:58:02", "ts": 1797935282.488, "event": "state", "uid": "TS04_full", "state": "scoring"}
+{"t": "2026-12-22 15:58:02", "ts": 1797935282.592, "event": "state", "uid": "TS04_full", "state": "done", "record": "units/TS04_full/record.json"}
+{"t": "2026-12-22 15:58:02", "ts": 1797935282.665, "event": "state", "uid": "TS05_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:58:02", "ts": 1797935282.675, "event": "state", "uid": "TS05_full", "state": "running"}
+{"t": "2026-12-22 15:58:06", "ts": 1797935286.356, "event": "state", "uid": "TS05_full", "state": "scoring"}
+{"t": "2026-12-22 15:58:06", "ts": 1797935286.469, "event": "state", "uid": "TS05_full", "state": "done", "record": "units/TS05_full/record.json"}
+{"t": "2026-12-22 15:58:06", "ts": 1797935286.534, "event": "state", "uid": "TS06_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:58:06", "ts": 1797935286.544, "event": "state", "uid": "TS06_full", "state": "running"}
+{"t": "2026-12-22 15:58:10", "ts": 1797935290.125, "event": "state", "uid": "TS06_full", "state": "scoring"}
+{"t": "2026-12-22 15:58:10", "ts": 1797935290.218, "event": "state", "uid": "TS06_full", "state": "done", "record": "units/TS06_full/record.json"}
+{"t": "2026-12-22 15:58:10", "ts": 1797935290.288, "event": "state", "uid": "TS07_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:58:10", "ts": 1797935290.298, "event": "state", "uid": "TS07_full", "state": "running"}
+{"t": "2026-12-22 15:58:13", "ts": 1797935293.141, "event": "state", "uid": "TS07_full", "state": "scoring"}
+{"t": "2026-12-22 15:58:13", "ts": 1797935293.249, "event": "state", "uid": "TS07_full", "state": "done", "record": "units/TS07_full/record.json"}
+{"t": "2026-12-22 15:58:13", "ts": 1797935293.312, "event": "state", "uid": "TS08_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:58:13", "ts": 1797935293.321, "event": "state", "uid": "TS08_full", "state": "running"}
+{"t": "2026-12-22 15:58:16", "ts": 1797935296.067, "event": "state", "uid": "TS08_full", "state": "scoring"}
+{"t": "2026-12-22 15:58:16", "ts": 1797935296.18, "event": "state", "uid": "TS08_full", "state": "done", "record": "units/TS08_full/record.json"}
+{"t": "2026-12-22 15:58:16", "ts": 1797935296.264, "event": "state", "uid": "TS09_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:58:16", "ts": 1797935296.276, "event": "state", "uid": "TS09_full", "state": "running"}
+{"t": "2026-12-22 15:58:19", "ts": 1797935299.465, "event": "state", "uid": "TS09_full", "state": "scoring"}
+{"t": "2026-12-22 15:58:19", "ts": 1797935299.574, "event": "state", "uid": "TS09_full", "state": "done", "record": "units/TS09_full/record.json"}
+{"t": "2026-12-22 15:58:19", "ts": 1797935299.646, "event": "state", "uid": "TS10_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:58:19", "ts": 1797935299.653, "event": "state", "uid": "TS10_full", "state": "running"}
+{"t": "2026-12-22 15:58:22", "ts": 1797935302.923, "event": "state", "uid": "TS10_full", "state": "scoring"}
+{"t": "2026-12-22 15:58:23", "ts": 1797935303.103, "event": "state", "uid": "TS10_full", "state": "done", "record": "units/TS10_full/record.json"}
+{"t": "2026-12-22 15:58:23", "ts": 1797935303.233, "event": "state", "uid": "TS11_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:58:23", "ts": 1797935303.25, "event": "state", "uid": "TS11_full", "state": "running"}
+{"t": "2026-12-22 15:58:28", "ts": 1797935308.239, "event": "state", "uid": "TS11_full", "state": "scoring"}
+{"t": "2026-12-22 15:58:28", "ts": 1797935308.352, "event": "state", "uid": "TS11_full", "state": "done", "record": "units/TS11_full/record.json"}
+{"t": "2026-12-22 15:58:28", "ts": 1797935308.457, "event": "state", "uid": "TS12_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:58:28", "ts": 1797935308.467, "event": "state", "uid": "TS12_full", "state": "running"}
+{"t": "2026-12-22 15:58:32", "ts": 1797935312.817, "event": "state", "uid": "TS12_full", "state": "scoring"}
+{"t": "2026-12-22 15:58:32", "ts": 1797935312.93, "event": "state", "uid": "TS12_full", "state": "done", "record": "units/TS12_full/record.json"}
+{"t": "2026-12-22 15:58:33", "ts": 1797935313.006, "event": "state", "uid": "TS13_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:58:33", "ts": 1797935313.017, "event": "state", "uid": "TS13_full", "state": "running"}
+{"t": "2026-12-22 15:58:38", "ts": 1797935318.717, "event": "state", "uid": "TS13_full", "state": "scoring"}
+{"t": "2026-12-22 15:58:38", "ts": 1797935318.938, "event": "state", "uid": "TS13_full", "state": "done", "record": "units/TS13_full/record.json"}
+{"t": "2026-12-22 15:58:39", "ts": 1797935319.067, "event": "state", "uid": "TS14_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:58:39", "ts": 1797935319.083, "event": "state", "uid": "TS14_full", "state": "running"}
+{"t": "2026-12-22 15:58:44", "ts": 1797935324.367, "event": "state", "uid": "TS14_full", "state": "scoring"}
+{"t": "2026-12-22 15:58:44", "ts": 1797935324.521, "event": "state", "uid": "TS14_full", "state": "done", "record": "units/TS14_full/record.json"}
+{"t": "2026-12-22 15:58:44", "ts": 1797935324.637, "event": "state", "uid": "TS15_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:58:44", "ts": 1797935324.651, "event": "state", "uid": "TS15_full", "state": "running"}
+{"t": "2026-12-22 15:58:49", "ts": 1797935329.601, "event": "state", "uid": "TS15_full", "state": "scoring"}
+{"t": "2026-12-22 15:58:49", "ts": 1797935329.76, "event": "state", "uid": "TS15_full", "state": "done", "record": "units/TS15_full/record.json"}
+{"t": "2026-12-22 15:58:49", "ts": 1797935329.998, "event": "state", "uid": "TS16_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:58:50", "ts": 1797935330.013, "event": "state", "uid": "TS16_full", "state": "running"}
+{"t": "2026-12-22 15:58:54", "ts": 1797935334.989, "event": "state", "uid": "TS16_full", "state": "scoring"}
+{"t": "2026-12-22 15:58:55", "ts": 1797935335.152, "event": "state", "uid": "TS16_full", "state": "done", "record": "units/TS16_full/record.json"}
+{"t": "2026-12-22 15:58:55", "ts": 1797935335.262, "event": "state", "uid": "TS17_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:58:55", "ts": 1797935335.275, "event": "state", "uid": "TS17_full", "state": "running"}
+{"t": "2026-12-22 15:59:00", "ts": 1797935340.78, "event": "state", "uid": "TS17_full", "state": "scoring"}
+{"t": "2026-12-22 15:59:00", "ts": 1797935340.957, "event": "state", "uid": "TS17_full", "state": "done", "record": "units/TS17_full/record.json"}
+{"t": "2026-12-22 15:59:01", "ts": 1797935341.071, "event": "state", "uid": "TS18_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:59:01", "ts": 1797935341.086, "event": "state", "uid": "TS18_full", "state": "running"}
+{"t": "2026-12-22 15:59:06", "ts": 1797935346.056, "event": "state", "uid": "TS18_full", "state": "scoring"}
+{"t": "2026-12-22 15:59:06", "ts": 1797935346.211, "event": "state", "uid": "TS18_full", "state": "done", "record": "units/TS18_full/record.json"}
+{"t": "2026-12-22 15:59:06", "ts": 1797935346.329, "event": "state", "uid": "TS19_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:59:06", "ts": 1797935346.343, "event": "state", "uid": "TS19_full", "state": "running"}
+{"t": "2026-12-22 15:59:12", "ts": 1797935352.931, "event": "state", "uid": "TS19_full", "state": "scoring"}
+{"t": "2026-12-22 15:59:13", "ts": 1797935353.082, "event": "state", "uid": "TS19_full", "state": "done", "record": "units/TS19_full/record.json"}
+{"t": "2026-12-22 15:59:13", "ts": 1797935353.196, "event": "state", "uid": "TS20_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:59:13", "ts": 1797935353.208, "event": "state", "uid": "TS20_full", "state": "running"}
+{"t": "2026-12-22 15:59:18", "ts": 1797935358.929, "event": "state", "uid": "TS20_full", "state": "scoring"}
+{"t": "2026-12-22 15:59:19", "ts": 1797935359.078, "event": "state", "uid": "TS20_full", "state": "done", "record": "units/TS20_full/record.json"}
+{"t": "2026-12-22 15:59:19", "ts": 1797935359.19, "event": "state", "uid": "TS21_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:59:19", "ts": 1797935359.203, "event": "state", "uid": "TS21_full", "state": "running"}
+{"t": "2026-12-22 15:59:23", "ts": 1797935363.96, "event": "state", "uid": "TS21_full", "state": "scoring"}
+{"t": "2026-12-22 15:59:24", "ts": 1797935364.105, "event": "state", "uid": "TS21_full", "state": "done", "record": "units/TS21_full/record.json"}
+{"t": "2026-12-22 15:59:24", "ts": 1797935364.22, "event": "state", "uid": "TS22_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:59:24", "ts": 1797935364.232, "event": "state", "uid": "TS22_full", "state": "running"}
+{"t": "2026-12-22 15:59:29", "ts": 1797935369.301, "event": "state", "uid": "TS22_full", "state": "scoring"}
+{"t": "2026-12-22 15:59:29", "ts": 1797935369.441, "event": "state", "uid": "TS22_full", "state": "done", "record": "units/TS22_full/record.json"}
+{"t": "2026-12-22 15:59:29", "ts": 1797935369.562, "event": "state", "uid": "TS23_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:59:29", "ts": 1797935369.574, "event": "state", "uid": "TS23_full", "state": "running"}
+{"t": "2026-12-22 15:59:35", "ts": 1797935375.375, "event": "state", "uid": "TS23_full", "state": "scoring"}
+{"t": "2026-12-22 15:59:35", "ts": 1797935375.528, "event": "state", "uid": "TS23_full", "state": "done", "record": "units/TS23_full/record.json"}
+{"t": "2026-12-22 15:59:35", "ts": 1797935375.639, "event": "state", "uid": "TS24_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:59:35", "ts": 1797935375.656, "event": "state", "uid": "TS24_full", "state": "running"}
+{"t": "2026-12-22 15:59:41", "ts": 1797935381.385, "event": "state", "uid": "TS24_full", "state": "scoring"}
+{"t": "2026-12-22 15:59:41", "ts": 1797935381.532, "event": "state", "uid": "TS24_full", "state": "done", "record": "units/TS24_full/record.json"}
+{"t": "2026-12-22 15:59:41", "ts": 1797935381.651, "event": "state", "uid": "TS25_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:59:41", "ts": 1797935381.667, "event": "state", "uid": "TS25_full", "state": "running"}
+{"t": "2026-12-22 15:59:48", "ts": 1797935388.912, "event": "state", "uid": "TS25_full", "state": "scoring"}
+{"t": "2026-12-22 15:59:49", "ts": 1797935389.059, "event": "state", "uid": "TS25_full", "state": "done", "record": "units/TS25_full/record.json"}
+{"t": "2026-12-22 15:59:49", "ts": 1797935389.176, "event": "state", "uid": "TC01_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:59:49", "ts": 1797935389.191, "event": "state", "uid": "TC01_full", "state": "running"}
+{"t": "2026-12-22 15:59:54", "ts": 1797935394.459, "event": "state", "uid": "TC01_full", "state": "scoring"}
+{"t": "2026-12-22 15:59:54", "ts": 1797935394.612, "event": "state", "uid": "TC01_full", "state": "done", "record": "units/TC01_full/record.json"}
+{"t": "2026-12-22 15:59:54", "ts": 1797935394.726, "event": "state", "uid": "TC02_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:59:54", "ts": 1797935394.741, "event": "state", "uid": "TC02_full", "state": "running"}
+{"t": "2026-12-22 15:59:59", "ts": 1797935399.486, "event": "state", "uid": "TC02_full", "state": "scoring"}
+{"t": "2026-12-22 15:59:59", "ts": 1797935399.642, "event": "state", "uid": "TC02_full", "state": "done", "record": "units/TC02_full/record.json"}
+{"t": "2026-12-22 15:59:59", "ts": 1797935399.762, "event": "state", "uid": "TC03_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:59:59", "ts": 1797935399.778, "event": "state", "uid": "TC03_full", "state": "running"}
+{"t": "2026-12-22 16:00:05", "ts": 1797935405.063, "event": "state", "uid": "TC03_full", "state": "scoring"}
+{"t": "2026-12-22 16:00:05", "ts": 1797935405.234, "event": "state", "uid": "TC03_full", "state": "done", "record": "units/TC03_full/record.json"}
+{"t": "2026-12-22 16:00:05", "ts": 1797935405.354, "event": "state", "uid": "TC04_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:00:05", "ts": 1797935405.367, "event": "state", "uid": "TC04_full", "state": "running"}
+{"t": "2026-12-22 16:00:10", "ts": 1797935410.738, "event": "state", "uid": "TC04_full", "state": "scoring"}
+{"t": "2026-12-22 16:00:10", "ts": 1797935410.897, "event": "state", "uid": "TC04_full", "state": "done", "record": "units/TC04_full/record.json"}
+{"t": "2026-12-22 16:00:11", "ts": 1797935411.013, "event": "state", "uid": "TC05_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:00:11", "ts": 1797935411.027, "event": "state", "uid": "TC05_full", "state": "running"}
+{"t": "2026-12-22 16:00:16", "ts": 1797935416.306, "event": "state", "uid": "TC05_full", "state": "scoring"}
+{"t": "2026-12-22 16:00:16", "ts": 1797935416.452, "event": "state", "uid": "TC05_full", "state": "done", "record": "units/TC05_full/record.json"}
+{"t": "2026-12-22 16:00:16", "ts": 1797935416.568, "event": "state", "uid": "TC06_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:00:16", "ts": 1797935416.582, "event": "state", "uid": "TC06_full", "state": "running"}
+{"t": "2026-12-22 16:00:22", "ts": 1797935422.218, "event": "state", "uid": "TC06_full", "state": "scoring"}
+{"t": "2026-12-22 16:00:22", "ts": 1797935422.364, "event": "state", "uid": "TC06_full", "state": "done", "record": "units/TC06_full/record.json"}
+{"t": "2026-12-22 16:00:22", "ts": 1797935422.477, "event": "state", "uid": "TC07_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:00:22", "ts": 1797935422.489, "event": "state", "uid": "TC07_full", "state": "running"}
+{"t": "2026-12-22 16:00:30", "ts": 1797935430.61, "event": "state", "uid": "TC07_full", "state": "scoring"}
+{"t": "2026-12-22 16:00:30", "ts": 1797935430.764, "event": "state", "uid": "TC07_full", "state": "done", "record": "units/TC07_full/record.json"}
+{"t": "2026-12-22 16:00:30", "ts": 1797935430.883, "event": "state", "uid": "TC08_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:00:30", "ts": 1797935430.899, "event": "state", "uid": "TC08_full", "state": "running"}
+{"t": "2026-12-22 16:00:42", "ts": 1797935442.349, "event": "state", "uid": "TC08_full", "state": "scoring"}
+{"t": "2026-12-22 16:00:42", "ts": 1797935442.518, "event": "state", "uid": "TC08_full", "state": "done", "record": "units/TC08_full/record.json"}
+{"t": "2026-12-22 16:00:42", "ts": 1797935442.654, "event": "state", "uid": "TC09_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:00:42", "ts": 1797935442.67, "event": "state", "uid": "TC09_full", "state": "running"}
+{"t": "2026-12-22 16:00:48", "ts": 1797935448.326, "event": "state", "uid": "TC09_full", "state": "scoring"}
+{"t": "2026-12-22 16:00:48", "ts": 1797935448.469, "event": "state", "uid": "TC09_full", "state": "done", "record": "units/TC09_full/record.json"}
+{"t": "2026-12-22 16:00:48", "ts": 1797935448.589, "event": "state", "uid": "TC10_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:00:48", "ts": 1797935448.605, "event": "state", "uid": "TC10_full", "state": "running"}
+{"t": "2026-12-22 16:00:53", "ts": 1797935453.529, "event": "state", "uid": "TC10_full", "state": "scoring"}
+{"t": "2026-12-22 16:00:53", "ts": 1797935453.667, "event": "state", "uid": "TC10_full", "state": "done", "record": "units/TC10_full/record.json"}
+{"t": "2026-12-22 16:00:53", "ts": 1797935453.791, "event": "state", "uid": "TC11_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:00:53", "ts": 1797935453.808, "event": "state", "uid": "TC11_full", "state": "running"}
+{"t": "2026-12-22 16:00:59", "ts": 1797935459.134, "event": "state", "uid": "TC11_full", "state": "scoring"}
+{"t": "2026-12-22 16:00:59", "ts": 1797935459.283, "event": "state", "uid": "TC11_full", "state": "done", "record": "units/TC11_full/record.json"}
+{"t": "2026-12-22 16:00:59", "ts": 1797935459.403, "event": "state", "uid": "TC12_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:00:59", "ts": 1797935459.416, "event": "state", "uid": "TC12_full", "state": "running"}
+{"t": "2026-12-22 16:01:03", "ts": 1797935463.865, "event": "state", "uid": "TC12_full", "state": "scoring"}
+{"t": "2026-12-22 16:01:03", "ts": 1797935463.997, "event": "state", "uid": "TC12_full", "state": "done", "record": "units/TC12_full/record.json"}
+{"t": "2026-12-22 16:01:04", "ts": 1797935464.13, "event": "state", "uid": "TC13_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:01:04", "ts": 1797935464.147, "event": "state", "uid": "TC13_full", "state": "running"}
+{"t": "2026-12-22 16:01:09", "ts": 1797935469.353, "event": "state", "uid": "TC13_full", "state": "scoring"}
+{"t": "2026-12-22 16:01:09", "ts": 1797935469.508, "event": "state", "uid": "TC13_full", "state": "done", "record": "units/TC13_full/record.json"}
+{"t": "2026-12-22 16:01:09", "ts": 1797935469.627, "event": "state", "uid": "TC14_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:01:09", "ts": 1797935469.641, "event": "state", "uid": "TC14_full", "state": "running"}
+{"t": "2026-12-22 16:01:14", "ts": 1797935474.282, "event": "state", "uid": "TC14_full", "state": "scoring"}
+{"t": "2026-12-22 16:01:14", "ts": 1797935474.433, "event": "state", "uid": "TC14_full", "state": "done", "record": "units/TC14_full/record.json"}
+{"t": "2026-12-22 16:01:14", "ts": 1797935474.558, "event": "state", "uid": "TC15_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:01:14", "ts": 1797935474.574, "event": "state", "uid": "TC15_full", "state": "running"}
+{"t": "2026-12-22 16:01:19", "ts": 1797935479.902, "event": "state", "uid": "TC15_full", "state": "scoring"}
+{"t": "2026-12-22 16:01:20", "ts": 1797935480.046, "event": "state", "uid": "TC15_full", "state": "done", "record": "units/TC15_full/record.json"}
+{"t": "2026-12-22 16:01:20", "ts": 1797935480.168, "event": "state", "uid": "TC16_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:01:20", "ts": 1797935480.181, "event": "state", "uid": "TC16_full", "state": "running"}
+{"t": "2026-12-22 16:01:25", "ts": 1797935485.059, "event": "state", "uid": "TC16_full", "state": "scoring"}
+{"t": "2026-12-22 16:01:25", "ts": 1797935485.222, "event": "state", "uid": "TC16_full", "state": "done", "record": "units/TC16_full/record.json"}
+{"t": "2026-12-22 16:01:25", "ts": 1797935485.357, "event": "state", "uid": "TC17_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:01:25", "ts": 1797935485.369, "event": "state", "uid": "TC17_full", "state": "running"}
+{"t": "2026-12-22 16:01:30", "ts": 1797935490.462, "event": "state", "uid": "TC17_full", "state": "scoring"}
+{"t": "2026-12-22 16:01:30", "ts": 1797935490.613, "event": "state", "uid": "TC17_full", "state": "done", "record": "units/TC17_full/record.json"}
+{"t": "2026-12-22 16:01:30", "ts": 1797935490.749, "event": "state", "uid": "TC18_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:01:30", "ts": 1797935490.764, "event": "state", "uid": "TC18_full", "state": "running"}
+{"t": "2026-12-22 16:01:38", "ts": 1797935498.293, "event": "state", "uid": "TC18_full", "state": "scoring"}
+{"t": "2026-12-22 16:01:38", "ts": 1797935498.461, "event": "state", "uid": "TC18_full", "state": "done", "record": "units/TC18_full/record.json"}
+{"t": "2026-12-22 16:01:38", "ts": 1797935498.575, "event": "state", "uid": "TC19_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:01:38", "ts": 1797935498.589, "event": "state", "uid": "TC19_full", "state": "running"}
+{"t": "2026-12-22 16:01:43", "ts": 1797935503.723, "event": "state", "uid": "TC19_full", "state": "scoring"}
+{"t": "2026-12-22 16:01:43", "ts": 1797935503.888, "event": "state", "uid": "TC19_full", "state": "done", "record": "units/TC19_full/record.json"}
+{"t": "2026-12-22 16:01:44", "ts": 1797935504.016, "event": "state", "uid": "TC20_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:01:44", "ts": 1797935504.031, "event": "state", "uid": "TC20_full", "state": "running"}
+{"t": "2026-12-22 16:01:49", "ts": 1797935509.602, "event": "state", "uid": "TC20_full", "state": "scoring"}
+{"t": "2026-12-22 16:01:49", "ts": 1797935509.757, "event": "state", "uid": "TC20_full", "state": "done", "record": "units/TC20_full/record.json"}
+{"t": "2026-12-22 16:01:49", "ts": 1797935509.887, "event": "state", "uid": "TC21_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:01:49", "ts": 1797935509.898, "event": "state", "uid": "TC21_full", "state": "running"}
+{"t": "2026-12-22 16:01:55", "ts": 1797935515.822, "event": "state", "uid": "TC21_full", "state": "scoring"}
+{"t": "2026-12-22 16:01:55", "ts": 1797935515.968, "event": "state", "uid": "TC21_full", "state": "done", "record": "units/TC21_full/record.json"}
+{"t": "2026-12-22 16:01:56", "ts": 1797935516.094, "event": "state", "uid": "TC22_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:01:56", "ts": 1797935516.11, "event": "state", "uid": "TC22_full", "state": "running"}
+{"t": "2026-12-22 16:02:01", "ts": 1797935521.394, "event": "state", "uid": "TC22_full", "state": "scoring"}
+{"t": "2026-12-22 16:02:01", "ts": 1797935521.544, "event": "state", "uid": "TC22_full", "state": "done", "record": "units/TC22_full/record.json"}
+{"t": "2026-12-22 16:02:01", "ts": 1797935521.671, "event": "state", "uid": "TC23_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:02:01", "ts": 1797935521.684, "event": "state", "uid": "TC23_full", "state": "running"}
+{"t": "2026-12-22 16:02:06", "ts": 1797935526.295, "event": "state", "uid": "TC23_full", "state": "scoring"}
+{"t": "2026-12-22 16:02:06", "ts": 1797935526.497, "event": "state", "uid": "TC23_full", "state": "done", "record": "units/TC23_full/record.json"}
+{"t": "2026-12-22 16:02:06", "ts": 1797935526.664, "event": "state", "uid": "TC24_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:02:06", "ts": 1797935526.679, "event": "state", "uid": "TC24_full", "state": "running"}
+{"t": "2026-12-22 16:02:13", "ts": 1797935533.786, "event": "state", "uid": "TC24_full", "state": "scoring"}
+{"t": "2026-12-22 16:02:13", "ts": 1797935533.955, "event": "state", "uid": "TC24_full", "state": "done", "record": "units/TC24_full/record.json"}
+{"t": "2026-12-22 16:02:14", "ts": 1797935534.087, "event": "state", "uid": "TC25_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:02:14", "ts": 1797935534.102, "event": "state", "uid": "TC25_full", "state": "running"}
+{"t": "2026-12-22 16:02:21", "ts": 1797935541.626, "event": "state", "uid": "TC25_full", "state": "scoring"}
+{"t": "2026-12-22 16:02:21", "ts": 1797935541.752, "event": "state", "uid": "TC25_full", "state": "done", "record": "units/TC25_full/record.json"}
+{"t": "2026-12-22 16:02:21", "ts": 1797935541.883, "event": "state", "uid": "TA01_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:02:21", "ts": 1797935541.899, "event": "state", "uid": "TA01_full", "state": "running"}
+{"t": "2026-12-22 16:02:30", "ts": 1797935550.074, "event": "state", "uid": "TA01_full", "state": "scoring"}
+{"t": "2026-12-22 16:02:30", "ts": 1797935550.229, "event": "state", "uid": "TA01_full", "state": "done", "record": "units/TA01_full/record.json"}
+{"t": "2026-12-22 16:02:30", "ts": 1797935550.36, "event": "state", "uid": "TA01_random", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:02:30", "ts": 1797935550.371, "event": "state", "uid": "TA01_random", "state": "running"}
+{"t": "2026-12-22 16:02:44", "ts": 1797935564.566, "event": "state", "uid": "TA01_random", "state": "scoring"}
+{"t": "2026-12-22 16:02:44", "ts": 1797935564.737, "event": "state", "uid": "TA01_random", "state": "done", "record": "units/TA01_random/record.json"}
+{"t": "2026-12-22 16:02:44", "ts": 1797935564.873, "event": "state", "uid": "TA02_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:02:44", "ts": 1797935564.885, "event": "state", "uid": "TA02_full", "state": "running"}
+{"t": "2026-12-22 16:02:50", "ts": 1797935570.937, "event": "state", "uid": "TA02_full", "state": "scoring"}
+{"t": "2026-12-22 16:02:51", "ts": 1797935571.091, "event": "state", "uid": "TA02_full", "state": "done", "record": "units/TA02_full/record.json"}
+{"t": "2026-12-22 16:02:51", "ts": 1797935571.225, "event": "state", "uid": "TA02_random", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:02:51", "ts": 1797935571.239, "event": "state", "uid": "TA02_random", "state": "running"}
+{"t": "2026-12-22 16:03:05", "ts": 1797935585.212, "event": "state", "uid": "TA02_random", "state": "scoring"}
+{"t": "2026-12-22 16:03:05", "ts": 1797935585.367, "event": "state", "uid": "TA02_random", "state": "done", "record": "units/TA02_random/record.json"}
+{"t": "2026-12-22 16:03:05", "ts": 1797935585.501, "event": "state", "uid": "TA03_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:03:05", "ts": 1797935585.514, "event": "state", "uid": "TA03_full", "state": "running"}
+{"t": "2026-12-22 16:03:10", "ts": 1797935590.155, "event": "state", "uid": "TA03_full", "state": "scoring"}
+{"t": "2026-12-22 16:03:10", "ts": 1797935590.292, "event": "state", "uid": "TA03_full", "state": "done", "record": "units/TA03_full/record.json"}
+{"t": "2026-12-22 16:03:10", "ts": 1797935590.413, "event": "state", "uid": "TA03_random", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:03:10", "ts": 1797935590.426, "event": "state", "uid": "TA03_random", "state": "running"}
+{"t": "2026-12-22 16:03:23", "ts": 1797935603.402, "event": "state", "uid": "TA03_random", "state": "scoring"}
+{"t": "2026-12-22 16:03:23", "ts": 1797935603.538, "event": "state", "uid": "TA03_random", "state": "done", "record": "units/TA03_random/record.json"}
+{"t": "2026-12-22 16:03:23", "ts": 1797935603.67, "event": "state", "uid": "TA04_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:03:23", "ts": 1797935603.686, "event": "state", "uid": "TA04_full", "state": "running"}
+{"t": "2026-12-22 16:03:28", "ts": 1797935608.418, "event": "state", "uid": "TA04_full", "state": "scoring"}
+{"t": "2026-12-22 16:03:28", "ts": 1797935608.576, "event": "state", "uid": "TA04_full", "state": "done", "record": "units/TA04_full/record.json"}
+{"t": "2026-12-22 16:03:28", "ts": 1797935608.708, "event": "state", "uid": "TA04_random", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:03:28", "ts": 1797935608.724, "event": "state", "uid": "TA04_random", "state": "running"}
+{"t": "2026-12-22 16:03:43", "ts": 1797935623.092, "event": "state", "uid": "TA04_random", "state": "scoring"}
+{"t": "2026-12-22 16:03:43", "ts": 1797935623.239, "event": "state", "uid": "TA04_random", "state": "done", "record": "units/TA04_random/record.json"}
+{"t": "2026-12-22 16:03:43", "ts": 1797935623.375, "event": "state", "uid": "TA05_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:03:43", "ts": 1797935623.389, "event": "state", "uid": "TA05_full", "state": "running"}
+{"t": "2026-12-22 16:03:48", "ts": 1797935628.959, "event": "state", "uid": "TA05_full", "state": "scoring"}
+{"t": "2026-12-22 16:03:49", "ts": 1797935629.088, "event": "state", "uid": "TA05_full", "state": "done", "record": "units/TA05_full/record.json"}
+{"t": "2026-12-22 16:03:49", "ts": 1797935629.22, "event": "state", "uid": "TA05_random", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:03:49", "ts": 1797935629.234, "event": "state", "uid": "TA05_random", "state": "running"}
+{"t": "2026-12-22 16:04:04", "ts": 1797935644.507, "event": "state", "uid": "TA05_random", "state": "scoring"}
+{"t": "2026-12-22 16:04:04", "ts": 1797935644.642, "event": "state", "uid": "TA05_random", "state": "done", "record": "units/TA05_random/record.json"}
+{"t": "2026-12-22 16:04:04", "ts": 1797935644.773, "event": "state", "uid": "TA06_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:04:04", "ts": 1797935644.788, "event": "state", "uid": "TA06_full", "state": "running"}
+{"t": "2026-12-22 16:04:09", "ts": 1797935649.718, "event": "state", "uid": "TA06_full", "state": "scoring"}
+{"t": "2026-12-22 16:04:09", "ts": 1797935649.896, "event": "state", "uid": "TA06_full", "state": "done", "record": "units/TA06_full/record.json"}
+{"t": "2026-12-22 16:04:10", "ts": 1797935650.037, "event": "state", "uid": "TA06_random", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:04:10", "ts": 1797935650.053, "event": "state", "uid": "TA06_random", "state": "running"}
+{"t": "2026-12-22 16:04:24", "ts": 1797935664.588, "event": "state", "uid": "TA06_random", "state": "scoring"}
+{"t": "2026-12-22 16:04:24", "ts": 1797935664.727, "event": "state", "uid": "TA06_random", "state": "done", "record": "units/TA06_random/record.json"}
+{"t": "2026-12-22 16:04:24", "ts": 1797935664.862, "event": "state", "uid": "TA07_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:04:24", "ts": 1797935664.878, "event": "state", "uid": "TA07_full", "state": "running"}
+{"t": "2026-12-22 16:04:31", "ts": 1797935671.933, "event": "state", "uid": "TA07_full", "state": "scoring"}
+{"t": "2026-12-22 16:04:32", "ts": 1797935672.146, "event": "state", "uid": "TA07_full", "state": "done", "record": "units/TA07_full/record.json"}
+{"t": "2026-12-22 16:04:32", "ts": 1797935672.333, "event": "state", "uid": "TA07_random", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:04:32", "ts": 1797935672.349, "event": "state", "uid": "TA07_random", "state": "running"}
+{"t": "2026-12-22 16:04:44", "ts": 1797935684.727, "event": "state", "uid": "TA07_random", "state": "scoring"}
+{"t": "2026-12-22 16:04:44", "ts": 1797935684.875, "event": "state", "uid": "TA07_random", "state": "done", "record": "units/TA07_random/record.json"}
+{"t": "2026-12-22 16:04:45", "ts": 1797935685.011, "event": "state", "uid": "TA08_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:04:45", "ts": 1797935685.027, "event": "state", "uid": "TA08_full", "state": "running"}
+{"t": "2026-12-22 16:04:51", "ts": 1797935691.738, "event": "state", "uid": "TA08_full", "state": "scoring"}
+{"t": "2026-12-22 16:04:51", "ts": 1797935691.871, "event": "state", "uid": "TA08_full", "state": "done", "record": "units/TA08_full/record.json"}
+{"t": "2026-12-22 16:04:52", "ts": 1797935692.001, "event": "state", "uid": "TA08_random", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:04:52", "ts": 1797935692.017, "event": "state", "uid": "TA08_random", "state": "running"}
+{"t": "2026-12-22 16:05:08", "ts": 1797935708.811, "event": "state", "uid": "TA08_random", "state": "scoring"}
+{"t": "2026-12-22 16:05:08", "ts": 1797935708.974, "event": "state", "uid": "TA08_random", "state": "done", "record": "units/TA08_random/record.json"}
+{"t": "2026-12-22 16:05:09", "ts": 1797935709.107, "event": "state", "uid": "TA09_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:05:09", "ts": 1797935709.124, "event": "state", "uid": "TA09_full", "state": "running"}
+{"t": "2026-12-22 16:05:14", "ts": 1797935714.223, "event": "state", "uid": "TA09_full", "state": "scoring"}
+{"t": "2026-12-22 16:05:14", "ts": 1797935714.379, "event": "state", "uid": "TA09_full", "state": "done", "record": "units/TA09_full/record.json"}
+{"t": "2026-12-22 16:05:14", "ts": 1797935714.52, "event": "state", "uid": "TA09_random", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:05:14", "ts": 1797935714.534, "event": "state", "uid": "TA09_random", "state": "running"}
+{"t": "2026-12-22 16:05:28", "ts": 1797935728.983, "event": "state", "uid": "TA09_random", "state": "scoring"}
+{"t": "2026-12-22 16:05:29", "ts": 1797935729.11, "event": "state", "uid": "TA09_random", "state": "done", "record": "units/TA09_random/record.json"}
+{"t": "2026-12-22 16:05:29", "ts": 1797935729.226, "event": "state", "uid": "TA10_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:05:29", "ts": 1797935729.237, "event": "state", "uid": "TA10_full", "state": "running"}
+{"t": "2026-12-22 16:05:33", "ts": 1797935733.5, "event": "state", "uid": "TA10_full", "state": "scoring"}
+{"t": "2026-12-22 16:05:33", "ts": 1797935733.632, "event": "state", "uid": "TA10_full", "state": "done", "record": "units/TA10_full/record.json"}
+{"t": "2026-12-22 16:05:33", "ts": 1797935733.744, "event": "state", "uid": "TA10_random", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:05:33", "ts": 1797935733.756, "event": "state", "uid": "TA10_random", "state": "running"}
+{"t": "2026-12-22 16:05:46", "ts": 1797935746.148, "event": "state", "uid": "TA10_random", "state": "scoring"}
+{"t": "2026-12-22 16:05:46", "ts": 1797935746.275, "event": "state", "uid": "TA10_random", "state": "done", "record": "units/TA10_random/record.json"}
+{"t": "2026-12-22 16:05:46", "ts": 1797935746.321, "event": "session_finished"}

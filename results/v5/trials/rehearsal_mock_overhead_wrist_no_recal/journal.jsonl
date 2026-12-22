@@ -1,0 +1,22 @@
+{"t": "2026-12-22 16:43:32", "ts": 1797938012.398, "event": "session_created", "protocol": "no_recal", "backend": "mock", "camera_mode": "overhead_wrist", "units": 5}
+{"t": "2026-12-22 16:43:36", "ts": 1797938016.76, "event": "state", "uid": "TN01_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:43:39", "ts": 1797938019.719, "event": "state", "uid": "TN01_full", "state": "running"}
+{"t": "2026-12-22 16:43:53", "ts": 1797938033.397, "event": "state", "uid": "TN01_full", "state": "scoring"}
+{"t": "2026-12-22 16:43:53", "ts": 1797938033.842, "event": "state", "uid": "TN01_full", "state": "done", "record": "units/TN01_full/record.json"}
+{"t": "2026-12-22 16:43:54", "ts": 1797938034.026, "event": "state", "uid": "TN02_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:43:54", "ts": 1797938034.747, "event": "state", "uid": "TN02_full", "state": "running"}
+{"t": "2026-12-22 16:44:08", "ts": 1797938048.613, "event": "state", "uid": "TN02_full", "state": "scoring"}
+{"t": "2026-12-22 16:44:08", "ts": 1797938048.827, "event": "state", "uid": "TN02_full", "state": "done", "record": "units/TN02_full/record.json"}
+{"t": "2026-12-22 16:44:08", "ts": 1797938048.976, "event": "state", "uid": "TN03_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:44:09", "ts": 1797938049.401, "event": "state", "uid": "TN03_full", "state": "running"}
+{"t": "2026-12-22 16:44:15", "ts": 1797938055.078, "event": "state", "uid": "TN03_full", "state": "scoring"}
+{"t": "2026-12-22 16:44:15", "ts": 1797938055.216, "event": "state", "uid": "TN03_full", "state": "done", "record": "units/TN03_full/record.json"}
+{"t": "2026-12-22 16:44:15", "ts": 1797938055.297, "event": "state", "uid": "TN04_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:44:15", "ts": 1797938055.615, "event": "state", "uid": "TN04_full", "state": "running"}
+{"t": "2026-12-22 16:44:23", "ts": 1797938063.8, "event": "state", "uid": "TN04_full", "state": "scoring"}
+{"t": "2026-12-22 16:44:24", "ts": 1797938064.113, "event": "state", "uid": "TN04_full", "state": "done", "record": "units/TN04_full/record.json"}
+{"t": "2026-12-22 16:44:24", "ts": 1797938064.227, "event": "state", "uid": "TN05_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:44:24", "ts": 1797938064.834, "event": "state", "uid": "TN05_full", "state": "running"}
+{"t": "2026-12-22 16:44:42", "ts": 1797938082.945, "event": "state", "uid": "TN05_full", "state": "scoring"}
+{"t": "2026-12-22 16:44:43", "ts": 1797938083.475, "event": "state", "uid": "TN05_full", "state": "done", "record": "units/TN05_full/record.json"}
+{"t": "2026-12-22 16:44:43", "ts": 1797938083.524, "event": "session_finished"}

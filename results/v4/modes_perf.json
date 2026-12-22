@@ -1,0 +1,76 @@
+{
+ "rows": [
+  {
+   "name": "Decision time, mean (planner, app closed)",
+   "overhead_wrist": "42 ms",
+   "overhead_only": "43 ms",
+   "budget": "60 ms"
+  },
+  {
+   "name": "Decision time, 95th percentile (app closed)",
+   "overhead_wrist": "49 ms",
+   "overhead_only": "70 ms",
+   "budget": "100 ms"
+  },
+  {
+   "name": "Decision time, mean / 95th percentile, Mission Control open",
+   "overhead_wrist": "57 / 69 ms",
+   "overhead_only": "44 / 49 ms",
+   "budget": "60 / 100 ms"
+  },
+  {
+   "name": "Pause between moves, 95th percentile",
+   "overhead_wrist": "112 ms",
+   "overhead_only": "108 ms",
+   "budget": "50 ms"
+  },
+  {
+   "name": "Camera pictures, slowest camera: episodes / worst minute of the soak",
+   "overhead_wrist": "30.0 / 24.4 fps",
+   "overhead_only": "29.7 / 28.7 fps",
+   "budget": "28 fps"
+  },
+  {
+   "name": "Simulation speed: episodes / worst minute of the soak",
+   "overhead_wrist": "1.000 / 0.999 \u00d7",
+   "overhead_only": "1.000 / 0.976 \u00d7",
+   "budget": "0.98 \u00d7"
+  },
+  {
+   "name": "Control timing error, 95th percentile",
+   "overhead_wrist": "3.1 ms",
+   "overhead_only": "3.0 ms",
+   "budget": "5 ms"
+  },
+  {
+   "name": "App display rate, slowest 5 % (all workspaces)",
+   "overhead_wrist": "60 fps",
+   "overhead_only": "60 fps",
+   "budget": "45 fps"
+  },
+  {
+   "name": "Age of the robot state on screen, 95th percentile",
+   "overhead_wrist": "37 ms",
+   "overhead_only": "37 ms",
+   "budget": "50 ms"
+  },
+  {
+   "name": "30-minute soak: episodes, console errors, restarts",
+   "overhead_wrist": "76, 0, 0",
+   "overhead_only": "71, 0, 0",
+   "budget": "0 errors"
+  },
+  {
+   "name": "30-minute soak: highest decision mean of any minute",
+   "overhead_wrist": "83 ms",
+   "overhead_only": "58 ms",
+   "budget": "60 ms"
+  },
+  {
+   "name": "30-minute soak: app memory, first \u2192 last minute",
+   "overhead_wrist": "2038 \u2192 799 MB",
+   "overhead_only": "1903 \u2192 907 MB",
+   "budget": "no growth"
+  }
+ ]
+}

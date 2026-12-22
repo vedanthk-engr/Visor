@@ -1,0 +1,553 @@
+{
+ "deployed": {
+  "checkpoint": "6806a3612796ecbb",
+  "test": {
+   "overhead_wrist": {
+    "n": 18711,
+    "kind": "object_centric",
+    "params": 287552,
+    "members": 5,
+    "H8": {
+     "moving_mm": 18.206140518188477,
+     "moving_median_mm": 11.022538185119629,
+     "resting_mm": 2.4501569271087646,
+     "nothing_moves_mm": 46.11400604248047,
+     "n_moving": 7221,
+     "gripper_mm": 7.199467182159424
+    },
+    "H16": {
+     "moving_mm": 17.333524703979492,
+     "moving_median_mm": 10.068829536437988,
+     "resting_mm": 2.4223992824554443,
+     "nothing_moves_mm": 65.65204620361328,
+     "n_moving": 7589,
+     "gripper_mm": 6.671764850616455
+    },
+    "auroc": {
+     "grasp": 0.9737924521510077,
+     "place": 0.9825442462024693,
+     "collision": 0.9583278050115756,
+     "drop": 0.926810298199276
+    },
+    "held_acc16": 0.9775176812213849,
+    "rho_uncertainty_error": 0.5305869477407664,
+    "ranking": {
+     "decisions": 2072,
+     "regret": 0.0698358491063118,
+     "random_regret": 0.22856204211711884,
+     "picks_best": 0.778957528957529
+    }
+   },
+   "overhead_only": {
+    "n": 17982,
+    "kind": "object_centric",
+    "params": 287552,
+    "members": 5,
+    "H8": {
+     "moving_mm": 12.470725059509277,
+     "moving_median_mm": 9.137870788574219,
+     "resting_mm": 2.606363296508789,
+     "nothing_moves_mm": 44.81563186645508,
+     "n_moving": 6868,
+     "gripper_mm": 7.719063758850098
+    },
+    "H16": {
+     "moving_mm": 11.77792739868164,
+     "moving_median_mm": 7.93394136428833,
+     "resting_mm": 2.5710856914520264,
+     "nothing_moves_mm": 69.23320007324219,
+     "n_moving": 7172,
+     "gripper_mm": 6.897433280944824
+    },
+    "auroc": {
+     "grasp": 0.9824894206916678,
+     "place": 0.9844590737544563,
+     "collision": 0.9460725216846054,
+     "drop": 0.9724832113063924
+    },
+    "held_acc16": 0.9858191524858192,
+    "rho_uncertainty_error": 0.661886403206663,
+    "ranking": {
+     "decisions": 1982,
+     "regret": 0.0745820552110672,
+     "random_regret": 0.24583575129508972,
+     "picks_best": 0.8239152371342079
+    }
+   }
+  }
+ },
+ "low_lr": {
+  "checkpoint": "40723b2711b91bcc",
+  "seconds": 270,
+  "test": {
+   "overhead_wrist": {
+    "n": 18711,
+    "kind": "object_centric",
+    "params": 287552,
+    "members": 5,
+    "H8": {
+     "moving_mm": 14.57734203338623,
+     "moving_median_mm": 8.36577033996582,
+     "resting_mm": 2.1627655029296875,
+     "nothing_moves_mm": 46.11400604248047,
+     "n_moving": 7221,
+     "gripper_mm": 6.211847305297852
+    },
+    "H16": {
+     "moving_mm": 14.10752010345459,
+     "moving_median_mm": 7.991012096405029,
+     "resting_mm": 2.1472349166870117,
+     "nothing_moves_mm": 65.65204620361328,
+     "n_moving": 7589,
+     "gripper_mm": 5.631567478179932
+    },
+    "auroc": {
+     "grasp": 0.9822941259922884,
+     "place": 0.9876405202337571,
+     "collision": 0.9768548078897091,
+     "drop": 0.9799831277818698
+    },
+    "held_acc16": 0.9834500204870575,
+    "rho_uncertainty_error": 0.5072683056538742,
+    "ranking": {
+     "decisions": 2072,
+     "regret": 0.04090937227010727,
+     "random_regret": 0.22856204211711884,
+     "picks_best": 0.849903474903475
+    }
+   },
+   "overhead_only": {
+    "n": 17982,
+    "kind": "object_centric",
+    "params": 287552,
+    "members": 5,
+    "H8": {
+     "moving_mm": 10.569514274597168,
+     "moving_median_mm": 7.13813591003418,
+     "resting_mm": 2.040978193283081,
+     "nothing_moves_mm": 44.81563186645508,
+     "n_moving": 6868,
+     "gripper_mm": 6.757976055145264
+    },
+    "H16": {
+     "moving_mm": 10.141312599182129,
+     "moving_median_mm": 6.3230204582214355,
+     "resting_mm": 2.0172975063323975,
+     "nothing_moves_mm": 69.23320007324219,
+     "n_moving": 7172,
+     "gripper_mm": 5.8568806648254395
+    },
+    "auroc": {
+     "grasp": 0.9899609736598186,
+     "place": 0.9878093774989309,
+     "collision": 0.9701602463785668,
+     "drop": 0.9805540201039121
+    },
+    "held_acc16": 0.989192896600304,
+    "rho_uncertainty_error": 0.632549512981629,
+    "ranking": {
+     "decisions": 1982,
+     "regret": 0.06373725831508636,
+     "random_regret": 0.24583575129508972,
+     "picks_best": 0.850151362260343
+    }
+   }
+  }
+ },
+ "decision": {
+  "checkpoint": "0d29f58a2ae6cc5c",
+  "seconds": 275,
+  "test": {
+   "overhead_wrist": {
+    "n": 18711,
+    "kind": "object_centric",
+    "params": 287552,
+    "members": 5,
+    "H8": {
+     "moving_mm": 14.712918281555176,
+     "moving_median_mm": 8.556584358215332,
+     "resting_mm": 2.1637563705444336,
+     "nothing_moves_mm": 46.11400604248047,
+     "n_moving": 7221,
+     "gripper_mm": 6.277219295501709
+    },
+    "H16": {
+     "moving_mm": 14.127822875976562,
+     "moving_median_mm": 7.9903082847595215,
+     "resting_mm": 2.157057762145996,
+     "nothing_moves_mm": 65.65204620361328,
+     "n_moving": 7589,
+     "gripper_mm": 5.668046951293945
+    },
+    "auroc": {
+     "grasp": 0.9824401874363442,
+     "place": 0.9873678841619711,
+     "collision": 0.9764110292777566,
+     "drop": 0.9796433252354797
+    },
+    "held_acc16": 0.9833431314912796,
+    "rho_uncertainty_error": 0.5050649871955322,
+    "ranking": {
+     "decisions": 2072,
+     "regret": 0.04255951941013336,
+     "random_regret": 0.22856204211711884,
+     "picks_best": 0.8518339768339769
+    }
+   },
+   "overhead_only": {
+    "n": 17982,
+    "kind": "object_centric",
+    "params": 287552,
+    "members": 5,
+    "H8": {
+     "moving_mm": 10.685914039611816,
+     "moving_median_mm": 7.2466511726379395,
+     "resting_mm": 2.053889036178589,
+     "nothing_moves_mm": 44.81563186645508,
+     "n_moving": 6868,
+     "gripper_mm": 6.821264266967773
+    },
+    "H16": {
+     "moving_mm": 10.16608715057373,
+     "moving_median_mm": 6.288202285766602,
+     "resting_mm": 2.046400308609009,
+     "nothing_moves_mm": 69.23320007324219,
+     "n_moving": 7172,
+     "gripper_mm": 5.888988494873047
+    },
+    "auroc": {
+     "grasp": 0.9897954077322293,
+     "place": 0.9873795833700916,
+     "collision": 0.9699864097703362,
+     "drop": 0.9810890282506013
+    },
+    "held_acc16": 0.9894153412671931,
+    "rho_uncertainty_error": 0.6304098251536903,
+    "ranking": {
+     "decisions": 1982,
+     "regret": 0.06320969015359879,
+     "random_regret": 0.24583575129508972,
+     "picks_best": 0.851664984863774
+    }
+   }
+  }
+ },
+ "ranking": {
+  "checkpoint": "48e7d4a127cfe167",
+  "seconds": 291,
+  "test": {
+   "overhead_wrist": {
+    "n": 18711,
+    "kind": "object_centric",
+    "params": 287552,
+    "members": 5,
+    "H8": {
+     "moving_mm": 14.925690650939941,
+     "moving_median_mm": 8.750396728515625,
+     "resting_mm": 2.168532371520996,
+     "nothing_moves_mm": 46.11400604248047,
+     "n_moving": 7221,
+     "gripper_mm": 6.400810718536377
+    },
+    "H16": {
+     "moving_mm": 14.369214057922363,
+     "moving_median_mm": 8.211898803710938,
+     "resting_mm": 2.1568329334259033,
+     "nothing_moves_mm": 65.65204620361328,
+     "n_moving": 7589,
+     "gripper_mm": 6.093881607055664
+    },
+    "auroc": {
+     "grasp": 0.9815510717454321,
+     "place": 0.9873255464784685,
+     "collision": 0.9747047278280144,
+     "drop": 0.9800714796450859
+    },
+    "held_acc16": 0.9834322056544279,
+    "rho_uncertainty_error": 0.5031321304241366,
+    "ranking": {
+     "decisions": 2072,
+     "regret": 0.0425587072968483,
+     "random_regret": 0.22856204211711884,
+     "picks_best": 0.8503861003861004
+    }
+   },
+   "overhead_only": {
+    "n": 17982,
+    "kind": "object_centric",
+    "params": 287552,
+    "members": 5,
+    "H8": {
+     "moving_mm": 10.946161270141602,
+     "moving_median_mm": 7.487127780914307,
+     "resting_mm": 2.074672222137451,
+     "nothing_moves_mm": 44.81563186645508,
+     "n_moving": 6868,
+     "gripper_mm": 6.95793342590332
+    },
+    "H16": {
+     "moving_mm": 10.430023193359375,
+     "moving_median_mm": 6.496826171875,
+     "resting_mm": 2.0524649620056152,
+     "nothing_moves_mm": 69.23320007324219,
+     "n_moving": 7172,
+     "gripper_mm": 6.396399021148682
+    },
+    "auroc": {
+     "grasp": 0.9890673021290421,
+     "place": 0.9876934932770394,
+     "collision": 0.9682042822474445,
+     "drop": 0.9799061524919098
+    },
+    "held_acc16": 0.9887294702109517,
+    "rho_uncertainty_error": 0.632389466510185,
+    "ranking": {
+     "decisions": 1982,
+     "regret": 0.05818834528326988,
+     "random_regret": 0.24583575129508972,
+     "picks_best": 0.8657921291624622
+    }
+   }
+  }
+ },
+ "refresh": {
+  "checkpoint": "39dd51402a5045ba",
+  "seconds": 256,
+  "test": {
+   "overhead_wrist": {
+    "n": 18711,
+    "kind": "object_centric",
+    "params": 287552,
+    "members": 5,
+    "H8": {
+     "moving_mm": 16.90055274963379,
+     "moving_median_mm": 10.275993347167969,
+     "resting_mm": 2.369100332260132,
+     "nothing_moves_mm": 46.11400604248047,
+     "n_moving": 7221,
+     "gripper_mm": 6.751214504241943
+    },
+    "H16": {
+     "moving_mm": 16.236488342285156,
+     "moving_median_mm": 9.604754447937012,
+     "resting_mm": 2.3444058895111084,
+     "nothing_moves_mm": 65.65204620361328,
+     "n_moving": 7589,
+     "gripper_mm": 6.244112968444824
+    },
+    "auroc": {
+     "grasp": 0.9787163193701869,
+     "place": 0.9869895700418817,
+     "collision": 0.9706252204421132,
+     "drop": 0.972835163273283
+    },
+    "held_acc16": 0.979031941994905,
+    "rho_uncertainty_error": 0.5569571296172151,
+    "ranking": {
+     "decisions": 2072,
+     "regret": 0.054535873234272,
+     "random_regret": 0.22856204211711884,
+     "picks_best": 0.8035714285714286
+    }
+   },
+   "overhead_only": {
+    "n": 17982,
+    "kind": "object_centric",
+    "params": 287552,
+    "members": 5,
+    "H8": {
+     "moving_mm": 11.663707733154297,
+     "moving_median_mm": 8.36719799041748,
+     "resting_mm": 2.443814992904663,
+     "nothing_moves_mm": 44.81563186645508,
+     "n_moving": 6868,
+     "gripper_mm": 7.253134250640869
+    },
+    "H16": {
+     "moving_mm": 11.206887245178223,
+     "moving_median_mm": 7.530879497528076,
+     "resting_mm": 2.4133682250976562,
+     "nothing_moves_mm": 69.23320007324219,
+     "n_moving": 7172,
+     "gripper_mm": 6.50022029876709
+    },
+    "auroc": {
+     "grasp": 0.9859393316218846,
+     "place": 0.9856751764124256,
+     "collision": 0.9628269751482722,
+     "drop": 0.9803936646712329
+    },
+    "held_acc16": 0.9861713565417269,
+    "rho_uncertainty_error": 0.6839086576723997,
+    "ranking": {
+     "decisions": 1982,
+     "regret": 0.06866895407438278,
+     "random_regret": 0.24583575129508972,
+     "picks_best": 0.8451059535822402
+    }
+   }
+  }
+ },
+ "per_mode_overhead_wrist": {
+  "checkpoint": "c67a950f864be267",
+  "seconds": 255,
+  "test": {
+   "overhead_wrist": {
+    "n": 18711,
+    "kind": "object_centric",
+    "params": 287552,
+    "members": 5,
+    "H8": {
+     "moving_mm": 14.70665168762207,
+     "moving_median_mm": 8.54206657409668,
+     "resting_mm": 2.2375926971435547,
+     "nothing_moves_mm": 46.11400604248047,
+     "n_moving": 7221,
+     "gripper_mm": 6.274340629577637
+    },
+    "H16": {
+     "moving_mm": 14.213637351989746,
+     "moving_median_mm": 8.144613265991211,
+     "resting_mm": 2.2220211029052734,
+     "nothing_moves_mm": 65.65204620361328,
+     "n_moving": 7589,
+     "gripper_mm": 5.694570541381836
+    },
+    "auroc": {
+     "grasp": 0.9806251971871844,
+     "place": 0.9882051334540943,
+     "collision": 0.9759489331457807,
+     "drop": 0.9796204369810594
+    },
+    "held_acc16": 0.9825414640229455,
+    "rho_uncertainty_error": 0.5120047397522568,
+    "ranking": {
+     "decisions": 2072,
+     "regret": 0.04425869137048721,
+     "random_regret": 0.22856204211711884,
+     "picks_best": 0.8392857142857143
+    }
+   }
+  }
+ },
+ "per_mode_overhead_only": {
+  "checkpoint": "fa41e9eda745d69c",
+  "seconds": 256,
+  "test": {
+   "overhead_only": {
+    "n": 17982,
+    "kind": "object_centric",
+    "params": 287552,
+    "members": 5,
+    "H8": {
+     "moving_mm": 10.750384330749512,
+     "moving_median_mm": 7.383960723876953,
+     "resting_mm": 2.141331911087036,
+     "nothing_moves_mm": 44.81563186645508,
+     "n_moving": 6868,
+     "gripper_mm": 6.881518840789795
+    },
+    "H16": {
+     "moving_mm": 10.284259796142578,
+     "moving_median_mm": 6.444643020629883,
+     "resting_mm": 2.1185643672943115,
+     "nothing_moves_mm": 69.23320007324219,
+     "n_moving": 7172,
+     "gripper_mm": 5.990873336791992
+    },
+    "auroc": {
+     "grasp": 0.9888217767494856,
+     "place": 0.9888143322878948,
+     "collision": 0.9664319273399748,
+     "drop": 0.9800269279517839
+    },
+    "held_acc16": 0.9889519148778408,
+    "rho_uncertainty_error": 0.6382388639856927,
+    "ranking": {
+     "decisions": 1982,
+     "regret": 0.060813840478658676,
+     "random_regret": 0.24583575129508972,
+     "picks_best": 0.8496468213925328
+    }
+   }
+  }
+ },
+ "shared_drop": {
+  "checkpoint": "86d475f6899f8a47",
+  "seconds": 227,
+  "test": {
+   "overhead_wrist": {
+    "n": 18711,
+    "kind": "object_centric",
+    "params": 288032,
+    "members": 5,
+    "H8": {
+     "moving_mm": 13.905070304870605,
+     "moving_median_mm": 7.8792924880981445,
+     "resting_mm": 1.9739867448806763,
+     "nothing_moves_mm": 46.11400604248047,
+     "n_moving": 7221,
+     "gripper_mm": 6.018146991729736
+    },
+    "H16": {
+     "moving_mm": 13.536263465881348,
+     "moving_median_mm": 7.545838832855225,
+     "resting_mm": 1.957114338874817,
+     "nothing_moves_mm": 65.65204620361328,
+     "n_moving": 7589,
+     "gripper_mm": 5.456531047821045
+    },
+    "auroc": {
+     "grasp": 0.9852663429797126,
+     "place": 0.9891586950635325,
+     "collision": 0.978960398663158,
+     "drop": 0.9869648456686085
+    },
+    "held_acc16": 0.9838597616375394,
+    "rho_uncertainty_error": 0.5280330965695906,
+    "ranking": {
+     "decisions": 2072,
+     "regret": 0.04324331507086754,
+     "random_regret": 0.22856204211711884,
+     "picks_best": 0.8513513513513513
+    }
+   },
+   "overhead_only": {
+    "n": 17982,
+    "kind": "object_centric",
+    "params": 288032,
+    "members": 5,
+    "H8": {
+     "moving_mm": 10.308595657348633,
+     "moving_median_mm": 6.8700408935546875,
+     "resting_mm": 1.6250730752944946,
+     "nothing_moves_mm": 44.81563186645508,
+     "n_moving": 6868,
+     "gripper_mm": 6.636290073394775
+    },
+    "H16": {
+     "moving_mm": 9.908035278320312,
+     "moving_median_mm": 6.1976318359375,
+     "resting_mm": 1.6099826097488403,
+     "nothing_moves_mm": 69.23320007324219,
+     "n_moving": 7172,
+     "gripper_mm": 5.8129987716674805
+    },
+    "auroc": {
+     "grasp": 0.9904029433729084,
+     "place": 0.9847734381093329,
+     "collision": 0.9717192104309784,
+     "drop": 0.9823320655679567
+    },
+    "held_acc16": 0.989211433655878,
+    "rho_uncertainty_error": 0.6482042462120996,
+    "ranking": {
+     "decisions": 1982,
+     "regret": 0.05168261006474495,
+     "random_regret": 0.24583575129508972,
+     "picks_best": 0.8673057517658931
+    }
+   }
+  }
+ }
+}

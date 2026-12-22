@@ -1,0 +1,53 @@
+arm_lift: 7.4
+bar:
+- - -182.5
+  - 282.0
+  - 0.0
+- - 95.5199966430664
+  - 312.0
+  - 8.0
+boom_from:
+- -120.0
+- 298.0
+boom_section: 20.0
+boom_to:
+- 0.0
+- 110.0
+boom_z:
+- 821.85
+- 841.85
+hinge:
+- 0.0
+- 23.0
+- 815.0
+leg_y:
+- 13.0
+- 120.0
+lens:
+- 0.0
+- 60.0
+- 780.0
+lens_from_hinge:
+- 0.0
+- 37.0
+- -35.0
+parts:
+- arm_base
+- yoke_left
+- yoke_right
+- post_1
+- post_2
+- post_3
+- post_4
+- post_5
+- elbow
+- boom
+- camera_head
+post_section: 25.0
+post_xy:
+- -120.0
+- 298.0
+post_z:
+- 0.0
+- 841.85
+units: mm, table frame

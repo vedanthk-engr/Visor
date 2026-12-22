@@ -82,7 +82,7 @@ def test_episode_record_replay_identical(tmp_path, source):
     else:
         from visor.hw.factory import make_mock_backend
         from visor.hw.mock_world import Gaps
-        be = make_mock_backend(Gaps.random(np.random.default_rng(1), 1.0), seed=1)
+        be = make_mock_backend(Gaps.random(np.random.default_rng(1), 1.0), seed=1, with_depth=False, wrist=True)
         chk = be.world.scene
     bus = Bus()
     bus.set_header(source=source, run_id="ep")

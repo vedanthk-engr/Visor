@@ -1,6 +1,7 @@
 """Artifact locations from the config's ``paths:`` section (v2), with the v1 layout as fallback."""
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import yaml
@@ -9,7 +10,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def load_config(path: str | Path = "config.yaml") -> dict:
-    return yaml.safe_load(open(Path(path), encoding="utf-8"))
+    """The configuration; ``VISOR_CONFIG`` replaces the default ``config.yaml`` (``launch_v4`` uses ``config_v4.yaml``)."""
+    p = Path(path)
+    if os.environ.get("VISOR_CONFIG") and (p == Path("config.yaml") or p.resolve() == (ROOT / "config.yaml").resolve()):
+        p = ROOT / os.environ["VISOR_CONFIG"]
+    return yaml.safe_load(open(p, encoding="utf-8"))
 
 
 def paths(cfg: dict) -> dict[str, Path]:

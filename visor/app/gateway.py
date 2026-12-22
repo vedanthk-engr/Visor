@@ -120,7 +120,58 @@ class Gateway:
         self.stop = threading.Event()
         self._auto_at: float | None = None
         self._fcount: dict = {}
+        self._fseq: dict = {}                        # last frame number per camera, to count lost frames
+        self._fdrop: dict = {}
+        self._fdelay: dict = {}                      # ms from taking a picture to its arrival here
+        self.rig = None
+        if cfg.get("camera_mode"):
+            self._set_mode(cfg["camera_mode"])
+            self.status["packs"] = self._packs()
         self.th: threading.Thread | None = None
+
+    # ------------------------------------------------------------------ camera mode
+    def _set_mode(self, mode: str, **kw) -> None:
+        from visor.cameras import CameraRig
+        self.rig = CameraRig(mode)
+        cams = self.rig.describe()
+        for c in cams:
+            lock = self._exposure_locked(c["camera"])
+            if lock is not None:
+                c["exposure_locked"] = lock
+        self.status.update(camera_mode=mode, cameras=cams, **kw)
+        for c in list(self.frames):
+            if not self.rig.has(c):
+                self.frames.pop(c)
+
+    def _exposure_locked(self, camera: str) -> bool | None:
+        return True                                  # the simulated sensor keeps its exposure within an episode
+
+    def _packs(self) -> dict:
+        """Model set of every mode, or why it cannot be used."""
+        from visor.cameras import MODES
+        from visor.modes import find_pack
+        out = {}
+        for m in MODES:
+            try:
+                p = find_pack(self.cfg, m)
+                out[m] = dict(name=p.name, files=sorted(p.manifest.get("files", {})), inputs=p.manifest.get("inputs", []),
+                              created=p.manifest.get("created", ""))
+            except Exception as e:
+                out[m] = dict(error=str(e))
+        return out
+
+    def _choose_mode(self, mode: str) -> dict:
+        from visor.cameras import MODES
+        if self.rig is None or mode not in MODES:
+            return dict(ok=False, error=f"Unknown camera mode {mode!r}.")
+        if self.status["state"] in ("running", "paused", "starting"):
+            return dict(ok=False, error="The camera mode changes between episodes. Stop the episode first.")
+        if "error" in self.status["packs"].get(mode, {}):
+            return dict(ok=False, error="No usable models for this mode: " + self.status["packs"][mode]["error"])
+        self._set_mode(mode, fallback=None)
+        self.sv.send("render", cmd="cameras", active=self.rig.active)
+        self.push_status()
+        return dict(ok=True)
 
     # ------------------------------------------------------------------ lifecycle
     def start(self, loop) -> None:
@@ -173,7 +224,13 @@ class Gateway:
                 busy = True
                 if m.get("type") == "frame":
                     self.frames[m["camera"]] = m["jpeg"]
-                    self._fcount[m["camera"]] = self._fcount.get(m["camera"], 0) + 1
+                    k, n = m["camera"], int(m.get("n", 0))
+                    self._fcount[k] = self._fcount.get(k, 0) + 1
+                    gap = n - self._fseq.get(k, n) - 1
+                    self._fdrop[k] = self._fdrop.get(k, 0) + max(0, gap if gap < 1000 else 0)
+                    self._fseq[k] = n
+                    if m.get("wall"):
+                        self._fdelay.setdefault(k, deque(maxlen=30)).append(1000 * (time.time() - m["wall"]))
                     self._cast(m["camera"], wire.enc.encode(m), frames=True)
                 elif m.get("type") == "proc":
                     self._proc(m)
@@ -213,9 +270,15 @@ class Gateway:
             return
         if k == "scene":
             self.scene = m
-        if k in ("decision", "perception", "outcome", "scene"):
+        if k in ("decision", "perception", "outcome", "scene", "wrist"):
             self.keep[k] = raw
         self._cast(None, raw)
+        if k == "mode_fallback" and self.rig is not None:
+            self._set_mode("overhead_only", fallback=dict(reason=m.get("reason", ""), age_ms=m.get("age_ms", 0), wall=m.get("wall"),
+                                                          run_id=self.status["run_id"]))
+            self.keep.pop("wrist", None)
+            self.sv.send("render", cmd="cameras", active=self.rig.active)
+            self.push_status()
         if k == "decision":
             self.lat.append(m.get("latency_ms", 0.0))
             if self.status["stepping"]:
@@ -258,6 +321,8 @@ class Gateway:
                 self._end_recording()
             if n == "world":
                 self.status.update(state="error", message="The world process crashed and has been restarted.")
+            if n == "render" and self.rig is not None:
+                self.sv.send("render", cmd="cameras", active=self.rig.active)
             if n == "render" and self.scene is not None:
                 self.sv.send("render", cmd="scene", **{k: v for k, v in self.scene.items() if k != "type"})
         if self._auto_at is not None and time.perf_counter() >= self._auto_at:
@@ -268,7 +333,10 @@ class Gateway:
         lat = list(self.lat)
         r = self.sv.ring.latest()
         self.perf = dict(
-            camera_fps={c: round(n / max(dt, 1e-3), 1) for c, n in self._fcount.items()},
+            camera_fps={c: round(n / max(dt, 1e-3), 1) for c, n in self._fcount.items()}
+            | ({c: 0.0 for c in self.rig.active if c not in self._fcount} if self.rig else {}),
+            camera_dropped=dict(self._fdrop),
+            camera_delay_ms={k: round(float(np.median(v)), 1) for k, v in self._fdelay.items() if v},
             rtf=round(float(r["rtf"]), 3) if r is not None else None,
             latency_mean=round(float(np.mean(lat)), 1) if lat else None,
             latency_p95=round(float(np.percentile(lat, 95)), 1) if lat else None,
@@ -318,6 +386,9 @@ class Gateway:
             v = float(np.clip(float(b.get("value", 1.0)), 0.1, 4.0))
             self.sv.send("world", cmd="speed", value=v)
             self.push_status(speed=v)
+        elif c == "display":                          # pictures for the browsers only; the robot's own looks do not change
+            self.sv.send("render", cmd="fps", value=float(np.clip(float(b.get("fps", 30)), 5, 30)))
+            self.sv.send("render", cmd="quality", value=int(np.clip(int(b.get("quality", 80)), 30, 95)))
         elif c == "autoplay":
             self.push_status(autoplay=bool(b.get("value")))
         elif c == "disturb":
@@ -327,6 +398,24 @@ class Gateway:
             if st != "running":
                 return dict(ok=False, error="Start an episode first.")
             self.sv.send("world", cmd="disturb", kind=b["kind"])
+        elif c == "camera_mode":
+            return self._choose_mode(str(b.get("value", "")))
+        elif c == "wrist_fault":                      # demo of the automatic fallback
+            if self.status.get("camera_mode") != "overhead_wrist" or st != "running":
+                return dict(ok=False, error="This needs a running episode in Overhead + Wrist mode.")
+            kind = b.get("kind", "drop")
+            if kind not in ("drop", "freeze"):
+                return dict(ok=False, error=f"Unknown camera fault {kind!r}.")
+            self.sv.send("render", cmd="wrist_fault", kind=kind)
+            self.sv.send("planner", cmd="wrist_fault", kind=kind)
+        elif c == "wrist_plug":                       # simulated cable of the wrist camera (Hardware workspace)
+            if self.rig is None or self.status.get("source") == "real":
+                return dict(ok=False, error="Only the simulated wrist camera can be unplugged here.")
+            out = not bool(b.get("value"))
+            self.push_status(wrist_unplugged=out)
+            if out and st in ("running", "paused") and self.status.get("camera_mode") == "overhead_wrist":
+                self.sv.send("render", cmd="wrist_fault", kind="drop")
+                self.sv.send("planner", cmd="wrist_fault", kind="drop")
         elif c == "approve":
             return dict(ok=False, error="Real-arm approval is handled by scripts/run_real.py, which owns the arm.")
         elif c == "_crash_planner":                   # crash-isolation test hook
@@ -352,25 +441,40 @@ class Gateway:
         if 980000 <= seed < 990000 and not (self.root / "results" / "v3" / "summary.json").exists():
             return dict(ok=False, error="Seeds 980000 to 989999 are the frozen v3 test scenes. They stay unseen until "
                                         "the final evaluation.")
+        if self.rig is not None and seed >= 995000 and not (self.root / "results" / "v4" / "summary.json").exists():
+            return dict(ok=False, error="Seeds from 995000 are the frozen v4 test scenes. They stay unseen until the final evaluation.")
         mode, cond = b.get("mode", "full"), b.get("condition", "combined")
         from visor.sim.randomize import CONDITIONS
         if mode not in ("full", "scripted", "random") or cond not in CONDITIONS:
             return dict(ok=False, error="Unknown mode or condition.")
+        if b.get("camera_mode") and b["camera_mode"] != self.status.get("camera_mode"):
+            if st_busy := self.status["state"] in ("running", "paused"):
+                self.sv.send("planner", cmd="stop")
+            state, self.status["state"] = self.status["state"], "idle" if st_busy else self.status["state"]
+            r = self._choose_mode(b["camera_mode"])
+            self.status["state"] = state
+            if not r["ok"]:
+                return r
+        cam_mode = self.status.get("camera_mode")
+        if cam_mode == "overhead_wrist" and self.status.get("wrist_unplugged"):
+            return dict(ok=False, error="The wrist camera sends no pictures. Plug it in, or switch to Overhead only.")
         self._auto_at = None
         self._end_recording()
-        run_id = time.strftime("v3_%Y%m%d_%H%M%S") + f"_{source}_{cond}_{seed}"
+        ver = "v4" if cam_mode else "v3"
+        run_id = time.strftime(f"{ver}_%Y%m%d_%H%M%S") + f"_{source}_{cond}_{seed}"
         self.keep.clear()
         self.lat.clear()
         self.rec = StreamRecorder(self.root, run_id, dict(
             run_id=run_id, source=source, condition=cond, seed=seed, mode=mode, disturb=b.get("disturb", ""),
-            started=time.time(), checkpoint=Path(self.wm_path).name if self.wm_path else None))
+            started=time.time(), checkpoint=Path(self.wm_path).name if self.wm_path else None,
+            camera_mode=cam_mode, pack=self.status.get("packs", {}).get(cam_mode, {}).get("name")))
         speed = float(b.get("speed") or self.status["speed"])
         self.push_status(state="starting", source=source, condition=cond, seed=seed, mode=mode, run_id=run_id,
                          speed=speed, stepping=False, message="", success=None,
                          autoplay=bool(b.get("autoplay", self.status["autoplay"])))
         self.sv.send("world", cmd="speed", value=speed)
         self.sv.send("planner", cmd="start", seed=seed, condition=cond, mode=mode, source=source, run_id=run_id,
-                     disturb=b.get("disturb", ""), gaps_level=float(b.get("gaps_level", 1.0)))
+                     camera_mode=cam_mode, disturb=b.get("disturb", ""), gaps_level=float(b.get("gaps_level", 1.0)))
         return dict(ok=True, run_id=run_id, seed=seed)
 
     def publish(self, msg) -> None:

@@ -172,8 +172,25 @@ export function Chart({ series, data, unit, live, sync, min, max, digits = 1, ve
     return () => { clearInterval(t); ro.disconnect(); u.destroy(); plot.current = null; };
   }, [key, sync, live, min, max, scatter]);
   useEffect(() => { if (!live && plot.current && !zoomed.current) plot.current.setData(D.current() as uPlot.AlignedData); }, [version]);
+  const save = (url: string, name: string) => { const a = document.createElement("a"); a.href = url; a.download = name; a.click(); };
+  const file = series.map((s) => s.label).join(" ").replace(/[^\w]+/g, "_").slice(0, 60).toLowerCase() || "chart", col = (s: Series) => `${s.label}${unit ? ` (${unit})` : ""}`;
+  const csv = () => {
+    const d = D.current(), rows = (d[0] as number[]).map((x, i) => [x, ...d.slice(1).map((y) => y[i] ?? "")].join(","));
+    save(URL.createObjectURL(new Blob([["x", ...series.map((s) => `"${col(s).replaceAll('"', '""')}"`)].join(",") + "\n" + rows.join("\n")], { type: "text/csv" })), `visor_${file}.csv`);
+  };
+  const png = () => {
+    const c = plot.current?.ctx.canvas;
+    if (!c) return;
+    const r = devicePixelRatio, h = 26 * r, o = document.createElement("canvas"), g = o.getContext("2d")!;
+    o.width = c.width; o.height = c.height + h;
+    g.fillStyle = "#11151b"; g.fillRect(0, 0, o.width, o.height); g.drawImage(c, 0, h); g.font = `${12 * r}px "Inter Variable", sans-serif`; g.textBaseline = "middle";
+    let x = 12 * r;
+    for (const s of series) { g.fillStyle = s.color; g.fillRect(x, h / 2 - 1.5 * r, 10 * r, 3 * r); x += 16 * r; g.fillStyle = "#9aa4b2"; g.fillText(col(s), x, h / 2); x += g.measureText(col(s)).width + 18 * r; }
+    save(o.toDataURL("image/png"), `visor_${file}.png`);
+  };
   return (
     <div className="chart">
+      <div className="export"><button className="btn ghost sm" onClick={(e) => { e.stopPropagation(); png(); }} title="Save this chart as a picture">PNG</button><button className="btn ghost sm" onClick={(e) => { e.stopPropagation(); csv(); }} title="Save the values">CSV</button></div>
       {legend && <div className="legend" ref={leg}>{series.map((s) => <span key={s.label}><i style={{ background: s.color }} />{s.label}<b className="num">–</b></span>)}</div>}
       <div className="plot" ref={host} />
     </div>

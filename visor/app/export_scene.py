@@ -198,7 +198,7 @@ def manifest(m) -> dict:
         sites=[dict(name=m.site(s).name, body=int(m.site_bodyid[s]), pos=m.site_pos[s].tolist(),
                     quat=m.site_quat[s].tolist()) for s in range(m.nsite)],
         cameras=[dict(name=m.camera(c).name, body=int(m.cam_bodyid[c]), pos=m.cam_pos[c].tolist(),
-                      quat=m.cam_quat[c].tolist(), fovy=float(m.cam_fovy[c])) for c in range(m.ncam)],
+                      quat=m.cam_quat[c].tolist(), **optics(sc, m, c)) for c in range(m.ncam)],
         lights=[dict(name=m.light(i).name, pos=m.light_pos[i].tolist(), dir=m.light_dir[i].tolist(),
                      diffuse=m.light_diffuse[i].tolist(), specular=m.light_specular[i].tolist(),
                      shadow=bool(m.light_castshadow[i]), spot=int(m.light_type[i]) == 0,
@@ -210,6 +210,14 @@ def manifest(m) -> dict:
         overhead=dict({k: (x.tolist() if hasattr(x, "tolist") else x) for k, x in sc.camera_params().items()}),
         geofence=dict(xmin=-0.30, xmax=0.30, ymin=-0.42, ymax=0.12, zmax=0.55, min_tip_z=0.005, mast=[-0.33, 0.11, 0.06]),
         reach=[0.10, 0.24], stats=dict(nq=m.nq, nv=m.nv, nu=m.nu, nbody=m.nbody, ngeom=m.ngeom, nmesh=m.nmesh))
+
+
+def optics(sc, m, c: int) -> dict:
+    """Vertical field of view, picture size and first distortion coefficient (the model renders wider than the webcam sees)."""
+    for s in (getattr(sc, "specs", None) or {}).values():
+        if s.mj_name == m.camera(c).name:
+            return dict(fovy=float(np.degrees(2 * np.arctan(s.h / 2 / s.f))), w=s.w, h=s.h, k1=s.k1)
+    return dict(fovy=float(m.cam_fovy[c]), w=640, h=480, k1=0.0)
 
 
 def main() -> None:

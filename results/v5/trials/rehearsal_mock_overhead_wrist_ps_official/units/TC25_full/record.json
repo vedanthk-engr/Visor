@@ -1,0 +1,397 @@
+{
+ "type": "episode_summary",
+ "end": {
+  "cube_rel_bin_mm": [
+   [
+    -4.9,
+    4.4,
+    14.5
+   ],
+   [
+    -1.3,
+    -4.6,
+    14.5
+   ],
+   [
+    -8.6,
+    2.9,
+    14.5
+   ]
+  ],
+  "gt_sorted": [
+   true,
+   true,
+   true
+  ],
+  "perceived_sorted": [
+   true,
+   true,
+   true
+  ],
+  "perceived_err_mm": [
+   5.2,
+   6.0,
+   3.0
+  ],
+  "gt_in_bin": [
+   [
+    true,
+    false,
+    false
+   ],
+   [
+    false,
+    true,
+    false
+   ],
+   [
+    false,
+    false,
+    true
+   ]
+  ]
+ },
+ "episode_id": 0,
+ "seed": 1301240,
+ "condition": "combined",
+ "scene_config_id": "687b513477",
+ "mode": "full",
+ "checkpoint_id": "6806a3612796ecbb",
+ "success": true,
+ "cubes_correct": 3,
+ "plan_steps": 27,
+ "sim_time_s": 23.19999999999802,
+ "retries": 0,
+ "estops": 1,
+ "collisions": 0,
+ "camera_mode": "overhead_wrist",
+ "fallback": null,
+ "surprises": 2,
+ "observe_actions": 0,
+ "stalls": 0,
+ "unjams": 0,
+ "bins_moved": 0,
+ "disturbance": null,
+ "latency_mean_ms": 46.19515185132278,
+ "latency_p95_ms": 59.5481300028041,
+ "pipeline": {
+  "used": 2,
+  "discarded": 1
+ },
+ "pause_mean_ms": 39.76848076966304,
+ "pause_p95_ms": 124.23107499489561,
+ "expert": {
+  "available": 27,
+  "chosen": 18,
+  "variant": 0,
+  "overridden": 9
+ },
+ "pause_arm_mean_ms": 14.719700001856276,
+ "pause_arm_p95_ms": 87.18139999837149,
+ "collision_steps": 0,
+ "calib": {
+  "ok": true,
+  "base": [
+   -0.024667969023036945,
+   0.2504846835809306,
+   -0.2173943043700789
+  ],
+  "dz": 0.0,
+  "rms": 0.0008529769627643143,
+  "n": 6,
+  "true_base": [
+   -0.0236,
+   0.25177,
+   -0.2006
+  ],
+  "trans_err_mm": 1.671106259726113,
+  "yaw_err_deg": 0.9622427602636352
+ },
+ "wall_s": 4.7,
+ "contact_kind": [],
+ "careful_moves": 0,
+ "twin": {
+  "n": 27,
+  "link_p50_mm": 2.2,
+  "link_p95_mm": 13.8,
+  "cube_p50_mm": 1.7,
+  "cube_p95_mm": 5.7,
+  "cube_max_mm": 10.8
+ },
+ "safety": {
+  "operator_estop": 0,
+  "auto_hard_stop": 0,
+  "safety_hold": 1,
+  "contact_light": 0,
+  "collision": 0,
+  "contact_unclassified": false
+ },
+ "operator_estop": 0,
+ "auto_hard_stop": 0,
+ "safety_hold": 1,
+ "contact_light": 0,
+ "collision": 0,
+ "contact_unclassified": false,
+ "pauses_arm": [
+  0.0,
+  0.0,
+  0.0,
+  51.3,
+  0.0,
+  0.0,
+  16.7,
+  89.3,
+  0.0,
+  0.0,
+  0.0,
+  34.6,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  18.9,
+  80.8,
+  0.0,
+  0.0,
+  0.0,
+  91.1,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "uid": "TC25_full",
+ "trial_id": "TC25",
+ "arm": "full",
+ "block": "changed",
+ "attempt": 1,
+ "session": "rehearsal_mock_overhead_wrist_ps_official",
+ "backend": "mock",
+ "auto": {
+  "n_sorted": 3,
+  "mask": [
+   true,
+   true,
+   true
+  ],
+  "visible": [
+   true,
+   true,
+   true
+  ],
+  "uncertain": [],
+  "detail": "red in bin, green in bin, blue in bin",
+  "source": "final overhead picture, robot perception"
+ },
+ "operator": {
+  "n_sorted": 3,
+  "override": false,
+  "by": "mock-operator",
+  "reason": "",
+  "seconds": 0.0
+ },
+ "truth_n_sorted": 3,
+ "placement": {
+  "rounds": [
+   {
+    "n_ok": 5,
+    "bad": [
+     [
+      "blue cube",
+      27.9,
+      3.0
+     ]
+    ]
+   },
+   {
+    "n_ok": 6,
+    "bad": []
+   }
+  ],
+  "override": null
+ },
+ "zone": {
+  "state": "clear"
+ },
+ "freeze": {
+  "name": "rehearsal_rehearsal_mock_overhead_wrist_ps_official",
+  "code_hash": "509122ca33a5",
+  "git_commit": "4a96fa8d83",
+  "frozen_at": "2026-12-22 19:12:34",
+  "wm": {
+   "overhead_only": "6806a3612796",
+   "overhead_wrist": "6806a3612796"
+  }
+ },
+ "latency": {
+  "mean": 46.2,
+  "p95": 59.5,
+  "n": 27
+ },
+ "decision_ms": [
+  38.8,
+  46.5,
+  49.7,
+  48.3,
+  52.3,
+  46.8,
+  47.6,
+  44.8,
+  47.1,
+  61.1,
+  51.1,
+  49.0,
+  49.2,
+  39.9,
+  47.2,
+  39.5,
+  34.2,
+  33.5,
+  44.4,
+  48.5,
+  41.1,
+  61.1,
+  34.9,
+  56.0,
+  32.3,
+  55.2,
+  47.0
+ ],
+ "safety_counts": {
+  "clamp_speed": 76,
+  "clamp_accel": 36,
+  "clamp_limit": 206,
+  "geofence": 0
+ },
+ "guard": {
+  "operator_estop": 0,
+  "auto_hard_stop": 0,
+  "safety_hold": 0
+ },
+ "video": "video.mp4",
+ "frames": 38,
+ "logs": "logs/",
+ "scene": {
+  "seed": 1301240,
+  "condition": "combined",
+  "cube_xy": [
+   [
+    0.06901,
+    0.16648
+   ],
+   [
+    -0.20635,
+    0.1774
+   ],
+   [
+    -0.04093,
+    0.12701
+   ]
+  ],
+  "cube_yaw": [
+   0.19831,
+   -0.34502,
+   0.14581
+  ],
+  "bin_xy": [
+   [
+    0.01819,
+    0.05864
+   ],
+   [
+    0.1538,
+    0.10996
+   ],
+   [
+    -0.12722,
+    0.09846
+   ]
+  ],
+  "base": [
+   -0.0236,
+   0.25177,
+   -0.2006
+  ],
+  "light_dir": [
+   -0.4977806310296155,
+   0.2954516836345047,
+   -0.8154279526784045
+  ],
+  "light_scale": 0.5800577866148072,
+  "light_tint": [
+   0.978,
+   0.962,
+   0.869
+  ],
+  "shadows": false,
+  "table_material": "table_dark",
+  "table_rgba": [
+   0.7193371261470152,
+   0.7170364551828435,
+   0.7059450641817732,
+   1.0
+  ]
+ },
+ "placed": {
+  "seed": 1301240,
+  "condition": "combined",
+  "cube_xy": [
+   [
+    0.07185454761479786,
+    0.1678180031408435
+   ],
+   [
+    -0.20191949741044682,
+    0.179621841906643
+   ],
+   [
+    -0.04143359085746423,
+    0.12709575616813235
+   ]
+  ],
+  "cube_yaw": [
+   0.07428447676699723,
+   -0.38882810947756163,
+   0.09126090591452618
+  ],
+  "bin_xy": [
+   [
+    0.01819036156077964,
+    0.0590451672310734
+   ],
+   [
+    0.15667304413674904,
+    0.11305015593932617
+   ],
+   [
+    -0.13088850648854566,
+    0.0999944999183415
+   ]
+  ],
+  "base": [
+   -0.0236,
+   0.25177,
+   -0.2006
+  ],
+  "light_dir": [
+   -0.4977806310296155,
+   0.2954516836345047,
+   -0.8154279526784045
+  ],
+  "light_scale": 0.5800577866148072,
+  "light_tint": [
+   0.978,
+   0.962,
+   0.869
+  ],
+  "shadows": false,
+  "table_material": "table_dark",
+  "table_rgba": [
+   0.7193371261470152,
+   0.7170364551828435,
+   0.7059450641817732,
+   1.0
+  ]
+ },
+ "instruction": "Combined: new layout + lamp + alternate mat + base on the offset marks. Move the base -23 mm x, +33 mm y, rotate -10.3 deg (outline B on the sheet)."
+}

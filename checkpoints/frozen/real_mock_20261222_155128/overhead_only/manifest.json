@@ -1,0 +1,18 @@
+{
+ "mode": "overhead_only",
+ "inputs": [
+  "overhead RGB",
+  "joint encoders",
+  "gripper load"
+ ],
+ "files": {
+  "visor_wm.pt": "6806a3612796ecbb",
+  "touch.pt": "5a22883fd3be6a5a",
+  "conformal.json": "21db4b9f56e2fe62",
+  "surprise_threshold.json": "9e081a1bc0aace44"
+ },
+ "settings": {},
+ "git_commit": "5f700bde813595e9f0ddad14b89f8930d05d1d41",
+ "created": "2026-12-22 15:46:41",
+ "note": "rollback: base model kept (ROLLBACK: worse in the closed-loop check (success, cubes or contacts))"
+}

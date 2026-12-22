@@ -1,0 +1,216 @@
+{
+ "run_id": "20261222_180854_mock_slow",
+ "args": {
+  "shadow": false,
+  "real": true,
+  "slow": true,
+  "backend": "mock",
+  "mock_seed": 0,
+  "episodes": 5,
+  "mode": "full",
+  "seed": 1301700,
+  "wrist_fault": 15.0,
+  "shadow_steps": 12,
+  "config": "config.yaml",
+  "app": false,
+  "profile": null,
+  "no_guard": false,
+  "camera_mode": "overhead_wrist"
+ },
+ "episodes": [
+  {
+   "episode": 0,
+   "seed": 1301700,
+   "tag": "slow",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 33.3,
+   "plan_steps": 32,
+   "latency_mean_ms": 44.6,
+   "safety": {
+    "clamp_speed": 1237,
+    "clamp_accel": 192,
+    "clamp_limit": 91
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": {
+    "reason": "no new wrist picture for 450 ms (heartbeat)",
+    "age_ms": 450
+   },
+   "profile": "demo",
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 0
+   },
+   "twin": {
+    "n": 32,
+    "link_p50_mm": 1.1,
+    "link_p95_mm": 2.4,
+    "cube_p50_mm": 0.0,
+    "cube_p95_mm": 4.1,
+    "cube_max_mm": 28.8
+   },
+   "collision_steps": 0,
+   "unlock": "4/3 UNLOCKED"
+  },
+  {
+   "episode": 1,
+   "seed": 1301701,
+   "tag": "slow",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 43.1,
+   "plan_steps": 42,
+   "latency_mean_ms": 45.2,
+   "safety": {
+    "clamp_speed": 2767,
+    "clamp_accel": 465,
+    "clamp_limit": 412,
+    "geofence": 1
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": {
+    "reason": "no new wrist picture for 450 ms (heartbeat)",
+    "age_ms": 450
+   },
+   "profile": "demo",
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 0
+   },
+   "twin": {
+    "n": 42,
+    "link_p50_mm": 1.1,
+    "link_p95_mm": 14.1,
+    "cube_p50_mm": 0.1,
+    "cube_p95_mm": 7.9,
+    "cube_max_mm": 154.9
+   },
+   "collision_steps": 0,
+   "unlock": "5/3 UNLOCKED"
+  },
+  {
+   "episode": 2,
+   "seed": 1301702,
+   "tag": "slow",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 76.4,
+   "plan_steps": 75,
+   "latency_mean_ms": 46.6,
+   "safety": {
+    "clamp_speed": 5589,
+    "clamp_accel": 841,
+    "clamp_limit": 511,
+    "geofence": 3
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": {
+    "reason": "no new wrist picture for 450 ms (heartbeat)",
+    "age_ms": 450
+   },
+   "profile": "demo",
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 0
+   },
+   "twin": {
+    "n": 75,
+    "link_p50_mm": 0.9,
+    "link_p95_mm": 19.8,
+    "cube_p50_mm": 0.0,
+    "cube_p95_mm": 13.6,
+    "cube_max_mm": 183.3
+   },
+   "collision_steps": 251,
+   "unlock": "1/3"
+  },
+  {
+   "episode": 3,
+   "seed": 1301703,
+   "tag": "slow",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 65.6,
+   "plan_steps": 69,
+   "latency_mean_ms": 47.3,
+   "safety": {
+    "clamp_speed": 7882,
+    "clamp_accel": 1142,
+    "clamp_limit": 684,
+    "geofence": 5
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": {
+    "reason": "no new wrist picture for 450 ms (heartbeat)",
+    "age_ms": 450
+   },
+   "profile": "demo",
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 0
+   },
+   "twin": {
+    "n": 69,
+    "link_p50_mm": 1.1,
+    "link_p95_mm": 10.4,
+    "cube_p50_mm": 0.0,
+    "cube_p95_mm": 14.6,
+    "cube_max_mm": 164.3
+   },
+   "collision_steps": 92,
+   "unlock": "4/3 UNLOCKED"
+  },
+  {
+   "episode": 4,
+   "seed": 1301704,
+   "tag": "slow",
+   "backend": "mock",
+   "success": false,
+   "cubes_correct": 2,
+   "wall_s": 100.9,
+   "plan_steps": 120,
+   "latency_mean_ms": 45.3,
+   "safety": {
+    "clamp_speed": 9906,
+    "clamp_accel": 1423,
+    "clamp_limit": 770,
+    "geofence": 5
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": {
+    "reason": "no new wrist picture for 450 ms (heartbeat)",
+    "age_ms": 450
+   },
+   "profile": "demo",
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 1
+   },
+   "twin": {
+    "n": 119,
+    "link_p50_mm": 0.7,
+    "link_p95_mm": 9.2,
+    "cube_p50_mm": 0.0,
+    "cube_p95_mm": 102.8,
+    "cube_max_mm": 171.4
+   },
+   "collision_steps": 60,
+   "unlock": "0/3"
+  }
+ ]
+}

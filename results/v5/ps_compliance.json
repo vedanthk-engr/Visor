@@ -1,0 +1,238 @@
+{
+ "items": [
+  {
+   "group": "World model",
+   "item": "Learned, action-conditioned world model (not a simulator, not an LLM, not colour rules + fixed paths)",
+   "physical": false,
+   "status": "PASS",
+   "evidence": "results/v5/training_evidence.json",
+   "note": "neural ensemble f(state, 16-step action chunk) -> future state + events"
+  },
+  {
+   "group": "World model",
+   "item": "Predictions affect planning / ranking (paired ablation: prediction on vs off)",
+   "physical": false,
+   "status": "PASS",
+   "evidence": "results/v5/baseline.json",
+   "note": "full 10/10 vs off 0/10 p=0.002; full 10/10 vs off 0/10 p=0.002"
+  },
+  {
+   "group": "World model",
+   "item": "Traceable effect on action choice (logged scores of every candidate; What-If counterfactuals)",
+   "physical": false,
+   "status": "PASS",
+   "evidence": "logs/v5_rehearsal_overhead_wrist_v5/episode_0.jsonl",
+   "note": "per-decision candidates, scores, prediction and chosen action in the episode log"
+  },
+  {
+   "group": "World model",
+   "item": "Future-prediction evidence: >= 2 candidates from the same observation, correct and incorrect",
+   "physical": false,
+   "status": "PASS",
+   "evidence": "results/v4/prediction_evidence_overhead_wrist.json",
+   "note": "same-observation candidate pairs with predicted vs executed outcomes"
+  },
+  {
+   "group": "Planning",
+   "item": "Order inferred from observation (perception, no hard-coded positions)",
+   "physical": false,
+   "status": "PASS",
+   "evidence": "results/v4/perception_overhead.json",
+   "note": "RGB-only cube/bin estimation; colour -> target bin by observed bin colour"
+  },
+  {
+   "group": "Planning",
+   "item": "Planner generates candidates, scores predicted outcomes, executes within bounds, replans",
+   "physical": false,
+   "status": "PASS",
+   "evidence": "visor/planning/mpc.py",
+   "note": "48 candidates + CEM, receding horizon (8 of 16 steps), surprise-triggered replanning, safety filter"
+  },
+  {
+   "group": "Logging",
+   "item": "Episode records, action timestamps, predictions, chosen actions, actual outcomes, failures, checkpoint identity",
+   "physical": false,
+   "status": "PASS",
+   "evidence": "logs/v5_rehearsal_overhead_wrist_v5/episode_0.jsonl",
+   "note": "JSONL per episode: one record per decision + a summary"
+  },
+  {
+   "group": "Evaluation",
+   "item": "25 scored standard-scene trials + 25 changed-condition trials (ps_official protocol)",
+   "physical": false,
+   "status": "PASS",
+   "evidence": "visor/finale/protocol.py",
+   "note": "blocks {'standard': 25, 'changed': 25, 'ablation': 10}; ps_mixed (25) also supported"
+  },
+  {
+   "group": "Evaluation",
+   "item": "Every scene reachable and visually solvable (generator checks)",
+   "physical": false,
+   "status": "PASS",
+   "evidence": "visor/finale/scenegen.py",
+   "note": "IK reach + camera visibility per object"
+  },
+  {
+   "group": "Evaluation",
+   "item": "Held-out per-condition: cube accuracy, full success, completion time, retries, emergency stops, planning latency",
+   "physical": false,
+   "status": "PASS",
+   "evidence": "results/v5/baseline.json",
+   "note": "single-process latency: results/v5/val/baseline_v4_overhead_wrist_latency.json"
+  },
+  {
+   "group": "Evaluation",
+   "item": "Ablation: full vs prediction-disabled, same action budget, all pairs reported",
+   "physical": false,
+   "status": "PASS",
+   "evidence": "results/v5/baseline.json",
+   "note": "random choice among the same candidates, same plan-step budget, every pair listed"
+  },
+  {
+   "group": "Evaluation",
+   "item": "Safety-event taxonomy (operator e-stops vs software holds vs contact vs collision)",
+   "physical": false,
+   "status": "PASS",
+   "evidence": "visor/finale/taxonomy.py",
+   "note": ""
+  },
+  {
+   "group": "Training",
+   "item": "Objective, action representation, normalization, prediction horizon, parameter count",
+   "physical": false,
+   "status": "PASS",
+   "evidence": "results/v5/training_evidence.json",
+   "note": "also docs/MODEL_CARD.md"
+  },
+  {
+   "group": "Training",
+   "item": "Held-out future-prediction evaluation (error vs horizon, event AUROC, calibration, uncertainty-error)",
+   "physical": false,
+   "status": "PASS",
+   "evidence": "results/v5/training_evidence.json",
+   "note": "H8/H16/H32 moving-cube error, AUROC, ECE, Spearman rho"
+  },
+  {
+   "group": "Training",
+   "item": "Training curves",
+   "physical": false,
+   "status": "PASS",
+   "evidence": "docs/images/v5/training_curves.png",
+   "note": ""
+  },
+  {
+   "group": "Data",
+   "item": "Dataset: 60-120 complete episodes, grasp failures + recoveries labelled, split by episode and scene config (sim)",
+   "physical": false,
+   "status": "PASS",
+   "evidence": "docs/DATASET_CARD.md",
+   "note": "sim: 700 episodes, 292 recovered after a failure"
+  },
+  {
+   "group": "Data",
+   "item": "Real dataset tooling (recorder, auto-labels, operator confirm, splits, card)",
+   "physical": false,
+   "status": "PASS",
+   "evidence": "scripts/realdata_collect.py",
+   "note": "rehearsed on Mock"
+  },
+  {
+   "group": "Data",
+   "item": "Real dataset collected on the physical arm",
+   "physical": true,
+   "status": "NEEDS ARM",
+   "evidence": "data/real/",
+   "note": "collect 60-120 episodes after assembly (docs/FINALE_RUNBOOK.md)"
+  },
+  {
+   "group": "Protocol",
+   "item": "Weights and code frozen before scored trials; trial runner refuses anything else",
+   "physical": false,
+   "status": "PASS",
+   "evidence": "visor/finale/freeze.py",
+   "note": "hashes of weights, code, config, calibration + git commit"
+  },
+  {
+   "group": "Protocol",
+   "item": "No leader arm / manual assistance / hidden operator during trials (input = stop only)",
+   "physical": false,
+   "status": "PASS",
+   "evidence": "visor/finale/runner.py",
+   "note": "no teleoperation path exists; judges waived the leader arm"
+  },
+  {
+   "group": "Protocol",
+   "item": "Scored trials run on the physical arm",
+   "physical": true,
+   "status": "NEEDS ARM",
+   "evidence": "results/real/",
+   "note": "Judge Mode: ps_official 25 + 25 + 10 ablation pairs"
+  },
+  {
+   "group": "Protocol",
+   "item": "No-recalibration protocol (optional award)",
+   "physical": false,
+   "status": "PASS",
+   "evidence": "visor/finale/protocol.py",
+   "note": "base moved, automatic wiggle calibration only"
+  },
+  {
+   "group": "Safety",
+   "item": "Conservative speed and force limits (profiles, force supervisor) verified on Mock",
+   "physical": false,
+   "status": "PASS",
+   "evidence": "visor/safety/",
+   "note": "tests/test_safety_*.py"
+  },
+  {
+   "group": "Safety",
+   "item": "Accessible stop mechanism (keyboard, app, HID pedal, serial e-stop with heartbeat)",
+   "physical": false,
+   "status": "PASS",
+   "evidence": "visor/safety/stop.py",
+   "note": ""
+  },
+  {
+   "group": "Safety",
+   "item": "Exclusion-zone monitoring (intrusion -> hold)",
+   "physical": false,
+   "status": "PASS",
+   "evidence": "visor/safety/zone.py",
+   "note": ""
+  },
+  {
+   "group": "Safety",
+   "item": "Force limits verified on the real servos",
+   "physical": true,
+   "status": "NEEDS ARM",
+   "evidence": "calib/force_baseline.json",
+   "note": "preflight calibrates per-pose baselines on the arm"
+  },
+  {
+   "group": "Engineering",
+   "item": "Runnable code, data and configs, latency and failure logs; offline",
+   "physical": false,
+   "status": "PASS",
+   "evidence": "README.md",
+   "note": "one config.yaml; pinned requirements; latency + failure logs in results/v5"
+  },
+  {
+   "group": "Explanation",
+   "item": "Architecture and results; limitations and failure analysis",
+   "physical": false,
+   "status": "PASS",
+   "evidence": "docs/ARCHITECTURE_V5.md",
+   "note": "report_v5.html: failure analysis per failed trial"
+  },
+  {
+   "group": "Demo",
+   "item": "Autonomous physical demo",
+   "physical": true,
+   "status": "NEEDS ARM",
+   "evidence": "outputs/",
+   "note": "launch_v5 --real after shadow -> slow -> normal (HARDWARE_TODO.md)"
+  }
+ ],
+ "software_pass": 25,
+ "software_total": 25
+}

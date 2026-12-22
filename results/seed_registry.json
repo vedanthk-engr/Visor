@@ -1,0 +1,280 @@
+{
+ "note": "Seed ranges and their use. Test ranges are checked out once through visor.seeds.checkout.",
+ "ranges": [
+  {
+   "name": "app_random",
+   "start": 600000,
+   "stop": 610000,
+   "kind": "app",
+   "purpose": "Mission Control random scenes",
+   "used": false,
+   "used_at": "",
+   "used_by": "",
+   "requires_freeze": ""
+  },
+  {
+   "name": "app_launch",
+   "start": 700000,
+   "stop": 710000,
+   "kind": "app",
+   "purpose": "launcher live scenes (launch_v4 / launch_v5)",
+   "used": false,
+   "used_at": "",
+   "used_by": "",
+   "requires_freeze": ""
+  },
+  {
+   "name": "val_std14",
+   "start": 850000,
+   "stop": 851000,
+   "kind": "validation",
+   "purpose": "14 v1/v2 scenes + regression guards",
+   "used": false,
+   "used_at": "",
+   "used_by": "",
+   "requires_freeze": ""
+  },
+  {
+   "name": "val_perception",
+   "start": 851000,
+   "stop": 860000,
+   "kind": "validation",
+   "purpose": "perception validation (v4)",
+   "used": false,
+   "used_at": "",
+   "used_by": "",
+   "requires_freeze": ""
+  },
+  {
+   "name": "v1_test",
+   "start": 900000,
+   "stop": 910000,
+   "kind": "test",
+   "purpose": "v1 one-time test",
+   "used": true,
+   "used_at": "v1",
+   "used_by": "v1",
+   "requires_freeze": ""
+  },
+  {
+   "name": "v3_real_protocol",
+   "start": 940000,
+   "stop": 950000,
+   "kind": "practice",
+   "purpose": "real-arm protocol layouts and practice (941000+)",
+   "used": false,
+   "used_at": "",
+   "used_by": "",
+   "requires_freeze": ""
+  },
+  {
+   "name": "v2_test",
+   "start": 950000,
+   "stop": 960000,
+   "kind": "test",
+   "purpose": "v2 one-time test",
+   "used": true,
+   "used_at": "v2",
+   "used_by": "v2",
+   "requires_freeze": ""
+  },
+  {
+   "name": "v2_v3_val_disturb",
+   "start": 960000,
+   "stop": 965000,
+   "kind": "validation",
+   "purpose": "disturbance validation (8 types)",
+   "used": false,
+   "used_at": "",
+   "used_by": "",
+   "requires_freeze": ""
+  },
+  {
+   "name": "v3_v4_val_wrist_mock",
+   "start": 965000,
+   "stop": 970000,
+   "kind": "validation",
+   "purpose": "wrist-critical and Mock validation",
+   "used": false,
+   "used_at": "",
+   "used_by": "",
+   "requires_freeze": ""
+  },
+  {
+   "name": "v2_test_b",
+   "start": 970000,
+   "stop": 980000,
+   "kind": "test",
+   "purpose": "v2 test (disturbance / Mock)",
+   "used": true,
+   "used_at": "v2",
+   "used_by": "v2",
+   "requires_freeze": ""
+  },
+  {
+   "name": "v3_test",
+   "start": 980000,
+   "stop": 985000,
+   "kind": "test",
+   "purpose": "v3 one-time test",
+   "used": true,
+   "used_at": "v3",
+   "used_by": "v3",
+   "requires_freeze": ""
+  },
+  {
+   "name": "v3_test_b",
+   "start": 985000,
+   "stop": 990000,
+   "kind": "test",
+   "purpose": "v3 test (disturbance / Mock)",
+   "used": true,
+   "used_at": "v3",
+   "used_by": "v3",
+   "requires_freeze": ""
+  },
+  {
+   "name": "v3_v4_val60",
+   "start": 990000,
+   "stop": 990060,
+   "kind": "validation",
+   "purpose": "60-scene validation (990000+1000*c+10*k up to 995090)",
+   "used": false,
+   "used_at": "",
+   "used_by": "",
+   "requires_freeze": ""
+  },
+  {
+   "name": "v4_seed_slip",
+   "start": 995000,
+   "stop": 996111,
+   "kind": "test",
+   "purpose": "v4 perception check slip (995000-995110, 996000-996110)",
+   "used": true,
+   "used_at": "v4",
+   "used_by": "v4",
+   "requires_freeze": ""
+  },
+  {
+   "name": "v4_test",
+   "start": 995200,
+   "stop": 997000,
+   "kind": "test",
+   "purpose": "v4 one-time test (unseen scenes)",
+   "used": true,
+   "used_at": "v4",
+   "used_by": "v4",
+   "requires_freeze": ""
+  },
+  {
+   "name": "v4_test_disturb",
+   "start": 997000,
+   "stop": 999000,
+   "kind": "test",
+   "purpose": "v4 disturbance test",
+   "used": true,
+   "used_at": "v4",
+   "used_by": "v4",
+   "requires_freeze": ""
+  },
+  {
+   "name": "v4_test_wrist",
+   "start": 999000,
+   "stop": 1000000,
+   "kind": "test",
+   "purpose": "v4 wrist-critical test",
+   "used": true,
+   "used_at": "v4",
+   "used_by": "v4",
+   "requires_freeze": ""
+  },
+  {
+   "name": "v5_val",
+   "start": 1050000,
+   "stop": 1100000,
+   "kind": "validation",
+   "purpose": "v5 finale-mirror validation (25 std + 25 changed + 10 ablation; mixed 25)",
+   "used": false,
+   "used_at": "",
+   "used_by": "",
+   "requires_freeze": ""
+  },
+  {
+   "name": "v5_val_hard",
+   "start": 1060000,
+   "stop": 1070000,
+   "kind": "validation",
+   "purpose": "v5 harder wrist-critical validation",
+   "used": false,
+   "used_at": "",
+   "used_by": "",
+   "requires_freeze": ""
+  },
+  {
+   "name": "v5_val_disturb",
+   "start": 1070000,
+   "stop": 1080000,
+   "kind": "validation",
+   "purpose": "v5 disturbance validation",
+   "used": false,
+   "used_at": "",
+   "used_by": "",
+   "requires_freeze": ""
+  },
+  {
+   "name": "v5_test_official",
+   "start": 1100000,
+   "stop": 1150000,
+   "kind": "test",
+   "purpose": "v5 one-time test: ps_official 25+25, 10 ablation pairs, mixed, no-recal, Mock, fallback",
+   "used": true,
+   "used_at": "2026-12-22 20:49:55",
+   "used_by": "scripts/evaluate_v5.py --run",
+   "requires_freeze": "results/v5/freeze.json"
+  },
+  {
+   "name": "v5_test_disturb",
+   "start": 1150000,
+   "stop": 1200000,
+   "kind": "test",
+   "purpose": "v5 one-time disturbance test",
+   "used": true,
+   "used_at": "2026-12-22 20:49:55",
+   "used_by": "scripts/evaluate_v5.py --run",
+   "requires_freeze": "results/v5/freeze.json"
+  },
+  {
+   "name": "v5_test_wrist",
+   "start": 1200000,
+   "stop": 1250000,
+   "kind": "test",
+   "purpose": "v5 one-time harder wrist-critical test",
+   "used": true,
+   "used_at": "2026-12-22 20:49:55",
+   "used_by": "scripts/evaluate_v5.py --run",
+   "requires_freeze": "results/v5/freeze.json"
+  },
+  {
+   "name": "real_practice",
+   "start": 1300000,
+   "stop": 1400000,
+   "kind": "practice",
+   "purpose": "real-arm data collection and practice scenes (venue)",
+   "used": false,
+   "used_at": "",
+   "used_by": "",
+   "requires_freeze": ""
+  },
+  {
+   "name": "real_trials",
+   "start": 1400000,
+   "stop": 1500000,
+   "kind": "test",
+   "purpose": "real-arm scored trials (finale)",
+   "used": false,
+   "used_at": "",
+   "used_by": "",
+   "requires_freeze": "checkpoints/frozen/real_active.json"
+  }
+ ]
+}

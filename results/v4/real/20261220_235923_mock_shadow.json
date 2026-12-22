@@ -1,0 +1,36 @@
+{
+ "run_id": "20261220_235923_mock_shadow",
+ "args": {
+  "shadow": true,
+  "real": false,
+  "slow": false,
+  "backend": "mock",
+  "mock_seed": 0,
+  "episodes": 1,
+  "mode": "full",
+  "seed": 940000,
+  "shadow_steps": 6,
+  "config": "config.yaml",
+  "app": false,
+  "camera_mode": null
+ },
+ "episodes": [
+  {
+   "episode": 0,
+   "seed": 940000,
+   "tag": "shadow",
+   "backend": "mock",
+   "success": false,
+   "cubes_correct": 0,
+   "wall_s": 5.2,
+   "plan_steps": 6,
+   "latency_mean_ms": 37.3,
+   "safety": {},
+   "calib": "calib file",
+   "camera_mode": "overhead_wrist",
+   "fallback": null,
+   "shadow_commands": 64,
+   "arm_moved_rad": 0.024844737820772345
+  }
+ ]
+}

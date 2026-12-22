@@ -1,0 +1,62 @@
+{
+ "run_id": "20261221_125910_mock_normal",
+ "args": {
+  "shadow": false,
+  "real": true,
+  "slow": false,
+  "backend": "mock",
+  "mock_seed": 0,
+  "episodes": 2,
+  "mode": "full",
+  "seed": 940200,
+  "wrist_fault": 8.0,
+  "shadow_steps": 12,
+  "config": "config.yaml",
+  "app": false,
+  "camera_mode": "overhead_wrist"
+ },
+ "episodes": [
+  {
+   "episode": 0,
+   "seed": 940200,
+   "tag": "normal",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 11.7,
+   "plan_steps": 25,
+   "latency_mean_ms": 38.5,
+   "safety": {
+    "clamp_limit": 166,
+    "clamp_accel": 3
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": {
+    "reason": "picture old",
+    "age_ms": 3600
+   }
+  },
+  {
+   "episode": 1,
+   "seed": 940201,
+   "tag": "normal",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 11.8,
+   "plan_steps": 27,
+   "latency_mean_ms": 47.2,
+   "safety": {
+    "clamp_limit": 332,
+    "clamp_accel": 5
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": {
+    "reason": "picture old",
+    "age_ms": 3600
+   }
+  }
+ ]
+}

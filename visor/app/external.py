@@ -46,11 +46,20 @@ class ExternalGateway(Gateway):
         from visor.runtime.mirror import Mirror
         super().__init__(cfg, wm_path, root, supervisor=_Sup())
         self.bus, self.safety = bus, safety
+        self.guard = None                    # visor.safety.guard.SafetyGuard of the run (zone, stop devices, profile)
         self.sc = Mirror().scene
         self.r = np.zeros((), STATE)
         self.n = 0
         self._last_tick = time.perf_counter()
         self.status.update(external=True, state="idle", message="waiting for the robot program")
+
+    def _exposure_locked(self, camera: str):
+        import yaml
+        p = self.root / str(self.cfg.get("hw", {}).get("cameras", "calib/cameras.yaml"))
+        try:
+            return (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get(camera, {}).get("exposure_locked")
+        except (OSError, AttributeError, yaml.YAMLError):
+            return None
 
     def start(self, loop) -> None:
         self.loop = loop
@@ -64,7 +73,9 @@ class ExternalGateway(Gateway):
     def begin(self, run_id: str, source: str, seed: int, mode: str, tag: str) -> None:
         self._end_recording()
         self.rec = StreamRecorder(self.root, run_id, dict(run_id=run_id, source=source, condition=tag, seed=seed, mode=mode,
-                                                          disturb="", started=time.time(), checkpoint=None))
+                                                          disturb="", started=time.time(), checkpoint=None,
+                                                          camera_mode=self.status.get("camera_mode"),
+                                                          pack=self.status.get("packs", {}).get(self.status.get("camera_mode"), {}).get("name")))
         self.push_status(state="running", source=source, condition=tag, seed=seed, mode=mode, run_id=run_id, message="",
                          success=None)
 
@@ -88,10 +99,14 @@ class ExternalGateway(Gateway):
             self._objects(m)
         raw = S.to_msgpack(m)
         k = wire.dec.decode(raw).get("type")
-        if k in ("decision", "perception", "outcome"):
+        if k in ("decision", "perception", "outcome", "wrist"):
             self.keep[k] = raw
         if k == "decision":
             self.lat.append(m.latency_ms)
+        if k == "mode_fallback" and self.rig is not None:
+            self._set_mode("overhead_only", fallback=dict(reason=m.reason, age_ms=m.age_ms, run_id=self.status["run_id"]))
+            self.keep.pop("wrist", None)
+            self.push_status()
         self._cast(None, raw)
 
     def _objects(self, p) -> None:

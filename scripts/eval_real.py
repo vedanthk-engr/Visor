@@ -24,6 +24,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.run_real import build_backend, confirm, read_unlock  # noqa: E402
+from visor.modes import add_mode_arg, apply_mode, load_mode  # noqa: E402
 from visor.paths import load_config, paths  # noqa: E402
 
 PLAN = {"generalization": [("standard", 5), ("layout", 5), ("lighting", 5), ("surface", 5), ("base_relocation", 3),
@@ -55,10 +56,12 @@ def main() -> None:
     ap.add_argument("--backend", choices=["real", "mock"], default="real")
     ap.add_argument("--mock_seed", type=int, default=0)
     ap.add_argument("--config", default="config.yaml")
-    ap.add_argument("--ckpt", default=None, help="world model (default: checkpoints/v3/default.pt)")
+    ap.add_argument("--ckpt", default=None, help="world model (default: the model set of the camera mode)")
     ap.add_argument("--max_trials", type=int, default=None)
+    add_mode_arg(ap)
     a = ap.parse_args()
-    cfg = load_config(a.config)
+    cfg = apply_mode(load_config(a.config), a.camera_mode)
+    pack, cfg, wm, fallback = load_mode(cfg, ckpt=a.ckpt)
     P = paths(cfg)
     calib_dir = Path(cfg.get("hw", {}).get("calib_dir", "calib")) / ("mock" if a.backend == "mock" else "")
     a.slow = not read_unlock(calib_dir).get("unlocked", False)
@@ -66,14 +69,12 @@ def main() -> None:
         if a.slow:
             sys.exit("Real evaluation runs at normal speed: unlock first (scripts/run_real.py --real --slow x3).")
         confirm("MOVE", f"Real evaluation ({a.part}). The arm WILL MOVE. No human help during a trial.")
-    from visor.models.ensemble import WorldModelEnsemble
     from visor.planning.mpc import VisorAgent
     from visor.sim.randomize import sample_scene
     from visor.sim.scene import make_reach_check
 
     be, calib_dir = build_backend(a, cfg)
-    wm = WorldModelEnsemble.load(a.ckpt or str(P["checkpoints"] / "default.pt"))
-    out = P["results"] / "real_eval" / f"{time.strftime('%Y%m%d_%H%M%S')}_{a.backend}_{a.part}.json"
+    out = P["results"] / "real_eval" / f"{time.strftime('%Y%m%d_%H%M%S')}_{a.backend}_{pack.mode}_{a.part}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     trials = []
     seed0 = {"generalization": 940100, "ablation": 940300, "norecal": 940500}[a.part]
@@ -99,6 +100,7 @@ def main() -> None:
             if a.backend == "real":
                 input("Set the scene exactly as listed, step back, press Enter (hands off until the arm parks)...")
             agent = VisorAgent(be, cfg, wm if mode == "full" else None, mode=mode, seed=seed)
+            agent.fallback = fallback
             # every trial measures the base with the wiggle: a stored pose misses the joint zero errors (DECISIONS.md)
             s = agent.run_episode(scfg, episode_id=t)
             auto = int(s["cubes_correct"]) if be.world is not None else int(agent.observe(fresh=True)[0].sorted_mask.sum())
@@ -113,9 +115,9 @@ def main() -> None:
                        camera_cubes=auto, time_s=round(float(s["sim_time_s"]), 1), retries=s["retries"],
                        estops=s["estops"], surprises=s["surprises"], stalls=s.get("stalls", 0),
                        latency_mean_ms=round(s["latency_mean_ms"], 1), latency_p95_ms=round(s["latency_p95_ms"], 1),
-                       calib=s.get("calib", {}))
+                       calib=s.get("calib", {}), fallback=s["fallback"])
             trials.append(row)
-            out.write_text(json.dumps(dict(part=a.part, backend=a.backend, checkpoint=wm.checkpoint_id, trials=trials), indent=1, default=float))
+            out.write_text(json.dumps(dict(part=a.part, backend=a.backend, camera_mode=pack.mode, checkpoint=wm.checkpoint_id, trials=trials), indent=1, default=float))
             print("[eval_real]", {k: row[k] for k in ("seed", "condition", "mode", "cubes", "time_s", "valid")})
     finally:
         if be.safety is not None:

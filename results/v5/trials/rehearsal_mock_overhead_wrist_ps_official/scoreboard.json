@@ -1,0 +1,612 @@
+{
+ "blocks": {
+  "ablation": {
+   "n": 10,
+   "success": 10,
+   "cubes": 30,
+   "cube_acc": 1.0,
+   "full_rate": 1.0,
+   "time_s": 23.4,
+   "time_success_s": 23.4,
+   "retries": 3,
+   "operator_estop": 0,
+   "auto_hard_stop": 0,
+   "safety_hold": 10,
+   "contact_light": 0,
+   "collision": 0,
+   "contact_steps": 0,
+   "stalls": 0,
+   "surprises": 19,
+   "latency": {
+    "mean": 43.1,
+    "p95": 58.1,
+    "max": 67.2,
+    "n": 272
+   },
+   "latency_e2e": {
+    "mean": null,
+    "p95": null,
+    "max": null,
+    "n": 0
+   }
+  },
+  "changed": {
+   "n": 25,
+   "success": 25,
+   "cubes": 75,
+   "cube_acc": 1.0,
+   "full_rate": 1.0,
+   "time_s": 23.5,
+   "time_success_s": 23.5,
+   "retries": 4,
+   "operator_estop": 0,
+   "auto_hard_stop": 0,
+   "safety_hold": 21,
+   "contact_light": 6,
+   "collision": 113,
+   "contact_steps": 119,
+   "stalls": 1,
+   "surprises": 48,
+   "latency": {
+    "mean": 43.5,
+    "p95": 58.9,
+    "max": 71.1,
+    "n": 685
+   },
+   "latency_e2e": {
+    "mean": null,
+    "p95": null,
+    "max": null,
+    "n": 0
+   }
+  },
+  "standard": {
+   "n": 25,
+   "success": 25,
+   "cubes": 75,
+   "cube_acc": 1.0,
+   "full_rate": 1.0,
+   "time_s": 22.9,
+   "time_success_s": 22.9,
+   "retries": 5,
+   "operator_estop": 0,
+   "auto_hard_stop": 0,
+   "safety_hold": 24,
+   "contact_light": 7,
+   "collision": 19,
+   "contact_steps": 26,
+   "stalls": 0,
+   "surprises": 49,
+   "latency": {
+    "mean": 44.3,
+    "p95": 62.9,
+    "max": 119.6,
+    "n": 658
+   },
+   "latency_e2e": {
+    "mean": null,
+    "p95": null,
+    "max": null,
+    "n": 0
+   }
+  }
+ },
+ "per_condition": {
+  "ablation": {
+   "standard": {
+    "n": 2,
+    "success": 2,
+    "cubes": 6,
+    "cube_acc": 1.0,
+    "full_rate": 1.0,
+    "time_s": 22.6,
+    "time_success_s": 22.6,
+    "retries": 0,
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 1,
+    "contact_light": 0,
+    "collision": 0,
+    "contact_steps": 0,
+    "stalls": 0,
+    "surprises": 3,
+    "latency": {
+     "mean": 43.9,
+     "p95": 61.2,
+     "max": 63.8,
+     "n": 51
+    },
+    "latency_e2e": {
+     "mean": null,
+     "p95": null,
+     "max": null,
+     "n": 0
+    }
+   },
+   "layout": {
+    "n": 2,
+    "success": 2,
+    "cubes": 6,
+    "cube_acc": 1.0,
+    "full_rate": 1.0,
+    "time_s": 23.6,
+    "time_success_s": 23.6,
+    "retries": 0,
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 1,
+    "contact_light": 0,
+    "collision": 0,
+    "contact_steps": 0,
+    "stalls": 0,
+    "surprises": 3,
+    "latency": {
+     "mean": 42.5,
+     "p95": 56.6,
+     "max": 58.6,
+     "n": 56
+    },
+    "latency_e2e": {
+     "mean": null,
+     "p95": null,
+     "max": null,
+     "n": 0
+    }
+   },
+   "lighting": {
+    "n": 2,
+    "success": 2,
+    "cubes": 6,
+    "cube_acc": 1.0,
+    "full_rate": 1.0,
+    "time_s": 23.2,
+    "time_success_s": 23.2,
+    "retries": 2,
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 2,
+    "contact_light": 0,
+    "collision": 0,
+    "contact_steps": 0,
+    "stalls": 0,
+    "surprises": 5,
+    "latency": {
+     "mean": 42.2,
+     "p95": 53.2,
+     "max": 55.2,
+     "n": 54
+    },
+    "latency_e2e": {
+     "mean": null,
+     "p95": null,
+     "max": null,
+     "n": 0
+    }
+   },
+   "surface": {
+    "n": 2,
+    "success": 2,
+    "cubes": 6,
+    "cube_acc": 1.0,
+    "full_rate": 1.0,
+    "time_s": 23.2,
+    "time_success_s": 23.2,
+    "retries": 1,
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 4,
+    "contact_light": 0,
+    "collision": 0,
+    "contact_steps": 0,
+    "stalls": 0,
+    "surprises": 4,
+    "latency": {
+     "mean": 43.9,
+     "p95": 58.5,
+     "max": 67.2,
+     "n": 54
+    },
+    "latency_e2e": {
+     "mean": null,
+     "p95": null,
+     "max": null,
+     "n": 0
+    }
+   },
+   "base_relocation": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_acc": 1.0,
+    "full_rate": 1.0,
+    "time_s": 23.2,
+    "time_success_s": 23.2,
+    "retries": 0,
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 1,
+    "contact_light": 0,
+    "collision": 0,
+    "contact_steps": 0,
+    "stalls": 0,
+    "surprises": 1,
+    "latency": {
+     "mean": 42.2,
+     "p95": 58.4,
+     "max": 59.4,
+     "n": 27
+    },
+    "latency_e2e": {
+     "mean": null,
+     "p95": null,
+     "max": null,
+     "n": 0
+    }
+   },
+   "combined": {
+    "n": 1,
+    "success": 1,
+    "cubes": 3,
+    "cube_acc": 1.0,
+    "full_rate": 1.0,
+    "time_s": 26.0,
+    "time_success_s": 26.0,
+    "retries": 0,
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 1,
+    "contact_light": 0,
+    "collision": 0,
+    "contact_steps": 0,
+    "stalls": 0,
+    "surprises": 3,
+    "latency": {
+     "mean": 44.3,
+     "p95": 59.6,
+     "max": 63.4,
+     "n": 30
+    },
+    "latency_e2e": {
+     "mean": null,
+     "p95": null,
+     "max": null,
+     "n": 0
+    }
+   }
+  },
+  "changed": {
+   "layout": {
+    "n": 5,
+    "success": 5,
+    "cubes": 15,
+    "cube_acc": 1.0,
+    "full_rate": 1.0,
+    "time_s": 23.6,
+    "time_success_s": 23.6,
+    "retries": 0,
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 6,
+    "contact_light": 0,
+    "collision": 0,
+    "contact_steps": 0,
+    "stalls": 0,
+    "surprises": 9,
+    "latency": {
+     "mean": 41.8,
+     "p95": 59.7,
+     "max": 68.2,
+     "n": 140
+    },
+    "latency_e2e": {
+     "mean": null,
+     "p95": null,
+     "max": null,
+     "n": 0
+    }
+   },
+   "lighting": {
+    "n": 5,
+    "success": 5,
+    "cubes": 15,
+    "cube_acc": 1.0,
+    "full_rate": 1.0,
+    "time_s": 22.6,
+    "time_success_s": 22.6,
+    "retries": 0,
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 1,
+    "contact_light": 0,
+    "collision": 0,
+    "contact_steps": 0,
+    "stalls": 0,
+    "surprises": 9,
+    "latency": {
+     "mean": 43.8,
+     "p95": 57.8,
+     "max": 71.1,
+     "n": 128
+    },
+    "latency_e2e": {
+     "mean": null,
+     "p95": null,
+     "max": null,
+     "n": 0
+    }
+   },
+   "surface": {
+    "n": 5,
+    "success": 5,
+    "cubes": 15,
+    "cube_acc": 1.0,
+    "full_rate": 1.0,
+    "time_s": 22.8,
+    "time_success_s": 22.8,
+    "retries": 1,
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 5,
+    "contact_light": 0,
+    "collision": 0,
+    "contact_steps": 0,
+    "stalls": 0,
+    "surprises": 9,
+    "latency": {
+     "mean": 41.9,
+     "p95": 55.2,
+     "max": 63.5,
+     "n": 130
+    },
+    "latency_e2e": {
+     "mean": null,
+     "p95": null,
+     "max": null,
+     "n": 0
+    }
+   },
+   "base_relocation": {
+    "n": 5,
+    "success": 5,
+    "cubes": 15,
+    "cube_acc": 1.0,
+    "full_rate": 1.0,
+    "time_s": 23.2,
+    "time_success_s": 23.2,
+    "retries": 2,
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 4,
+    "contact_light": 0,
+    "collision": 0,
+    "contact_steps": 0,
+    "stalls": 0,
+    "surprises": 10,
+    "latency": {
+     "mean": 44.2,
+     "p95": 59.7,
+     "max": 69.0,
+     "n": 135
+    },
+    "latency_e2e": {
+     "mean": null,
+     "p95": null,
+     "max": null,
+     "n": 0
+    }
+   },
+   "combined": {
+    "n": 5,
+    "success": 5,
+    "cubes": 15,
+    "cube_acc": 1.0,
+    "full_rate": 1.0,
+    "time_s": 25.0,
+    "time_success_s": 25.0,
+    "retries": 1,
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 5,
+    "contact_light": 6,
+    "collision": 113,
+    "contact_steps": 119,
+    "stalls": 1,
+    "surprises": 11,
+    "latency": {
+     "mean": 45.7,
+     "p95": 58.5,
+     "max": 62.4,
+     "n": 152
+    },
+    "latency_e2e": {
+     "mean": null,
+     "p95": null,
+     "max": null,
+     "n": 0
+    }
+   }
+  },
+  "standard": {
+   "standard": {
+    "n": 25,
+    "success": 25,
+    "cubes": 75,
+    "cube_acc": 1.0,
+    "full_rate": 1.0,
+    "time_s": 22.9,
+    "time_success_s": 22.9,
+    "retries": 5,
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 24,
+    "contact_light": 7,
+    "collision": 19,
+    "contact_steps": 26,
+    "stalls": 0,
+    "surprises": 49,
+    "latency": {
+     "mean": 44.3,
+     "p95": 62.9,
+     "max": 119.6,
+     "n": 658
+    },
+    "latency_e2e": {
+     "mean": null,
+     "p95": null,
+     "max": null,
+     "n": 0
+    }
+   }
+  }
+ },
+ "score_estimate": {
+  "autonomous_sorting": 25.0,
+  "generalization": 25.0
+ },
+ "ablation": {
+  "pairs": [
+   {
+    "trial_id": "TA01",
+    "seed": 1302000,
+    "condition": "standard",
+    "full_success": true,
+    "full_cubes": 3,
+    "off_success": false,
+    "off_cubes": 0,
+    "full_steps": 23,
+    "off_steps": 120
+   },
+   {
+    "trial_id": "TA02",
+    "seed": 1302010,
+    "condition": "layout",
+    "full_success": true,
+    "full_cubes": 3,
+    "off_success": false,
+    "off_cubes": 0,
+    "full_steps": 29,
+    "off_steps": 120
+   },
+   {
+    "trial_id": "TA03",
+    "seed": 1302020,
+    "condition": "lighting",
+    "full_success": true,
+    "full_cubes": 3,
+    "off_success": false,
+    "off_cubes": 0,
+    "full_steps": 29,
+    "off_steps": 120
+   },
+   {
+    "trial_id": "TA04",
+    "seed": 1302030,
+    "condition": "surface",
+    "full_success": true,
+    "full_cubes": 3,
+    "off_success": false,
+    "off_cubes": 0,
+    "full_steps": 26,
+    "off_steps": 120
+   },
+   {
+    "trial_id": "TA05",
+    "seed": 1302040,
+    "condition": "base_relocation",
+    "full_success": true,
+    "full_cubes": 3,
+    "off_success": false,
+    "off_cubes": 0,
+    "full_steps": 27,
+    "off_steps": 120
+   },
+   {
+    "trial_id": "TA06",
+    "seed": 1302050,
+    "condition": "combined",
+    "full_success": true,
+    "full_cubes": 3,
+    "off_success": false,
+    "off_cubes": 0,
+    "full_steps": 32,
+    "off_steps": 120
+   },
+   {
+    "trial_id": "TA07",
+    "seed": 1302060,
+    "condition": "standard",
+    "full_success": true,
+    "full_cubes": 3,
+    "off_success": false,
+    "off_cubes": 0,
+    "full_steps": 28,
+    "off_steps": 120
+   },
+   {
+    "trial_id": "TA08",
+    "seed": 1302070,
+    "condition": "layout",
+    "full_success": true,
+    "full_cubes": 3,
+    "off_success": false,
+    "off_cubes": 0,
+    "full_steps": 27,
+    "off_steps": 120
+   },
+   {
+    "trial_id": "TA09",
+    "seed": 1302080,
+    "condition": "lighting",
+    "full_success": true,
+    "full_cubes": 3,
+    "off_success": false,
+    "off_cubes": 0,
+    "full_steps": 25,
+    "off_steps": 120
+   },
+   {
+    "trial_id": "TA10",
+    "seed": 1302090,
+    "condition": "surface",
+    "full_success": true,
+    "full_cubes": 3,
+    "off_success": false,
+    "off_cubes": 0,
+    "full_steps": 28,
+    "off_steps": 120
+   }
+  ],
+  "full": 10,
+  "off": 0,
+  "full_cubes": 30,
+  "off_cubes": 0,
+  "discordant": [
+   10,
+   0
+  ],
+  "p_mcnemar": 0.002
+ },
+ "progress": {
+  "done": 70,
+  "total": 70,
+  "per_block": {
+   "changed": "25/25",
+   "ablation": "20/20",
+   "standard": "25/25"
+  }
+ },
+ "so_far": {
+  "autonomous_sorting": "from 25/25 standard trials",
+  "generalization": "from 25/25 changed-condition trials",
+  "mixed_full_success": "from 0/0 mixed trials"
+ },
+ "overrides": 1,
+ "void_attempts": 0,
+ "session": {
+  "id": "rehearsal_mock_overhead_wrist_ps_official",
+  "protocol": "ps_official",
+  "backend": "mock",
+  "camera_mode": "overhead_wrist",
+  "freeze": "rehearsal_rehearsal_mock_overhead_wrist_ps_official"
+ }
+}

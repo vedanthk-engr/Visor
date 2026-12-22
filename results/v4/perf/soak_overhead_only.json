@@ -1,0 +1,612 @@
+{
+ "camera_mode": "overhead_only",
+ "gpu": "ANGLE (AMD, AMD Radeon 740M Graphics (0x00001901) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "throttle": 1,
+ "viewport": "1920x1080",
+ "minutes": 30.0,
+ "episodes": 71,
+ "rows": [
+  {
+   "minute": 1,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.5,
+   "frames_over_33ms_pct": 0.05,
+   "data_age_ms_p95": 36.57,
+   "js_heap_MB": 12.9,
+   "app_rss_MB": 1903,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 42.4,
+   "camera_fps": {
+    "overhead": 29.9
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 179.1,
+   "episodes": 3,
+   "restarts": 0
+  },
+  {
+   "minute": 2,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.5,
+   "frames_over_33ms_pct": 0.06,
+   "data_age_ms_p95": 36.79,
+   "js_heap_MB": 13.0,
+   "app_rss_MB": 1855,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 49.9,
+   "camera_fps": {
+    "overhead": 29.8
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 159.3,
+   "episodes": 5,
+   "restarts": 0
+  },
+  {
+   "minute": 3,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 36.89,
+   "js_heap_MB": 12.8,
+   "app_rss_MB": 1894,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 43.6,
+   "camera_fps": {
+    "overhead": 30.1
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 172.9,
+   "episodes": 8,
+   "restarts": 0
+  },
+  {
+   "minute": 4,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 36.74,
+   "js_heap_MB": 11.2,
+   "app_rss_MB": 1932,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 43.2,
+   "camera_fps": {
+    "overhead": 30.2
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 171.2,
+   "episodes": 11,
+   "restarts": 0
+  },
+  {
+   "minute": 5,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 36.69,
+   "js_heap_MB": 10.4,
+   "app_rss_MB": 1992,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 43.6,
+   "camera_fps": {
+    "overhead": 30.1
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 175.6,
+   "episodes": 14,
+   "restarts": 0
+  },
+  {
+   "minute": 6,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 36.63,
+   "js_heap_MB": 12.4,
+   "app_rss_MB": 780,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 44.0,
+   "camera_fps": {
+    "overhead": 30.1
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 182.6,
+   "episodes": 16,
+   "restarts": 0
+  },
+  {
+   "minute": 7,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 36.63,
+   "js_heap_MB": 10.5,
+   "app_rss_MB": 798,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 41.9,
+   "camera_fps": {
+    "overhead": 30.0
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 169.5,
+   "episodes": 19,
+   "restarts": 0
+  },
+  {
+   "minute": 8,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.5,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 36.52,
+   "js_heap_MB": 12.5,
+   "app_rss_MB": 822,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 46.5,
+   "camera_fps": {
+    "overhead": 30.2
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 182.7,
+   "episodes": 21,
+   "restarts": 0
+  },
+  {
+   "minute": 9,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.03,
+   "data_age_ms_p95": 36.69,
+   "js_heap_MB": 13.1,
+   "app_rss_MB": 834,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 46.6,
+   "camera_fps": {
+    "overhead": 29.9
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 178.5,
+   "episodes": 23,
+   "restarts": 0
+  },
+  {
+   "minute": 10,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.5,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 36.98,
+   "js_heap_MB": 11.9,
+   "app_rss_MB": 865,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 42.6,
+   "camera_fps": {
+    "overhead": 29.9
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 167.3,
+   "episodes": 26,
+   "restarts": 0
+  },
+  {
+   "minute": 11,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 36.7,
+   "js_heap_MB": 12.7,
+   "app_rss_MB": 890,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 42.8,
+   "camera_fps": {
+    "overhead": 30.0
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 159.7,
+   "episodes": 28,
+   "restarts": 0
+  },
+  {
+   "minute": 12,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.03,
+   "data_age_ms_p95": 36.71,
+   "js_heap_MB": 13.5,
+   "app_rss_MB": 737,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 43.3,
+   "camera_fps": {
+    "overhead": 30.0
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 174.0,
+   "episodes": 30,
+   "restarts": 0
+  },
+  {
+   "minute": 13,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 36.63,
+   "js_heap_MB": 13.3,
+   "app_rss_MB": 784,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 43.6,
+   "camera_fps": {
+    "overhead": 29.9
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 164.3,
+   "episodes": 32,
+   "restarts": 0
+  },
+  {
+   "minute": 14,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 37.0,
+   "js_heap_MB": 10.6,
+   "app_rss_MB": 699,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 43.7,
+   "camera_fps": {
+    "overhead": 30.0
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 175.2,
+   "episodes": 35,
+   "restarts": 0
+  },
+  {
+   "minute": 15,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 36.57,
+   "js_heap_MB": 12.6,
+   "app_rss_MB": 692,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 43.0,
+   "camera_fps": {
+    "overhead": 30.2
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 169.7,
+   "episodes": 37,
+   "restarts": 0
+  },
+  {
+   "minute": 16,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.5,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 36.69,
+   "js_heap_MB": 14.7,
+   "app_rss_MB": 690,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 44.9,
+   "camera_fps": {
+    "overhead": 30.1
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 179.3,
+   "episodes": 39,
+   "restarts": 0
+  },
+  {
+   "minute": 17,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 36.51,
+   "js_heap_MB": 10.6,
+   "app_rss_MB": 732,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 41.3,
+   "camera_fps": {
+    "overhead": 29.9
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 165.6,
+   "episodes": 42,
+   "restarts": 0
+  },
+  {
+   "minute": 18,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 36.58,
+   "js_heap_MB": 12.8,
+   "app_rss_MB": 729,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 43.5,
+   "camera_fps": {
+    "overhead": 30.0
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 182.6,
+   "episodes": 44,
+   "restarts": 0
+  },
+  {
+   "minute": 19,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.03,
+   "data_age_ms_p95": 36.55,
+   "js_heap_MB": 13.0,
+   "app_rss_MB": 753,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 44.2,
+   "camera_fps": {
+    "overhead": 30.1
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 163.1,
+   "episodes": 46,
+   "restarts": 0
+  },
+  {
+   "minute": 20,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 36.64,
+   "js_heap_MB": 11.6,
+   "app_rss_MB": 793,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 43.6,
+   "camera_fps": {
+    "overhead": 29.9
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 165.0,
+   "episodes": 49,
+   "restarts": 0
+  },
+  {
+   "minute": 21,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 36.91,
+   "js_heap_MB": 13.3,
+   "app_rss_MB": 820,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 42.9,
+   "camera_fps": {
+    "overhead": 30.2
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 171.3,
+   "episodes": 51,
+   "restarts": 0
+  },
+  {
+   "minute": 22,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.5,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 36.8,
+   "js_heap_MB": 10.7,
+   "app_rss_MB": 784,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 45.5,
+   "camera_fps": {
+    "overhead": 30.0
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 176.8,
+   "episodes": 54,
+   "restarts": 0
+  },
+  {
+   "minute": 23,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.08,
+   "data_age_ms_p95": 36.89,
+   "js_heap_MB": 14.7,
+   "app_rss_MB": 750,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 58.4,
+   "camera_fps": {
+    "overhead": 29.9
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 175.2,
+   "episodes": 55,
+   "restarts": 0
+  },
+  {
+   "minute": 24,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.5,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 36.65,
+   "js_heap_MB": 12.1,
+   "app_rss_MB": 760,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 45.6,
+   "camera_fps": {
+    "overhead": 30.0
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 174.0,
+   "episodes": 56,
+   "restarts": 0
+  },
+  {
+   "minute": 25,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 36.46,
+   "js_heap_MB": 11.3,
+   "app_rss_MB": 764,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 43.0,
+   "camera_fps": {
+    "overhead": 30.0
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 167.0,
+   "episodes": 59,
+   "restarts": 0
+  },
+  {
+   "minute": 26,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 36.77,
+   "js_heap_MB": 10.6,
+   "app_rss_MB": 796,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 43.1,
+   "camera_fps": {
+    "overhead": 30.1
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 178.5,
+   "episodes": 62,
+   "restarts": 0
+  },
+  {
+   "minute": 27,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 36.75,
+   "js_heap_MB": 12.8,
+   "app_rss_MB": 807,
+   "real_time_factor": 0.999,
+   "decision_ms_mean": 44.7,
+   "camera_fps": {
+    "overhead": 30.0
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 178.7,
+   "episodes": 64,
+   "restarts": 0
+  },
+  {
+   "minute": 28,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 37.31,
+   "js_heap_MB": 13.1,
+   "app_rss_MB": 832,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 45.9,
+   "camera_fps": {
+    "overhead": 30.0
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 182.8,
+   "episodes": 66,
+   "restarts": 0
+  },
+  {
+   "minute": 29,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 36.94,
+   "js_heap_MB": 11.3,
+   "app_rss_MB": 895,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 54.7,
+   "camera_fps": {
+    "overhead": 28.9
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 175.7,
+   "episodes": 69,
+   "restarts": 0
+  },
+  {
+   "minute": 30,
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.08,
+   "data_age_ms_p95": 37.11,
+   "js_heap_MB": 12.4,
+   "app_rss_MB": 907,
+   "real_time_factor": 0.976,
+   "decision_ms_mean": 46.3,
+   "camera_fps": {
+    "overhead": 28.7
+   },
+   "modes": [
+    "overhead_only"
+   ],
+   "cpu_percent": 187.2,
+   "episodes": 71,
+   "restarts": 0
+  }
+ ],
+ "console_errors": [],
+ "websocket_closed": 0
+}

@@ -11,7 +11,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-WS = ["operate", "twin", "planner", "model", "telemetry", "perception", "safety", "hardware", "replay", "results", "present", "styleguide"]
+WS = ["operate", "twin", "planner", "model", "telemetry", "perception", "safety", "hardware", "replay", "results", "present", "settings", "styleguide"]
 
 
 def main() -> None:
@@ -32,6 +32,7 @@ def main() -> None:
         page = b.new_page(viewport=dict(width=w, height=h))
         page.on("console", lambda m: errors.append(f"{m.type}: {m.text}"[:600]) if m.type in ("error", "warning") else None)
         page.on("pageerror", lambda e: errors.append("pageerror: " + str(e)[:900]))
+        page.add_init_script("localStorage.getItem('visor-ui-4') || localStorage.setItem('visor-ui-4', JSON.stringify({state: {welcome: false}, version: 0}))")
         page.goto(f"http://127.0.0.1:{a.port}/")
         page.wait_for_function("window.__visor", timeout=20000)
         time.sleep(4)

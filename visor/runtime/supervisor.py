@@ -63,11 +63,17 @@ class Supervisor:
         if render:
             self.specs["render"] = (_render, (self.ring.name, self.ports, tuple(rt.get("overhead", (960, 720))),
                                               tuple(rt.get("wrist", (480, 360))), float(rt.get("camera_fps", 30)),
-                                              int(rt.get("jpeg_quality", 80))))
+                                              int(rt.get("jpeg_quality", 80)), self.cameras(cfg.get("camera_mode"))))
         self.to = {"world": wire.push(self.ctx, self.ports["world_cmd"]),
                    "planner": wire.push(self.ctx, self.ports["planner_cmd"]),
                    "render": wire.push(self.ctx, self.ports["render_cmd"])}
         self.stopping = False
+
+    @staticmethod
+    def cameras(mode: str | None) -> tuple:
+        """Cameras that are rendered in a mode. Configurations older than v4 always show both."""
+        from visor.cameras import CameraRig
+        return ("overhead", "wrist") if mode is None else tuple(CameraRig(mode).active)
 
     def _spawn(self, name: str) -> None:
         fn, args = self.specs[name]

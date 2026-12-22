@@ -33,6 +33,10 @@ class Gaps:
     rgb_noise: float = 3.0
     blur_px: float = 0.0
     color_gain: list = field(default_factory=lambda: [1.0, 1.0, 1.0])
+    wrist_shift_m: list = field(default_factory=lambda: [0.0, 0.0, 0.0])   # v4: wrist camera vs the CAD mount
+    wrist_rot_deg: list = field(default_factory=lambda: [0.0, 0.0, 0.0])
+    wrist_fov_scale: float = 1.0
+    look_seed: int = -1                            # v4: webcam appearance (visor.cameras.Look); -1 = neutral
 
     @staticmethod
     def random(rng: np.random.Generator, level: float = 1.0) -> "Gaps":
@@ -49,7 +53,11 @@ class Gaps:
                     cam_rot_deg=(rng.uniform(-2, 2, 3) * L).round(3).tolist(),
                     fovy_scale=float(round(1 + rng.uniform(-0.02, 0.02) * L, 4)),
                     rgb_noise=3.0 + 2.0 * L, blur_px=float(rng.uniform(0, 1.0) * L),
-                    color_gain=(1 + rng.uniform(-0.08, 0.08, 3) * L).round(4).tolist())
+                    color_gain=(1 + rng.uniform(-0.08, 0.08, 3) * L).round(4).tolist(),
+                    wrist_shift_m=(rng.uniform(-0.0015, 0.0015, 3) * L).round(5).tolist(),
+                    wrist_rot_deg=(rng.uniform(-1.5, 1.5, 3) * L).round(3).tolist(),
+                    wrist_fov_scale=float(round(1 + rng.uniform(-0.02, 0.02) * L, 4)),
+                    look_seed=int(rng.integers(1, 2 ** 31 - 1)) if L > 0 else -1)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -87,8 +95,30 @@ class MockWorld:
         self.set_camera_gap(g.cam_shift_m, g.cam_rot_deg)
         cid = m.camera("overhead").id
         m.cam_fovy[cid] = n["cam_fovy"][cid] * float(getattr(g, "fovy_scale", 1.0))
+        if self.scene.webcam:
+            self._webcam_gaps(g, n)
         if not self.torque_enabled:
             self._torque_gains(False)
+
+    def _webcam_gaps(self, g: Gaps, n: dict) -> None:
+        """v4: hidden pose error of the wrist camera on its mount and the look of both webcams."""
+        from visor.cameras import Look
+        sc, m = self.scene, self.scene.m
+        w = m.camera("wrist_cam").id
+        dR, q, out = np.zeros(9), np.zeros(4), np.zeros(4)
+        mujoco.mju_quat2Mat(dR, n["cam_quat"][w])
+        m.cam_pos[w] = n["cam_pos"][w] + dR.reshape(3, 3) @ np.asarray(g.wrist_shift_m, float)
+        mujoco.mju_euler2Quat(q, np.radians(np.asarray(g.wrist_rot_deg, float)), "xyz")
+        mujoco.mju_mulQuat(out, n["cam_quat"][w], q)
+        m.cam_quat[w] = out
+        m.cam_fovy[w] = n["cam_fovy"][w] * g.wrist_fov_scale
+        if g.look_seed < 0:
+            sc.looks = None
+            return
+        r = np.random.default_rng(g.look_seed)
+        sc.looks = dict(overhead=Look.random(r, 1.0), wrist=Look.random(r, 1.0, wrist=True))
+        for k, s in sc.sensor.items():
+            s.set_look(sc.looks[k])
 
     def set_actuator_params(self, kp: np.ndarray, damping: np.ndarray, friction: np.ndarray, armature: np.ndarray,
                             kv: np.ndarray | None = None) -> None:
@@ -168,6 +198,7 @@ class MockWorld:
         sc.ctrl = self._applied.copy()
         if sc.arm_collision():
             sc.events["collision"] += 1
+            sc.record_contact()
 
     def reset(self, scfg, q0: np.ndarray) -> None:
         sc = self.scene

@@ -1,17 +1,49 @@
-"""Process B: cameras. Renders the overhead and wrist cameras from a mirror of the world and publishes JPEG frames.
+"""Process B: cameras. Renders the active cameras from a mirror of the world and publishes JPEG frames.
 
-Always renders the newest state and drops nothing else on the way: consumers keep only the latest frame.
+Only the cameras of the current camera mode are rendered. Always renders the newest state and drops nothing else on the
+way: consumers keep only the latest frame. v4 shows the pictures as the webcams deliver them (lens, exposure, noise).
 """
 from __future__ import annotations
 
 import time
 import traceback
+from dataclasses import replace
 
 import numpy as np
 
 
-def run(ring_name: str, ports: dict, size=(960, 720), wrist=(480, 360), fps: float = 30.0, quality: int = 80) -> None:
-    import mujoco
+class View:
+    """One camera at display size."""
+
+    def __init__(self, sc, key: str, size):
+        import mujoco
+        self.sc, self.key, self.lens = sc, key, None
+        w, h = size
+        self.cam = "wrist_cam" if key == "wrist" else "overhead"
+        if getattr(sc, "webcam", False):
+            from visor.cameras import Lens, Sensor
+            s = sc.specs[key]
+            w, h = int(w), round(w * s.h / s.w)           # the shape of the real picture: 16:9 overhead, 4:3 wrist
+            self.lens = Lens(replace(s, w=w, h=h, f=s.f * w / s.w))
+            self.sensor = Sensor(w, h)
+        self.w, self.h = w, h
+        self.ren = mujoco.Renderer(sc.m, h, w)
+
+    def new_episode(self, mock) -> None:
+        if self.lens is not None:                          # same look as the pictures the planner works on
+            self.sensor.set_look(replace(self.sc.sensor[self.key].look, jpeg=0))
+        self.gain = np.asarray(mock.gaps.color_gain, np.float32) if mock is not None and self.lens is None and self.key == "overhead" else None
+
+    def shoot(self) -> np.ndarray:
+        self.ren.update_scene(self.sc.d, camera=self.cam)
+        img = self.ren.render()
+        if self.lens is not None:
+            return self.sensor(self.lens(img), float(self.sc.d.time))
+        return img if getattr(self, "gain", None) is None else np.clip(img * self.gain, 0, 255).astype(np.uint8)
+
+
+def run(ring_name: str, ports: dict, size=(960, 720), wrist=(480, 360), fps: float = 30.0, quality: int = 80,
+        active=("overhead", "wrist")) -> None:
     import simplejpeg
     import zmq
 
@@ -26,16 +58,18 @@ def run(ring_name: str, ports: dict, size=(960, 720), wrist=(480, 360), fps: flo
     mir = Mirror()
     sc = mir.scene
     sc.m.vis.quality.shadowsize = 2048
-    R = {"overhead": mujoco.Renderer(sc.m, size[1], size[0]), "wrist": mujoco.Renderer(sc.m, wrist[1], wrist[0])}
-    cam = {"overhead": "overhead", "wrist": "wrist_cam"}
+    views = {"overhead": View(sc, "overhead", size), "wrist": View(sc, "wrist", wrist)}
+    active = tuple(active)
+    fault, frozen = "", None                               # injected failure of the wrist stream
+    sent = {k: 0 for k in views}
     wire.send(out, dict(type="proc", name="render", status="ready"))
     last, nxt, epoch = -1, time.perf_counter(), -1
     ms = 0.0
     while True:
         for c in wire.drain(cmd):
             if c["cmd"] == "quit":
-                for r in R.values():
-                    r.close()
+                for v in views.values():
+                    v.ren.close()
                 ring.close()
                 ctx.destroy(linger=0)
                 return
@@ -43,10 +77,19 @@ def run(ring_name: str, ports: dict, size=(960, 720), wrist=(480, 360), fps: flo
                 try:
                     mir.configure(SceneConfig(**c["scene"]), c.get("source", "sim"), int(c.get("seed", 0)), c.get("gaps"))
                     epoch = int(c["epoch"])
+                    for v in views.values():
+                        v.new_episode(mir.mock)
                 except Exception:
                     traceback.print_exc()
             elif c["cmd"] == "fps":
                 fps = float(c["value"])
+            elif c["cmd"] == "quality":
+                quality = int(c["value"])
+            elif c["cmd"] == "cameras":                    # the mode changed: render only what it uses
+                active = tuple(k for k in c["active"] if k in views)
+                fault, frozen = "", None
+            elif c["cmd"] == "wrist_fault":
+                fault, frozen = c.get("kind", ""), None
         now = time.perf_counter()
         if now < nxt:
             time.sleep(min(0.002, nxt - now))
@@ -58,13 +101,17 @@ def run(ring_name: str, ports: dict, size=(960, 720), wrist=(480, 360), fps: flo
         last = int(r["seq0"])
         t0 = time.perf_counter()
         mir.sync(r, full=False)
-        for name, ren in R.items():
-            ren.update_scene(sc.d, camera=cam[name])
-            img = ren.render()
-            if name == "overhead" and mir.mock is not None:          # the mock camera's colour cast is visible too
-                img = np.clip(img * np.asarray(mir.mock.gaps.color_gain, np.float32), 0, 255).astype(np.uint8)
-            jpg = simplejpeg.encode_jpeg(np.ascontiguousarray(img), quality=quality, colorspace="RGB",
-                                         colorsubsampling="420", fastdct=True)
-            wire.send(out, dict(type="frame", camera=name, t=float(r["t"]), wall=float(r["wall"]), seq=last,
-                                w=ren.width, h=ren.height, jpeg=jpg, render_ms=round(ms, 2)))
+        for name in active:
+            v = views[name]
+            if name == "wrist" and fault == "drop":
+                continue
+            if name == "wrist" and fault == "freeze" and frozen is not None:
+                jpg = frozen
+            else:
+                jpg = simplejpeg.encode_jpeg(np.ascontiguousarray(v.shoot()), quality=quality, colorspace="RGB",
+                                             colorsubsampling="420", fastdct=True)
+                frozen = jpg if name == "wrist" else frozen
+            sent[name] += 1
+            wire.send(out, dict(type="frame", camera=name, t=float(r["t"]), wall=float(r["wall"]), seq=last, n=sent[name],
+                                w=v.w, h=v.h, jpeg=jpg, render_ms=round(ms, 2)))
         ms = 0.9 * ms + 0.1 * (time.perf_counter() - t0) * 1000

@@ -1,18 +1,11 @@
 import { Check, Circle, LoaderCircle, X } from "lucide-react";
 import { useState } from "react";
-import { live, useUi } from "../core/store";
+import { command, live, MODE_NAME, modeLock, setCameraMode, useUi } from "../core/store";
 import { JOINTS } from "../core/types";
 import { Badge, Empty, fmt, Live, LiveBar, loadTone, Panel } from "../design/ui";
 import { Split } from "../shell/Split";
 import { useApi } from "./api";
 
-const STEPS: { id: string; name: string; what: string; real: string }[] = [
-  { id: "intrinsics", name: "Camera lens", what: "Checkerboard shown at 12 poses; solves focal length and distortion.", real: "python scripts/hw_calibrate.py intrinsics --real" },
-  { id: "table", name: "Table plane", what: "Marker board flat on the table; solves where the camera is.", real: "python scripts/hw_calibrate.py table --real" },
-  { id: "base", name: "Robot base", what: "The arm moves a marked wrist to 5 poses; solves the base position and rotation.", real: "python scripts/hw_calibrate.py base --real --slow" },
-  { id: "joints", name: "Joint zeros", what: "Compares encoder angles with the camera; solves the zero offsets.", real: "python scripts/hw_calibrate.py joints --real --slow" },
-  { id: "colors", name: "Cube colours", what: "Measures the cubes' hue under the current light.", real: "python scripts/hw_calibrate.py colors --real" },
-];
 const GATES = [
   { name: "Shadow", what: "Torque off. The planner watches the real camera and only moves the twin.", cmd: "python scripts/run_real.py --shadow" },
   { name: "Slow", what: "30 % speed through the safety layer after typing MOVE. Three clean episodes unlock normal speed.", cmd: "python scripts/run_real.py --real --slow" },
@@ -22,24 +15,30 @@ const show = (v: unknown): string => typeof v === "number" ? fmt(v, Math.abs(v) 
 
 export default function Hardware() {
   const { data: h, reload } = useApi<any>("/api/hardware"), s = useUi((x) => x.status);
-  const [busy, setBusy] = useState(""), [res, setRes] = useState<Record<string, any>>({});
+  const { data: wz } = useApi<{ steps: { id: string; name: string; what: string; real: string; motion: boolean; wrist?: boolean }[] }>("/api/wizard");
+  const [busy, setBusy] = useState(""), [res, setRes] = useState<Record<string, any>>({}), [at, setAt] = useState(0);
   const run = async (id: string) => {
     setBusy(id);
-    try { const r = await fetch(`/api/calibrate/${id}`, { method: "POST" }).then((x) => x.json()); setRes((p) => ({ ...p, [id]: r })); }
+    try { const r = await fetch(`/api/wizard/${id}`, { method: "POST" }).then((x) => x.json()); setRes((p) => ({ ...p, [id]: r })); }
     catch (e) { setRes((p) => ({ ...p, [id]: { ok: false, error: String(e) } })); }
     setBusy(""); reload();
   };
-  const unlock = h?.calib?.["unlock.json"]?.data ?? h?.calib?.["slow_unlock.json"]?.data;
+  const mode = s.camera_mode ?? "overhead_wrist", two = mode === "overhead_wrist", steps = (wz?.steps ?? []).filter((x) => two || !x.wrist), dead = two && !!s.wrist_unplugged, lock = modeLock(s);
+  const real = h?.calib?.["unlock.json"]?.data ?? h?.calib?.["slow_unlock.json"]?.data, unlock = real ?? h?.calib?.["mock/unlock.json"]?.data;
   return (
     <Split id="hardware" sizes={[58, 42]}>
-      <Split id="hw-l" dir="col" sizes={[56, 44]}>
-        <Panel title="Calibration" sub="these buttons run on the Mock rig; the commands run on the real one">
-          <ol className="steps">{STEPS.map((x, i) => { const r = res[x.id]; return (
-            <li key={x.id}>
+      <Split id="hw-l" dir="col" sizes={[66, 34]}>
+        <Panel title="Bring-up wizard" sub={`step ${Math.min(at + 1, steps.length)} of ${steps.length} · the buttons run on the Mock rig; the commands run on the real one`}
+          actions={<span className="num t3">{steps.filter((x) => res[x.id]?.ok).length} passed</span>}>
+          <ol className="steps wizard" data-testid="wizard">{steps.map((x, i) => { const r = res[x.id], open = i === at; return (
+            <li key={x.id} className={open ? "open" : ""} aria-current={open ? "step" : undefined}>
               <span className={`st ${r ? (r.ok ? "ok" : "danger") : ""}`}>{busy === x.id ? <LoaderCircle className="spin" /> : r ? (r.ok ? <Check /> : <X />) : <Circle />}</span>
-              <div><h3>{i + 1}. {x.name}</h3><p className="t2">{x.what}</p><code className="cmd">{x.real}</code>
-                {r && <dl className="kv resid">{r.error ? <div><dt className="danger">{r.error}</dt><dd /></div> : Object.entries(r.residuals ?? {}).filter(([, v]) => typeof v !== "object").map(([k, v]) => <div key={k}><dt>{k.replaceAll("_", " ")}</dt><dd className="num">{show(v)}</dd></div>)}</dl>}</div>
-              <button className="btn" disabled={!!busy} onClick={() => run(x.id)}>{busy === x.id ? "Running" : "Run on Mock"}</button>
+              <div><h3><button className="linkish" onClick={() => setAt(i)}>{i + 1}. {x.name}</button>{x.motion && <Badge tone="warn">moves the arm</Badge>}</h3>
+                {open && <><p className="t2">{x.what}</p><code className="cmd">{x.real}</code></>}
+                {r && (open || !r.ok) && <dl className="kv resid">{r.error ? <div><dt className="danger">{r.error}</dt><dd /></div> : Object.entries(r.residuals ?? {}).filter(([, v]) => typeof v !== "object").map(([k, v]) => <div key={k}><dt>{k.replaceAll("_", " ")}</dt><dd className="num">{show(v)}</dd></div>)}</dl>}
+                {r && open && r.fixes?.length ? <ul className="fixes">{r.fixes.map((f: string) => <li key={f} className="t2">{f}</li>)}</ul> : null}</div>
+              {open ? <div className="wzbtns"><button className="btn" disabled={!!busy} onClick={() => run(x.id)}>{busy === x.id ? "Running" : r ? "Run again" : "Run on Mock"}</button>
+                <button className="btn primary" disabled={!!busy || i === steps.length - 1} onClick={() => setAt(i + 1)} data-testid="wizard-next">{r?.ok ? "Next" : "Skip"}</button></div> : <span />}
             </li>); })}</ol>
         </Panel>
         <Panel title="Servos" sub={s.source === "mock" ? "Mock rig: synthesised bus readings with hidden offsets and noise" : "twin values; the Mock rig and the real arm report bus readings"}>
@@ -48,10 +47,17 @@ export default function Hardware() {
               <td className="r"><Live get={() => fmt(live.value(`current.${i}`), 2)} unit="A" /></td><td className="r"><Live get={() => fmt(live.value(`voltage.${i}`), 1)} unit="V" /></td><td className="r"><Live get={() => fmt(live.value(`temperature.${i}`), 0)} unit="°C" /></td></tr>)}</tbody></table>
         </Panel>
       </Split>
-      <Split id="hw-r" dir="col" sizes={[44, 56]}>
+      <Split id="hw-r" dir="col" sizes={[27, 41, 32]}>
+        <Panel title="Cameras this mode needs" sub={MODE_NAME[mode]} pad><div className="stack" data-testid="hw-cameras">
+          <dl className="kv">{(s.cameras ?? []).map((c) => { const need = c.camera === "overhead" || two, out = c.camera === "wrist" && s.wrist_unplugged; return (
+            <div key={c.camera}><dt>{c.camera === "wrist" ? "Wrist" : "Overhead"}: {c.name}</dt><dd>{!need ? <Badge>not needed</Badge> : out ? <Badge tone="danger">no pictures</Badge> : <Badge tone="ok">ready</Badge>}</dd></div>); })}</dl>
+          {dead ? <div className="warnbox" role="alert"><p>An episode with both cameras does not start while the wrist camera is silent.</p><button className="btn primary sm" disabled={!!lock} onClick={() => setCameraMode("overhead_only")}>Use Overhead only</button></div>
+            : <p className="t2">The real programs check the wrist stream before the arm may move, and offer Overhead only if it is not healthy.</p>}
+          {!s.external && <button className="btn sm" onClick={() => command("wrist_plug", { value: !!s.wrist_unplugged })}>{s.wrist_unplugged ? "Plug the simulated wrist camera in" : "Unplug the simulated wrist camera"}</button>}
+        </div></Panel>
         <Panel title="Getting to full speed" sub="the app never moves the real arm" pad><div className="stack">
-          {GATES.map((g, i) => <div key={g.name} className="gate"><Badge tone={i === 0 ? "info" : undefined}>{i + 1}</Badge><div><h3>{g.name}</h3><p className="t2">{g.what}</p><code className="cmd">{g.cmd}</code></div></div>)}
-          <dl className="kv"><div><dt>Clean slow episodes so far</dt><dd className="num">{unlock?.clean_slow_episodes ?? 0} / 3</dd></div><div><dt>Port</dt><dd className="num">{h?.hw?.port ?? "–"}</dd></div><div><dt>Camera index</dt><dd className="num">{h?.hw?.camera_index ?? "–"}</dd></div></dl>
+          {GATES.map((g, i) => <div key={g.name} className="gate"><Badge tone={i === 0 ? "info" : undefined}>{i + 1}</Badge><div><h3>{g.name}</h3><p className="t2">{g.what}</p><code className="cmd">{g.cmd} --camera-mode {mode}</code></div></div>)}
+          <dl className="kv"><div><dt>Clean slow episodes so far{unlock && !real ? " (Mock rig)" : ""}</dt><dd className="num">{unlock?.clean_slow_episodes ?? 0} / 3</dd></div><div><dt>Port</dt><dd className="num">{h?.hw?.port ?? "–"}</dd></div></dl>
         </div></Panel>
         <Panel title="Saved calibration" sub="files in calib/">{h && Object.keys(h.calib).length ? <div className="files">{Object.entries<any>(h.calib).map(([k, v]) => <details key={k}><summary><span className="num">{k}</span><span className="t3">{new Date(v.mtime * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</span></summary>
           <dl className="kv">{Object.entries(v.data ?? {}).slice(0, 14).map(([a, b]) => <div key={a}><dt>{a.replaceAll("_", " ")}</dt><dd className="num clip" title={show(b)}>{show(b)}</dd></div>)}</dl></details>)}</div> : <Empty title="No calibration files">Run the steps on the left.</Empty>}</Panel>

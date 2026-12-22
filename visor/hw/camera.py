@@ -19,6 +19,23 @@ class Frame:
     meta: dict = field(default_factory=dict)
 
 
+class StreamFault:
+    """Makes a simulated camera stream fail from time ``at`` on: ``drop`` (unplugged: the last picture gets old) or
+    ``freeze`` (the driver repeats the last picture with fresh time stamps). Used by tests, the demo and rehearsals."""
+
+    def __init__(self, kind: str = "", at: float = 0.0):
+        self.kind, self.at, self.last = kind, at, None
+
+    def __call__(self, t: float, take) -> Frame | None:
+        if self.kind and t >= self.at:
+            if self.last is None and self.kind == "freeze":
+                self.last = take()
+            f = self.last
+            return f if f is None or self.kind == "drop" else Frame(rgb=f.rgb, t=t, seq=f.seq + 1)
+        self.last = take()
+        return self.last
+
+
 class CameraInterface(abc.ABC):
     source = "abstract"
 
@@ -47,6 +64,22 @@ class MockCamera(CameraInterface):
         self.with_depth = with_depth
         self.camera = camera
         self.seq = 0
+        self.fault = StreamFault()
+        if getattr(world.scene, "webcam", False):
+            s = world.scene.specs["wrist" if camera == "wrist" else "overhead"]
+            self.w, self.h = s.w, s.h
+
+    def _shoot(self) -> Frame:
+        sc = self.world.scene
+        self.seq += 1
+        depth = None
+        if self.camera != "wrist" and self.with_depth:
+            sc.want_depth = True
+            rgb, depth = sc.observe_camera()
+            sc.want_depth = False
+        else:
+            rgb = sc._photo("wrist" if self.camera == "wrist" else "overhead")
+        return Frame(rgb=rgb, t=self.world.time, depth=depth, seq=self.seq)
 
     def connect(self) -> None:
         pass
@@ -55,11 +88,22 @@ class MockCamera(CameraInterface):
         pass
 
     def intrinsics(self) -> dict:
-        p = self.world.scene.camera_params(self.camera, self.w, self.h)
+        sc = self.world.scene
+        if sc.webcam:
+            s = sc.specs["wrist" if self.camera == "wrist" else "overhead"]
+            return dict(fx=s.f, fy=s.f, cx=s.w / 2 - 0.5, cy=s.h / 2 - 0.5, w=s.w, h=s.h, dist=[s.k1, 0, 0, 0, 0])
+        p = sc.camera_params(self.camera, self.w, self.h)
         return dict(fx=p["fx"], fy=p["fy"], cx=p["cx"], cy=p["cy"], w=self.w, h=self.h, dist=[0.0] * 5)
+
+    def heartbeat(self) -> float:
+        """World time of the newest NEW picture of this (30 pictures/s) stream: now, or when its fault began."""
+        t, f = self.world.time, self.fault
+        return min(t, f.at) if f.kind and t >= f.at else t
 
     def read(self) -> Frame:
         sc, g = self.world.scene, self.world.gaps
+        if sc.webcam:                                # v4: the webcam model, with the look drawn from the hidden gaps
+            return self.fault(self.world.time, self._shoot)
         rgb = sc.render(self.camera, self.w, self.h).astype(np.float32)
         rgb *= np.asarray(g.color_gain, np.float32)[None, None]
         if g.blur_px > 0.05:
@@ -95,6 +139,8 @@ class USBCamera(CameraInterface):
         self._thread = None
         self.seq = 0
         self.locked_settings: dict = {}
+        self._sig = None
+        self.changed_t: float | None = None     # wall time of the newest picture that differs from the one before
 
     def connect(self) -> None:
         backend = cv2.CAP_DSHOW if hasattr(cv2, "CAP_DSHOW") else cv2.CAP_ANY
@@ -132,8 +178,15 @@ class USBCamera(CameraInterface):
             if self.out_size is not None:
                 bgr = cv2.resize(bgr, self.out_size, interpolation=cv2.INTER_AREA)
             self.seq += 1
+            sig = hash(bgr[::16, ::16].tobytes())        # a frozen driver repeats the picture exactly; noise changes it
+            if sig != self._sig:
+                self._sig, self.changed_t = sig, t
             with self._lock:
                 self._frame = Frame(rgb=cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB), t=t, seq=self.seq)
+
+    def heartbeat(self) -> float | None:
+        """Wall time of the newest picture that changed (None before the first); read without taking a frame."""
+        return self.changed_t
 
     def read(self) -> Frame:
         t0 = time.time()

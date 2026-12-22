@@ -1,0 +1,6756 @@
+{
+ "id": "rehearsal_sim_overhead_only_ps_official",
+ "protocol": "ps_official",
+ "base_seed": 1300000,
+ "backend": "sim",
+ "camera_mode": "overhead_only",
+ "counts": {
+  "n_standard": 25,
+  "n_changed": 25,
+  "n_ablation": 10,
+  "n_mixed": 25,
+  "n_norecal": 5
+ },
+ "created": "2026-12-22 15:48:51",
+ "freeze": {
+  "name": "rehearsal_rehearsal_sim_overhead_only_ps_official",
+  "code_hash": "b003d083f8d8",
+  "git_commit": "c338f76320",
+  "frozen_at": "2026-12-22 15:48:11",
+  "wm": {
+   "overhead_only": "6806a3612796"
+  }
+ },
+ "geometry": {
+  "cam": {
+   "fx": 1057.9363252761814,
+   "fy": 1057.9363252761814,
+   "cx": 479.5,
+   "cy": 269.5,
+   "w": 960,
+   "h": 540,
+   "px_offset": 0.0,
+   "pos": [
+    0.0,
+    0.06,
+    0.78
+   ],
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "dist": [
+    -0.04,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "base": [
+   0.0,
+   0.22,
+   0.0
+  ],
+  "source": "sim nominal"
+ },
+ "note": "",
+ "scenes": {
+  "TS01": {
+   "trial_id": "TS01",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300000,
+   "cfg": {
+    "seed": 1300000,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      0.08315,
+      0.06868
+     ],
+     [
+      -0.0633,
+      0.07225
+     ],
+     [
+      0.02166,
+      0.09862
+     ]
+    ],
+    "cube_yaw": [
+     0.01362,
+     0.3714,
+     0.51428
+    ],
+    "bin_xy": [
+     [
+      0.00785,
+      0.00832
+     ],
+     [
+      0.18878,
+      0.11163
+     ],
+     [
+      -0.19994,
+      0.12628
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 113.9,
+     "min_sep_px": 23.5,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.2,
+      0.4,
+      0.2
+     ],
+     "bin_err_mm": [
+      0.1,
+      0.1,
+      0.2
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TS02": {
+   "trial_id": "TS02",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300010,
+   "cfg": {
+    "seed": 1300010,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      0.06204,
+      0.11369
+     ],
+     [
+      -0.06496,
+      0.07991
+     ],
+     [
+      -0.11004,
+      0.16788
+     ]
+    ],
+    "cube_yaw": [
+     0.28721,
+     0.27067,
+     -0.55357
+    ],
+    "bin_xy": [
+     [
+      0.17582,
+      0.13547
+     ],
+     [
+      0.00711,
+      0.00079
+     ],
+     [
+      -0.17755,
+      0.10455
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 94.2,
+     "min_sep_px": 22.8,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.2,
+      0.4,
+      0.4
+     ],
+     "bin_err_mm": [
+      0.3,
+      0.5,
+      0.4
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TS03": {
+   "trial_id": "TS03",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300020,
+   "cfg": {
+    "seed": 1300020,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      0.11304,
+      0.17693
+     ],
+     [
+      -0.03791,
+      0.10195
+     ],
+     [
+      -0.10343,
+      0.14115
+     ]
+    ],
+    "cube_yaw": [
+     -0.43502,
+     0.60666,
+     0.69951
+    ],
+    "bin_xy": [
+     [
+      0.17497,
+      0.11136
+     ],
+     [
+      -0.19583,
+      0.13341
+     ],
+     [
+      0.00486,
+      0.02143
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 82.4,
+     "min_sep_px": 18.7,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.3,
+      0.4,
+      0.2
+     ],
+     "bin_err_mm": [
+      0.3,
+      0.6,
+      0.4
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TS04": {
+   "trial_id": "TS04",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300030,
+   "cfg": {
+    "seed": 1300030,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      -0.0446,
+      0.09795
+     ],
+     [
+      0.09084,
+      0.07587
+     ],
+     [
+      -0.12135,
+      0.1771
+     ]
+    ],
+    "cube_yaw": [
+     -0.61904,
+     0.73749,
+     -0.32381
+    ],
+    "bin_xy": [
+     [
+      -0.19501,
+      0.11519
+     ],
+     [
+      0.01799,
+      0.00096
+     ],
+     [
+      0.19031,
+      0.12245
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 83.2,
+     "min_sep_px": 24.6,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.3,
+      0.2,
+      0.4
+     ],
+     "bin_err_mm": [
+      0.3,
+      0.2,
+      0.2
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TS05": {
+   "trial_id": "TS05",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300040,
+   "cfg": {
+    "seed": 1300040,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      0.09913,
+      0.15216
+     ],
+     [
+      -0.01252,
+      0.09211
+     ],
+     [
+      0.06999,
+      0.09821
+     ]
+    ],
+    "cube_yaw": [
+     -0.55605,
+     0.46794,
+     -0.72658
+    ],
+    "bin_xy": [
+     [
+      0.20019,
+      0.1239
+     ],
+     [
+      0.00582,
+      -0.00084
+     ],
+     [
+      -0.17215,
+      0.13746
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 98.2,
+     "min_sep_px": 45.2,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.4,
+      0.5,
+      0.3
+     ],
+     "bin_err_mm": [
+      0.3,
+      0.4,
+      0.3
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TS06": {
+   "trial_id": "TS06",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300050,
+   "cfg": {
+    "seed": 1300050,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      0.112,
+      0.17127
+     ],
+     [
+      -0.08055,
+      0.129
+     ],
+     [
+      0.07279,
+      0.10556
+     ]
+    ],
+    "cube_yaw": [
+     0.12804,
+     0.69369,
+     -0.08687
+    ],
+    "bin_xy": [
+     [
+      -0.17977,
+      0.13322
+     ],
+     [
+      0.19787,
+      0.13658
+     ],
+     [
+      -0.00368,
+      0.0231
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 94.0,
+     "min_sep_px": 40.5,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.4,
+      0.5,
+      0.3
+     ],
+     "bin_err_mm": [
+      0.7,
+      0.5,
+      0.4
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TS07": {
+   "trial_id": "TS07",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300060,
+   "cfg": {
+    "seed": 1300060,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      0.11915,
+      0.08855
+     ],
+     [
+      -0.05375,
+      0.10531
+     ],
+     [
+      0.11288,
+      0.16897
+     ]
+    ],
+    "cube_yaw": [
+     -0.51489,
+     0.09738,
+     0.29084
+    ],
+    "bin_xy": [
+     [
+      0.01826,
+      0.03504
+     ],
+     [
+      -0.16558,
+      0.12621
+     ],
+     [
+      0.19903,
+      0.13901
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 95.0,
+     "min_sep_px": 28.0,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.4,
+      0.5,
+      0.4
+     ],
+     "bin_err_mm": [
+      0.2,
+      0.4,
+      0.6
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TS08": {
+   "trial_id": "TS08",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300070,
+   "cfg": {
+    "seed": 1300070,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      -0.08672,
+      0.10777
+     ],
+     [
+      0.07804,
+      0.05775
+     ],
+     [
+      0.09166,
+      0.14077
+     ]
+    ],
+    "cube_yaw": [
+     0.54672,
+     0.25403,
+     -0.74656
+    ],
+    "bin_xy": [
+     [
+      -0.01045,
+      0.02742
+     ],
+     [
+      0.18402,
+      0.13811
+     ],
+     [
+      -0.17762,
+      0.12701
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 97.3,
+     "min_sep_px": 40.7,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.3,
+      0.2,
+      0.3
+     ],
+     "bin_err_mm": [
+      0.4,
+      0.1,
+      0.3
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TS09": {
+   "trial_id": "TS09",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300080,
+   "cfg": {
+    "seed": 1300080,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      0.07799,
+      0.08589
+     ],
+     [
+      -0.04214,
+      0.09519
+     ],
+     [
+      -0.10115,
+      0.07259
+     ]
+    ],
+    "cube_yaw": [
+     -0.03069,
+     0.7278,
+     -0.60832
+    ],
+    "bin_xy": [
+     [
+      0.1619,
+      0.12544
+     ],
+     [
+      -0.18187,
+      0.11337
+     ],
+     [
+      0.0125,
+      0.01984
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 115.1,
+     "min_sep_px": 18.1,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.1,
+      0.5,
+      0.3
+     ],
+     "bin_err_mm": [
+      0.4,
+      0.4,
+      0.1
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TS10": {
+   "trial_id": "TS10",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300090,
+   "cfg": {
+    "seed": 1300090,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      -0.08707,
+      0.07183
+     ],
+     [
+      0.05988,
+      0.08465
+     ],
+     [
+      -0.03065,
+      0.09772
+     ]
+    ],
+    "cube_yaw": [
+     -0.30506,
+     -0.7577,
+     0.07093
+    ],
+    "bin_xy": [
+     [
+      -0.00904,
+      5e-05
+     ],
+     [
+      -0.17477,
+      0.10311
+     ],
+     [
+      0.16131,
+      0.12231
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 119.5,
+     "min_sep_px": 39.6,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.3,
+      0.3,
+      0.3
+     ],
+     "bin_err_mm": [
+      0.2,
+      0.5,
+      0.4
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TS11": {
+   "trial_id": "TS11",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300100,
+   "cfg": {
+    "seed": 1300100,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      -0.11166,
+      0.10764
+     ],
+     [
+      -0.04823,
+      0.09109
+     ],
+     [
+      0.03262,
+      0.09707
+     ]
+    ],
+    "cube_yaw": [
+     0.57446,
+     0.35249,
+     0.46212
+    ],
+    "bin_xy": [
+     [
+      0.00922,
+      0.00163
+     ],
+     [
+      -0.20061,
+      0.13666
+     ],
+     [
+      0.16054,
+      0.12558
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 99.3,
+     "min_sep_px": 40.2,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.5,
+      0.5,
+      0.2
+     ],
+     "bin_err_mm": [
+      0.4,
+      0.3,
+      0.3
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TS12": {
+   "trial_id": "TS12",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300110,
+   "cfg": {
+    "seed": 1300110,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      -0.09643,
+      0.07053
+     ],
+     [
+      0.09828,
+      0.07264
+     ],
+     [
+      0.118,
+      0.16769
+     ]
+    ],
+    "cube_yaw": [
+     -0.56846,
+     -0.68594,
+     0.32153
+    ],
+    "bin_xy": [
+     [
+      0.19966,
+      0.11821
+     ],
+     [
+      -0.00943,
+      0.01645
+     ],
+     [
+      -0.18307,
+      0.10944
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 96.4,
+     "min_sep_px": 32.1,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.3,
+      0.3,
+      0.3
+     ],
+     "bin_err_mm": [
+      0.3,
+      0.4,
+      0.6
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TS13": {
+   "trial_id": "TS13",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300120,
+   "cfg": {
+    "seed": 1300120,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      -0.06363,
+      0.10243
+     ],
+     [
+      0.07082,
+      0.12256
+     ],
+     [
+      0.1141,
+      0.17821
+     ]
+    ],
+    "cube_yaw": [
+     0.25998,
+     0.68096,
+     0.22408
+    ],
+    "bin_xy": [
+     [
+      -0.00455,
+      0.03308
+     ],
+     [
+      0.1781,
+      0.11374
+     ],
+     [
+      -0.18435,
+      0.12312
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 82.9,
+     "min_sep_px": 16.8,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.4,
+      0.5,
+      0.4
+     ],
+     "bin_err_mm": [
+      0.3,
+      0.5,
+      0.5
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TS14": {
+   "trial_id": "TS14",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300130,
+   "cfg": {
+    "seed": 1300130,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      0.10384,
+      0.13513
+     ],
+     [
+      -0.10267,
+      0.08329
+     ],
+     [
+      0.04901,
+      0.10974
+     ]
+    ],
+    "cube_yaw": [
+     0.03181,
+     -0.77059,
+     -0.22493
+    ],
+    "bin_xy": [
+     [
+      -0.18292,
+      0.13557
+     ],
+     [
+      0.19932,
+      0.12788
+     ],
+     [
+      0.01098,
+      0.02604
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 100.8,
+     "min_sep_px": 30.0,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.3,
+      0.5,
+      0.4
+     ],
+     "bin_err_mm": [
+      0.4,
+      0.2,
+      0.2
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TS15": {
+   "trial_id": "TS15",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300140,
+   "cfg": {
+    "seed": 1300140,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      0.07857,
+      0.08032
+     ],
+     [
+      -0.06966,
+      0.11652
+     ],
+     [
+      0.10355,
+      0.15277
+     ]
+    ],
+    "cube_yaw": [
+     0.40569,
+     0.24809,
+     -0.422
+    ],
+    "bin_xy": [
+     [
+      0.19241,
+      0.11347
+     ],
+     [
+      -0.17605,
+      0.1327
+     ],
+     [
+      -0.00793,
+      0.0266
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 104.9,
+     "min_sep_px": 41.1,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.2,
+      0.5,
+      0.3
+     ],
+     "bin_err_mm": [
+      0.5,
+      0.4,
+      0.5
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TS16": {
+   "trial_id": "TS16",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300150,
+   "cfg": {
+    "seed": 1300150,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      -0.04612,
+      0.08306
+     ],
+     [
+      0.10361,
+      0.12147
+     ],
+     [
+      -0.09126,
+      0.13458
+     ]
+    ],
+    "cube_yaw": [
+     0.75747,
+     -0.04602,
+     -0.37732
+    ],
+    "bin_xy": [
+     [
+      -0.18538,
+      0.125
+     ],
+     [
+      0.01759,
+      0.01261
+     ],
+     [
+      0.19955,
+      0.12998
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 108.7,
+     "min_sep_px": 28.2,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.3,
+      0.3,
+      0.3
+     ],
+     "bin_err_mm": [
+      0.6,
+      0.3,
+      0.2
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TS17": {
+   "trial_id": "TS17",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300160,
+   "cfg": {
+    "seed": 1300160,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      -0.01723,
+      0.09607
+     ],
+     [
+      -0.08931,
+      0.07671
+     ],
+     [
+      0.07489,
+      0.12091
+     ]
+    ],
+    "cube_yaw": [
+     0.46964,
+     0.01959,
+     0.50252
+    ],
+    "bin_xy": [
+     [
+      0.17687,
+      0.11742
+     ],
+     [
+      -0.00454,
+      0.00478
+     ],
+     [
+      -0.17587,
+      0.10881
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 126.4,
+     "min_sep_px": 42.8,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.2,
+      0.5,
+      0.4
+     ],
+     "bin_err_mm": [
+      0.1,
+      0.1,
+      0.4
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TS18": {
+   "trial_id": "TS18",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300170,
+   "cfg": {
+    "seed": 1300170,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      0.05808,
+      0.10919
+     ],
+     [
+      -0.09522,
+      0.08878
+     ],
+     [
+      0.0765,
+      0.05199
+     ]
+    ],
+    "cube_yaw": [
+     0.21157,
+     -0.01912,
+     0.59249
+    ],
+    "bin_xy": [
+     [
+      -0.17794,
+      0.13306
+     ],
+     [
+      0.15505,
+      0.11796
+     ],
+     [
+      -0.01895,
+      0.03224
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 104.4,
+     "min_sep_px": 27.4,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.2,
+      0.5,
+      0.1
+     ],
+     "bin_err_mm": [
+      0.5,
+      0.3,
+      0.6
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TS19": {
+   "trial_id": "TS19",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300180,
+   "cfg": {
+    "seed": 1300180,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      -0.09086,
+      0.06016
+     ],
+     [
+      -0.10936,
+      0.16204
+     ],
+     [
+      0.07729,
+      0.11236
+     ]
+    ],
+    "cube_yaw": [
+     -0.70089,
+     -0.28062,
+     -0.20446
+    ],
+    "bin_xy": [
+     [
+      0.1671,
+      0.12906
+     ],
+     [
+      -0.19565,
+      0.10965
+     ],
+     [
+      0.00836,
+      0.02555
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 104.8,
+     "min_sep_px": 39.0,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.4,
+      0.6,
+      0.4
+     ],
+     "bin_err_mm": [
+      0.3,
+      0.5,
+      0.2
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TS20": {
+   "trial_id": "TS20",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300190,
+   "cfg": {
+    "seed": 1300190,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      -0.09495,
+      0.13042
+     ],
+     [
+      0.05553,
+      0.10314
+     ],
+     [
+      0.11339,
+      0.0768
+     ]
+    ],
+    "cube_yaw": [
+     -0.03836,
+     -0.65782,
+     0.53035
+    ],
+    "bin_xy": [
+     [
+      0.18556,
+      0.13567
+     ],
+     [
+      -0.2046,
+      0.13569
+     ],
+     [
+      0.00277,
+      0.02625
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 100.7,
+     "min_sep_px": 26.1,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.4,
+      0.5,
+      0.2
+     ],
+     "bin_err_mm": [
+      0.2,
+      0.7,
+      0.3
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TS21": {
+   "trial_id": "TS21",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300200,
+   "cfg": {
+    "seed": 1300200,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      -0.08369,
+      0.06167
+     ],
+     [
+      0.02498,
+      0.09983
+     ],
+     [
+      0.08035,
+      0.06654
+     ]
+    ],
+    "cube_yaw": [
+     0.53368,
+     0.46679,
+     -0.33496
+    ],
+    "bin_xy": [
+     [
+      0.16911,
+      0.10707
+     ],
+     [
+      -0.16272,
+      0.13079
+     ],
+     [
+      0.0098,
+      0.00917
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 107.6,
+     "min_sep_px": 16.5,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.4,
+      0.3,
+      0.2
+     ],
+     "bin_err_mm": [
+      0.3,
+      0.3,
+      0.3
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TS22": {
+   "trial_id": "TS22",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300210,
+   "cfg": {
+    "seed": 1300210,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      -0.04564,
+      0.10826
+     ],
+     [
+      0.07478,
+      0.09301
+     ],
+     [
+      -0.0934,
+      0.06347
+     ]
+    ],
+    "cube_yaw": [
+     -0.22594,
+     -0.49413,
+     0.03377
+    ],
+    "bin_xy": [
+     [
+      0.01095,
+      0.0259
+     ],
+     [
+      -0.16763,
+      0.13083
+     ],
+     [
+      0.17047,
+      0.10932
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 107.5,
+     "min_sep_px": 23.8,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.3,
+      0.4,
+      0.4
+     ],
+     "bin_err_mm": [
+      0.3,
+      0.4,
+      0.5
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TS23": {
+   "trial_id": "TS23",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300220,
+   "cfg": {
+    "seed": 1300220,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      -0.06166,
+      0.10309
+     ],
+     [
+      -0.11268,
+      0.17727
+     ],
+     [
+      0.06537,
+      0.10774
+     ]
+    ],
+    "cube_yaw": [
+     0.63155,
+     -0.50665,
+     0.36855
+    ],
+    "bin_xy": [
+     [
+      0.01657,
+      0.0185
+     ],
+     [
+      -0.19675,
+      0.12902
+     ],
+     [
+      0.15563,
+      0.11759
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 81.4,
+     "min_sep_px": 33.8,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.3,
+      0.6,
+      0.2
+     ],
+     "bin_err_mm": [
+      0.4,
+      0.7,
+      0.3
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TS24": {
+   "trial_id": "TS24",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300230,
+   "cfg": {
+    "seed": 1300230,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      0.08881,
+      0.08639
+     ],
+     [
+      -0.12655,
+      0.17147
+     ],
+     [
+      -0.07785,
+      0.11296
+     ]
+    ],
+    "cube_yaw": [
+     -0.17806,
+     -0.78136,
+     -0.37547
+    ],
+    "bin_xy": [
+     [
+      -0.18583,
+      0.09579
+     ],
+     [
+      -0.00832,
+      0.0334
+     ],
+     [
+      0.17665,
+      0.10728
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 88.5,
+     "min_sep_px": 29.5,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.2,
+      0.5,
+      0.3
+     ],
+     "bin_err_mm": [
+      0.4,
+      0.2,
+      0.1
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TS25": {
+   "trial_id": "TS25",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300240,
+   "cfg": {
+    "seed": 1300240,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      0.08759,
+      0.09849
+     ],
+     [
+      -0.08492,
+      0.11003
+     ],
+     [
+      -0.1138,
+      0.17468
+     ]
+    ],
+    "cube_yaw": [
+     0.05947,
+     0.34551,
+     0.33323
+    ],
+    "bin_xy": [
+     [
+      -0.18628,
+      0.12057
+     ],
+     [
+      0.16956,
+      0.137
+     ],
+     [
+      -0.01717,
+      0.02419
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 86.5,
+     "min_sep_px": 25.8,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.2,
+      0.6,
+      0.4
+     ],
+     "bin_err_mm": [
+      0.4,
+      0.4,
+      0.2
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TC01": {
+   "trial_id": "TC01",
+   "block": "changed",
+   "condition": "layout",
+   "seed": 1301000,
+   "cfg": {
+    "seed": 1301000,
+    "condition": "layout",
+    "cube_xy": [
+     [
+      -0.16685,
+      0.12816
+     ],
+     [
+      -0.09143,
+      0.14004
+     ],
+     [
+      0.04,
+      0.10642
+     ]
+    ],
+    "cube_yaw": [
+     -0.66111,
+     0.08772,
+     -0.20255
+    ],
+    "bin_xy": [
+     [
+      0.1888,
+      0.11663
+     ],
+     [
+      0.07017,
+      0.01545
+     ],
+     [
+      -0.04792,
+      0.05787
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Layout: place cubes and bins exactly on the printed outlines (new layout).",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 127.6,
+     "min_sep_px": 35.2,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.4,
+      0.6,
+      0.3
+     ],
+     "bin_err_mm": [
+      0.5,
+      0.2,
+      0.3
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TC02": {
+   "trial_id": "TC02",
+   "block": "changed",
+   "condition": "lighting",
+   "seed": 1301010,
+   "cfg": {
+    "seed": 1301010,
+    "condition": "lighting",
+    "cube_xy": [
+     [
+      0.06895,
+      0.08475
+     ],
+     [
+      -0.08685,
+      0.09211
+     ],
+     [
+      0.10972,
+      0.16135
+     ]
+    ],
+    "cube_yaw": [
+     0.45228,
+     -0.67043,
+     0.7089
+    ],
+    "bin_xy": [
+     [
+      -0.16899,
+      0.13338
+     ],
+     [
+      0.19782,
+      0.11649
+     ],
+     [
+      0.01624,
+      0.00311
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.040651158520378546,
+     0.26654218785301703,
+     -0.9629655992845633
+    ],
+    "light_scale": 1.450468413353473,
+    "light_tint": [
+     0.923,
+     0.854,
+     0.976
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Lighting: switch on the side lamp (or dim the room lights) as printed on the sheet.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 102.8,
+     "min_sep_px": 29.7,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.2,
+      0.3,
+      0.2
+     ],
+     "bin_err_mm": [
+      0.5,
+      0.4,
+      0.4
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TC03": {
+   "trial_id": "TC03",
+   "block": "changed",
+   "condition": "surface",
+   "seed": 1301020,
+   "cfg": {
+    "seed": 1301020,
+    "condition": "surface",
+    "cube_xy": [
+     [
+      -0.10713,
+      0.11026
+     ],
+     [
+      -0.04625,
+      0.0969
+     ],
+     [
+      0.07127,
+      0.08488
+     ]
+    ],
+    "cube_yaw": [
+     0.15173,
+     -0.3966,
+     -0.15643
+    ],
+    "bin_xy": [
+     [
+      -0.19363,
+      0.13893
+     ],
+     [
+      0.1573,
+      0.11757
+     ],
+     [
+      -0.00068,
+      0.0187
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_checker",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Surface: lay the alternate tabletop mat under the scene.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 96.1,
+     "min_sep_px": 24.9,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.6,
+      0.5,
+      0.3
+     ],
+     "bin_err_mm": [
+      0.4,
+      0.3,
+      0.3
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TC04": {
+   "trial_id": "TC04",
+   "block": "changed",
+   "condition": "base_relocation",
+   "seed": 1301030,
+   "cfg": {
+    "seed": 1301030,
+    "condition": "base_relocation",
+    "cube_xy": [
+     [
+      -0.0286,
+      0.09414
+     ],
+     [
+      -0.08222,
+      0.17626
+     ],
+     [
+      0.13118,
+      0.12355
+     ]
+    ],
+    "cube_yaw": [
+     -0.64447,
+     0.45216,
+     0.48093
+    ],
+    "bin_xy": [
+     [
+      0.23702,
+      0.14975
+     ],
+     [
+      -0.12503,
+      0.08778
+     ],
+     [
+      0.09056,
+      0.03474
+     ]
+    ],
+    "base": [
+     0.030426025642906522,
+     0.23189312197250017,
+     0.20337078634633501
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.030426025642906522,
+    0.23189312197250017,
+    0.20337078634633501
+   ],
+   "instruction": "Base relocation: move the arm base to the printed offset marks (no manual recalibration). Move the base +30 mm x, +12 mm y, rotate +11.7 deg (outline B on the sheet).",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 80.8,
+     "min_sep_px": 38.2,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.3,
+      0.6,
+      0.3
+     ],
+     "bin_err_mm": [
+      0.3,
+      0.5,
+      0.3
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TC05": {
+   "trial_id": "TC05",
+   "block": "changed",
+   "condition": "combined",
+   "seed": 1301040,
+   "cfg": {
+    "seed": 1301040,
+    "condition": "combined",
+    "cube_xy": [
+     [
+      -0.06531,
+      0.05978
+     ],
+     [
+      -0.05971,
+      -0.00069
+     ],
+     [
+      0.13432,
+      0.16214
+     ]
+    ],
+    "cube_yaw": [
+     -0.59071,
+     0.44196,
+     -0.48985
+    ],
+    "bin_xy": [
+     [
+      0.05334,
+      0.03679
+     ],
+     [
+      0.16636,
+      0.07232
+     ],
+     [
+      -0.13884,
+      0.11436
+     ]
+    ],
+    "base": [
+     0.011351124048536422,
+     0.21104677545581108,
+     -0.0664468639992955
+    ],
+    "light_dir": [
+     -0.08478952907010845,
+     -0.6173918736482019,
+     -0.7820728930945197
+    ],
+    "light_scale": 1.0064982308658506,
+    "light_tint": [
+     0.98,
+     0.852,
+     0.875
+    ],
+    "shadows": true,
+    "table_material": "table_dark",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.011351124048536422,
+    0.21104677545581108,
+    -0.0664468639992955
+   ],
+   "instruction": "Combined: new layout + lamp + alternate mat + base on the offset marks. Move the base +11 mm x, -9 mm y, rotate -3.8 deg (outline B on the sheet).",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 102.7,
+     "min_sep_px": 25.9,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.4,
+      0.5,
+      0.5
+     ],
+     "bin_err_mm": [
+      0.3,
+      0.3,
+      1.1
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TC06": {
+   "trial_id": "TC06",
+   "block": "changed",
+   "condition": "layout",
+   "seed": 1301050,
+   "cfg": {
+    "seed": 1301050,
+    "condition": "layout",
+    "cube_xy": [
+     [
+      -0.08014,
+      0.12766
+     ],
+     [
+      0.10529,
+      0.13196
+     ],
+     [
+      -0.13883,
+      0.14995
+     ]
+    ],
+    "cube_yaw": [
+     0.47156,
+     -0.41162,
+     -0.24481
+    ],
+    "bin_xy": [
+     [
+      -0.1389,
+      0.0468
+     ],
+     [
+      0.20521,
+      0.14363
+     ],
+     [
+      0.04432,
+      0.00419
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Layout: place cubes and bins exactly on the printed outlines (new layout).",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 89.5,
+     "min_sep_px": 31.1,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.4,
+      0.5,
+      0.4
+     ],
+     "bin_err_mm": [
+      0.5,
+      0.4,
+      0.1
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TC07": {
+   "trial_id": "TC07",
+   "block": "changed",
+   "condition": "lighting",
+   "seed": 1301060,
+   "cfg": {
+    "seed": 1301060,
+    "condition": "lighting",
+    "cube_xy": [
+     [
+      -0.091,
+      0.10048
+     ],
+     [
+      0.10827,
+      0.07449
+     ],
+     [
+      0.04499,
+      0.10224
+     ]
+    ],
+    "cube_yaw": [
+     -0.02442,
+     -0.70084,
+     0.37739
+    ],
+    "bin_xy": [
+     [
+      -0.00672,
+      0.01949
+     ],
+     [
+      -0.17575,
+      0.14079
+     ],
+     [
+      0.17492,
+      0.14379
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.06800417197418795,
+     -0.41958445286169244,
+     -0.905165354789311
+    ],
+    "light_scale": 0.5020116059848972,
+    "light_tint": [
+     0.981,
+     0.972,
+     0.993
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Lighting: switch on the side lamp (or dim the room lights) as printed on the sheet.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 89.2,
+     "min_sep_px": 31.1,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.2,
+      0.3,
+      0.1
+     ],
+     "bin_err_mm": [
+      0.4,
+      0.4,
+      0.4
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TC08": {
+   "trial_id": "TC08",
+   "block": "changed",
+   "condition": "surface",
+   "seed": 1301070,
+   "cfg": {
+    "seed": 1301070,
+    "condition": "surface",
+    "cube_xy": [
+     [
+      0.03217,
+      0.10345
+     ],
+     [
+      -0.07179,
+      0.10818
+     ],
+     [
+      0.09627,
+      0.08452
+     ]
+    ],
+    "cube_yaw": [
+     0.69413,
+     0.11398,
+     -0.66054
+    ],
+    "bin_xy": [
+     [
+      -0.19522,
+      0.13492
+     ],
+     [
+      0.17658,
+      0.12525
+     ],
+     [
+      0.0036,
+      0.00656
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_dark",
+    "table_rgba": [
+     0.6253926868860706,
+     0.6408759177420303,
+     0.6233448650520429,
+     1.0
+    ]
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Surface: lay the alternate tabletop mat under the scene.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 101.8,
+     "min_sep_px": 27.5,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.2,
+      0.6,
+      0.4
+     ],
+     "bin_err_mm": [
+      0.3,
+      0.3,
+      0.2
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TC09": {
+   "trial_id": "TC09",
+   "block": "changed",
+   "condition": "base_relocation",
+   "seed": 1301080,
+   "cfg": {
+    "seed": 1301080,
+    "condition": "base_relocation",
+    "cube_xy": [
+     [
+      -0.00936,
+      0.10695
+     ],
+     [
+      0.0628,
+      0.10258
+     ],
+     [
+      -0.06824,
+      0.08888
+     ]
+    ],
+    "cube_yaw": [
+     0.51651,
+     -0.16631,
+     -0.06022
+    ],
+    "bin_xy": [
+     [
+      0.21666,
+      0.13237
+     ],
+     [
+      -0.15894,
+      0.10608
+     ],
+     [
+      0.05663,
+      0.00229
+     ]
+    ],
+    "base": [
+     0.032871018708195136,
+     0.21937714444015907,
+     0.021293498606021734
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.032871018708195136,
+    0.21937714444015907,
+    0.021293498606021734
+   ],
+   "instruction": "Base relocation: move the arm base to the printed offset marks (no manual recalibration). Move the base +33 mm x, -1 mm y, rotate +1.2 deg (outline B on the sheet).",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 105.4,
+     "min_sep_px": 43.0,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.3,
+      0.3,
+      0.3
+     ],
+     "bin_err_mm": [
+      0.4,
+      0.4,
+      0.0
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TC10": {
+   "trial_id": "TC10",
+   "block": "changed",
+   "condition": "combined",
+   "seed": 1301090,
+   "cfg": {
+    "seed": 1301090,
+    "condition": "combined",
+    "cube_xy": [
+     [
+      -0.14164,
+      0.06179
+     ],
+     [
+      -0.11927,
+      0.17578
+     ],
+     [
+      0.04775,
+      0.14401
+     ]
+    ],
+    "cube_yaw": [
+     -0.23152,
+     0.07008,
+     -0.41954
+    ],
+    "bin_xy": [
+     [
+      -0.0067,
+      0.0717
+     ],
+     [
+      -0.21156,
+      0.12514
+     ],
+     [
+      0.14543,
+      0.13003
+     ]
+    ],
+    "base": [
+     -0.019976464102752757,
+     0.24609507577094067,
+     0.1293224745447346
+    ],
+    "light_dir": [
+     -0.3295358217296836,
+     0.5397463388588545,
+     -0.7746483278787896
+    ],
+    "light_scale": 0.9596328442953486,
+    "light_tint": [
+     0.897,
+     0.951,
+     0.981
+    ],
+    "shadows": false,
+    "table_material": "table_checker",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    -0.019976464102752757,
+    0.24609507577094067,
+    0.1293224745447346
+   ],
+   "instruction": "Combined: new layout + lamp + alternate mat + base on the offset marks. Move the base -20 mm x, +26 mm y, rotate +7.4 deg (outline B on the sheet).",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 88.6,
+     "min_sep_px": 24.1,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.1,
+      0.5,
+      0.2
+     ],
+     "bin_err_mm": [
+      0.2,
+      0.4,
+      0.4
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TC11": {
+   "trial_id": "TC11",
+   "block": "changed",
+   "condition": "layout",
+   "seed": 1301100,
+   "cfg": {
+    "seed": 1301100,
+    "condition": "layout",
+    "cube_xy": [
+     [
+      0.11332,
+      0.17748
+     ],
+     [
+      0.15134,
+      0.09287
+     ],
+     [
+      -0.00732,
+      0.00587
+     ]
+    ],
+    "cube_yaw": [
+     0.51907,
+     0.31876,
+     -0.26978
+    ],
+    "bin_xy": [
+     [
+      -0.19361,
+      0.14316
+     ],
+     [
+      -0.0817,
+      0.0887
+     ],
+     [
+      0.05332,
+      0.07596
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Layout: place cubes and bins exactly on the printed outlines (new layout).",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 81.0,
+     "min_sep_px": 23.7,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.3,
+      0.3,
+      0.2
+     ],
+     "bin_err_mm": [
+      0.3,
+      0.6,
+      0.3
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TC12": {
+   "trial_id": "TC12",
+   "block": "changed",
+   "condition": "lighting",
+   "seed": 1301110,
+   "cfg": {
+    "seed": 1301110,
+    "condition": "lighting",
+    "cube_xy": [
+     [
+      0.04257,
+      0.10168
+     ],
+     [
+      -0.0452,
+      0.09719
+     ],
+     [
+      0.10352,
+      0.12944
+     ]
+    ],
+    "cube_yaw": [
+     -0.20322,
+     -0.6503,
+     0.60734
+    ],
+    "bin_xy": [
+     [
+      -0.16211,
+      0.12637
+     ],
+     [
+      0.20178,
+      0.13722
+     ],
+     [
+      0.00504,
+      0.00713
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.21076957420334072,
+     -0.23150790775080146,
+     -0.949726421259822
+    ],
+    "light_scale": 0.6402161802784383,
+    "light_tint": [
+     0.86,
+     0.96,
+     0.95
+    ],
+    "shadows": false,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Lighting: switch on the side lamp (or dim the room lights) as printed on the sheet.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 98.5,
+     "min_sep_px": 40.4,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.2,
+      0.2,
+      0.3
+     ],
+     "bin_err_mm": [
+      0.4,
+      0.2,
+      0.2
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TC13": {
+   "trial_id": "TC13",
+   "block": "changed",
+   "condition": "surface",
+   "seed": 1301120,
+   "cfg": {
+    "seed": 1301120,
+    "condition": "surface",
+    "cube_xy": [
+     [
+      0.06154,
+      0.10203
+     ],
+     [
+      0.1189,
+      0.08039
+     ],
+     [
+      -0.09096,
+      0.08531
+     ]
+    ],
+    "cube_yaw": [
+     0.17205,
+     -0.20199,
+     0.53006
+    ],
+    "bin_xy": [
+     [
+      -0.17485,
+      0.13295
+     ],
+     [
+      -0.01331,
+      0.02761
+     ],
+     [
+      0.19196,
+      0.13341
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_noise",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Surface: lay the alternate tabletop mat under the scene.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 103.9,
+     "min_sep_px": 21.4,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.3,
+      0.4,
+      0.5
+     ],
+     "bin_err_mm": [
+      0.5,
+      0.5,
+      0.4
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TC14": {
+   "trial_id": "TC14",
+   "block": "changed",
+   "condition": "base_relocation",
+   "seed": 1301130,
+   "cfg": {
+    "seed": 1301130,
+    "condition": "base_relocation",
+    "cube_xy": [
+     [
+      -0.11578,
+      0.13337
+     ],
+     [
+      -0.04404,
+      0.10442
+     ],
+     [
+      0.02889,
+      0.04946
+     ]
+    ],
+    "cube_yaw": [
+     -0.53944,
+     0.65464,
+     0.04649
+    ],
+    "bin_xy": [
+     [
+      -0.06931,
+      0.01008
+     ],
+     [
+      0.13354,
+      0.09462
+     ],
+     [
+      -0.22294,
+      0.12906
+     ]
+    ],
+    "base": [
+     -0.027302113165788226,
+     0.22325506510485185,
+     -0.13895364707407282
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    -0.027302113165788226,
+    0.22325506510485185,
+    -0.13895364707407282
+   ],
+   "instruction": "Base relocation: move the arm base to the printed offset marks (no manual recalibration). Move the base -27 mm x, +3 mm y, rotate -8.0 deg (outline B on the sheet).",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 103.0,
+     "min_sep_px": 46.0,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.3,
+      0.4,
+      0.1
+     ],
+     "bin_err_mm": [
+      0.1,
+      0.4,
+      0.5
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TC15": {
+   "trial_id": "TC15",
+   "block": "changed",
+   "condition": "combined",
+   "seed": 1301140,
+   "cfg": {
+    "seed": 1301140,
+    "condition": "combined",
+    "cube_xy": [
+     [
+      0.07187,
+      0.0956
+     ],
+     [
+      -0.13073,
+      -0.00319
+     ],
+     [
+      -0.19533,
+      0.05713
+     ]
+    ],
+    "cube_yaw": [
+     -0.06869,
+     0.44798,
+     -0.1251
+    ],
+    "bin_xy": [
+     [
+      -0.04877,
+      0.03706
+     ],
+     [
+      0.17335,
+      0.1149
+     ],
+     [
+      0.09133,
+      -0.00527
+     ]
+    ],
+    "base": [
+     -0.014108014945199202,
+     0.18346037179944427,
+     0.09290222970524482
+    ],
+    "light_dir": [
+     0.1196390390583017,
+     -0.48181474459068513,
+     -0.8680674237800996
+    ],
+    "light_scale": 1.2988152859773843,
+    "light_tint": [
+     0.862,
+     0.925,
+     0.972
+    ],
+    "shadows": true,
+    "table_material": "table_noise",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    -0.014108014945199202,
+    0.18346037179944427,
+    0.09290222970524482
+   ],
+   "instruction": "Combined: new layout + lamp + alternate mat + base on the offset marks. Move the base -14 mm x, -37 mm y, rotate +5.3 deg (outline B on the sheet).",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 116.4,
+     "min_sep_px": 29.0,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.2,
+      0.5,
+      0.4
+     ],
+     "bin_err_mm": [
+      0.1,
+      0.5,
+      0.1
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TC16": {
+   "trial_id": "TC16",
+   "block": "changed",
+   "condition": "layout",
+   "seed": 1301150,
+   "cfg": {
+    "seed": 1301150,
+    "condition": "layout",
+    "cube_xy": [
+     [
+      0.05544,
+      0.10266
+     ],
+     [
+      0.02196,
+      0.00596
+     ],
+     [
+      0.08849,
+      0.01952
+     ]
+    ],
+    "cube_yaw": [
+     0.45338,
+     -0.41476,
+     0.00805
+    ],
+    "bin_xy": [
+     [
+      -0.15491,
+      0.12788
+     ],
+     [
+      0.15386,
+      0.09217
+     ],
+     [
+      -0.06802,
+      0.02288
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Layout: place cubes and bins exactly on the printed outlines (new layout).",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 111.7,
+     "min_sep_px": 26.2,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.2,
+      0.1,
+      0.0
+     ],
+     "bin_err_mm": [
+      0.6,
+      0.3,
+      0.6
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TC17": {
+   "trial_id": "TC17",
+   "block": "changed",
+   "condition": "lighting",
+   "seed": 1301160,
+   "cfg": {
+    "seed": 1301160,
+    "condition": "lighting",
+    "cube_xy": [
+     [
+      0.05789,
+      0.10455
+     ],
+     [
+      -0.06856,
+      0.07774
+     ],
+     [
+      -0.10352,
+      0.14645
+     ]
+    ],
+    "cube_yaw": [
+     -0.12694,
+     0.39775,
+     -0.47317
+    ],
+    "bin_xy": [
+     [
+      0.19611,
+      0.11958
+     ],
+     [
+      -0.2025,
+      0.13132
+     ],
+     [
+      -0.00185,
+      0.00927
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     0.2104801326946006,
+     -0.08123022523813352,
+     -0.9742175138277003
+    ],
+    "light_scale": 1.4405197597045203,
+    "light_tint": [
+     0.953,
+     0.861,
+     0.914
+    ],
+    "shadows": false,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Lighting: switch on the side lamp (or dim the room lights) as printed on the sheet.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 106.8,
+     "min_sep_px": 26.3,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.2,
+      0.2,
+      0.3
+     ],
+     "bin_err_mm": [
+      0.0,
+      0.1,
+      0.1
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TC18": {
+   "trial_id": "TC18",
+   "block": "changed",
+   "condition": "surface",
+   "seed": 1301170,
+   "cfg": {
+    "seed": 1301170,
+    "condition": "surface",
+    "cube_xy": [
+     [
+      0.06715,
+      0.11744
+     ],
+     [
+      -0.06714,
+      0.11805
+     ],
+     [
+      -0.10921,
+      0.16738
+     ]
+    ],
+    "cube_yaw": [
+     -0.74668,
+     0.40154,
+     -0.12192
+    ],
+    "bin_xy": [
+     [
+      0.02055,
+      0.02398
+     ],
+     [
+      0.16675,
+      0.11505
+     ],
+     [
+      -0.18343,
+      0.10857
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_checker",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Surface: lay the alternate tabletop mat under the scene.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 99.5,
+     "min_sep_px": 24.6,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.2,
+      0.6,
+      0.7
+     ],
+     "bin_err_mm": [
+      0.2,
+      0.3,
+      0.3
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TC19": {
+   "trial_id": "TC19",
+   "block": "changed",
+   "condition": "base_relocation",
+   "seed": 1301180,
+   "cfg": {
+    "seed": 1301180,
+    "condition": "base_relocation",
+    "cube_xy": [
+     [
+      0.07491,
+      0.1436
+     ],
+     [
+      -0.08835,
+      0.12469
+     ],
+     [
+      0.05076,
+      0.08632
+     ]
+    ],
+    "cube_yaw": [
+     -0.22974,
+     0.36752,
+     -0.1964
+    ],
+    "bin_xy": [
+     [
+      0.1623,
+      0.12115
+     ],
+     [
+      -0.03485,
+      0.0519
+     ],
+     [
+      -0.18043,
+      0.14953
+     ]
+    ],
+    "base": [
+     -0.016618452532719,
+     0.24304031250022187,
+     -0.019887855717440825
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    -0.016618452532719,
+    0.24304031250022187,
+    -0.019887855717440825
+   ],
+   "instruction": "Base relocation: move the arm base to the printed offset marks (no manual recalibration). Move the base -17 mm x, +23 mm y, rotate -1.1 deg (outline B on the sheet).",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 81.1,
+     "min_sep_px": 24.3,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.3,
+      0.6,
+      0.2
+     ],
+     "bin_err_mm": [
+      0.2,
+      0.4,
+      0.5
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TC20": {
+   "trial_id": "TC20",
+   "block": "changed",
+   "condition": "combined",
+   "seed": 1301190,
+   "cfg": {
+    "seed": 1301190,
+    "condition": "combined",
+    "cube_xy": [
+     [
+      0.01771,
+      0.04786
+     ],
+     [
+      -0.09706,
+      0.0772
+     ],
+     [
+      -0.18288,
+      0.16375
+     ]
+    ],
+    "cube_yaw": [
+     0.35852,
+     -0.37404,
+     0.1242
+    ],
+    "bin_xy": [
+     [
+      -0.18951,
+      0.03665
+     ],
+     [
+      0.13017,
+      0.04186
+     ],
+     [
+      -0.05518,
+      -0.03344
+     ]
+    ],
+    "base": [
+     -0.028304859756973208,
+     0.18053106556612455,
+     -0.16554872217961009
+    ],
+    "light_dir": [
+     -0.16675737490969192,
+     -0.1244919145160138,
+     -0.978107223740509
+    ],
+    "light_scale": 1.5513768713771015,
+    "light_tint": [
+     0.942,
+     0.894,
+     0.914
+    ],
+    "shadows": false,
+    "table_material": "table_dark",
+    "table_rgba": [
+     0.7237856407974427,
+     0.7134041796760273,
+     0.6851955772684057,
+     1.0
+    ]
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    -0.028304859756973208,
+    0.18053106556612455,
+    -0.16554872217961009
+   ],
+   "instruction": "Combined: new layout + lamp + alternate mat + base on the offset marks. Move the base -28 mm x, -39 mm y, rotate -9.5 deg (outline B on the sheet).",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 76.6,
+     "min_sep_px": 42.8,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.0,
+      0.3,
+      0.3
+     ],
+     "bin_err_mm": [
+      0.3,
+      0.2,
+      0.2
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TC21": {
+   "trial_id": "TC21",
+   "block": "changed",
+   "condition": "layout",
+   "seed": 1301200,
+   "cfg": {
+    "seed": 1301200,
+    "condition": "layout",
+    "cube_xy": [
+     [
+      0.21696,
+      0.17388
+     ],
+     [
+      0.13497,
+      0.17596
+     ],
+     [
+      -0.1563,
+      0.17312
+     ]
+    ],
+    "cube_yaw": [
+     -0.49851,
+     0.38599,
+     -0.29352
+    ],
+    "bin_xy": [
+     [
+      -0.0464,
+      0.0748
+     ],
+     [
+      -0.16804,
+      0.06874
+     ],
+     [
+      0.11144,
+      0.07916
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Layout: place cubes and bins exactly on the printed outlines (new layout).",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 84.2,
+     "min_sep_px": 50.6,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.4,
+      0.5,
+      0.6
+     ],
+     "bin_err_mm": [
+      0.2,
+      0.5,
+      0.4
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TC22": {
+   "trial_id": "TC22",
+   "block": "changed",
+   "condition": "lighting",
+   "seed": 1301210,
+   "cfg": {
+    "seed": 1301210,
+    "condition": "lighting",
+    "cube_xy": [
+     [
+      0.04752,
+      0.10214
+     ],
+     [
+      -0.04631,
+      0.09074
+     ],
+     [
+      0.09456,
+      0.14194
+     ]
+    ],
+    "cube_yaw": [
+     -0.71899,
+     0.18266,
+     -0.22087
+    ],
+    "bin_xy": [
+     [
+      0.01151,
+      0.00463
+     ],
+     [
+      -0.17115,
+      0.12156
+     ],
+     [
+      0.17998,
+      0.11011
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     0.0403353501138909,
+     -0.12612090462757644,
+     -0.9911945202366242
+    ],
+    "light_scale": 0.5174518337784236,
+    "light_tint": [
+     0.995,
+     0.955,
+     0.911
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Lighting: switch on the side lamp (or dim the room lights) as printed on the sheet.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 120.6,
+     "min_sep_px": 38.4,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.2,
+      0.2,
+      0.3
+     ],
+     "bin_err_mm": [
+      0.2,
+      0.5,
+      0.1
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TC23": {
+   "trial_id": "TC23",
+   "block": "changed",
+   "condition": "surface",
+   "seed": 1301220,
+   "cfg": {
+    "seed": 1301220,
+    "condition": "surface",
+    "cube_xy": [
+     [
+      0.10214,
+      0.13115
+     ],
+     [
+      -0.08043,
+      0.09136
+     ],
+     [
+      0.08667,
+      0.0664
+     ]
+    ],
+    "cube_yaw": [
+     -0.31175,
+     0.62389,
+     -0.34802
+    ],
+    "bin_xy": [
+     [
+      0.19667,
+      0.13203
+     ],
+     [
+      0.01027,
+      0.01779
+     ],
+     [
+      -0.17671,
+      0.13235
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_dark",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Surface: lay the alternate tabletop mat under the scene.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 105.4,
+     "min_sep_px": 22.5,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.6,
+      0.6,
+      0.3
+     ],
+     "bin_err_mm": [
+      0.7,
+      0.6,
+      0.7
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TC24": {
+   "trial_id": "TC24",
+   "block": "changed",
+   "condition": "base_relocation",
+   "seed": 1301230,
+   "cfg": {
+    "seed": 1301230,
+    "condition": "base_relocation",
+    "cube_xy": [
+     [
+      0.10807,
+      0.13275
+     ],
+     [
+      -0.03466,
+      0.12295
+     ],
+     [
+      -0.07175,
+      0.1763
+     ]
+    ],
+    "cube_yaw": [
+     0.58163,
+     -0.04544,
+     -0.56303
+    ],
+    "bin_xy": [
+     [
+      -0.14846,
+      0.1168
+     ],
+     [
+      0.2273,
+      0.14749
+     ],
+     [
+      0.04886,
+      0.02694
+     ]
+    ],
+    "base": [
+     0.036318391966227374,
+     0.24076485994582375,
+     0.01841731597323511
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.036318391966227374,
+    0.24076485994582375,
+    0.01841731597323511
+   ],
+   "instruction": "Base relocation: move the arm base to the printed offset marks (no manual recalibration). Move the base +36 mm x, +21 mm y, rotate +1.1 deg (outline B on the sheet).",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 82.4,
+     "min_sep_px": 27.3,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.3,
+      0.4,
+      0.5
+     ],
+     "bin_err_mm": [
+      0.3,
+      0.2,
+      0.2
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TC25": {
+   "trial_id": "TC25",
+   "block": "changed",
+   "condition": "combined",
+   "seed": 1301240,
+   "cfg": {
+    "seed": 1301240,
+    "condition": "combined",
+    "cube_xy": [
+     [
+      0.07036,
+      0.16941
+     ],
+     [
+      -0.20516,
+      0.17464
+     ],
+     [
+      -0.03874,
+      0.12768
+     ]
+    ],
+    "cube_yaw": [
+     0.21899,
+     -0.32434,
+     0.16649
+    ],
+    "bin_xy": [
+     [
+      0.02178,
+      0.06055
+     ],
+     [
+      0.1563,
+      0.11466
+     ],
+     [
+      -0.12442,
+      0.09735
+     ]
+    ],
+    "base": [
+     -0.023995827782496086,
+     0.2527752438758902,
+     -0.17991796330168716
+    ],
+    "light_dir": [
+     -0.4977806310296155,
+     0.2954516836345047,
+     -0.8154279526784045
+    ],
+    "light_scale": 0.5800577866148072,
+    "light_tint": [
+     0.978,
+     0.962,
+     0.869
+    ],
+    "shadows": false,
+    "table_material": "table_dark",
+    "table_rgba": [
+     0.7193371261470152,
+     0.7170364551828435,
+     0.7059450641817732,
+     1.0
+    ]
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    -0.023995827782496086,
+    0.2527752438758902,
+    -0.17991796330168716
+   ],
+   "instruction": "Combined: new layout + lamp + alternate mat + base on the offset marks. Move the base -24 mm x, +33 mm y, rotate -10.3 deg (outline B on the sheet).",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 86.7,
+     "min_sep_px": 17.8,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.3,
+      0.4,
+      0.2
+     ],
+     "bin_err_mm": [
+      0.2,
+      0.4,
+      0.0
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TA01": {
+   "trial_id": "TA01",
+   "block": "ablation",
+   "condition": "standard",
+   "seed": 1302000,
+   "cfg": {
+    "seed": 1302000,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      -0.04477,
+      0.09972
+     ],
+     [
+      0.06091,
+      0.10585
+     ],
+     [
+      -0.10119,
+      0.07598
+     ]
+    ],
+    "cube_yaw": [
+     -0.74394,
+     -0.21827,
+     -0.2471
+    ],
+    "bin_xy": [
+     [
+      -0.17897,
+      0.1263
+     ],
+     [
+      0.16416,
+      0.12596
+     ],
+     [
+      0.00032,
+      0.02077
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 113.9,
+     "min_sep_px": 24.2,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.3,
+      0.4,
+      0.4
+     ],
+     "bin_err_mm": [
+      0.3,
+      0.3,
+      0.1
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TA02": {
+   "trial_id": "TA02",
+   "block": "ablation",
+   "condition": "layout",
+   "seed": 1302010,
+   "cfg": {
+    "seed": 1302010,
+    "condition": "layout",
+    "cube_xy": [
+     [
+      -0.20752,
+      0.17119
+     ],
+     [
+      0.19205,
+      0.16786
+     ],
+     [
+      -0.1906,
+      0.10493
+     ]
+    ],
+    "cube_yaw": [
+     -0.18533,
+     0.41507,
+     -0.24669
+    ],
+    "bin_xy": [
+     [
+      -0.09619,
+      0.08527
+     ],
+     [
+      0.02259,
+      0.0693
+     ],
+     [
+      0.13962,
+      0.08696
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Layout: place cubes and bins exactly on the printed outlines (new layout).",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 93.3,
+     "min_sep_px": 28.0,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.5,
+      0.4,
+      0.5
+     ],
+     "bin_err_mm": [
+      0.4,
+      0.4,
+      0.3
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TA03": {
+   "trial_id": "TA03",
+   "block": "ablation",
+   "condition": "lighting",
+   "seed": 1302020,
+   "cfg": {
+    "seed": 1302020,
+    "condition": "lighting",
+    "cube_xy": [
+     [
+      0.07879,
+      0.11684
+     ],
+     [
+      -0.05945,
+      0.11528
+     ],
+     [
+      -0.08395,
+      0.05771
+     ]
+    ],
+    "cube_yaw": [
+     0.03768,
+     0.52358,
+     0.42648
+    ],
+    "bin_xy": [
+     [
+      -0.1771,
+      0.1185
+     ],
+     [
+      0.18043,
+      0.11733
+     ],
+     [
+      0.01655,
+      0.0202
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.0896941204295733,
+     -0.10059822120754609,
+     -0.9908758563262317
+    ],
+    "light_scale": 0.5732071604855592,
+    "light_tint": [
+     0.881,
+     0.93,
+     0.937
+    ],
+    "shadows": false,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Lighting: switch on the side lamp (or dim the room lights) as printed on the sheet.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 124.9,
+     "min_sep_px": 38.7,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.3,
+      0.2,
+      0.2
+     ],
+     "bin_err_mm": [
+      0.3,
+      0.1,
+      0.1
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TA04": {
+   "trial_id": "TA04",
+   "block": "ablation",
+   "condition": "surface",
+   "seed": 1302030,
+   "cfg": {
+    "seed": 1302030,
+    "condition": "surface",
+    "cube_xy": [
+     [
+      0.11224,
+      0.16415
+     ],
+     [
+      -0.04713,
+      0.0845
+     ],
+     [
+      0.10461,
+      0.07247
+     ]
+    ],
+    "cube_yaw": [
+     -0.07492,
+     0.21513,
+     0.6584
+    ],
+    "bin_xy": [
+     [
+      -0.20727,
+      0.13523
+     ],
+     [
+      -0.0145,
+      -0.00076
+     ],
+     [
+      0.19741,
+      0.12497
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_light",
+    "table_rgba": [
+     0.374140904828243,
+     0.3584030551641929,
+     0.3704247824292536,
+     1.0
+    ]
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Surface: lay the alternate tabletop mat under the scene.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 101.3,
+     "min_sep_px": 37.1,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.4,
+      0.6,
+      0.4
+     ],
+     "bin_err_mm": [
+      0.6,
+      0.4,
+      0.6
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TA05": {
+   "trial_id": "TA05",
+   "block": "ablation",
+   "condition": "base_relocation",
+   "seed": 1302040,
+   "cfg": {
+    "seed": 1302040,
+    "condition": "base_relocation",
+    "cube_xy": [
+     [
+      -0.07298,
+      0.065
+     ],
+     [
+      0.13363,
+      0.03855
+     ],
+     [
+      -0.01011,
+      0.07426
+     ]
+    ],
+    "cube_yaw": [
+     0.4943,
+     -0.20899,
+     -0.13022
+    ],
+    "bin_xy": [
+     [
+      0.21565,
+      0.10972
+     ],
+     [
+      -0.16537,
+      0.09413
+     ],
+     [
+      0.04172,
+      -0.00628
+     ]
+    ],
+    "base": [
+     0.03190412505843993,
+     0.18726259348924199,
+     0.00417659103918701
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.03190412505843993,
+    0.18726259348924199,
+    0.00417659103918701
+   ],
+   "instruction": "Base relocation: move the arm base to the printed offset marks (no manual recalibration). Move the base +32 mm x, -33 mm y, rotate +0.2 deg (outline B on the sheet).",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 114.2,
+     "min_sep_px": 31.8,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.4,
+      0.4,
+      0.2
+     ],
+     "bin_err_mm": [
+      0.2,
+      0.4,
+      0.2
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TA06": {
+   "trial_id": "TA06",
+   "block": "ablation",
+   "condition": "combined",
+   "seed": 1302050,
+   "cfg": {
+    "seed": 1302050,
+    "condition": "combined",
+    "cube_xy": [
+     [
+      0.03471,
+      0.01094
+     ],
+     [
+      0.02384,
+      0.0927
+     ],
+     [
+      -0.029,
+      0.05741
+     ]
+    ],
+    "cube_yaw": [
+     0.56231,
+     0.67125,
+     -0.08149
+    ],
+    "bin_xy": [
+     [
+      -0.12225,
+      0.0133
+     ],
+     [
+      -0.20847,
+      0.11333
+     ],
+     [
+      0.12943,
+      0.12869
+     ]
+    ],
+    "base": [
+     -0.035371138016393876,
+     0.201312256964988,
+     0.15043891375149632
+    ],
+    "light_dir": [
+     0.04566221755023653,
+     0.1929407525075605,
+     -0.9801473501011014
+    ],
+    "light_scale": 1.353476568154044,
+    "light_tint": [
+     0.912,
+     0.851,
+     0.884
+    ],
+    "shadows": true,
+    "table_material": "table_checker",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    -0.035371138016393876,
+    0.201312256964988,
+    0.15043891375149632
+   ],
+   "instruction": "Combined: new layout + lamp + alternate mat + base on the offset marks. Move the base -35 mm x, -19 mm y, rotate +8.6 deg (outline B on the sheet).",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 110.5,
+     "min_sep_px": 46.5,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.2,
+      0.4,
+      0.4
+     ],
+     "bin_err_mm": [
+      0.6,
+      0.6,
+      0.1
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TA07": {
+   "trial_id": "TA07",
+   "block": "ablation",
+   "condition": "standard",
+   "seed": 1302060,
+   "cfg": {
+    "seed": 1302060,
+    "condition": "standard",
+    "cube_xy": [
+     [
+      -0.0863,
+      0.07679
+     ],
+     [
+      0.09924,
+      0.07823
+     ],
+     [
+      -0.12286,
+      0.17802
+     ]
+    ],
+    "cube_yaw": [
+     -0.67706,
+     -0.53438,
+     0.55384
+    ],
+    "bin_xy": [
+     [
+      -0.01434,
+      0.00947
+     ],
+     [
+      -0.18513,
+      0.11169
+     ],
+     [
+      0.18318,
+      0.12638
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Standard scene: default mat, room lighting, arm base on its marks.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 80.0,
+     "min_sep_px": 21.4,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.4,
+      0.4,
+      0.4
+     ],
+     "bin_err_mm": [
+      0.4,
+      0.4,
+      0.2
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TA08": {
+   "trial_id": "TA08",
+   "block": "ablation",
+   "condition": "layout",
+   "seed": 1302070,
+   "cfg": {
+    "seed": 1302070,
+    "condition": "layout",
+    "cube_xy": [
+     [
+      0.12115,
+      0.15515
+     ],
+     [
+      -0.15132,
+      0.16693
+     ],
+     [
+      -0.03461,
+      0.0843
+     ]
+    ],
+    "cube_yaw": [
+     -0.54149,
+     -0.75999,
+     -0.07694
+    ],
+    "bin_xy": [
+     [
+      0.21106,
+      0.14915
+     ],
+     [
+      -0.12487,
+      0.06832
+     ],
+     [
+      0.03886,
+      0.02511
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Layout: place cubes and bins exactly on the printed outlines (new layout).",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 81.7,
+     "min_sep_px": 25.2,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.3,
+      0.4,
+      0.3
+     ],
+     "bin_err_mm": [
+      0.4,
+      0.3,
+      0.5
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TA09": {
+   "trial_id": "TA09",
+   "block": "ablation",
+   "condition": "lighting",
+   "seed": 1302080,
+   "cfg": {
+    "seed": 1302080,
+    "condition": "lighting",
+    "cube_xy": [
+     [
+      0.09599,
+      0.14538
+     ],
+     [
+      -0.08187,
+      0.07736
+     ],
+     [
+      0.10039,
+      0.08167
+     ]
+    ],
+    "cube_yaw": [
+     -0.20385,
+     -0.64242,
+     -0.09383
+    ],
+    "bin_xy": [
+     [
+      0.20244,
+      0.13127
+     ],
+     [
+      -0.17787,
+      0.12823
+     ],
+     [
+      0.00358,
+      0.00067
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     0.04322777960017807,
+     -0.5467884126990556,
+     -0.8361541668908226
+    ],
+    "light_scale": 0.9357967393864436,
+    "light_tint": [
+     0.902,
+     0.97,
+     0.915
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Lighting: switch on the side lamp (or dim the room lights) as printed on the sheet.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 106.9,
+     "min_sep_px": 51.4,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.2,
+      0.2,
+      0.2
+     ],
+     "bin_err_mm": [
+      0.2,
+      0.4,
+      0.2
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  },
+  "TA10": {
+   "trial_id": "TA10",
+   "block": "ablation",
+   "condition": "surface",
+   "seed": 1302090,
+   "cfg": {
+    "seed": 1302090,
+    "condition": "surface",
+    "cube_xy": [
+     [
+      -0.08142,
+      0.06595
+     ],
+     [
+      0.09026,
+      0.12587
+     ],
+     [
+      -0.10409,
+      0.14288
+     ]
+    ],
+    "cube_yaw": [
+     -0.674,
+     -0.77221,
+     0.47198
+    ],
+    "bin_xy": [
+     [
+      0.18993,
+      0.10499
+     ],
+     [
+      -0.20155,
+      0.12981
+     ],
+     [
+      0.00408,
+      0.00985
+     ]
+    ],
+    "base": [
+     0.0,
+     0.22,
+     0.0
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_noise",
+    "table_rgba": null
+   },
+   "base_before": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "base_after": [
+    0.0,
+    0.22,
+    0.0
+   ],
+   "instruction": "Surface: lay the alternate tabletop mat under the scene.",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 109.0,
+     "min_sep_px": 38.6,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.4,
+      0.5,
+      0.6
+     ],
+     "bin_err_mm": [
+      0.3,
+      0.9,
+      0.5
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "sim nominal"
+  }
+ },
+ "units": [
+  {
+   "uid": "TS01_full",
+   "trial_id": "TS01",
+   "arm": "full",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300000,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TS01_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TS02_full",
+   "trial_id": "TS02",
+   "arm": "full",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300010,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TS02_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TS03_full",
+   "trial_id": "TS03",
+   "arm": "full",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300020,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TS03_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TS04_full",
+   "trial_id": "TS04",
+   "arm": "full",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300030,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TS04_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TS05_full",
+   "trial_id": "TS05",
+   "arm": "full",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300040,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TS05_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TS06_full",
+   "trial_id": "TS06",
+   "arm": "full",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300050,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TS06_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TS07_full",
+   "trial_id": "TS07",
+   "arm": "full",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300060,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TS07_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TS08_full",
+   "trial_id": "TS08",
+   "arm": "full",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300070,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TS08_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TS09_full",
+   "trial_id": "TS09",
+   "arm": "full",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300080,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TS09_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TS10_full",
+   "trial_id": "TS10",
+   "arm": "full",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300090,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TS10_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TS11_full",
+   "trial_id": "TS11",
+   "arm": "full",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300100,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TS11_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TS12_full",
+   "trial_id": "TS12",
+   "arm": "full",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300110,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TS12_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TS13_full",
+   "trial_id": "TS13",
+   "arm": "full",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300120,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TS13_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TS14_full",
+   "trial_id": "TS14",
+   "arm": "full",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300130,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TS14_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TS15_full",
+   "trial_id": "TS15",
+   "arm": "full",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300140,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TS15_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TS16_full",
+   "trial_id": "TS16",
+   "arm": "full",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300150,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TS16_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TS17_full",
+   "trial_id": "TS17",
+   "arm": "full",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300160,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TS17_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TS18_full",
+   "trial_id": "TS18",
+   "arm": "full",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300170,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TS18_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TS19_full",
+   "trial_id": "TS19",
+   "arm": "full",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300180,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TS19_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TS20_full",
+   "trial_id": "TS20",
+   "arm": "full",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300190,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TS20_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TS21_full",
+   "trial_id": "TS21",
+   "arm": "full",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300200,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TS21_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TS22_full",
+   "trial_id": "TS22",
+   "arm": "full",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300210,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TS22_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TS23_full",
+   "trial_id": "TS23",
+   "arm": "full",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300220,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TS23_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TS24_full",
+   "trial_id": "TS24",
+   "arm": "full",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300230,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TS24_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TS25_full",
+   "trial_id": "TS25",
+   "arm": "full",
+   "block": "standard",
+   "condition": "standard",
+   "seed": 1300240,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TS25_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TC01_full",
+   "trial_id": "TC01",
+   "arm": "full",
+   "block": "changed",
+   "condition": "layout",
+   "seed": 1301000,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TC01_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TC02_full",
+   "trial_id": "TC02",
+   "arm": "full",
+   "block": "changed",
+   "condition": "lighting",
+   "seed": 1301010,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TC02_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TC03_full",
+   "trial_id": "TC03",
+   "arm": "full",
+   "block": "changed",
+   "condition": "surface",
+   "seed": 1301020,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TC03_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TC04_full",
+   "trial_id": "TC04",
+   "arm": "full",
+   "block": "changed",
+   "condition": "base_relocation",
+   "seed": 1301030,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TC04_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TC05_full",
+   "trial_id": "TC05",
+   "arm": "full",
+   "block": "changed",
+   "condition": "combined",
+   "seed": 1301040,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TC05_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TC06_full",
+   "trial_id": "TC06",
+   "arm": "full",
+   "block": "changed",
+   "condition": "layout",
+   "seed": 1301050,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TC06_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TC07_full",
+   "trial_id": "TC07",
+   "arm": "full",
+   "block": "changed",
+   "condition": "lighting",
+   "seed": 1301060,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TC07_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TC08_full",
+   "trial_id": "TC08",
+   "arm": "full",
+   "block": "changed",
+   "condition": "surface",
+   "seed": 1301070,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TC08_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TC09_full",
+   "trial_id": "TC09",
+   "arm": "full",
+   "block": "changed",
+   "condition": "base_relocation",
+   "seed": 1301080,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TC09_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TC10_full",
+   "trial_id": "TC10",
+   "arm": "full",
+   "block": "changed",
+   "condition": "combined",
+   "seed": 1301090,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TC10_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TC11_full",
+   "trial_id": "TC11",
+   "arm": "full",
+   "block": "changed",
+   "condition": "layout",
+   "seed": 1301100,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TC11_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TC12_full",
+   "trial_id": "TC12",
+   "arm": "full",
+   "block": "changed",
+   "condition": "lighting",
+   "seed": 1301110,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TC12_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TC13_full",
+   "trial_id": "TC13",
+   "arm": "full",
+   "block": "changed",
+   "condition": "surface",
+   "seed": 1301120,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TC13_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TC14_full",
+   "trial_id": "TC14",
+   "arm": "full",
+   "block": "changed",
+   "condition": "base_relocation",
+   "seed": 1301130,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TC14_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TC15_full",
+   "trial_id": "TC15",
+   "arm": "full",
+   "block": "changed",
+   "condition": "combined",
+   "seed": 1301140,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TC15_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TC16_full",
+   "trial_id": "TC16",
+   "arm": "full",
+   "block": "changed",
+   "condition": "layout",
+   "seed": 1301150,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TC16_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TC17_full",
+   "trial_id": "TC17",
+   "arm": "full",
+   "block": "changed",
+   "condition": "lighting",
+   "seed": 1301160,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TC17_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TC18_full",
+   "trial_id": "TC18",
+   "arm": "full",
+   "block": "changed",
+   "condition": "surface",
+   "seed": 1301170,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TC18_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TC19_full",
+   "trial_id": "TC19",
+   "arm": "full",
+   "block": "changed",
+   "condition": "base_relocation",
+   "seed": 1301180,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TC19_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TC20_full",
+   "trial_id": "TC20",
+   "arm": "full",
+   "block": "changed",
+   "condition": "combined",
+   "seed": 1301190,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TC20_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TC21_full",
+   "trial_id": "TC21",
+   "arm": "full",
+   "block": "changed",
+   "condition": "layout",
+   "seed": 1301200,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TC21_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TC22_full",
+   "trial_id": "TC22",
+   "arm": "full",
+   "block": "changed",
+   "condition": "lighting",
+   "seed": 1301210,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TC22_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TC23_full",
+   "trial_id": "TC23",
+   "arm": "full",
+   "block": "changed",
+   "condition": "surface",
+   "seed": 1301220,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TC23_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TC24_full",
+   "trial_id": "TC24",
+   "arm": "full",
+   "block": "changed",
+   "condition": "base_relocation",
+   "seed": 1301230,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TC24_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TC25_full",
+   "trial_id": "TC25",
+   "arm": "full",
+   "block": "changed",
+   "condition": "combined",
+   "seed": 1301240,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TC25_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TA01_full",
+   "trial_id": "TA01",
+   "arm": "full",
+   "block": "ablation",
+   "condition": "standard",
+   "seed": 1302000,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TA01_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TA01_random",
+   "trial_id": "TA01",
+   "arm": "random",
+   "block": "ablation",
+   "condition": "standard",
+   "seed": 1302000,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TA01_random/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TA02_full",
+   "trial_id": "TA02",
+   "arm": "full",
+   "block": "ablation",
+   "condition": "layout",
+   "seed": 1302010,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TA02_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TA02_random",
+   "trial_id": "TA02",
+   "arm": "random",
+   "block": "ablation",
+   "condition": "layout",
+   "seed": 1302010,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TA02_random/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TA03_full",
+   "trial_id": "TA03",
+   "arm": "full",
+   "block": "ablation",
+   "condition": "lighting",
+   "seed": 1302020,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TA03_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TA03_random",
+   "trial_id": "TA03",
+   "arm": "random",
+   "block": "ablation",
+   "condition": "lighting",
+   "seed": 1302020,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TA03_random/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TA04_full",
+   "trial_id": "TA04",
+   "arm": "full",
+   "block": "ablation",
+   "condition": "surface",
+   "seed": 1302030,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TA04_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TA04_random",
+   "trial_id": "TA04",
+   "arm": "random",
+   "block": "ablation",
+   "condition": "surface",
+   "seed": 1302030,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TA04_random/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TA05_full",
+   "trial_id": "TA05",
+   "arm": "full",
+   "block": "ablation",
+   "condition": "base_relocation",
+   "seed": 1302040,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TA05_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TA05_random",
+   "trial_id": "TA05",
+   "arm": "random",
+   "block": "ablation",
+   "condition": "base_relocation",
+   "seed": 1302040,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TA05_random/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TA06_full",
+   "trial_id": "TA06",
+   "arm": "full",
+   "block": "ablation",
+   "condition": "combined",
+   "seed": 1302050,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TA06_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TA06_random",
+   "trial_id": "TA06",
+   "arm": "random",
+   "block": "ablation",
+   "condition": "combined",
+   "seed": 1302050,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TA06_random/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TA07_full",
+   "trial_id": "TA07",
+   "arm": "full",
+   "block": "ablation",
+   "condition": "standard",
+   "seed": 1302060,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TA07_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TA07_random",
+   "trial_id": "TA07",
+   "arm": "random",
+   "block": "ablation",
+   "condition": "standard",
+   "seed": 1302060,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TA07_random/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TA08_full",
+   "trial_id": "TA08",
+   "arm": "full",
+   "block": "ablation",
+   "condition": "layout",
+   "seed": 1302070,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TA08_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TA08_random",
+   "trial_id": "TA08",
+   "arm": "random",
+   "block": "ablation",
+   "condition": "layout",
+   "seed": 1302070,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TA08_random/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TA09_full",
+   "trial_id": "TA09",
+   "arm": "full",
+   "block": "ablation",
+   "condition": "lighting",
+   "seed": 1302080,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TA09_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TA09_random",
+   "trial_id": "TA09",
+   "arm": "random",
+   "block": "ablation",
+   "condition": "lighting",
+   "seed": 1302080,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TA09_random/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TA10_full",
+   "trial_id": "TA10",
+   "arm": "full",
+   "block": "ablation",
+   "condition": "surface",
+   "seed": 1302090,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TA10_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TA10_random",
+   "trial_id": "TA10",
+   "arm": "random",
+   "block": "ablation",
+   "condition": "surface",
+   "seed": 1302090,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TA10_random/record.json",
+   "attempt": 1
+  }
+ ],
+ "finished": "2026-12-22 15:57:14"
+}

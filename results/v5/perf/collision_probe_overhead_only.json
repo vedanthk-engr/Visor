@@ -1,0 +1,1795 @@
+{
+ "report": {
+  "n_decisions": 174,
+  "decisions_with_contact": 2,
+  "p_chosen_when_contact": {
+   "mean": 0.3624221086502075,
+   "max": 0.39746126532554626
+  },
+  "p_chosen_when_clean": {
+   "mean": 0.01818981278973853,
+   "p95": 0.05122750904411077
+  },
+  "frac_decisions_any_candidate_above": {
+   "0.01": 0.22988505747126436,
+   "0.05": 0.13793103448275862,
+   "0.1": 0.09195402298850575,
+   "0.3": 0.04597701149425287,
+   "0.6": 0.017241379310344827
+  },
+  "contact_by_kind": {
+   "carry": 0,
+   "descend": 1,
+   "grasp": 0,
+   "lift": 0,
+   "look": 0,
+   "perturb": 0,
+   "place": 0,
+   "reach": 1
+  },
+  "recall_at": {
+   "0.01": 1.0,
+   "0.05": 1.0,
+   "0.1": 1.0,
+   "0.3": 1.0
+  },
+  "false_alarm_at": {
+   "0.01": 0.1686046511627907,
+   "0.05": 0.06395348837209303,
+   "0.1": 0.03488372093023256,
+   "0.3": 0.011627906976744186
+  }
+ },
+ "rows": [
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 0,
+   "p_chosen": 2.169609160773689e-06,
+   "p_max": 3.52859501617786e-06,
+   "clear_mm": 14.0,
+   "bin_dist_mm": 81.5,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 0,
+   "p_chosen": 0.009955942630767822,
+   "p_max": 0.0249173641204834,
+   "clear_mm": 14.0,
+   "bin_dist_mm": 81.5,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "grasp",
+   "cube": -1,
+   "p_chosen": 0.002690899418666959,
+   "p_max": 0.0028375028632581234,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 0,
+   "p_chosen": 0.00029255152912810445,
+   "p_max": 0.00034221410169266164,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 0,
+   "p_chosen": 2.3841858265427618e-08,
+   "p_max": 4.17232506322307e-08,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 0,
+   "p_chosen": 5.9604645663569045e-09,
+   "p_max": 9.536743306171047e-08,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 0,
+   "p_chosen": 2.3841858265427618e-08,
+   "p_max": 6.556511067401516e-08,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "place",
+   "cube": 0,
+   "p_chosen": 0.0006401538848876953,
+   "p_max": 0.0006401538848876953,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 2,
+   "p_chosen": 0.0004663229046855122,
+   "p_max": 0.000696033239364624,
+   "clear_mm": 20.6,
+   "bin_dist_mm": 69.5,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 2,
+   "p_chosen": 0.00014627576456405222,
+   "p_max": 0.00014851689047645777,
+   "clear_mm": 20.4,
+   "bin_dist_mm": 69.2,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 2,
+   "p_chosen": 0.021379804238677025,
+   "p_max": 0.03514162823557854,
+   "clear_mm": 21.2,
+   "bin_dist_mm": 69.3,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "grasp",
+   "cube": 2,
+   "p_chosen": 0.0014836251502856612,
+   "p_max": 0.0014836251502856612,
+   "clear_mm": 21.2,
+   "bin_dist_mm": 69.3,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 2,
+   "p_chosen": 1.632571184018161e-05,
+   "p_max": 1.632571184018161e-05,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 2,
+   "p_chosen": 1.4305115314527939e-07,
+   "p_max": 1.4305115314527939e-07,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 2,
+   "p_chosen": 0.0,
+   "p_max": 0.0,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 2,
+   "p_chosen": 0.0,
+   "p_max": 0.0,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 2,
+   "p_chosen": 1.7881394143159923e-08,
+   "p_max": 2.9802322387695312e-08,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "place",
+   "cube": 2,
+   "p_chosen": 4.78088841191493e-05,
+   "p_max": 0.00011627674393821508,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 2,
+   "p_chosen": 0.005214768461883068,
+   "p_max": 0.018262814730405807,
+   "clear_mm": -16.7,
+   "bin_dist_mm": 34.4,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 2,
+   "p_chosen": 0.0005166589980944991,
+   "p_max": 0.0015165687073022127,
+   "clear_mm": -16.7,
+   "bin_dist_mm": 34.4,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 2,
+   "p_chosen": 0.00024799705715849996,
+   "p_max": 0.00045988560304977,
+   "clear_mm": -16.7,
+   "bin_dist_mm": 34.4,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 2,
+   "p_chosen": 0.0003654956817626953,
+   "p_max": 0.0003654956817626953,
+   "clear_mm": -16.7,
+   "bin_dist_mm": 34.4,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 2,
+   "p_chosen": 0.005591094493865967,
+   "p_max": 0.005591094493865967,
+   "clear_mm": -16.7,
+   "bin_dist_mm": 34.4,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 1,
+   "p_chosen": 1.0728835775353218e-07,
+   "p_max": 2.3245812030836532e-07,
+   "clear_mm": 23.0,
+   "bin_dist_mm": 92.8,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 1,
+   "p_chosen": 6.300210770859849e-06,
+   "p_max": 1.8537044525146484e-05,
+   "clear_mm": 23.0,
+   "bin_dist_mm": 92.8,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 1,
+   "p_chosen": 0.010528880171477795,
+   "p_max": 0.05776491016149521,
+   "clear_mm": 23.0,
+   "bin_dist_mm": 92.8,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "grasp",
+   "cube": 1,
+   "p_chosen": 0.02233349159359932,
+   "p_max": 0.02437911555171013,
+   "clear_mm": 23.0,
+   "bin_dist_mm": 92.8,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 1,
+   "p_chosen": 3.348588870721869e-05,
+   "p_max": 4.0060280298348516e-05,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 1,
+   "p_chosen": 1.0728835775353218e-07,
+   "p_max": 6.258487701416016e-07,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 1,
+   "p_chosen": 0.0,
+   "p_max": 1.1920928955078125e-07,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "place",
+   "cube": 1,
+   "p_chosen": 0.00015050172805786133,
+   "p_max": 0.00035991071490570903,
+   "contacts": 0,
+   "seed": 1050100
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 0,
+   "p_chosen": 2.70783893938642e-05,
+   "p_max": 3.0595063435612246e-05,
+   "clear_mm": 7.8,
+   "bin_dist_mm": 76.5,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 0,
+   "p_chosen": 0.030507337301969528,
+   "p_max": 0.12472376972436905,
+   "clear_mm": 7.7,
+   "bin_dist_mm": 76.5,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 0,
+   "p_chosen": 0.0046658990904688835,
+   "p_max": 0.010526699014008045,
+   "clear_mm": 7.7,
+   "bin_dist_mm": 76.5,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "grasp",
+   "cube": -1,
+   "p_chosen": 0.017829442396759987,
+   "p_max": 0.019561797380447388,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 0,
+   "p_chosen": 3.854632450384088e-05,
+   "p_max": 3.854632450384088e-05,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 0,
+   "p_chosen": 1.7881394143159923e-08,
+   "p_max": 7.748603536583687e-08,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "place",
+   "cube": 0,
+   "p_chosen": 0.00019639133824966848,
+   "p_max": 0.00019639133824966848,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 2,
+   "p_chosen": 0.00011135339445900172,
+   "p_max": 0.00011135339445900172,
+   "clear_mm": 20.5,
+   "bin_dist_mm": 83.8,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 0,
+   "p_chosen": 9.244680768460967e-06,
+   "p_max": 0.0007428646204061806,
+   "clear_mm": -14.8,
+   "bin_dist_mm": 34.1,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 1,
+   "p_chosen": 4.374981017463142e-06,
+   "p_max": 2.3561715352116153e-05,
+   "clear_mm": 11.2,
+   "bin_dist_mm": 89.7,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 1,
+   "p_chosen": 2.651214526849799e-05,
+   "p_max": 7.553100294899195e-05,
+   "clear_mm": 11.2,
+   "bin_dist_mm": 89.7,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 1,
+   "p_chosen": 0.03842960670590401,
+   "p_max": 0.11881384998559952,
+   "clear_mm": 11.2,
+   "bin_dist_mm": 89.7,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 1,
+   "p_chosen": 0.0711824968457222,
+   "p_max": 0.11261475086212158,
+   "clear_mm": 11.2,
+   "bin_dist_mm": 89.7,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "grasp",
+   "cube": 1,
+   "p_chosen": 0.05084952712059021,
+   "p_max": 0.05181794613599777,
+   "clear_mm": 11.2,
+   "bin_dist_mm": 89.7,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 1,
+   "p_chosen": 7.482767250621691e-05,
+   "p_max": 7.482767250621691e-05,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 1,
+   "p_chosen": 5.364417887676609e-08,
+   "p_max": 9.119510764321603e-07,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "place",
+   "cube": 1,
+   "p_chosen": 5.9568883443716913e-05,
+   "p_max": 9.089112427318469e-05,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 2,
+   "p_chosen": 0.00010436177399242297,
+   "p_max": 0.0001805722713470459,
+   "clear_mm": 20.5,
+   "bin_dist_mm": 83.8,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 2,
+   "p_chosen": 2.509355454094475e-06,
+   "p_max": 1.6552210581721738e-05,
+   "clear_mm": 20.3,
+   "bin_dist_mm": 83.7,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 2,
+   "p_chosen": 1.7881393432617188e-05,
+   "p_max": 1.7881393432617188e-05,
+   "clear_mm": 20.6,
+   "bin_dist_mm": 83.8,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 2,
+   "p_chosen": 2.187490463256836e-05,
+   "p_max": 2.187490463256836e-05,
+   "clear_mm": 20.6,
+   "bin_dist_mm": 83.8,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 2,
+   "p_chosen": 2.104043915096554e-06,
+   "p_max": 3.0934811547922436e-06,
+   "clear_mm": 20.5,
+   "bin_dist_mm": 83.8,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 2,
+   "p_chosen": 0.009936422109603882,
+   "p_max": 0.017086654901504517,
+   "clear_mm": 20.5,
+   "bin_dist_mm": 83.8,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "grasp",
+   "cube": 2,
+   "p_chosen": 0.0008722126367501915,
+   "p_max": 0.0009301781537942588,
+   "clear_mm": 20.5,
+   "bin_dist_mm": 83.8,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 2,
+   "p_chosen": 4.851222183788195e-05,
+   "p_max": 5.196929123485461e-05,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 2,
+   "p_chosen": 5.185603981772147e-07,
+   "p_max": 5.722046125811175e-07,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "place",
+   "cube": 2,
+   "p_chosen": 0.0001491844595875591,
+   "p_max": 0.0001491844595875591,
+   "contacts": 0,
+   "seed": 1050140
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 0,
+   "p_chosen": 3.695487862387381e-07,
+   "p_max": 1.7321110135526396e-05,
+   "clear_mm": 20.5,
+   "bin_dist_mm": 90.0,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 0,
+   "p_chosen": 0.01567929983139038,
+   "p_max": 0.01770930364727974,
+   "clear_mm": 20.5,
+   "bin_dist_mm": 90.0,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 0,
+   "kind": "grasp",
+   "cube": 0,
+   "p_chosen": 0.00029001833172515035,
+   "p_max": 0.00032526851282455027,
+   "clear_mm": 20.5,
+   "bin_dist_mm": 90.0,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 0,
+   "p_chosen": 0.00011910796456504613,
+   "p_max": 0.00011910796456504613,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 0,
+   "p_chosen": 0.0,
+   "p_max": 0.0,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 0,
+   "p_chosen": 0.0,
+   "p_max": 0.0,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 0,
+   "kind": "place",
+   "cube": 0,
+   "p_chosen": 5.211234019952826e-05,
+   "p_max": 8.06093230494298e-05,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 2,
+   "p_chosen": 0.00040000080480240285,
+   "p_max": 0.0005933284992352128,
+   "clear_mm": 7.0,
+   "bin_dist_mm": 92.5,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 2,
+   "p_chosen": 0.050128716975450516,
+   "p_max": 0.07954642176628113,
+   "clear_mm": 6.9,
+   "bin_dist_mm": 92.4,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 2,
+   "p_chosen": 0.0013404905330389738,
+   "p_max": 0.006349033210426569,
+   "clear_mm": 6.9,
+   "bin_dist_mm": 92.4,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 0,
+   "kind": "grasp",
+   "cube": -1,
+   "p_chosen": 0.002829825971275568,
+   "p_max": 0.0028502941131591797,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 2,
+   "p_chosen": 7.385015578620369e-06,
+   "p_max": 8.863210496201646e-06,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 2,
+   "p_chosen": 0.0,
+   "p_max": 0.0,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 2,
+   "p_chosen": 0.0,
+   "p_max": 0.0,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 2,
+   "p_chosen": 1.7881394143159923e-08,
+   "p_max": 5.960464477539063e-08,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 2,
+   "p_chosen": 5.9604645663569045e-09,
+   "p_max": 2.3841858265427618e-08,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 0,
+   "kind": "place",
+   "cube": 2,
+   "p_chosen": 0.0001856088638305664,
+   "p_max": 0.0001856088638305664,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 2,
+   "p_chosen": 0.0009590148692950606,
+   "p_max": 0.34010639786720276,
+   "clear_mm": 4.4,
+   "bin_dist_mm": 4.6,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 2,
+   "p_chosen": 0.0018406749004498124,
+   "p_max": 0.4282003343105316,
+   "clear_mm": 4.4,
+   "bin_dist_mm": 4.6,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 2,
+   "p_chosen": 0.04061650112271309,
+   "p_max": 0.5022792220115662,
+   "clear_mm": 4.4,
+   "bin_dist_mm": 4.6,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 2,
+   "p_chosen": 0.39746126532554626,
+   "p_max": 0.45569515228271484,
+   "clear_mm": 4.4,
+   "bin_dist_mm": 4.6,
+   "contacts": 1,
+   "seed": 1052060
+  },
+  {
+   "c0": 1,
+   "kind": "reach",
+   "cube": 2,
+   "p_chosen": 0.05168948695063591,
+   "p_max": 0.07349725067615509,
+   "clear_mm": 4.4,
+   "bin_dist_mm": 4.6,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 1,
+   "kind": "perturb",
+   "cube": 2,
+   "p_chosen": 0.018092835322022438,
+   "p_max": 0.025032341480255127,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 1,
+   "kind": "reach",
+   "cube": 2,
+   "p_chosen": 0.00190221075899899,
+   "p_max": 0.008828675374388695,
+   "clear_mm": 4.4,
+   "bin_dist_mm": 4.6,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 1,
+   "kind": "reach",
+   "cube": 1,
+   "p_chosen": 9.417533988198556e-07,
+   "p_max": 9.417533988198556e-07,
+   "clear_mm": 20.7,
+   "bin_dist_mm": 94.5,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 1,
+   "kind": "reach",
+   "cube": 1,
+   "p_chosen": 3.743171646419796e-06,
+   "p_max": 1.7714501154841855e-05,
+   "clear_mm": 20.7,
+   "bin_dist_mm": 94.5,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 1,
+   "kind": "descend",
+   "cube": 1,
+   "p_chosen": 0.031472332775592804,
+   "p_max": 0.07917360216379166,
+   "clear_mm": 20.7,
+   "bin_dist_mm": 94.5,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 1,
+   "kind": "grasp",
+   "cube": -1,
+   "p_chosen": 0.0005523979780264199,
+   "p_max": 0.0006460666772909462,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 1,
+   "kind": "carry",
+   "cube": 1,
+   "p_chosen": 2.5105477106990293e-05,
+   "p_max": 2.5105477106990293e-05,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 1,
+   "kind": "carry",
+   "cube": 1,
+   "p_chosen": 9.536743306171047e-08,
+   "p_max": 2.2053718851111626e-07,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 1,
+   "kind": "carry",
+   "cube": 1,
+   "p_chosen": 2.3841858265427618e-08,
+   "p_max": 5.960464477539063e-08,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 1,
+   "kind": "place",
+   "cube": 1,
+   "p_chosen": 0.00023099183454178274,
+   "p_max": 0.00023099183454178274,
+   "contacts": 0,
+   "seed": 1052060
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 1,
+   "p_chosen": 6.794929277020856e-07,
+   "p_max": 1.6987323760986328e-06,
+   "clear_mm": 11.2,
+   "bin_dist_mm": 86.5,
+   "contacts": 0,
+   "seed": 1052020
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 1,
+   "p_chosen": 0.00902606826275587,
+   "p_max": 0.02443709969520569,
+   "clear_mm": 11.2,
+   "bin_dist_mm": 86.5,
+   "contacts": 0,
+   "seed": 1052020
+  },
+  {
+   "c0": 0,
+   "kind": "grasp",
+   "cube": 1,
+   "p_chosen": 0.0022188604343682528,
+   "p_max": 0.00248531112447381,
+   "clear_mm": 11.2,
+   "bin_dist_mm": 86.5,
+   "contacts": 0,
+   "seed": 1052020
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 1,
+   "p_chosen": 5.5813790822867304e-05,
+   "p_max": 5.5813790822867304e-05,
+   "contacts": 0,
+   "seed": 1052020
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 1,
+   "p_chosen": 2.9802322387695312e-08,
+   "p_max": 2.2649764730431343e-07,
+   "contacts": 0,
+   "seed": 1052020
+  },
+  {
+   "c0": 0,
+   "kind": "place",
+   "cube": 1,
+   "p_chosen": 1.963376962521579e-05,
+   "p_max": 6.394982483470812e-05,
+   "contacts": 0,
+   "seed": 1052020
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 2,
+   "p_chosen": 6.675124313915148e-05,
+   "p_max": 7.823705527698621e-05,
+   "clear_mm": 25.2,
+   "bin_dist_mm": 97.2,
+   "contacts": 0,
+   "seed": 1052020
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 2,
+   "p_chosen": 3.099441414633475e-07,
+   "p_max": 3.457069510659494e-07,
+   "clear_mm": 25.1,
+   "bin_dist_mm": 97.2,
+   "contacts": 0,
+   "seed": 1052020
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 2,
+   "p_chosen": 3.814697322468419e-07,
+   "p_max": 5.006789933759137e-07,
+   "clear_mm": 25.1,
+   "bin_dist_mm": 97.2,
+   "contacts": 0,
+   "seed": 1052020
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 2,
+   "p_chosen": 0.011411845684051514,
+   "p_max": 0.0211260374635458,
+   "clear_mm": 25.1,
+   "bin_dist_mm": 97.2,
+   "contacts": 0,
+   "seed": 1052020
+  },
+  {
+   "c0": 0,
+   "kind": "grasp",
+   "cube": 2,
+   "p_chosen": 0.01660272479057312,
+   "p_max": 0.019609887152910233,
+   "clear_mm": 25.1,
+   "bin_dist_mm": 97.2,
+   "contacts": 0,
+   "seed": 1052020
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 2,
+   "p_chosen": 1.5676021121180383e-06,
+   "p_max": 1.5676021121180383e-06,
+   "contacts": 0,
+   "seed": 1052020
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 2,
+   "p_chosen": 9.536743306171047e-08,
+   "p_max": 3.635883274455409e-07,
+   "contacts": 0,
+   "seed": 1052020
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 2,
+   "p_chosen": 5.960464477539063e-08,
+   "p_max": 2.6226044269606064e-07,
+   "contacts": 0,
+   "seed": 1052020
+  },
+  {
+   "c0": 0,
+   "kind": "place",
+   "cube": 2,
+   "p_chosen": 0.00012874603271484375,
+   "p_max": 0.0002437293587718159,
+   "contacts": 0,
+   "seed": 1052020
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 0,
+   "p_chosen": 2.8342008590698242e-05,
+   "p_max": 0.00018033385276794434,
+   "clear_mm": 9.3,
+   "bin_dist_mm": 82.1,
+   "contacts": 0,
+   "seed": 1052020
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 0,
+   "p_chosen": 0.04260862618684769,
+   "p_max": 0.06140537187457085,
+   "clear_mm": 9.4,
+   "bin_dist_mm": 82.0,
+   "contacts": 0,
+   "seed": 1052020
+  },
+  {
+   "c0": 0,
+   "kind": "grasp",
+   "cube": 0,
+   "p_chosen": 0.04830171540379524,
+   "p_max": 0.06137489154934883,
+   "clear_mm": 9.4,
+   "bin_dist_mm": 82.0,
+   "contacts": 0,
+   "seed": 1052020
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 0,
+   "p_chosen": 0.00020376444444991648,
+   "p_max": 0.00020376444444991648,
+   "contacts": 0,
+   "seed": 1052020
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 0,
+   "p_chosen": 8.34465012644614e-08,
+   "p_max": 2.1457671550706436e-07,
+   "contacts": 0,
+   "seed": 1052020
+  },
+  {
+   "c0": 0,
+   "kind": "place",
+   "cube": 0,
+   "p_chosen": 0.00010713338997447863,
+   "p_max": 0.00010713338997447863,
+   "contacts": 0,
+   "seed": 1052020
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 0,
+   "p_chosen": 0.0005231082323007286,
+   "p_max": 0.0005231082323007286,
+   "clear_mm": -11.2,
+   "bin_dist_mm": 35.2,
+   "contacts": 0,
+   "seed": 1052020
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 0,
+   "p_chosen": 2.829432560247369e-05,
+   "p_max": 0.00015823841386009008,
+   "clear_mm": -11.2,
+   "bin_dist_mm": 35.2,
+   "contacts": 0,
+   "seed": 1052020
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 0,
+   "p_chosen": 9.536147263133898e-05,
+   "p_max": 0.0003075241984333843,
+   "clear_mm": -11.2,
+   "bin_dist_mm": 35.2,
+   "contacts": 0,
+   "seed": 1052020
+  },
+  {
+   "c0": 0,
+   "kind": "perturb",
+   "cube": 0,
+   "p_chosen": 2.2649764730431343e-07,
+   "p_max": 3.874301910400391e-06,
+   "contacts": 0,
+   "seed": 1052020
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 0,
+   "p_chosen": 6.717443284287583e-06,
+   "p_max": 6.717443284287583e-06,
+   "clear_mm": 22.1,
+   "bin_dist_mm": 94.9,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 0,
+   "p_chosen": 0.0014725386863574386,
+   "p_max": 0.004543292336165905,
+   "clear_mm": 22.1,
+   "bin_dist_mm": 94.9,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "grasp",
+   "cube": -1,
+   "p_chosen": 0.0002980053541250527,
+   "p_max": 0.0002980053541250527,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 0,
+   "p_chosen": 0.0002144396275980398,
+   "p_max": 0.00024107098579406738,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 0,
+   "p_chosen": 1.1920929132713809e-08,
+   "p_max": 4.17232506322307e-08,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 0,
+   "p_chosen": 0.0,
+   "p_max": 4.17232506322307e-08,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 0,
+   "p_chosen": 1.1920928955078125e-07,
+   "p_max": 7.688998948651715e-07,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "place",
+   "cube": 0,
+   "p_chosen": 5.081295967102051e-05,
+   "p_max": 0.0001129388838307932,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 2,
+   "p_chosen": 1.1032820111722685e-05,
+   "p_max": 1.2707710084214341e-05,
+   "clear_mm": 25.2,
+   "bin_dist_mm": 96.4,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 2,
+   "p_chosen": 1.8906594050349668e-05,
+   "p_max": 5.566477921092883e-05,
+   "clear_mm": 25.2,
+   "bin_dist_mm": 96.4,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 2,
+   "p_chosen": 0.014567178674042225,
+   "p_max": 0.02340495027601719,
+   "clear_mm": 25.2,
+   "bin_dist_mm": 96.4,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "grasp",
+   "cube": -1,
+   "p_chosen": 0.0023981512058526278,
+   "p_max": 0.002484053373336792,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 2,
+   "p_chosen": 0.0003099918249063194,
+   "p_max": 0.0003099918249063194,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 2,
+   "p_chosen": 4.7683716530855236e-08,
+   "p_max": 1.6093254373572563e-07,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 2,
+   "p_chosen": 1.7881394143159923e-08,
+   "p_max": 4.17232506322307e-08,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "place",
+   "cube": 2,
+   "p_chosen": 0.00010398030281066895,
+   "p_max": 0.00021679997735191137,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 1,
+   "p_chosen": 1.875758243841119e-05,
+   "p_max": 1.9329785573063418e-05,
+   "clear_mm": 18.8,
+   "bin_dist_mm": 88.6,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 1,
+   "p_chosen": 5.364418029785156e-07,
+   "p_max": 5.364418029785156e-07,
+   "clear_mm": 18.8,
+   "bin_dist_mm": 88.5,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 1,
+   "p_chosen": 0.0293363519012928,
+   "p_max": 0.057132937014102936,
+   "clear_mm": 18.8,
+   "bin_dist_mm": 88.5,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "grasp",
+   "cube": 1,
+   "p_chosen": 0.008514940738677979,
+   "p_max": 0.010330510325729847,
+   "clear_mm": 18.8,
+   "bin_dist_mm": 88.5,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 1,
+   "p_chosen": 0.00019152760796714574,
+   "p_max": 0.00019152760796714574,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 1,
+   "p_chosen": 1.9073486612342094e-07,
+   "p_max": 7.987022172528668e-07,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "place",
+   "cube": 1,
+   "p_chosen": 7.700920104980469e-05,
+   "p_max": 0.0003598988114390522,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 1,
+   "p_chosen": 0.0009686946868896484,
+   "p_max": 0.0011088729370385408,
+   "clear_mm": -5.8,
+   "bin_dist_mm": 36.0,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "look",
+   "cube": 1,
+   "p_chosen": 6.854534149169922e-07,
+   "p_max": 6.854534149169922e-07,
+   "clear_mm": -1.2,
+   "bin_dist_mm": 51.4,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "look",
+   "cube": 1,
+   "p_chosen": 0.0,
+   "p_max": 0.8886131048202515,
+   "clear_mm": -1.2,
+   "bin_dist_mm": 51.4,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 1,
+   "p_chosen": 0.8694664239883423,
+   "p_max": 0.879477322101593,
+   "clear_mm": -1.2,
+   "bin_dist_mm": 51.4,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "look",
+   "cube": 1,
+   "p_chosen": 0.0,
+   "p_max": 1.7881394143159923e-08,
+   "clear_mm": -1.2,
+   "bin_dist_mm": 51.4,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 1,
+   "p_chosen": 0.8587448000907898,
+   "p_max": 0.9075231552124023,
+   "clear_mm": -1.2,
+   "bin_dist_mm": 51.4,
+   "contacts": 0,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 1,
+   "p_chosen": 0.3273829519748688,
+   "p_max": 0.41771960258483887,
+   "clear_mm": -1.2,
+   "bin_dist_mm": 51.4,
+   "contacts": 1,
+   "seed": 1052080
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 1,
+   "p_chosen": 2.47955313170678e-06,
+   "p_max": 7.319450560316909e-06,
+   "clear_mm": 12.7,
+   "bin_dist_mm": 85.4,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 1,
+   "p_chosen": 0.01069333590567112,
+   "p_max": 0.012383675202727318,
+   "clear_mm": 12.7,
+   "bin_dist_mm": 85.4,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 1,
+   "p_chosen": 0.0015584767097607255,
+   "p_max": 0.0037278891541063786,
+   "clear_mm": 12.7,
+   "bin_dist_mm": 85.4,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "grasp",
+   "cube": -1,
+   "p_chosen": 0.0003311336040496826,
+   "p_max": 0.00035990477772429585,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 1,
+   "p_chosen": 9.902119927573949e-05,
+   "p_max": 9.902119927573949e-05,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 1,
+   "p_chosen": 1.1920929132713809e-08,
+   "p_max": 2.3245812030836532e-07,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "place",
+   "cube": 1,
+   "p_chosen": 6.170272536110133e-05,
+   "p_max": 9.591579146217555e-05,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 1,
+   "p_chosen": 0.0011512220371514559,
+   "p_max": 0.0012592195998877287,
+   "clear_mm": -10.6,
+   "bin_dist_mm": 41.3,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 2,
+   "p_chosen": 3.731250671989983e-06,
+   "p_max": 3.4326316381338984e-05,
+   "clear_mm": 30.2,
+   "bin_dist_mm": 87.4,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 2,
+   "p_chosen": 5.406141099228989e-06,
+   "p_max": 1.1622905731201172e-05,
+   "clear_mm": 30.2,
+   "bin_dist_mm": 87.4,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 2,
+   "p_chosen": 0.010112857446074486,
+   "p_max": 0.0213352981954813,
+   "clear_mm": 30.2,
+   "bin_dist_mm": 87.4,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "grasp",
+   "cube": 2,
+   "p_chosen": 0.0016956150066107512,
+   "p_max": 0.0020990013144910336,
+   "clear_mm": 30.2,
+   "bin_dist_mm": 87.4,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 2,
+   "p_chosen": 0.00013656615919899195,
+   "p_max": 0.00014094114885665476,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 2,
+   "p_chosen": 0.0,
+   "p_max": 5.900859605389996e-07,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 2,
+   "p_chosen": 0.0,
+   "p_max": 5.9604645663569045e-09,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "place",
+   "cube": 2,
+   "p_chosen": 0.0001714706450002268,
+   "p_max": 0.00019201039685867727,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 0,
+   "p_chosen": 5.4448843002319336e-05,
+   "p_max": 8.231997344410047e-05,
+   "clear_mm": 0.1,
+   "bin_dist_mm": 65.6,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 0,
+   "p_chosen": 5.757808594353264e-06,
+   "p_max": 7.838010787963867e-06,
+   "clear_mm": 0.1,
+   "bin_dist_mm": 65.6,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 0,
+   "p_chosen": 4.076957793586189e-06,
+   "p_max": 9.632110959501006e-06,
+   "clear_mm": 0.1,
+   "bin_dist_mm": 65.6,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 0,
+   "p_chosen": 0.07202892005443573,
+   "p_max": 0.16417324542999268,
+   "clear_mm": 0.1,
+   "bin_dist_mm": 65.6,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "grasp",
+   "cube": -1,
+   "p_chosen": 0.11540161073207855,
+   "p_max": 0.12231075763702393,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "lift",
+   "cube": 0,
+   "p_chosen": 0.14833302795886993,
+   "p_max": 0.17642955482006073,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 0,
+   "p_chosen": 1.755952871462796e-05,
+   "p_max": 4.251599239069037e-05,
+   "clear_mm": 0.1,
+   "bin_dist_mm": 65.5,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "reach",
+   "cube": 0,
+   "p_chosen": 1.0544061296968721e-05,
+   "p_max": 2.612471507745795e-05,
+   "clear_mm": 0.1,
+   "bin_dist_mm": 65.5,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "descend",
+   "cube": 0,
+   "p_chosen": 0.15579931437969208,
+   "p_max": 0.1750563383102417,
+   "clear_mm": 0.1,
+   "bin_dist_mm": 65.5,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "grasp",
+   "cube": -1,
+   "p_chosen": 0.1662605106830597,
+   "p_max": 0.2320343255996704,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 0,
+   "p_chosen": 0.0004607856390066445,
+   "p_max": 0.0006659924983978271,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "carry",
+   "cube": 0,
+   "p_chosen": 1.1920929132713809e-08,
+   "p_max": 4.7683716530855236e-08,
+   "contacts": 0,
+   "seed": 1051170
+  },
+  {
+   "c0": 0,
+   "kind": "place",
+   "cube": 0,
+   "p_chosen": 0.0003479480801615864,
+   "p_max": 0.0004459202173165977,
+   "contacts": 0,
+   "seed": 1051170
+  }
+ ]
+}

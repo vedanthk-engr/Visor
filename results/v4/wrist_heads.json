@@ -1,0 +1,99 @@
+{
+ "pictures": 864,
+ "geometry": {
+  "offset_mm_mean": 0.88,
+  "offset_mm_p95": 1.9,
+  "offset_mm_max": 3.2,
+  "cube_found": 0.9981,
+  "held_accuracy": 0.89,
+  "held_accuracy_above_cube": 1.0,
+  "landing_accuracy": 0.9931,
+  "ms_median": 6.66,
+  "per_condition": {
+   "standard": {
+    "offset_mm": 1.22,
+    "held": 0.8819,
+    "landing": 0.9792
+   },
+   "layout": {
+    "offset_mm": 0.77,
+    "held": 0.8958,
+    "landing": 1.0
+   },
+   "lighting": {
+    "offset_mm": 1.07,
+    "held": 0.9028,
+    "landing": 1.0
+   },
+   "surface": {
+    "offset_mm": 0.73,
+    "held": 0.8889,
+    "landing": 1.0
+   },
+   "base_relocation": {
+    "offset_mm": 0.76,
+    "held": 0.9028,
+    "landing": 1.0
+   },
+   "combined": {
+    "offset_mm": 0.77,
+    "held": 0.8681,
+    "landing": 0.9792
+   }
+  }
+ },
+ "network": {
+  "offset_mm_mean": 1.54,
+  "offset_mm_p95": 3.26,
+  "offset_mm_max": 5.9,
+  "cube_found": 0.9981,
+  "held_accuracy": 1.0,
+  "held_accuracy_above_cube": 1.0,
+  "landing_accuracy": 0.9896,
+  "ms_median": 1.27,
+  "per_condition": {
+   "standard": {
+    "offset_mm": 1.62,
+    "held": 1.0,
+    "landing": 1.0
+   },
+   "layout": {
+    "offset_mm": 1.53,
+    "held": 1.0,
+    "landing": 1.0
+   },
+   "lighting": {
+    "offset_mm": 1.57,
+    "held": 1.0,
+    "landing": 1.0
+   },
+   "surface": {
+    "offset_mm": 1.49,
+    "held": 1.0,
+    "landing": 1.0
+   },
+   "base_relocation": {
+    "offset_mm": 1.44,
+    "held": 1.0,
+    "landing": 0.9792
+   },
+   "combined": {
+    "offset_mm": 1.58,
+    "held": 1.0,
+    "landing": 0.9583
+   }
+  }
+ },
+ "choice": {
+  "offset": "geometry",
+  "held": "network",
+  "landing": "geometry"
+ },
+ "training": {
+  "pictures": 40500,
+  "epochs": 14,
+  "heldout_loss": 3.303471219266323,
+  "params": 308958,
+  "seconds": 568
+ }
+}

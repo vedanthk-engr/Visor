@@ -1,0 +1,1016 @@
+{
+ "objective": {
+  "summary": "Huber (smooth L1, beta 0.5) on the normalised state change at +8 and +16 control steps, binary cross-entropy on 'held' and 'sorted' per cube at +8 and +16, and weighted binary cross-entropy on 4 events within the chunk.",
+  "terms": [
+   {
+    "term": "robot state change (joints, gripper xyz) at +8 and +16",
+    "loss": "Huber beta 0.5 on delta / std",
+    "weight": 1.0
+   },
+   {
+    "term": "cube position change (3 cubes x xyz) at +8 and +16",
+    "loss": "Huber beta 0.5 on delta / std",
+    "weight": 2.0
+   },
+   {
+    "term": "held flag per cube at +8 and +16",
+    "loss": "BCE with logits",
+    "weight": 0.5
+   },
+   {
+    "term": "sorted (in correct bin) flag per cube at +8 and +16",
+    "loss": "BCE with logits",
+    "weight": 0.5
+   },
+   {
+    "term": "events in the chunk: grasp, place, collision, drop",
+    "loss": "BCE with logits, pos_weight = min((1-p)/p, 10)",
+    "weight": "event_weight (0.5)"
+   }
+  ],
+  "source": "visor/train/train_v3.py: loss_fn, targets",
+  "optimiser": "AdamW (weight decay 1e-4), cosine learning rate, gradient clip 1.0, EMA of weights (0.005), early stop on validation loss (8 epochs without improvement) or the wall-clock budget per member",
+  "ensemble": "5 members, each on a different bootstrap resample of the decisions (disagreement = uncertainty)",
+  "inputs": "half of the batches use the PERCEIVED state (real perception error, staleness, occlusion), half the true state + Gaussian noise (2 mm), so the model is trained on what the planner actually sees"
+ },
+ "action": {
+  "representation": "action chunk of 16 control steps at 20 Hz (0.8 s): joint-target changes of the 5 arm joints + the gripper channel, relative to the current commanded joints (shape 16 x 6)",
+  "executed": "the planner executes the first 8 steps (0.4 s) of the chosen chunk, then looks and re-plans (receding horizon)",
+  "candidates": "48 per decision from motion primitives (reach, descend, grasp, lift, carry, place, release, look) with sampled parameters + CEM refinement (2 iterations, 8 elites) + the scripted controller's proposal and 2 perturbations"
+ },
+ "normalization": {
+  "method": "per-feature mean / std computed on the TRAINING split only and stored inside the checkpoint (Normalizer.stats)",
+  "stats": {
+   "s_mean/s_std": "36 state features (6 joints, gripper xyz, 3 cubes x (xyz, held, sorted, bin offset xy), 3 bins xy)",
+   "a_mean/a_std": "6 action channels (5 joints + gripper)",
+   "d_robot_std": "9 robot delta features",
+   "d_cube_std": "3 cube delta axes"
+  }
+ },
+ "horizons": {
+  "direct": [
+   "+8 (0.4 s)",
+   "+16 (0.8 s)"
+  ],
+  "chained": "+32 (1.6 s): two +16 predictions chained, evaluated on held-out data",
+  "used_by_planner": "+16 for scoring, +8 for the surprise check after execution"
+ },
+ "models": [
+  {
+   "pack": "checkpoints/frozen/v4/overhead_only",
+   "mode": "overhead_only",
+   "checkpoint_id": "6806a3612796ecbb",
+   "file_sha": "6806a3612796ecbb",
+   "kind": "object_centric",
+   "params_per_member": 287552,
+   "members": 5,
+   "params_total": 1437760,
+   "inputs": 42,
+   "n_train": 220801,
+   "n_val": 20657,
+   "train_seconds": 464.1,
+   "device": "cuda",
+   "best_epochs": [
+    14,
+    15,
+    15,
+    13,
+    13
+   ],
+   "histories": [
+    [
+     2.5396,
+     1.4946,
+     0.9835,
+     0.7094,
+     0.5627,
+     0.4859,
+     0.4439,
+     0.4214,
+     0.4081,
+     0.3992,
+     0.3945,
+     0.3912,
+     0.3912,
+     0.3899,
+     0.3897,
+     0.3917,
+     0.3933,
+     0.3964,
+     0.3989,
+     0.4035,
+     0.4093,
+     0.4156,
+     0.4225
+    ],
+    [
+     2.6362,
+     1.4899,
+     0.9589,
+     0.6933,
+     0.5537,
+     0.4788,
+     0.4391,
+     0.4164,
+     0.404,
+     0.3967,
+     0.3914,
+     0.3888,
+     0.3873,
+     0.3865,
+     0.3865,
+     0.3855,
+     0.3875,
+     0.3903,
+     0.3933,
+     0.3971,
+     0.4032,
+     0.4082,
+     0.4126,
+     0.4182
+    ],
+    [
+     2.6656,
+     1.5251,
+     0.9832,
+     0.7049,
+     0.5546,
+     0.4751,
+     0.4341,
+     0.4127,
+     0.4001,
+     0.3933,
+     0.3901,
+     0.3855,
+     0.3824,
+     0.3804,
+     0.3777,
+     0.3772,
+     0.3798,
+     0.383,
+     0.385,
+     0.3884,
+     0.3939,
+     0.3985,
+     0.4036,
+     0.4081
+    ],
+    [
+     2.6584,
+     1.5328,
+     1.0063,
+     0.7217,
+     0.5679,
+     0.4858,
+     0.443,
+     0.4181,
+     0.4039,
+     0.3956,
+     0.3896,
+     0.386,
+     0.384,
+     0.3816,
+     0.3825,
+     0.3825,
+     0.3844,
+     0.3866,
+     0.3895,
+     0.3947,
+     0.401,
+     0.4074
+    ],
+    [
+     2.7765,
+     1.5858,
+     1.0263,
+     0.7255,
+     0.5699,
+     0.4892,
+     0.4496,
+     0.4298,
+     0.419,
+     0.4126,
+     0.4092,
+     0.407,
+     0.4068,
+     0.4064,
+     0.4076,
+     0.4066,
+     0.4071,
+     0.409,
+     0.4111,
+     0.4169,
+     0.4216,
+     0.4289
+    ]
+   ],
+   "norm_shapes": {
+    "s_mean": [
+     36
+    ],
+    "s_std": [
+     36
+    ],
+    "a_mean": [
+     6
+    ],
+    "a_std": [
+     6
+    ],
+    "d_robot_std": [
+     9
+    ],
+    "d_cube_std": [
+     3
+    ]
+   },
+   "mcfg": {
+    "oc_dim": 96,
+    "oc_heads": 4,
+    "oc_layers": 2,
+    "input_noise": 0.002,
+    "event_weight": 0.5,
+    "horizon": 16,
+    "mid": 8
+   }
+  },
+  {
+   "pack": "checkpoints/frozen/v4/overhead_wrist",
+   "mode": "overhead_wrist",
+   "checkpoint_id": "6806a3612796ecbb",
+   "file_sha": "6806a3612796ecbb",
+   "kind": "object_centric",
+   "params_per_member": 287552,
+   "members": 5,
+   "params_total": 1437760,
+   "inputs": 42,
+   "n_train": 220801,
+   "n_val": 20657,
+   "train_seconds": 464.1,
+   "device": "cuda",
+   "best_epochs": [
+    14,
+    15,
+    15,
+    13,
+    13
+   ],
+   "histories": [
+    [
+     2.5396,
+     1.4946,
+     0.9835,
+     0.7094,
+     0.5627,
+     0.4859,
+     0.4439,
+     0.4214,
+     0.4081,
+     0.3992,
+     0.3945,
+     0.3912,
+     0.3912,
+     0.3899,
+     0.3897,
+     0.3917,
+     0.3933,
+     0.3964,
+     0.3989,
+     0.4035,
+     0.4093,
+     0.4156,
+     0.4225
+    ],
+    [
+     2.6362,
+     1.4899,
+     0.9589,
+     0.6933,
+     0.5537,
+     0.4788,
+     0.4391,
+     0.4164,
+     0.404,
+     0.3967,
+     0.3914,
+     0.3888,
+     0.3873,
+     0.3865,
+     0.3865,
+     0.3855,
+     0.3875,
+     0.3903,
+     0.3933,
+     0.3971,
+     0.4032,
+     0.4082,
+     0.4126,
+     0.4182
+    ],
+    [
+     2.6656,
+     1.5251,
+     0.9832,
+     0.7049,
+     0.5546,
+     0.4751,
+     0.4341,
+     0.4127,
+     0.4001,
+     0.3933,
+     0.3901,
+     0.3855,
+     0.3824,
+     0.3804,
+     0.3777,
+     0.3772,
+     0.3798,
+     0.383,
+     0.385,
+     0.3884,
+     0.3939,
+     0.3985,
+     0.4036,
+     0.4081
+    ],
+    [
+     2.6584,
+     1.5328,
+     1.0063,
+     0.7217,
+     0.5679,
+     0.4858,
+     0.443,
+     0.4181,
+     0.4039,
+     0.3956,
+     0.3896,
+     0.386,
+     0.384,
+     0.3816,
+     0.3825,
+     0.3825,
+     0.3844,
+     0.3866,
+     0.3895,
+     0.3947,
+     0.401,
+     0.4074
+    ],
+    [
+     2.7765,
+     1.5858,
+     1.0263,
+     0.7255,
+     0.5699,
+     0.4892,
+     0.4496,
+     0.4298,
+     0.419,
+     0.4126,
+     0.4092,
+     0.407,
+     0.4068,
+     0.4064,
+     0.4076,
+     0.4066,
+     0.4071,
+     0.409,
+     0.4111,
+     0.4169,
+     0.4216,
+     0.4289
+    ]
+   ],
+   "norm_shapes": {
+    "s_mean": [
+     36
+    ],
+    "s_std": [
+     36
+    ],
+    "a_mean": [
+     6
+    ],
+    "a_std": [
+     6
+    ],
+    "d_robot_std": [
+     9
+    ],
+    "d_cube_std": [
+     3
+    ]
+   },
+   "mcfg": {
+    "oc_dim": 96,
+    "oc_heads": 4,
+    "oc_layers": 2,
+    "input_noise": 0.002,
+    "event_weight": 0.5,
+    "horizon": 16,
+    "mid": 8
+   }
+  },
+  {
+   "pack": "checkpoints/v5/overhead_only",
+   "mode": "overhead_only",
+   "checkpoint_id": "6806a3612796ecbb",
+   "file_sha": "6806a3612796ecbb",
+   "kind": "object_centric",
+   "params_per_member": 287552,
+   "members": 5,
+   "params_total": 1437760,
+   "inputs": 42,
+   "n_train": 220801,
+   "n_val": 20657,
+   "train_seconds": 464.1,
+   "device": "cuda",
+   "best_epochs": [
+    14,
+    15,
+    15,
+    13,
+    13
+   ],
+   "histories": [
+    [
+     2.5396,
+     1.4946,
+     0.9835,
+     0.7094,
+     0.5627,
+     0.4859,
+     0.4439,
+     0.4214,
+     0.4081,
+     0.3992,
+     0.3945,
+     0.3912,
+     0.3912,
+     0.3899,
+     0.3897,
+     0.3917,
+     0.3933,
+     0.3964,
+     0.3989,
+     0.4035,
+     0.4093,
+     0.4156,
+     0.4225
+    ],
+    [
+     2.6362,
+     1.4899,
+     0.9589,
+     0.6933,
+     0.5537,
+     0.4788,
+     0.4391,
+     0.4164,
+     0.404,
+     0.3967,
+     0.3914,
+     0.3888,
+     0.3873,
+     0.3865,
+     0.3865,
+     0.3855,
+     0.3875,
+     0.3903,
+     0.3933,
+     0.3971,
+     0.4032,
+     0.4082,
+     0.4126,
+     0.4182
+    ],
+    [
+     2.6656,
+     1.5251,
+     0.9832,
+     0.7049,
+     0.5546,
+     0.4751,
+     0.4341,
+     0.4127,
+     0.4001,
+     0.3933,
+     0.3901,
+     0.3855,
+     0.3824,
+     0.3804,
+     0.3777,
+     0.3772,
+     0.3798,
+     0.383,
+     0.385,
+     0.3884,
+     0.3939,
+     0.3985,
+     0.4036,
+     0.4081
+    ],
+    [
+     2.6584,
+     1.5328,
+     1.0063,
+     0.7217,
+     0.5679,
+     0.4858,
+     0.443,
+     0.4181,
+     0.4039,
+     0.3956,
+     0.3896,
+     0.386,
+     0.384,
+     0.3816,
+     0.3825,
+     0.3825,
+     0.3844,
+     0.3866,
+     0.3895,
+     0.3947,
+     0.401,
+     0.4074
+    ],
+    [
+     2.7765,
+     1.5858,
+     1.0263,
+     0.7255,
+     0.5699,
+     0.4892,
+     0.4496,
+     0.4298,
+     0.419,
+     0.4126,
+     0.4092,
+     0.407,
+     0.4068,
+     0.4064,
+     0.4076,
+     0.4066,
+     0.4071,
+     0.409,
+     0.4111,
+     0.4169,
+     0.4216,
+     0.4289
+    ]
+   ],
+   "norm_shapes": {
+    "s_mean": [
+     36
+    ],
+    "s_std": [
+     36
+    ],
+    "a_mean": [
+     6
+    ],
+    "a_std": [
+     6
+    ],
+    "d_robot_std": [
+     9
+    ],
+    "d_cube_std": [
+     3
+    ]
+   },
+   "mcfg": {
+    "oc_dim": 96,
+    "oc_heads": 4,
+    "oc_layers": 2,
+    "input_noise": 0.002,
+    "event_weight": 0.5,
+    "horizon": 16,
+    "mid": 8
+   }
+  },
+  {
+   "pack": "checkpoints/v5/overhead_wrist",
+   "mode": "overhead_wrist",
+   "checkpoint_id": "6806a3612796ecbb",
+   "file_sha": "6806a3612796ecbb",
+   "kind": "object_centric",
+   "params_per_member": 287552,
+   "members": 5,
+   "params_total": 1437760,
+   "inputs": 42,
+   "n_train": 220801,
+   "n_val": 20657,
+   "train_seconds": 464.1,
+   "device": "cuda",
+   "best_epochs": [
+    14,
+    15,
+    15,
+    13,
+    13
+   ],
+   "histories": [
+    [
+     2.5396,
+     1.4946,
+     0.9835,
+     0.7094,
+     0.5627,
+     0.4859,
+     0.4439,
+     0.4214,
+     0.4081,
+     0.3992,
+     0.3945,
+     0.3912,
+     0.3912,
+     0.3899,
+     0.3897,
+     0.3917,
+     0.3933,
+     0.3964,
+     0.3989,
+     0.4035,
+     0.4093,
+     0.4156,
+     0.4225
+    ],
+    [
+     2.6362,
+     1.4899,
+     0.9589,
+     0.6933,
+     0.5537,
+     0.4788,
+     0.4391,
+     0.4164,
+     0.404,
+     0.3967,
+     0.3914,
+     0.3888,
+     0.3873,
+     0.3865,
+     0.3865,
+     0.3855,
+     0.3875,
+     0.3903,
+     0.3933,
+     0.3971,
+     0.4032,
+     0.4082,
+     0.4126,
+     0.4182
+    ],
+    [
+     2.6656,
+     1.5251,
+     0.9832,
+     0.7049,
+     0.5546,
+     0.4751,
+     0.4341,
+     0.4127,
+     0.4001,
+     0.3933,
+     0.3901,
+     0.3855,
+     0.3824,
+     0.3804,
+     0.3777,
+     0.3772,
+     0.3798,
+     0.383,
+     0.385,
+     0.3884,
+     0.3939,
+     0.3985,
+     0.4036,
+     0.4081
+    ],
+    [
+     2.6584,
+     1.5328,
+     1.0063,
+     0.7217,
+     0.5679,
+     0.4858,
+     0.443,
+     0.4181,
+     0.4039,
+     0.3956,
+     0.3896,
+     0.386,
+     0.384,
+     0.3816,
+     0.3825,
+     0.3825,
+     0.3844,
+     0.3866,
+     0.3895,
+     0.3947,
+     0.401,
+     0.4074
+    ],
+    [
+     2.7765,
+     1.5858,
+     1.0263,
+     0.7255,
+     0.5699,
+     0.4892,
+     0.4496,
+     0.4298,
+     0.419,
+     0.4126,
+     0.4092,
+     0.407,
+     0.4068,
+     0.4064,
+     0.4076,
+     0.4066,
+     0.4071,
+     0.409,
+     0.4111,
+     0.4169,
+     0.4216,
+     0.4289
+    ]
+   ],
+   "norm_shapes": {
+    "s_mean": [
+     36
+    ],
+    "s_std": [
+     36
+    ],
+    "a_mean": [
+     6
+    ],
+    "a_std": [
+     6
+    ],
+    "d_robot_std": [
+     9
+    ],
+    "d_cube_std": [
+     3
+    ]
+   },
+   "mcfg": {
+    "oc_dim": 96,
+    "oc_heads": 4,
+    "oc_layers": 2,
+    "input_noise": 0.002,
+    "event_weight": 0.5,
+    "horizon": 16,
+    "mid": 8
+   }
+  }
+ ],
+ "data": {
+  "folder": "data/v3/branch_r0",
+  "splits": {
+   "train": {
+    "episodes": 592,
+    "decisions": 220801,
+    "cond:lighting": 51,
+    "source:full": 302,
+    "success": 385,
+    "with_drop_or_failed_grasp": 411,
+    "recovered_after_failure": 239,
+    "grasp_events": 9403,
+    "place_events": 9601,
+    "collision_events": 14766,
+    "drop_events": 1915,
+    "scene_configs": 0,
+    "cond:standard": 115,
+    "source:scripted": 290,
+    "cond:surface": 44,
+    "cond:lighting_change": 13,
+    "cond:layout": 48,
+    "cond:base_relocation": 39,
+    "cond:push_mid_grasp": 59,
+    "cond:wrong_bin": 53,
+    "cond:combined": 36,
+    "cond:bin_moved": 28,
+    "cond:knock_carry": 33,
+    "cond:cube_on_rim": 21,
+    "cond:cubes_touching": 38,
+    "cond:occlusion": 14
+   },
+   "all": {
+    "episodes": 700,
+    "decisions": 262010,
+    "cond:lighting": 62,
+    "source:full": 352,
+    "success": 458,
+    "with_drop_or_failed_grasp": 493,
+    "recovered_after_failure": 292,
+    "grasp_events": 11135,
+    "place_events": 11241,
+    "collision_events": 17753,
+    "drop_events": 2185,
+    "scene_configs": 0,
+    "cond:standard": 129,
+    "source:scripted": 348,
+    "cond:surface": 54,
+    "cond:lighting_change": 17,
+    "cond:layout": 57,
+    "cond:base_relocation": 49,
+    "cond:push_mid_grasp": 68,
+    "cond:wrong_bin": 64,
+    "cond:combined": 41,
+    "cond:bin_moved": 32,
+    "cond:knock_carry": 44,
+    "cond:cube_on_rim": 26,
+    "cond:cubes_touching": 42,
+    "cond:occlusion": 15
+   },
+   "test": {
+    "episodes": 54,
+    "decisions": 20552,
+    "cond:push_mid_grasp": 6,
+    "source:scripted": 29,
+    "success": 38,
+    "with_drop_or_failed_grasp": 40,
+    "recovered_after_failure": 26,
+    "grasp_events": 888,
+    "place_events": 818,
+    "collision_events": 1701,
+    "drop_events": 123,
+    "scene_configs": 0,
+    "cond:bin_moved": 2,
+    "source:full": 25,
+    "cond:base_relocation": 5,
+    "cond:knock_carry": 3,
+    "cond:cube_on_rim": 2,
+    "cond:wrong_bin": 6,
+    "cond:layout": 5,
+    "cond:lighting_change": 2,
+    "cond:lighting": 8,
+    "cond:standard": 8,
+    "cond:surface": 1,
+    "cond:cubes_touching": 4,
+    "cond:combined": 2
+   },
+   "val": {
+    "episodes": 54,
+    "decisions": 20657,
+    "cond:standard": 6,
+    "source:scripted": 29,
+    "success": 35,
+    "with_drop_or_failed_grasp": 42,
+    "recovered_after_failure": 27,
+    "grasp_events": 844,
+    "place_events": 822,
+    "collision_events": 1286,
+    "drop_events": 147,
+    "scene_configs": 0,
+    "cond:wrong_bin": 5,
+    "source:full": 25,
+    "cond:surface": 9,
+    "cond:knock_carry": 8,
+    "cond:push_mid_grasp": 3,
+    "cond:cube_on_rim": 3,
+    "cond:lighting_change": 2,
+    "cond:occlusion": 1,
+    "cond:bin_moved": 2,
+    "cond:base_relocation": 5,
+    "cond:layout": 4,
+    "cond:combined": 3,
+    "cond:lighting": 3
+   }
+  },
+  "distinct_scene_configs": 700,
+  "split_policy": "whole episodes by seed (85 % train / 7.5 % validation / 7.5 % test); every episode has its own scene configuration (layout, lighting, surface, base pose), so the split is by episode and by scene config"
+ },
+ "heldout": {
+  "v3_test": {
+   "source": "results/v3/world_model_eval.json (test split, perceived inputs vs true outcome)",
+   "checkpoint_id": "6806a3612796ecbb",
+   "n": 41790,
+   "moving_cube_mm": {
+    "H8": 10.7,
+    "H16": 10.1,
+    "H32": 32.5
+   },
+   "moving_cube_median_mm": {
+    "H8": 7.7,
+    "H16": 7.0,
+    "H32": 20.1
+   },
+   "nothing_moves_baseline_mm": {
+    "H8": 47.1,
+    "H16": 76.2,
+    "H32": 97.1
+   },
+   "gripper_mm": {
+    "H8": 5.3,
+    "H16": 4.3
+   },
+   "event_auroc": {
+    "grasp": 0.99,
+    "place": 0.998,
+    "collision": 0.983,
+    "drop": 0.981
+   },
+   "held_acc16": 0.993,
+   "rho_uncertainty_error": 0.491,
+   "ranking": {
+    "decisions": 5864,
+    "regret": 0.00873588677495718,
+    "random_regret": 0.2188127040863037,
+    "picks_best": 0.9466234652114598
+   }
+  },
+  "v4_camera_data": {
+   "overhead_only_visor_wm_on_r0o": {
+    "data": [
+     "data/v4/overhead_only/r0"
+    ],
+    "n": 17982,
+    "H8": 12.5,
+    "H16": 11.8,
+    "auroc": {
+     "grasp": 0.982,
+     "place": 0.984,
+     "collision": 0.946,
+     "drop": 0.972
+    },
+    "rho_uncertainty_error": 0.662
+   },
+   "overhead_wrist_visor_wm_on_v3base": {
+    "data": [
+     "data/v4/overhead_wrist/r0"
+    ],
+    "n": 18711,
+    "H8": 18.2,
+    "H16": 17.3,
+    "auroc": {
+     "grasp": 0.974,
+     "place": 0.983,
+     "collision": 0.958,
+     "drop": 0.927
+    },
+    "rho_uncertainty_error": 0.531
+   }
+  },
+  "event_calibration": {
+   "overhead_wrist": {
+    "grasp": {
+     "auroc": 0.984,
+     "ece_raw": 0.0099,
+     "ece_calibrated": 0.0085,
+     "brier": 0.0233
+    },
+    "place": {
+     "auroc": 0.98,
+     "ece_raw": 0.0059,
+     "ece_calibrated": 0.0026,
+     "brier": 0.0086
+    },
+    "collision": {
+     "auroc": 0.972,
+     "ece_raw": 0.0176,
+     "ece_calibrated": 0.0176,
+     "brier": 0.0401
+    },
+    "drop": {
+     "auroc": 0.945,
+     "ece_raw": 0.0393,
+     "ece_calibrated": 0.0145,
+     "brier": 0.0424
+    }
+   },
+   "overhead_only": {
+    "grasp": {
+     "auroc": 0.991,
+     "ece_raw": 0.0096,
+     "ece_calibrated": 0.0067,
+     "brier": 0.0164
+    },
+    "place": {
+     "auroc": 0.984,
+     "ece_raw": 0.0048,
+     "ece_calibrated": 0.0016,
+     "brier": 0.008
+    },
+    "collision": {
+     "auroc": 0.956,
+     "ece_raw": 0.026,
+     "ece_calibrated": 0.0241,
+     "brier": 0.045
+    },
+    "drop": {
+     "auroc": 0.982,
+     "ece_raw": 0.0053,
+     "ece_calibrated": 0.0058,
+     "brier": 0.0101
+    }
+   }
+  }
+ },
+ "curves": "docs/images/v5/training_curves.png"
+}

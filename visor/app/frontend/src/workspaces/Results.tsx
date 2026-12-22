@@ -1,27 +1,14 @@
-import { type ReactNode, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Badge, Empty, fmt, Panel, Seg } from "../design/ui";
 import { CONDITIONS } from "../shell/labels";
 import { useApi } from "./api";
+import { FinaleResults } from "./FinaleResults";
+import { ModeResults } from "./Modes";
+import { agg, Block, group, Rate, type Row } from "./resultsShared";
 
-type Row = Record<string, string>;
 export const VARIANT: Record<string, string> = { full: "World model", scripted: "Scripted rules", random: "No prediction", v2: "v2 system", alt_model: "Simpler model", v2_frozen: "v2 system", v1: "v1 system", v1_method: "v1 method", flat_mlp: "Flat model", full_flat: "Flat model", object_centric: "Object-centric model", norecal: "World model, base not recalibrated" };
 const UPGRADE: Record<string, string> = { base: "Full system", no_expert: "Without the scripted rule's proposal", no_prior: "Without the bonus for the rule's proposal", no_touch: "Without finger touch sensing", no_conformal: "One surprise limit for all phases", no_stall: "Without stall detection", no_switch: "Without putting a stalled cube aside", no_unjam: "Without the un-jam reflex", no_early: "Without the early look", value: "With a learned value function" };
 const label = (v: string) => VARIANT[v] ?? v.replaceAll("_", " ");
-const yes = (x: string) => x === "True" || x === "true" || x === "1";
-
-/** 95 % Wilson interval of a proportion. */
-export function wilson(k: number, n: number): [number, number] {
-  if (!n) return [0, 1];
-  const z = 1.96, p = k / n, d = 1 + (z * z) / n, c = (p + (z * z) / (2 * n)) / d, h = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / d;
-  return [Math.max(0, c - h), Math.min(1, c + h)];
-}
-/** Success rate as a dot with its 95 % interval on a 0-100 % line. */
-const Rate = ({ k, n, hi }: { k: number; n: number; hi?: boolean }) => { const [a, b] = wilson(k, n); return (
-  <span className="rate" title={`95 % interval ${fmt(a * 100, 0)} to ${fmt(b * 100, 0)} %`}><i style={{ left: `${a * 100}%`, width: `${(b - a) * 100}%` }} /><b className={hi ? "hi" : ""} style={{ left: `${(100 * k) / n}%` }} /></span>); };
-
-const agg = (rows: Row[]) => ({ n: rows.length, k: rows.filter((r) => yes(r.success)).length, cubes: rows.reduce((s, r) => s + +r.cubes_correct, 0), time: rows.reduce((s, r) => s + +r.sim_time_s, 0) / (rows.length || 1), ret: rows.reduce((s, r) => s + +r.retries, 0) });
-const group = (rows: Row[], k: string) => { const m = new Map<string, Row[]>(); rows.forEach((r) => m.set(r[k], [...(m.get(r[k]) ?? []), r])); return m; };
-
 function Generalisation({ rows }: { rows: Row[] }) {
   const by = [...group(rows, "variant")];
   return <table className="tbl"><thead><tr><th>Controller</th><th className="r">All 3 sorted</th><th style={{ width: 220 }}>0 % to 100 %, 95 % interval</th><th className="r">Cubes</th><th className="r">Mean time</th><th className="r">Retries</th>{CONDITIONS.map(([k, l]) => <th key={k} className="r">{l}</th>)}</tr></thead>
@@ -39,10 +26,8 @@ function Disturb({ rows }: { rows: Row[] }) {
     <tr><td><b>All</b></td>{vs.map((v) => { const a = agg(rows.filter((x) => x.variant === v)); return <td key={v} className="r"><b>{a.k}/{a.n}</b></td>; })}</tr></tbody></table>;
 }
 const Raw = ({ rows, skip = [] }: { rows: Row[]; skip?: string[] }) => { const k = Object.keys(rows[0] ?? {}).filter((x) => !skip.includes(x)); return <table className="tbl"><thead><tr>{k.map((x) => <th key={x}>{x.replaceAll("_", " ")}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i}>{k.map((x) => <td key={x} className={/^-?[\d.]+$/.test(r[x]) ? "num" : "wrap"}>{/^-?\d+\.\d{3,}$/.test(r[x]) ? fmt(+r[x], 2) : r[x]}</td>)}</tr>)}</tbody></table>; };
-const Block = ({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) => <section className="rblock"><h2>{title}</h2>{note && <p className="t2">{note}</p>}<div className="rbody">{children}</div></section>;
-
 export default function Results() {
-  const { data: R, error } = useApi<any>("/api/results"), { data: P } = useApi<any>("/api/perf"), [ver, setVer] = useState<"v3" | "v2" | "v1">("v3");
+  const { data: R, error } = useApi<any>("/api/results"), { data: P } = useApi<any>("/api/perf"), [ver, setVer] = useState<"v5" | "v4" | "v3" | "v2" | "v1">("v5");
   const val = useMemo(() => (R?.validation ?? []) as Row[], [R]);
   if (error) return <Empty title="The results could not be loaded">Error {error}.</Empty>;
   if (!R) return <Empty title="Loading results" />;
@@ -56,7 +41,8 @@ export default function Results() {
   const num = (x: any, ...k: string[]) => k.reduce((a, b) => a?.[b], x);
   return (
     <div className="results">
-      <div className="rhead"><div><h1>Results</h1><p className="t2">Every number is read from the files in results/. Test scenes are used once, after the system is frozen.</p></div><Seg label="Version" value={ver} onChange={setVer} options={[{ value: "v1", label: "v1" }, { value: "v2", label: "v2" }, { value: "v3", label: "v3" }]} /></div>
+      <div className="rhead"><div><h1>Results</h1><p className="t2">Every number is read from the files in results/. Test scenes are used once, after the system is frozen.</p></div><Seg label="Version" value={ver} onChange={setVer} options={[{ value: "v1", label: "v1" }, { value: "v2", label: "v2" }, { value: "v3", label: "v3" }, { value: "v4", label: "v4: camera modes" }, { value: "v5", label: "v5: finale" }]} /></div>
+      {ver === "v5" ? <FinaleResults R={R} /> : ver === "v4" ? <ModeResults R={R} /> : <>
       <Block title="Full system across versions" note="Scenes where all three cubes ended in the right bin. Each version was tested on its own unseen scenes.">
         <div className="tiles">{heads.map((h) => <div key={h.v} className="tile"><span className="t2">{h.v}</span>{h.n ? <><span className="num xl">{h.k}<em>/ {h.n}</em></span><Rate k={h.k} n={h.n} hi /><span className="t2">{h.cubes} of {h.n * 3} cubes</span></> : <span className="t3">Not evaluated yet</span>}</div>)}</div></Block>
       {tested ? <Block title={`Generalisation, ${ver}`}><Generalisation rows={gen} /></Block> : <Block title={`Generalisation, ${ver}`}><Empty title="The frozen test has not been run">Validation results below are from scenes used during development.</Empty></Block>}
@@ -77,6 +63,7 @@ export default function Results() {
         ["Overhead camera", num(old, "ws_messages_per_s", "frame"), rt?.[0]?.camera_fps?.overhead, "fps", 1],
         ["App display rate, median", num(old, "ui_fps_median"), num(app, "ui_fps_median"), "fps", 0]] as [string, number, number, string, number][]).map(([l, a, b, u, d]) => <tr key={l}><td>{l}</td>{[a, b].map((x, i) => <td key={i} className="r">{x == null ? "not measured" : `${fmt(x, d)} ${u}`}</td>)}</tr>)}</tbody></table></Block>}
       {r.plots?.length > 0 && <Block title="Plots"><div className="plots">{r.plots.map((p: string) => <a key={p} href={p} target="_blank" rel="noreferrer"><img src={p} loading="lazy" alt={p.split("/").pop()!.replace(".png", "").replaceAll("_", " ")} /></a>)}</div></Block>}
+      </>}
     </div>
   );
 }

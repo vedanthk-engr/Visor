@@ -17,7 +17,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from visor.data.dataset import CUBE_DIM, ROBOT_DIM, STATE_DIM
+from visor.data.dataset import CUBE_DIM, ROBOT_DIM, STATE_DIM, extra_feats
 from visor.models.ensemble import fit_dim
 
 
@@ -33,7 +33,7 @@ class FusedNet(torch.nn.Module):
         for k, v in ens.t.items():
             self.register_buffer("st_" + k, v.float())
         self.register_buffer("shift", ens.logit_shift.float())
-        self.perc, self.dim = bool(ens.mcfg.get("perc_feats", False)), ens.dim
+        self.perc, self.dim = extra_feats(ens.mcfg), ens.dim
         self.heads, self.layers = ens.mcfg.get("oc_heads", 4), ens.mcfg.get("oc_layers", 2)
 
     # ---- member-batched layers; x: (M, N, d) or (M, N*T, d)
@@ -74,8 +74,8 @@ class FusedNet(torch.nn.Module):
         d = emb.shape[-1]
         tr = self.mlp("robot_enc", ex(robot)) + emb[:, 0:1]
         ta = self.mlp("action_enc", ex(torch.cat([a_n.flatten(1), robot], 1))) + emb[:, 1:2]
-        cf = [cubes_n, rc] + ([s[:, STATE_DIM:STATE_DIM + 6].reshape(-1, 2, 3).transpose(1, 2)] if self.perc else [])
-        tc = self.mlp("cube_enc", ex(torch.cat(cf, -1).reshape(-1, CUBE_DIM + 3 + 2 * self.perc))) + emb[:, 2:3]
+        cf = [cubes_n, rc] + ([s[:, STATE_DIM:STATE_DIM + 3 * self.perc].reshape(-1, self.perc, 3).transpose(1, 2)] if self.perc else [])
+        tc = self.mlp("cube_enc", ex(torch.cat(cf, -1).reshape(-1, CUBE_DIM + 3 + self.perc))) + emb[:, 2:3]
         tb = self.mlp("bin_enc", ex(torch.cat([bins_n, rb], -1).reshape(-1, 4))) + emb[:, 3:4]
         x = torch.cat([tr.unsqueeze(2), ta.unsqueeze(2), tc.reshape(M, -1, 3, d), tb.reshape(M, -1, 3, d)], 2)
         x = x.reshape(M, -1, d)                                                     # 8 tokens per sample, flattened
@@ -96,7 +96,7 @@ class FusedNet(torch.nn.Module):
         cr = s[:, ROBOT_DIM:ROBOT_DIM + 21].reshape(-1, 3, CUBE_DIM)[:, :, :3]
         br = s[:, ROBOT_DIM + 21:STATE_DIM].reshape(-1, 3, 2)
         rel = torch.cat([((cr - g[:, None]) * 10.0).flatten(1), ((br - g[:, None, :2]) * 10.0).flatten(1)], 1)
-        x = torch.cat([s_n, rel, a_n.flatten(1)] + ([s[:, STATE_DIM:STATE_DIM + 6]] if self.perc else []), 1)
+        x = torch.cat([s_n, rel, a_n.flatten(1)] + ([s[:, STATE_DIM:STATE_DIM + 3 * self.perc]] if self.perc else []), 1)
         x = x[None].expand(self.M, *x.shape)
         for k in (0, 3, 6):
             x = F.silu(self.ln(f"body__{k + 1}", self.lin(f"body__{k}", x)))

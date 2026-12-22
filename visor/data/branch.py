@@ -19,14 +19,15 @@ from pathlib import Path
 
 import numpy as np
 
-from visor.data.dataset import events_in_window, state_ext, state_vector
+from visor.data.dataset import events_in_window, state_ext, state_vector, state_wrist
 
 SRC = ("executed", "branch")
 
 
 class BranchRecorder:
-    def __init__(self, k: int = 6, seed: int = 0, execute_steps: int = 8):
+    def __init__(self, k: int = 6, seed: int = 0, execute_steps: int = 8, bump: int = 0):
         self.k, self.rng, self.exe = k, np.random.default_rng(seed), execute_steps
+        self.bump = bump              # v4: so many of the k are candidates bent towards walls, cubes and the table
         self.rows: list = []
         self.n = 0
         self.touch: list = []
@@ -60,7 +61,8 @@ class BranchRecorder:
     def __call__(self, ag, best, info, obs, g) -> None:
         """``agent.on_decision`` hook: the scene is in the pre-execution state."""
         sc = ag.sc.scene
-        X, q = state_ext(obs, g), obs.joints
+        q = obs.joints
+        X = state_wrist(obs, g, ag.sc.ik.fk(np.asarray(q)[:5])[1]) if getattr(ag, "wrist", None) is not None else state_ext(obs, g)
         Xg, _, _ = self._truth(ag)
         pool = ag.gen.generate(obs, ag.sc.ctrl.copy(), self.rng, None, n=32)
         by: dict = {}
@@ -73,11 +75,18 @@ class BranchRecorder:
         near = [c for c in pool if c.kind in ("descend", "place", "grasp", "release")]      # the decisive actions
         if near:
             picks[-1] = near[int(self.rng.integers(len(near)))]
+        todo = [(np.asarray(c.chunk, float), c.kind) for c in [best] + picks]
+        for _ in range(self.bump):
+            c = (near or pool)[int(self.rng.integers(len(near or pool)))]
+            ch = np.array(c.chunk, float)
+            off = self.rng.normal(0, 1, 4)
+            off *= self.rng.uniform(0.04, 0.22) / np.linalg.norm(off)
+            ch[:, :4] += off * np.minimum(1.0, np.arange(1, len(ch) + 1) / 8.0)[:, None]
+            todo.append((ch, "bump"))
         snap = sc.snapshot()
-        for j, c in enumerate([best] + picks):
-            ch = np.asarray(c.chunk, float)
+        for j, (ch, kind) in enumerate(todo):
             y8, y16, ev = self.roll(ag, ch)
-            self.rows.append((X, Xg, (ch - q[None]).astype(np.float32), y8, y16, ev, self.n, c.kind, int(j > 0)))
+            self.rows.append((X, Xg, (ch - q[None]).astype(np.float32), y8, y16, ev, self.n, kind, int(j > 0)))
             sc.restore(snap)
         self.n += 1
 
@@ -132,7 +141,7 @@ def _job(a: dict):
             ag.explore_eps = a["eps"]
         if a.get("disturb"):
             ag.disturber = Disturber(a["disturb"], seed)
-        rec = BranchRecorder(a["k"], seed + 9)
+        rec = BranchRecorder(a["k"], seed + 9, bump=a.get("bump", 0))
         ag.on_decision = rec
         s = ag.run_episode(scfg, a["idx"])
         out = rec.arrays()
@@ -152,26 +161,29 @@ def _job(a: dict):
             D("occlusion", 0).restore(sc)
 
 
-def plan_jobs(n: int, seed0: int, out: str, cfg: dict, frac_full: float, k: int, eps: float) -> list[dict]:
-    """Half of the episodes start or run with a disturbance; 60 % use a randomised domain."""
-    from visor.sim.disturb import TYPES
+def plan_jobs(n: int, seed0: int, out: str, cfg: dict, frac_full: float, k: int, eps: float, bump: int = 0) -> list[dict]:
+    """Half of the episodes start or run with a disturbance; 60 % use a randomised domain. With ``bump`` (v4) a further
+    fifth starts in one of the wrist-critical situations (rim, corner, near edge, ...)."""
+    from visor.sim.disturb import TYPES, WRIST_TYPES
     rng = np.random.default_rng(seed0)
     w = cfg["data"]["condition_weights"]
     conds, p = list(w), np.array(list(w.values()), float)
     jobs = []
     for i in range(n):
         dist = str(rng.choice(TYPES, p=[.18, .15, .12, .1, .15, .2, .05, .05])) if rng.random() < 0.45 else None
-        jobs.append(dict(seed=seed0 + i, idx=i, out=out, cond=str(rng.choice(conds, p=p / p.sum())), disturb=dist,
+        if bump and rng.random() < 0.25:
+            dist = str(rng.choice(WRIST_TYPES, p=[.25, .15, .25, .1, .1, .15]))
+        jobs.append(dict(bump=bump, seed=seed0 + i, idx=i, out=out, cond=str(rng.choice(conds, p=p / p.sum())), disturb=dist,
                          mode="full" if rng.random() < frac_full else "scripted", dr=bool(rng.random() < 0.6), k=k,
                          eps=eps))
     return jobs
 
 
 def collect(cfg: dict, n: int, out: str, seed0: int, ckpt: str | None, frac_full: float = 0.5, k: int = 6,
-            eps: float = 0.15, workers: int = 10) -> list[dict]:
+            eps: float = 0.15, workers: int = 10, bump: int = 0) -> list[dict]:
     from multiprocessing import Pool
     Path(out).mkdir(parents=True, exist_ok=True)
-    jobs = plan_jobs(n, seed0, out, cfg, frac_full, k, eps)
+    jobs = plan_jobs(n, seed0, out, cfg, frac_full, k, eps, bump)
     metas, t0 = [], time.time()
     with Pool(workers, initializer=_init, initargs=(cfg, ckpt)) as pool:
         for i, m in enumerate(pool.imap_unordered(_job, jobs)):
