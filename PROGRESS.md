@@ -1,3 +1,27 @@
+# Progress: V.I.S.O.R. v5 "Finale Edition" (branch `v5`)
+
+Order follows the prompt's §18 priorities. Resume: read this table, then `results/v5/reviews/`. Heavy jobs one at a time (one 10-worker pool).
+
+| Stage | Status | Notes |
+|---|---|---|
+| 0 Safeguard, push, seed registry, baseline | done | `reviews/stage_0.md`, `baseline.json`; v4 + tag pushed |
+| 1 PS reporting gaps + compliance checker | todo | |
+| 4 Physical safety (Mock-verified) | todo | |
+| 5 Real data -> quick fine-tune -> freeze | todo | |
+| 6 Judge Mode trial runner + placement guide | todo | |
+| 11 Bring-up kit, runbook, preflight | todo | |
+| 8 Judge pack | todo | |
+| 2 Pause <= 50 ms | todo | |
+| 3 Collisions, veto, fallback timing | todo | |
+| 7 Stand-out features | todo | |
+| 9 Fine-tuning | todo | |
+| 10 Mission Control v5 polish (+ "make the UI great") | todo | |
+| 12 Freeze and test once | todo | |
+| 13 Docs | todo | |
+| 14 Final launch | todo | |
+
+---
+
 # Progress: V.I.S.O.R. v4 (branch `v4`)
 
 | Stage | Status | Notes |

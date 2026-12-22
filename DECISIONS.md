@@ -192,3 +192,13 @@ One line each: decision — why.
 - Wrist grasp check off: on 182 validation scenes it sorts 178 with or without it, and without it needs less contact (1470 against 1487 steps) and time (22.3 against 23.2 s). Fusion, refine and the release gate each lose scenes when switched off and stay on (`results/v4/wrist_features.csv`).
 - Collision calibration is measured but the veto is not used: with it the planner sorted 173 and 164 of 182 validation scenes (instead of 178 and 175), losing scenes where a cube sits in a bin corner and the grasp needs light wall contact. The safety filter is unchanged.
 - Fine-tuning stopped after three rounds per mode without an improvement (r0 from scratch, r1f fine-tuned, c1 calibrated veto); the rule is to stop after two. Both modes keep the v3 world model with the v4 planner and perception.
+
+## v5
+- `results/v4/val/log.csv` had 12 uncommitted rows (r1f validation runs, 2026-12-21): genuine runs, committed on v4 before the `v4-final` tag.
+- v4 regression guard: 10 seeds 850000-850009 (validation), conditions cycled by seed, both camera modes, frozen v4 config; deterministic (checked twice).
+- Every v5 behaviour change is behind its own config key; the frozen v4 config lacks them, so v4 replays bit-identically from the v5 code.
+- `config_v4.yaml` = frozen v4 config; `VISOR_CONFIG` env var replaces the default `config.yaml` (launch_v4 sets it) so v4 keeps running unchanged.
+- Seed registry ranges: v5 validation 1050000-1099999 (official/mixed 1050000+, hard 1060000+, disturbance 1070000+, Mock 1080000+); v5 test 1100000+, 1150000+, 1200000+; real practice 1300000+; real scored trials 1400000+ (need the real freeze record).
+- Validation protocol mirrors the finale: ps_official = 25 standard + 25 changed (conditions cycled) + 10 ablation pairs (full vs random choice among the same candidates, same plan-step budget); ps_mixed = 25 in v4's proportions.
+- Safety taxonomy: contact steps split at 10 N peak normal force (~ static push limit of a 3.35 N m servo at 0.3 m) or any non-finger link contact. Sim servo load saturates at every contact, so it cannot be the criterion in sim; the real force supervisor still uses servo load.
+- Latency in parallel validation pools is not planning latency (4-5x inflated); PS latency comes from a single-process pass over the same deterministic scenes.

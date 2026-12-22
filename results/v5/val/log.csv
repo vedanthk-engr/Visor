@@ -1,0 +1,13 @@
+time,tag,camera_mode,set,arm,ckpt,n,success,cubes,time_s,contact_light,collision,safety_hold,retries,lat_mean,lat_p95,overrides
+2026-12-22 14:45:29,baseline_v4_overhead_wrist,overhead_wrist,official:changed,full,6806a3612796ecbb,25,25,75,17.6,1,10,24,9,188.2,246.7,
+2026-12-22 14:45:29,baseline_v4_overhead_wrist,overhead_wrist,official:standard,full,6806a3612796ecbb,25,24,74,19.0,0,16,15,15,204.3,296.6,
+2026-12-22 14:45:29,baseline_v4_overhead_wrist,overhead_wrist,official:changed,scripted,6806a3612796ecbb,25,25,75,17.9,0,15,0,3,2.1,5.6,
+2026-12-22 14:45:29,baseline_v4_overhead_wrist,overhead_wrist,official:standard,scripted,6806a3612796ecbb,25,25,75,18.0,1,14,0,12,3.1,7.4,
+2026-12-22 14:45:29,baseline_v4_overhead_wrist,overhead_wrist,mixed:mixed,full,6806a3612796ecbb,25,25,75,17.6,1,20,17,6,188.2,257.5,
+2026-12-22 14:45:29,baseline_v4_overhead_wrist,overhead_wrist,mixed:mixed,scripted,6806a3612796ecbb,25,25,75,17.9,8,20,0,6,2.3,5.9,
+2026-12-22 14:49:43,baseline_v4_overhead_only,overhead_only,official:changed,full,6806a3612796ecbb,25,25,75,19.8,3,76,37,18,169.8,245.3,
+2026-12-22 14:49:43,baseline_v4_overhead_only,overhead_only,official:standard,full,6806a3612796ecbb,25,25,75,20.6,14,23,25,24,210.9,304.5,
+2026-12-22 14:49:43,baseline_v4_overhead_only,overhead_only,official:changed,scripted,6806a3612796ecbb,25,25,75,19.5,15,72,0,9,1.7,4.4,
+2026-12-22 14:49:43,baseline_v4_overhead_only,overhead_only,official:standard,scripted,6806a3612796ecbb,25,25,75,20.1,1,1,0,15,3.2,6.9,
+2026-12-22 14:49:43,baseline_v4_overhead_only,overhead_only,mixed:mixed,full,6806a3612796ecbb,25,25,75,19.2,12,16,19,15,140.4,173.7,
+2026-12-22 14:49:43,baseline_v4_overhead_only,overhead_only,mixed:mixed,scripted,6806a3612796ecbb,25,25,75,19.1,16,22,0,10,1.3,2.6,

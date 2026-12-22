@@ -1,6 +1,7 @@
-# V.I.S.O.R. v4 — Vision-Informed Sorting via Outcome Reasoning (SO-101 digital twin, sim-to-real).
-# Single source of configuration for every v4 script. Frozen: config_v3.yaml (v3, VISOR_PROFILE=v3), config_v2.yaml,
-# config_v1.yaml (v1, VISOR_ROBOT=so100).
+# V.I.S.O.R. v5 — Vision-Informed Sorting via Outcome Reasoning (SO-101 digital twin, sim-to-real, finale edition).
+# Single source of configuration for every v5 script. Frozen: config_v4.yaml (= checkpoints/frozen/v4/config.yaml),
+# config_v3.yaml (v3, VISOR_PROFILE=v3), config_v2.yaml, config_v1.yaml (v1, VISOR_ROBOT=so100).
+# Every v5 feature has its own key below; when a key is missing (v4 config) the feature is off, so v4 stays bit-identical.
 
 seed: 0
 robot: so101               # informational: the arm is selected by the VISOR_ROBOT env var (default so101)
@@ -37,11 +38,11 @@ wrist:                     # overhead_wrist only; each feature can be switched o
   verify_grasp: false      # off: same scenes with it off, less contact and time (results/v4/wrist_features.csv)
   held_head: network       # who answers "what is held": network | geometry (results/v4/wrist_heads.json)
 
-paths:                     # v4 artifacts never overwrite v1 / v2 / v3; <mode> folders below checkpoints and frozen
-  data: data/v4
-  checkpoints: checkpoints/v4
-  results: results/v4
-  frozen: checkpoints/frozen/v4
+paths:                     # v5 artifacts never overwrite v1-v4; <mode> folders below checkpoints and frozen
+  data: data/v5
+  checkpoints: checkpoints/v5
+  results: results/v5
+  frozen: checkpoints/frozen/v5
 
 sim:
   timestep: 0.002          # physics step (s)

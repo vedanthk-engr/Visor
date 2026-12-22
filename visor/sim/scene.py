@@ -77,6 +77,9 @@ class Scene:
         self.cfg: SceneConfig | None = None
         self.ctrl = HOME_Q.copy()
         self.events = {"collision": 0, "estop": 0}
+        self.contact_forces: list[float] = []   # v5: peak contact force (N) of every contact step this episode
+        self.contact_link: list[bool] = []      # v5: a non-finger link touched something in that step
+        self.contact_load: list[float] = []     # v5: peak servo load / torque limit in that step
         self._noise_rng = np.random.default_rng(0)
         # v3 domain randomisation (visor.sim.domain_rand); neutral by default
         self.q_offset = np.zeros(6)        # encoder zero error: measured = true + offset
@@ -190,6 +193,7 @@ class Scene:
         self._hist = [self.ctrl.copy()] * 3
         mujoco.mj_forward(self.m, self.d)
         self.events = {"collision": 0, "estop": 0}
+        self.contact_forces, self.contact_link, self.contact_load = [], [], []
         self._noise_rng = np.random.default_rng(cfg.seed + 12345)
         if self.webcam:
             self._new_looks(cfg.seed)
@@ -222,6 +226,7 @@ class Scene:
         collision = self.arm_collision()
         if collision:
             self.events["collision"] += 1
+            self.record_contact()                 # v5 safety taxonomy: read-only, never changes the physics
         return {"collision": collision}
 
     def contacts(self) -> list[tuple[int, int]]:
@@ -239,6 +244,27 @@ class Scene:
                         # jaw on a bin wall (not on the cube/table): count as collision
                         return True
         return False
+
+    def arm_contact_info(self) -> tuple[float, bool, float]:
+        """(largest normal force in N, a non-finger link is in contact, largest arm-joint servo load as a fraction of its
+        torque limit) for the contacts that :meth:`arm_collision` counts. The load is what the real arm's force supervisor sees."""
+        d, f6, best, link = self.d, np.zeros(6), 0.0, False
+        for k in range(d.ncon):
+            g1, g2 = int(d.contact[k].geom1), int(d.contact[k].geom2)
+            for a, b in ((g1, g2), (g2, g1)):
+                if self.arm_geom[a] and not self.arm_geom[b] and (not self.jaw_geom[a] or self.bin_geom[b]):
+                    mujoco.mj_contactForce(self.m, d, k, f6)
+                    best = max(best, abs(float(f6[0])))
+                    link |= not bool(self.jaw_geom[a])
+        lim = np.abs(self.m.actuator_forcerange[:5, 1])          # arm joints; the gripper is saturated whenever it squeezes
+        load = float(np.max(np.abs(d.actuator_force[:5]) / np.maximum(lim, 1e-9)))
+        return best, link, load
+
+    def record_contact(self) -> None:
+        f, link, load = self.arm_contact_info()
+        self.contact_forces.append(f)
+        self.contact_link.append(link)
+        self.contact_load.append(load)
 
     def jaw_contacts(self, i: int) -> tuple[bool, bool]:
         """(fixed jaw touches cube i, moving jaw touches cube i)."""
@@ -383,13 +409,15 @@ class Scene:
         s = np.zeros(n)
         mujoco.mj_getState(self.m, self.d, s, self._SPEC)
         return dict(state=s, ctrl=self.ctrl.copy(), eq_data=self.m.eq_data.copy(), events=dict(self.events),
-                    hist=list(self._hist))
+                    hist=list(self._hist), n_cf=len(self.contact_forces))
 
     def restore(self, snap: dict) -> None:
         mujoco.mj_setState(self.m, self.d, snap["state"], self._SPEC)
         self.m.eq_data[:] = snap["eq_data"]
         self.ctrl = snap["ctrl"].copy()
         self.events = dict(snap["events"])
+        n = snap.get("n_cf", len(self.contact_forces))
+        del self.contact_forces[n:], self.contact_link[n:], self.contact_load[n:]
         self._hist = list(snap.get("hist", self._hist))
         mujoco.mj_forward(self.m, self.d)
 

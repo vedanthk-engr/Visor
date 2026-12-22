@@ -198,6 +198,7 @@ class MockWorld:
         sc.ctrl = self._applied.copy()
         if sc.arm_collision():
             sc.events["collision"] += 1
+            sc.record_contact()
 
     def reset(self, scfg, q0: np.ndarray) -> None:
         sc = self.scene

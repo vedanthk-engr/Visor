@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import socket
 import subprocess
 import sys
@@ -53,6 +54,7 @@ def main() -> None:
     ap.add_argument("--camera-mode", dest="camera_mode", choices=["overhead_wrist", "overhead_only"], default="overhead_wrist")
     a = ap.parse_args()
     port = free_port(a.port)
+    os.environ["VISOR_CONFIG"] = "config_v4.yaml"              # v5 changed config.yaml; v4 runs its own frozen config
     url = f"http://127.0.0.1:{port}"
     report = ROOT / "outputs" / "report_v4.html"
     # first, so that Mission Control opens in front of the browser

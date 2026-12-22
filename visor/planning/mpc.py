@@ -806,7 +806,8 @@ class VisorAgent:
                              surprise=surprise, surprise_flag=sflag, latency_ms=lat, phase=best.describe(),
                              pipelined=piped, pause_ms=pauses[-1] if pauses else 0.0)
             history.append(dict(step=step, kind=best.kind, cube=best.cube, bin=best.bin, surprise=surprise,
-                                surprise_flag=sflag, latency_ms=lat, source=best.source, pipelined=piped))
+                                surprise_flag=sflag, latency_ms=lat, source=best.source, pipelined=piped,
+                                observe_ms=t_obs, pause_ms=pauses[-1] if pauses else 0.0))
             if self.on_plan:
                 self.on_plan(self, rec)
             if self.logger:
@@ -844,6 +845,11 @@ class VisorAgent:
                        pipeline=pipe, pause_mean_ms=float(np.mean(pauses)) if pauses else 0.0,
                        pause_p95_ms=float(np.percentile(pauses, 95)) if pauses else 0.0, expert=expert_stat,
                        collision_steps=sc.n_collisions(), calib=cal, wall_s=time.time() - t_wall, history=history)
+        _scn = getattr(sc, "scene", None) or getattr(getattr(sc, "world", None), "scene", None)
+        summary["contact_forces"] = [round(float(f), 2) for f in getattr(_scn, "contact_forces", [])]   # v5 taxonomy
+        summary["contact_link"] = [bool(x) for x in getattr(_scn, "contact_link", [])]
+        summary["contact_load"] = [round(float(x), 3) for x in getattr(_scn, "contact_load", [])]
+        summary["decision_ms"] = [round(float(x), 2) for x in latencies]
         if self.logger:
             self.logger.log({k: v for k, v in summary.items() if k != "history"})
             self.logger.close()
