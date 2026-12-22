@@ -1,0 +1,18 @@
+{
+ "mode": "overhead_only",
+ "inputs": [
+  "overhead RGB",
+  "joint encoders",
+  "gripper load"
+ ],
+ "files": {
+  "visor_wm.pt": "6806a3612796ecbb",
+  "touch.pt": "5a22883fd3be6a5a",
+  "conformal.json": "21db4b9f56e2fe62",
+  "surprise_threshold.json": "9e081a1bc0aace44"
+ },
+ "settings": {},
+ "git_commit": "71980024a277cc6273e6c84665ed3b6d51cf3d5a",
+ "created": "2026-12-22 14:20:58",
+ "note": "v5 start: copy of checkpoints/frozen/v4/overhead_only"
+}
