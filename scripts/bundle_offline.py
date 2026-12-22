@@ -7,7 +7,7 @@
   * the code at HEAD (``git archive``: tracked files only, so nothing half-edited slips in),
   * the model packs the config points at (working + frozen, both camera modes) and the real-rig freeze records,
   * the built Mission Control frontend (already tracked in visor/app/frontend/dist; no CDN at run time),
-  * wheels for requirements.txt (``pip download``, needs the internet once, at build time) and the LeRobot set,
+  * wheels for requirements.txt (``pip wheel``: some packages exist only as source; needs the internet once, at build time) and the LeRobot set,
   * install.bat / install.sh (offline: ``pip install --no-index --find-links wheels``) and BUNDLE.json (hashes).
 
 ``test`` unpacks the zip into an empty temporary folder, makes a clean venv there, installs with ``--no-index``
@@ -68,9 +68,9 @@ def build(out: Path, wheels: bool = True) -> Path:
             print(f"[bundle] + {d}")
     if wheels:
         w = out / "wheels"
-        run([sys.executable, "-m", "pip", "download", "-r", str(ROOT / "requirements.txt"), "-d", str(w), "--only-binary=:all:"])
-        run([sys.executable, "-m", "pip", "download", "--no-deps", *LEROBOT, "-d", str(w)])
-        run([sys.executable, "-m", "pip", "download", "playwright", "-d", str(w), "--only-binary=:all:"])
+        run([sys.executable, "-m", "pip", "wheel", "-r", str(ROOT / "requirements.txt"), "-w", str(w)])
+        run([sys.executable, "-m", "pip", "wheel", "--no-deps", *LEROBOT, "-w", str(w)])
+        run([sys.executable, "-m", "pip", "wheel", "playwright", "-w", str(w)])
     (out / "install.bat").write_text(
         "@echo off\r\nREM Offline install: no internet needed. Python 3.12 must be installed.\r\n"
         "cd /d %~dp0visor\r\npy -3.12 -m venv .venv || python -m venv .venv\r\n"

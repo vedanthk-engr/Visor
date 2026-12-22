@@ -23,6 +23,7 @@ import argparse
 import csv
 import json
 import math
+import re
 import shutil
 import subprocess
 import sys
@@ -251,8 +252,10 @@ def closed_loop(tag: str, mode: str, pack: str, workers: int) -> dict:
     from visor.modes import apply_mode
     from visor.paths import load_config
     f = OUT / f"{tag}.json"
-    if not f.exists():
-        validate(tag, SETS, ["full"], apply_mode(load_config(ROOT / "config.yaml"), mode), pack, None, workers)
+    for w in (workers, max(1, workers // 2), 1):           # a scene lost to missing memory is repeated, never counted
+        if f.exists() and not any(re.search(r"Memory|memory|bad_alloc", str(r.get("error") or "")) for r in json.loads(f.read_text())["rows"]):
+            break
+        validate(tag, SETS, ["full"], apply_mode(load_config(ROOT / "config.yaml"), mode), pack, None, w)
     return tally([r for r in json.loads(f.read_text())["rows"] if r["arm"] == "full"])
 
 

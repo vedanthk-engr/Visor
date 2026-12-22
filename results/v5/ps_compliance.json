@@ -21,8 +21,8 @@
    "item": "Traceable effect on action choice (logged scores of every candidate; What-If counterfactuals)",
    "physical": false,
    "status": "PASS",
-   "evidence": "logs/20261222_144537_v5val_baseline_v4_overhead_only/episode_0.jsonl",
-   "note": "per-decision candidates, scores, prediction and chosen action in the episode log; What-If file pending"
+   "evidence": "logs/v5_rehearsal_overhead_wrist_v5/episode_0.jsonl",
+   "note": "per-decision candidates, scores, prediction and chosen action in the episode log"
   },
   {
    "group": "World model",
@@ -53,7 +53,7 @@
    "item": "Episode records, action timestamps, predictions, chosen actions, actual outcomes, failures, checkpoint identity",
    "physical": false,
    "status": "PASS",
-   "evidence": "logs/20261222_144537_v5val_baseline_v4_overhead_only/episode_0.jsonl",
+   "evidence": "logs/v5_rehearsal_overhead_wrist_v5/episode_0.jsonl",
    "note": "JSONL per episode: one record per decision + a summary"
   },
   {
@@ -68,7 +68,7 @@
    "group": "Evaluation",
    "item": "Every scene reachable and visually solvable (generator checks)",
    "physical": false,
-   "status": "FAIL",
+   "status": "PASS",
    "evidence": "visor/finale/scenegen.py",
    "note": "IK reach + camera visibility per object"
   },
@@ -132,7 +132,7 @@
    "group": "Data",
    "item": "Real dataset tooling (recorder, auto-labels, operator confirm, splits, card)",
    "physical": false,
-   "status": "FAIL",
+   "status": "PASS",
    "evidence": "scripts/realdata_collect.py",
    "note": "rehearsed on Mock"
   },
@@ -148,7 +148,7 @@
    "group": "Protocol",
    "item": "Weights and code frozen before scored trials; trial runner refuses anything else",
    "physical": false,
-   "status": "FAIL",
+   "status": "PASS",
    "evidence": "visor/finale/freeze.py",
    "note": "hashes of weights, code, config, calibration + git commit"
   },
@@ -156,7 +156,7 @@
    "group": "Protocol",
    "item": "No leader arm / manual assistance / hidden operator during trials (input = stop only)",
    "physical": false,
-   "status": "FAIL",
+   "status": "PASS",
    "evidence": "visor/finale/runner.py",
    "note": "no teleoperation path exists; judges waived the leader arm"
   },
@@ -220,7 +220,7 @@
    "group": "Explanation",
    "item": "Architecture and results; limitations and failure analysis",
    "physical": false,
-   "status": "FAIL",
+   "status": "PASS",
    "evidence": "docs/ARCHITECTURE_V5.md",
    "note": "report_v5.html: failure analysis per failed trial"
   },
@@ -233,6 +233,6 @@
    "note": "launch_v5 --real after shadow -> slow -> normal (HARDWARE_TODO.md)"
   }
  ],
- "software_pass": 20,
+ "software_pass": 25,
  "software_total": 25
 }
