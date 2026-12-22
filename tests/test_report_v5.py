@@ -26,7 +26,7 @@ def test_report_and_pack(tmp_path, src):
     assert runs and all(r["rows"] for r in runs)
     out = mr5.build(runs, tmp_path / "r.html", "t")
     text = out.read_text(encoding="utf-8")
-    for h in ("Results at a glance", "Per condition, with planning latency", "Limitations and failure analysis", "Real vs simulation"):
+    for h in ("One-time test after the freeze", "Judge Mode sessions and runs", "Per condition, with planning latency", "Limitations and failure analysis", "Real vs simulation"):
         assert h in text
     d = mr5.judge_pack(runs, out, tmp_path / "pack", videos=0)
     assert (d / "INDEX.html").exists() and (d / "scorecards.pdf").stat().st_size > 1000 and (d / "videos.html").exists()

@@ -37,8 +37,8 @@ export default function Hardware() {
                 {open && <><p className="t2">{x.what}</p><code className="cmd">{x.real}</code></>}
                 {r && (open || !r.ok) && <dl className="kv resid">{r.error ? <div><dt className="danger">{r.error}</dt><dd /></div> : Object.entries(r.residuals ?? {}).filter(([, v]) => typeof v !== "object").map(([k, v]) => <div key={k}><dt>{k.replaceAll("_", " ")}</dt><dd className="num">{show(v)}</dd></div>)}</dl>}
                 {r && open && r.fixes?.length ? <ul className="fixes">{r.fixes.map((f: string) => <li key={f} className="t2">{f}</li>)}</ul> : null}</div>
-              {open ? <div className="wzbtns"><button className="btn" disabled={!!busy} onClick={() => run(x.id)}>{busy === x.id ? "Running" : r ? "Run again" : "Run on Mock"}</button>
-                <button className="btn primary" disabled={!!busy || i === steps.length - 1} onClick={() => setAt(i + 1)} data-testid="wizard-next">{r?.ok ? "Next" : "Skip"}</button></div> : <span />}
+              {open ? <div className="wzbtns"><button className={`btn ${r?.ok ? "" : "primary"}`} disabled={!!busy} onClick={() => run(x.id)}>{busy === x.id ? "Running" : r ? "Run again" : "Run on Mock"}</button>
+                <button className={`btn ${r?.ok ? "primary" : ""}`} disabled={!!busy || i === steps.length - 1} onClick={() => setAt(i + 1)} data-testid="wizard-next">{r?.ok ? "Next" : "Skip"}</button></div> : <span />}
             </li>); })}</ol>
         </Panel>
         <Panel title="Servos" sub={s.source === "mock" ? "Mock rig: synthesised bus readings with hidden offsets and noise" : "twin values; the Mock rig and the real arm report bus readings"}>

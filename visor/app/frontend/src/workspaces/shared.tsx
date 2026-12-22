@@ -223,7 +223,8 @@ export const WristWhy = ({ d }: { d: Decision }) => d.why ? <p className="reason
 /** What was decided, why, and how it compares. */
 export function DecisionSummary({ feed }: { feed: Feed }) {
   useFeed(feed);
-  const d = feed.decision;
+  const d = feed.decision, running = useUi((x) => x.status.state === "running");
+  if (!d && feed.live && running) return <Empty title="Looking at the table">The first decision follows as soon as the robot knows where the cubes are.</Empty>;
   if (!d) return <Empty title="No decision yet">{feed.live ? "Press Start. Each decision scores about 80 candidate actions by the future the world model predicts for them." : "Move the timeline to a decision."}</Empty>;
   const by = new Map(d.candidates.map((c) => [c.id, c])), a = by.get(d.chosen), b = by.get(d.runner_up), ex = d.candidates.find((c) => c.source === "expert");
   return (
@@ -305,7 +306,7 @@ export function TwinDivergence({ feed }: { feed: Feed }) {
         <span>Model tracking</span><span className={`num ${["", "warn", "danger"][ml]}`}>{fmt(med, 1)} mm · {surprises}/{last.length}</span>
         <div className="dv-bar"><i style={{ width: `${Math.min(100, (100 * med) / (1.5 * thr))}%` }} className={["ok", "warn", "danger"][ml]} /><u style={{ left: `${100 * 0.6 / 1.5}%` }} /><u style={{ left: `${100 / 1.5}%` }} /></div>
       </div>
-      <div className="foot t3"><span>median of the last 2 s / last 8 decisions</span><span>surprise above {fmt(thr, 1)} mm</span></div>
+      <div className="foot t3"><span>median of the last 2 s / last 8 decisions</span> <span>· surprise above {fmt(thr, 1)} mm</span></div>
     </div>
   );
 }

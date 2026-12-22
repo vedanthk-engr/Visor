@@ -16,8 +16,8 @@ export default function Operate() {
       <Split id="operate-l" dir="col" sizes={[68, 32]}>
         <Panel title="Twin" sub="double-click a part to focus, scroll to reveal detail" fit actions={<ViewButtons eng={eng} />}><TwinView feed={live} ref={eng} /></Panel>
         <Split id="operate-b4" sizes={[27, 27, 24, 22]}>
-          <Panel title="Surprise" sub="prediction against reality" pad><SurpriseMeter feed={live} /></Panel>
-          <Panel title="Twin divergence" sub="twin against arm and table" pad><TwinDivergence feed={live} /></Panel>
+          <Panel title="Surprise" sub="predicted and real" pad><SurpriseMeter feed={live} /></Panel>
+          <Panel title="Twin divergence" sub="twin and arm" pad><TwinDivergence feed={live} /></Panel>
           <Panel title="Disturb the scene" pad>
             {s.external ? <p className="t2">Disturb the real scene by hand: push a cube, move a bin, pass your hand over the table. Keep clear of the arm.</p> : <div className="stack">
               <div className="chips">{LIVE_DISTURB.map(([k, l]) => <button key={k} className="btn sm" disabled={s.state !== "running"} onClick={() => command("disturb", { kind: k })}><Zap />{l}</button>)}</div>

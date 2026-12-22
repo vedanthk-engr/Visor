@@ -431,6 +431,7 @@ main > * { animation: fadein var(--slow) var(--ease); }
 .jscore { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--raised); }
 .jscore b { font-size: 40px; line-height: 1.1; font-weight: 600; }
 .jscore b em { font-size: 15px; }
+.jdone { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px 12px 10px; }
 .small { font-size: 12px; }
 .pad-x { padding: 4px 12px 10px; }
 .jtbl td:first-child { width: 1%; }
@@ -512,13 +513,13 @@ main > * { animation: fadein var(--slow) var(--ease); }
 .theatre .th-stats b { font-size: calc(46px * var(--ts)); line-height: 1.05; font-weight: 700; }
 .theatre .th-stats b em { font-size: 0.5em; }
 .theatre .th-stats span { font-size: calc(15px * var(--ts)); color: var(--text-2); }
-.theatre .th-fut { position: absolute; right: calc(28px * var(--ts)); top: calc(110px * var(--ts)); width: calc(380px * var(--ts)); padding: calc(14px * var(--ts)) calc(16px * var(--ts));
+.theatre .th-fut { position: absolute; right: calc(28px * var(--ts)); top: calc(110px * var(--ts)); width: calc(430px * var(--ts)); padding: calc(14px * var(--ts)) calc(16px * var(--ts));
   background: #0a0d12cc; border: 1px solid var(--line); border-radius: 12px; pointer-events: none; }
 .theatre .th-fut h3 { margin: 0 0 calc(10px * var(--ts)); font-size: calc(16px * var(--ts)); display: flex; justify-content: space-between; }
 .theatre .th-fut h3 span { color: var(--text-3); font-weight: 500; }
-.theatre .th-fut .row { display: grid; grid-template-columns: auto 1fr 28% auto; align-items: center; gap: calc(10px * var(--ts)); padding: calc(6px * var(--ts)) 0; font-size: calc(16px * var(--ts)); color: var(--text-2); }
+.theatre .th-fut .row { display: grid; grid-template-columns: auto 1fr 18% auto; align-items: center; gap: calc(10px * var(--ts)); padding: calc(6px * var(--ts)) 0; font-size: calc(16px * var(--ts)); color: var(--text-2); }
 .theatre .th-fut .row .dot { width: calc(12px * var(--ts)); height: calc(12px * var(--ts)); border-radius: 3px; }
-.theatre .th-fut .row .lab { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.theatre .th-fut .row .lab { text-wrap: balance; line-height: 1.25; }   /* never cut: rows often differ only in the last word */
 .theatre .th-fut .row .bar { height: calc(8px * var(--ts)); background: #ffffff14; border-radius: 4px; overflow: hidden; }
 .theatre .th-fut .row .bar i { display: block; height: 100%; background: var(--text-3); border-radius: 4px; transition: width var(--slow) var(--ease); }
 .theatre .th-fut .row.on { color: var(--text); font-weight: 600; }
@@ -538,7 +539,7 @@ main > * { animation: fadein var(--slow) var(--ease); }
 .theatre.hc .th-stats div, .theatre.hc .th-fut { background: #000; border-color: #fff; }
 .theatre.hc .th-cap { background: linear-gradient(#0000, #000 40%); }
 .theatre.hc .th-cap .line { color: #fff; }
-@media (max-width: 1400px) { .theatre .th-fut { width: calc(320px * var(--ts)); } }
+@media (max-width: 1400px) { .theatre .th-fut { width: calc(380px * var(--ts)); } }
 @media (prefers-reduced-motion: reduce) { .theatre.pulse::after { animation: none; opacity: 0.6; } }
 .theatre .th-fut .row .lab small { color: var(--text-3); font-size: 0.8em; margin-left: 4px; }
 

@@ -106,10 +106,25 @@ function Question({ s }: { s: Session }) {
   return null;
 }
 
+function Finished({ s }: { s: Session }) {
+  const full = s.units.filter((u) => u.arm === "full" && u.block !== "ablation" && u.state === "done"), ab = s.scoreboard?.ablation;
+  const cubes = full.reduce((n, u) => n + (u.cubes ?? 0), 0), times = full.map((u) => u.time_s ?? 0).filter(Boolean);
+  const cells: [string, string, string][] = [["All three cubes sorted", `${full.filter((u) => u.success).length}/${full.length}`, "scored trials"], ["Cubes sorted", `${cubes}/${3 * full.length}`, "scored trials"]];
+  if (times.length) cells.push(["Mean time", `${fmt(times.reduce((a, b) => a + b, 0) / times.length, 1)} s`, "per trial"]);
+  if (ab?.pairs?.length) cells.push(["Prediction on / off", `${ab.full} / ${ab.off}`, `of ${ab.pairs.length} pairs, same scenes`]);
+  return (
+    <Panel title="Session complete" sub={`finished ${s.finished}`}>
+      <div className="jdone" data-testid="judge-finished">{cells.map(([k, v, n]) => <div key={k} className="jscore"><span className="t3">{k}</span><b className="num">{v}</b><span className="t3 small">{n}</span></div>)}</div>
+      <p className="t3 small pad-x">Select a trial below for its record and video. The report and the scorecards come from scripts/make_report_v5.py.</p>
+    </Panel>
+  );
+}
+
 function Current({ s }: { s: Session }) {
   const u = s.current, st = useUi((x) => x.status);
   useFeed(live);
-  if (!u) return <Panel title="Current trial"><Empty title={s.finished ? "Session complete" : "No trial pending"}>{s.finished ? `Finished ${s.finished}.` : "Start or resume a session with scripts/judge_mode.py."}</Empty></Panel>;
+  if (!u && s.finished) return <Finished s={s} />;
+  if (!u) return <Panel title="Current trial"><Empty title="No trial pending">Start or resume a session with scripts/judge_mode.py.</Empty></Panel>;
   const at = { pending: 0, placing: 1, running: 3, scoring: 4, done: 6 }[u.state] ?? 0;
   const onair = u.state === "running" && st.state === "running" && !!st.external, d = live.decision;
   return (
