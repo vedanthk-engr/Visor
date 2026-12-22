@@ -83,6 +83,7 @@ def main() -> None:
     ap.add_argument("--profile", choices=["demo", "trial"], default="trial")
     ap.add_argument("--mock_seed", type=int, default=0)
     ap.add_argument("--app", action="store_true", help="serve Mission Control with Judge Mode")
+    ap.add_argument("--realtime", action="store_true", help="Mock/simulation with --app: no faster than the clock (for an audience)")
     ap.add_argument("--port", type=int, default=8765, help="port of Mission Control with --app")
     ap.add_argument("--config", default="config.yaml")
     add_mode_arg(ap)
@@ -175,18 +176,21 @@ def main() -> None:
     op_kind = a.operator or ("human" if a.backend == "real" else "mock")
     op = MockOperator(seed=zlib.crc32(sess.data["id"].encode()), misplace=a.misplace) if op_kind == "mock" else HumanOperator(sess.dir)
 
-    gw = None
+    gw = live = None
     if a.app:
         from run_real import serve_app
         from visor.telemetry.bus import Bus
-        gw = serve_app(a.config, Bus(), getattr(be, "safety", None), cfg_live, a.port)
+        from visor.finale.liveview import LiveView
+        bus = Bus()
+        gw = serve_app(a.config, bus, getattr(be, "safety", None), cfg_live, a.port)
         gw.guard = guard
+        live = LiveView(gw, bus, a.backend, sess.data["id"], a.realtime)
         (ROOT / "results" / "v5" / "trials" / "current.json").write_text(json.dumps(dict(session=str(sess.dir))))
         gw.push_status(drive="trial", profile=a.profile, trial_session=sess.data["id"],
                        freeze=dict(name=fz.get("name"), code_hash=fz.get("code_hash"), wm=fz.get("wm")) if isinstance(fz, dict) else None)
 
     runner = Runner(sess, be, models, guard_f, op, guard=guard, video=not a.no_video, screen=a.screen, truth=truth,
-                    on_event=lambda e: None)
+                    on_event=lambda e: None, live=live)
     try:
         sb = runner.run(max_units=a.max_units)
     finally:

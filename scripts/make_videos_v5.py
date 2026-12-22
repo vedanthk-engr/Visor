@@ -46,6 +46,7 @@ def kill(p) -> None:
 class Site:
     def __init__(self, port: int, args: list[str]):
         self.base = f"http://127.0.0.1:{port}"
+        self.guard, self.counts = "scripts/run_real.py" in args, None
         self.log = open(OUT / "demo_v5.log", "a", encoding="utf-8")
         self.p = subprocess.Popen([sys.executable, *args], cwd=ROOT, stdout=self.log, stderr=self.log)
 
@@ -73,6 +74,8 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=990005)
     a = ap.parse_args()
     info = {}
+    f = OUT / "demo_v5_summary.json"
+    old = json.loads(f.read_text()) if f.exists() else {}
     with sync_playwright() as p:
         b = p.chromium.launch(headless=True, args=["--use-angle=d3d11", "--ignore-gpu-blocklist"])
 
@@ -90,11 +93,18 @@ def main() -> None:
             return r
 
         def finish(site, g, limit=120):
-            t = time.time()
-            while time.time() - t < limit and site.api("/api/status")["state"] not in ("done", "error", "estop"):
+            t, s = time.time(), {}
+            while time.time() - t < limit:
+                try:
+                    s = site.api("/api/status")
+                    if site.guard:
+                        site.counts = site.api("/api/guard").get("counts") or site.counts
+                except OSError:                              # run_real.py ends with its last episode
+                    break
+                if s["state"] in ("done", "error", "estop"):
+                    break
                 g.wait_for_timeout(200)
-            g.wait_for_timeout(2500)
-            s = site.api("/api/status")
+            g.wait_for_timeout(1500 if site.guard else 2500)
             return dict(result=s["message"], seed=s["seed"], condition=s["condition"], source=s["source"], camera_mode=s.get("camera_mode"))
 
         if {"operate_wrist", "theatre", "whatif"} & set(a.only):
@@ -144,13 +154,13 @@ def main() -> None:
                 g.get_by_test_id("hold").wait_for(state="detached", timeout=20000)
                 held = round(time.time() - t0, 1)
                 res = finish(s, g)
-                info["safety_intrusion"] = dict(r.stop(), held_wall_s=held, counts=s.api("/api/guard").get("counts"), **res)
+                info["safety_intrusion"] = dict(r.stop(), held_wall_s=held, counts=s.counts, **res)
                 g.close()
             finally:
                 kill(s.p)
         if "judge_mode" in a.only:
-            s = Site(a.port + 2, ["scripts/judge_mode.py", "--backend", "mock", "--camera-mode", "overhead_wrist", "--protocol", "ps_official", "--n-standard", "3", "--n-changed", "0",
-                                  "--n-ablation", "0", "--session", f"demo_video_{int(time.time())}", "--sheets", "none", "--app", "--port", str(a.port + 2), "--no-video"])
+            s = Site(a.port + 2, ["scripts/judge_mode.py", "--backend", "mock", "--camera-mode", "overhead_wrist", "--protocol", "ps_official", "--n-standard", "2", "--n-changed", "0",
+                                  "--n-ablation", "0", "--session", f"demo_video_{int(time.time())}", "--sheets", "none", "--app", "--port", str(a.port + 2), "--no-video", "--realtime"])
             try:
                 s.until(lambda x: x["state"] != "booting")
                 g = page(s, "judge", 1500)

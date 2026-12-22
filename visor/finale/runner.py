@@ -421,13 +421,14 @@ class Runner:
     ``models``: dict(cfg, wm, fallback) loaded *from the freeze*; ``freeze_guard``: verified before every unit."""
 
     def __init__(self, session: Session, backend, models: dict, freeze_guard, operator, guard=None, video: bool = True,
-                 screen: bool = False, on_event=None, place_rounds: int = 5, truth=None):
+                 screen: bool = False, on_event=None, place_rounds: int = 5, truth=None, live=None):
         self.s, self.be, self.models = session, backend, models
         self.freeze, self.op, self.guard = freeze_guard, operator, guard
         self.video, self.screen = video, screen
         self.on_event = on_event or (lambda e: None)
         self.place_rounds = place_rounds
         self.truth = truth                # callable -> true n_sorted (sim / Mock: the hidden world; real: None)
+        self.live = live                  # visor.finale.liveview.LiveView: the running trial in Mission Control
         self.stop_requested = False
         self.current: dict | None = None
 
@@ -530,12 +531,16 @@ class Runner:
                        wrist=cfg.get("camera_mode") == "overhead_wrist", screen=self.screen) if self.video else None
         counts0 = dict(self.be.safety.counts) if getattr(self.be, "safety", None) is not None else {}
         guard0 = dict(self.guard.counts) if self.guard is not None else {}
-        t0 = time.time()
+        if self.live is not None:
+            self.live.begin(agent, u, ts.condition)
+        t0, summ = time.time(), None
         try:
             summ = agent.run_episode(SceneConfig.from_dict(placed), episode_id=0)
         finally:
             if tap is not None:
                 tap.close()
+            if self.live is not None:
+                self.live.end(summ)
         wall = time.time() - t0
         _crash_point(u["uid"], "after_run")
         # 5. scoring

@@ -96,7 +96,7 @@ function CommandBar() {
     <div className="cmdbar" role="toolbar" aria-label="Run controls">
       <RunState />
       <ModeSwitch />
-      {s.external ? <span className="ext"><Badge tone="info">{s.source === "real" ? "Real arm" : "Mock rig"}</Badge><span className="t2">Run by scripts/run_real.py. You can watch and stop it here.</span></span> : <>
+      {s.external ? <span className="ext"><Badge tone="info">{s.source === "real" ? "Real arm" : "Mock rig"}</Badge><span className="t2">Run by the robot program. You can watch and stop it here.</span></span> : <>
       <select className="field" aria-label="Source" value={form.source} onChange={(e) => f({ source: e.target.value })}>
         <option value="sim">Twin</option><option value="mock">Mock rig</option>
       </select>

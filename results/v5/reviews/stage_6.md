@@ -47,3 +47,10 @@
 The earlier misses came from the exclusion zone reacting to the arm's own shadow, not from the planner (see stage_3.md,
 stage_4.md). These are practice seeds on simulated hardware: a rehearsal of the procedure, not a prediction of the score on the
 real arm. The sessions are kept in `results/v5/trials/rehearsal_*`; the old ones carry `before_zone_fix` in the name.
+
+## Update: live view during trials
+
+While recording the Judge video, Operate, Twin and Theatre turned out to be empty during trials: `judge_mode.py` never passed its telemetry to
+the app. **Fixed** (`visor/finale/liveview.py`): the running trial is shown on every page, and the Judge page shows the live camera with the
+reason for the current move. A display error switches the view off and never stops the trial (`tests/test_liveview.py`). `--realtime` slows
+Mock and simulation down to the clock for an audience.

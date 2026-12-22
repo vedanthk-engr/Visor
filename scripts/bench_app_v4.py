@@ -77,8 +77,10 @@ def main() -> None:
     ap.add_argument("--port", type=int, default=8771)
     ap.add_argument("--workspaces", nargs="*", default=["operate", "twin", "planner", "telemetry"])
     ap.add_argument("--camera-mode", dest="mode", choices=["overhead_wrist", "overhead_only"], default="overhead_wrist")
+    ap.add_argument("--out-dir", dest="out_dir", default="results/v4/perf", help="v5: results/v5/perf")
+    ap.add_argument("--rotate", action="store_true", help="v5: open another workspace every minute of the soak")
     a = ap.parse_args()
-    out = ROOT / "results/v4/perf" / (f"soak_{a.mode}.json" if a.soak else f"app_{a.mode}_cpu{a.throttle:g}x.json" if a.throttle != 1 else f"app_{a.mode}.json")
+    out = ROOT / a.out_dir / (f"soak_{a.mode}.json" if a.soak else f"app_{a.mode}_cpu{a.throttle:g}x.json" if a.throttle != 1 else f"app_{a.mode}.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     app = subprocess.Popen([sys.executable, "-m", "visor.app", "--headless", "--port", str(a.port), "--camera-mode", a.mode], cwd=ROOT,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -117,6 +119,11 @@ def main() -> None:
                 pg.evaluate(TAKE)
                 while time.time() - t0 < 60 * a.soak:
                     end = time.time() + 60
+                    if a.rotate:
+                        page = a.workspaces[len(rows) % len(a.workspaces)]
+                        pg.evaluate("(w) => { location.hash = w }", page)
+                        pg.wait_for_timeout(1500)
+                        pg.evaluate(TAKE)
                     seen = []
                     while time.time() < end:
                         pg.wait_for_timeout(2000)
@@ -125,7 +132,7 @@ def main() -> None:
                         seen.append(s)
                     d, pf = pg.evaluate(TAKE), [s["perf"] for s in seen if s["state"] == "running"]
                     cdp.send("HeapProfiler.collectGarbage")
-                    rows.append(dict(minute=len(rows) + 1, **fps(d["f"]), data_age_ms_p95=pct(d["age"], 95), js_heap_MB=heap(), app_rss_MB=rss(ps),
+                    rows.append(dict(minute=len(rows) + 1, workspace=page if a.rotate else "operate", **fps(d["f"]), data_age_ms_p95=pct(d["age"], 95), js_heap_MB=heap(), app_rss_MB=rss(ps),
                                      real_time_factor=round(st.mean(x["rtf"] for x in pf), 3) if pf else None,
                                      decision_ms_mean=round(st.mean(x["latency_mean"] for x in pf if x.get("latency_mean")), 1) if pf else None,
                                      camera_fps={c: round(st.mean(x["camera_fps"][c] for x in pf if c in (x.get("camera_fps") or {})), 1) for c in (pf[-1].get("camera_fps") or {})} if pf else None,

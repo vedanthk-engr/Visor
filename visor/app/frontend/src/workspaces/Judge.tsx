@@ -4,6 +4,8 @@ import { CheckCircle2, Circle, CircleDot, FileDown, Lock, RotateCcw, ShieldCheck
 import { useEffect, useMemo, useState } from "react";
 import { Badge, Empty, fmt, Panel } from "../design/ui";
 import { Split } from "../shell/Split";
+import { live, useFeed, useUi } from "../core/store";
+import { CameraView, why } from "./shared";
 
 type Unit = { uid: string; trial_id: string; arm: string; block: string; condition: string; seed: number; state: string; attempts: number;
   void: number; cubes?: number; success?: boolean; auto?: number; override?: boolean; time_s?: number; latency?: number; collision?: number; holds?: number };
@@ -105,19 +107,22 @@ function Question({ s }: { s: Session }) {
 }
 
 function Current({ s }: { s: Session }) {
-  const u = s.current;
+  const u = s.current, st = useUi((x) => x.status);
+  useFeed(live);
   if (!u) return <Panel title="Current trial"><Empty title={s.finished ? "Session complete" : "No trial pending"}>{s.finished ? `Finished ${s.finished}.` : "Start or resume a session with scripts/judge_mode.py."}</Empty></Panel>;
   const at = { pending: 0, placing: 1, running: 3, scoring: 4, done: 6 }[u.state] ?? 0;
+  const onair = u.state === "running" && st.state === "running" && !!st.external, d = live.decision;
   return (
     <Panel title={<>Trial <span className="num">{u.trial_id}</span> <Badge tone="info">{COND[u.condition] ?? u.condition}</Badge>{u.arm !== "full" && <Badge tone="warn">prediction off</Badge>}</>}
       sub={`${u.block} · seed ${u.seed} · attempt ${u.attempts + (u.state === "pending" ? 1 : 0)}`}>
       <ol className="jphases">{PHASES.map(([k, label], i) => <li key={k} className={i < at ? "done" : i === at ? "now" : ""}>{i < at ? <CheckCircle2 /> : i === at ? <CircleDot /> : <Circle />}<span>{label}</span></li>)}</ol>
       <div className="jcur">
-        {u.guide ? <img className="jguide" src={u.guide} alt="Placement guide: target outlines over the live overhead picture, green when an object is in tolerance" />
+        {onair ? <div className="jguide live" data-testid="judge-live"><CameraView feed={live} camera="overhead" /></div> : u.guide ? <img className="jguide" src={u.guide} alt="Placement guide: target outlines over the live overhead picture, green when an object is in tolerance" />
           : <div className="jguide empty"><span className="t3">The placement guide appears here when the operator places the scene.</span></div>}
         <div className="stack">
           <p className="jins">{u.scene?.instruction}</p>
           <p className="t3 small">{phaseNote(s, u)}</p>
+          {onair && d && <p className="jwhy">{why(d)}</p>}
           <Question s={s} />
         </div>
       </div>
