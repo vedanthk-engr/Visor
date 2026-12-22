@@ -233,3 +233,4 @@ One line each: decision — why.
 - Zone confirmation from the app or a terminal key only sets a flag; the control loop acts on it with its next picture, because only that thread may talk to the servos.
 - Mission Control projector presets (text 1 / 1.25 / 1.5, high contrast) scale the whole judge-facing area instead of single font sizes, so the layout stays in proportion.
 - Honest wording about the scripted controller: its suggestion is one of about 80 candidates and gets a fixed bonus (`expert_weight` 0.5). On validation the planner takes it in about 71 % of decisions and overrides it in about 29 %. JUDGE_GUIDE and PITCH_NOTES say so; with prediction off (random choice among the same candidates) nothing is sorted.
+- requirements.txt lacked numba, scikit-learn and pillow (present in the development environment only); found by installing the offline bundle in a clean venv, checked against every import in the repository.
