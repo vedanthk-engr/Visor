@@ -7,9 +7,9 @@ Order follows the prompt's §18 priorities. Resume: read this table, then `resul
 | 0 Safeguard, push, seed registry, baseline | done | `reviews/stage_0.md`, `baseline.json`; v4 + tag pushed |
 | 1 PS reporting gaps + compliance checker | done | `reviews/stage_1.md`, `check_ps_compliance.py` 20/25 (rest = later stages) |
 | 4 Physical safety (Mock-verified) | done | `reviews/stage_4.md`; zone TP 97.4 % / FP 0 %; 15 safety tests |
-| 5 Real data -> quick fine-tune -> freeze | todo | |
-| 6 Judge Mode trial runner + placement guide | todo | |
-| 11 Bring-up kit, runbook, preflight | todo | |
+| 5 Real data -> quick fine-tune -> freeze | done on Mock | `reviews/stage_5.md`; wrist ft accepted, overhead_only rolled back (contacts) |
+| 6 Judge Mode trial runner + placement guide | done | `reviews/stage_6.md`; sim rehearsal 70/70 x2; Mock rehearsal re-run from worktree `V:/Project/Visor_rh` |
+| 11 Bring-up kit, runbook, preflight | done | `reviews/stage_11.md`, `docs/FINALE_RUNBOOK.md`, `docs/JUDGE_GUIDE.md` |
 | 8 Judge pack | todo | |
 | 2 Pause <= 50 ms | todo | |
 | 3 Collisions, veto, fallback timing | todo | |

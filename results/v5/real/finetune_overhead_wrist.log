@@ -1,0 +1,19 @@
+[qft]  [object_centric] member 0: val 0.7973 at epoch 23/31 (38s)
+[qft]  [object_centric] member 1: val 0.8120 at epoch 20/28 (27s)
+[qft]  [object_centric] member 2: val 0.8433 at epoch 21/29 (26s)
+[qft]  [object_centric] member 3: val 0.8302 at epoch 24/32 (29s)
+[qft]  [object_centric] member 4: val 0.8465 at epoch 22/30 (37s)
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[qft] val  base      moving cube +16   24.3 mm  gripper +16  22.3 mm
+[qft] val  finetune  moving cube +16   13.1 mm  gripper +16  11.4 mm
+[qft] val  residual  moving cube +16   21.4 mm  gripper +16  12.7 mm
+[qft] test base      moving cube +16   28.4 mm  gripper +16  22.0 mm
+[qft] test finetune  moving cube +16   12.6 mm  gripper +16  10.1 mm
+[qft] test residual  moving cube +16   24.6 mm  gripper +16  11.6 mm
+[qft] closed loop: base {'scenes': 8, 'success': 8, 'cubes': 24, 'time_s': 22.4, 'contact': 0}  candidate {'scenes': 8, 'success': 8, 'cubes': 24, 'time_s': 22.2, 'contact': 0}
+[qft] candidate better on real validation and not worse in closed loop -> checkpoints/real/mock_20261222_1542/overhead_wrist (4.22 min)  evidence results\v5\real\finetune_mock_20261222_1542_overhead_wrist.json
+
+real	4m20.795s
+user	0m0.015s
+sys	0m0.031s

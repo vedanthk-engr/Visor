@@ -207,3 +207,12 @@ One line each: decision — why.
 - Force supervisor: gravity baseline from 45 free-space poses + a calibrated motion envelope; sensitive at rest / slow phases only, because Mock servo loads in fast free motion reach ~0.9 of stall. RealSafety's absolute load limit still covers fast motion.
 - Zone monitor counts a blob as "entering" if it is near the picture edge or touches the ignored arm region; synthetic hands (7 tones incl. gloves) composited on twin frames are the test (no real images exist yet).
 - Speed profiles: demo 0.8 rad/s, trial 1.4 rad/s (= planner chunk peak, no clamping), both under RealSafety's 1.5 rad/s.
+- Stage 5 split: by episode 16/7/7 (train/val/test) per mode; decision on real validation + closed loop on practice seeds 1350000+ (never test seeds).
+- Residual correction model is measured but the planner cannot load it; only full fine-tunes can be accepted.
+- Fine-tune acceptance also requires closed-loop contacts <= base + max(5, 25 %) (first run accepted 21 vs 0 contacts).
+- Force supervisor off by default (`safety.force.enabled: false`): closed-loop Mock test gave 20 false holds in 10 episodes (at-rest residual p95 0.26-0.60 vs 0.08 threshold). Stage 4 validated it on offline residuals only; RealSafety load limits, zone, stops remain.
+- Zone monitor re-learns its background at every new scene (`SafetyGuard.new_scene`): carried-over background caused a false hold during the base wiggle.
+- The optional wrist "look before grasp" motion is not implemented; cubes the overhead view is unsure about are flagged to the operator instead.
+- Judge rehearsals run from a git worktree at a commit: the freeze's code hash correctly rejects a working tree being edited.
+- Mock calibration redone with `hw_calibrate all` (deterministic; was 40 h old, preflight fails after 36 h).
+- Mock + human operator: the Mock world places the scene exactly (no simulated hand error); the human answers go/override as on the real rig.

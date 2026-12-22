@@ -1,0 +1,123 @@
+{
+ "verdict": "fail",
+ "mode": "overhead_wrist",
+ "calib_dir": "calib\\mock",
+ "checks": [
+  {
+   "id": "cam_overhead",
+   "name": "Overhead camera",
+   "level": "fail",
+   "value": "mean 1, contrast 1",
+   "fix": "Picture is black, blown out or blank: lens cap / cover, lamp pointing into the lens, or exposure setting. Fix the light, then re-run colour calibration."
+  },
+  {
+   "id": "exposure",
+   "name": "Exposure locked",
+   "level": "pass",
+   "value": "brightness drift 0.3 %",
+   "fix": ""
+  },
+  {
+   "id": "cam_wrist",
+   "name": "Wrist camera",
+   "level": "pass",
+   "value": "320x240",
+   "fix": ""
+  },
+  {
+   "id": "cam_moved",
+   "name": "Camera position",
+   "level": "pass",
+   "value": "reference saved",
+   "fix": ""
+  },
+  {
+   "id": "servos",
+   "name": "Servos answer",
+   "level": "pass",
+   "value": "6 of 6",
+   "fix": ""
+  },
+  {
+   "id": "temperature",
+   "name": "Servo temperature",
+   "level": "pass",
+   "value": "max 28 C (joint 0)",
+   "fix": ""
+  },
+  {
+   "id": "voltage",
+   "name": "Supply voltage",
+   "level": "pass",
+   "value": "12.0 V (nominal 12 V)",
+   "fix": ""
+  },
+  {
+   "id": "load_rest",
+   "name": "Servo load at rest",
+   "level": "pass",
+   "value": "max 0 %",
+   "fix": ""
+  },
+  {
+   "id": "calib_files",
+   "name": "Calibration files",
+   "level": "pass",
+   "value": "5 present",
+   "fix": ""
+  },
+  {
+   "id": "calib_age",
+   "name": "Calibration age",
+   "level": "fail",
+   "value": "oldest camera.yaml: 39.9 h",
+   "fix": "Calibration is stale (camera or table may have moved overnight): re-run scripts/hw_calibrate.py table --real and base --real (about 3 minutes)."
+  },
+  {
+   "id": "models",
+   "name": "Model set",
+   "level": "pass",
+   "value": "v4 6806a361 (overhead_wrist)",
+   "fix": ""
+  },
+  {
+   "id": "freeze",
+   "name": "Trial freeze",
+   "level": "warn",
+   "value": "no active freeze",
+   "fix": "Fine for practice. Before scored trials: python scripts/freeze_real.py --packs <folder>."
+  },
+  {
+   "id": "force",
+   "name": "Force supervisor baseline",
+   "level": "warn",
+   "value": "missing",
+   "fix": "Run python scripts/preflight.py --force-calibrate (arm moves slowly through 45 free-space poses, 2 min)."
+  },
+  {
+   "id": "stop",
+   "name": "Stop keys",
+   "level": "pass",
+   "value": "keyboard: ready, app: ready",
+   "fix": ""
+  },
+  {
+   "id": "zone",
+   "name": "Exclusion zone",
+   "level": "pass",
+   "value": "watching",
+   "fix": ""
+  },
+  {
+   "id": "disk",
+   "name": "Disk space",
+   "level": "pass",
+   "value": "79.4 GB free",
+   "fix": ""
+  }
+ ],
+ "seconds": 9.39,
+ "at": "2026-12-22 15:50:23",
+ "backend": "mock",
+ "injected": null
+}
