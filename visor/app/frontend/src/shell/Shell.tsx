@@ -1,6 +1,7 @@
 /** App frame: workspace rail, command bar, status bar, command palette, shortcut sheet and the inspector. */
 import { Command } from "cmdk";
-import { Activity, AlertTriangle, Database, FlaskConical, ClipboardCheck, Clapperboard, Gavel, BarChart3, Camera, Box, BrainCircuit, CircleStop, Cpu, Eye, Gauge, History, Keyboard, ListTree, Pause, Play, Presentation, Search, ShieldCheck, Settings as Cog, SidebarClose, SidebarOpen, Square, StepForward, X, Zap } from "lucide-react";
+import { Hand, Activity, AlertTriangle, Database, FlaskConical, ClipboardCheck, Clapperboard, Gavel, BarChart3, Camera, Box, BrainCircuit, CircleStop, Cpu, Eye, Gauge, History, Keyboard, ListTree, Pause, Play, Presentation, Search, ShieldCheck, Settings as Cog, SidebarClose, SidebarOpen, Square, StepForward, X, Zap } from "lucide-react";
+import { confirmZone, useGuard, useGuardPoll } from "../core/guard";
 import { lazy, type ReactNode, Suspense, useEffect, useState } from "react";
 import { Toaster } from "sonner";
 import { command, FLAG_INFO, go, isBusy, live, MODE_NAME, modeLock, setCameraMode, start, useUi, type Workspace } from "../core/store";
@@ -58,6 +59,20 @@ export function ModeSwitch() {
 }
 
 /** Shown when the wrist camera was lost, until the operator switches back or dismisses it. */
+/** The arm is being held by the safety guard: why, and what the operator has to do. */
+function HoldBanner() {
+  const g = useGuard((s) => s.g), h = g.holding ?? [];
+  if (!h.length) return null;
+  const zone = h.includes("zone"), busy = g.zone?.state === "intrusion", left = Math.max(0, (g.zone_picture?.clear_s ?? 1) - (g.zone?.clear_for ?? 0));
+  return (
+    <div className="hold" role="alert" data-testid="hold">
+      <Hand size={20} /><span><b>The arm is holding.</b> {!zone ? "A joint met more resistance than expected. It goes on when the load is gone." : busy ? "Something is in the workspace. Take it out to continue." : g.can_resume ? "The workspace looks clear. Check it yourself, then confirm." : `The workspace looks clear. Confirm in ${left.toFixed(1)} s.`}</span>
+      <span className="grow" />
+      {zone && <button className="btn primary" disabled={!g.can_resume} onClick={confirmZone} data-testid="hold-confirm">Workspace is clear <kbd>C</kbd></button>}
+    </div>
+  );
+}
+
 function FallbackBanner() {
   const s = useUi((x) => x.status), [seen, setSeen] = useState("");
   const f = s.fallback, key = f ? `${f.run_id}${f.reason}` : "";
@@ -88,7 +103,7 @@ function CommandBar() {
       <select className="field" aria-label="Scenario" value={form.condition} onChange={(e) => f({ condition: e.target.value })}>
         {CONDITIONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
       </select>
-      <input className="field num seed" aria-label="Scene seed" placeholder="Random seed" inputMode="numeric" value={form.seed} onChange={(e) => f({ seed: e.target.value.replace(/\D/g, "") })} />
+      <input className="field num seed" aria-label="Scene seed" placeholder="Seed" inputMode="numeric" value={form.seed} onChange={(e) => f({ seed: e.target.value.replace(/\D/g, "") })} />
       <select className="field" aria-label="Controller" value={form.mode} onChange={(e) => f({ mode: e.target.value })}>
         {MODES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
       </select>
@@ -103,7 +118,7 @@ function CommandBar() {
         <Tip text="Run one decision, then pause (.)"><button className="btn icon" aria-label="Step one decision" disabled={s.state !== "paused"} onClick={() => command("step")}><StepForward /></button></Tip>
         <Tip text="Stop the episode"><button className="btn icon" aria-label="Stop" disabled={!busy} onClick={() => command("stop")} data-testid="stop"><Square /></button></Tip>
       </div>
-      <select className="field num" aria-label="Simulation speed" value={s.speed} onChange={(e) => command("speed", { value: +e.target.value })}>
+      <select className="field num speed" aria-label="Simulation speed" value={s.speed} onChange={(e) => command("speed", { value: +e.target.value })}>
         {[0.25, 0.5, 1, 2, 4].map((v) => <option key={v} value={v}>{v}×</option>)}
       </select>
       </>}
@@ -209,6 +224,7 @@ function useShortcuts() {
         command(ui.status.state === "paused" ? "resume" : "pause");
         return;
       }
+      if (e.key.toLowerCase() === "c" && useGuard.getState().g.holding?.includes("zone")) { confirmZone(); return; }
       if (e.key === "?") { ui.set({ help: !ui.help }); return; }
       if (e.key === ".") { command("step"); return; }
       if (e.key.toLowerCase() === "m" && !e.repeat) { const c = ui.status.camera_mode; if (c) setCameraMode(c === "overhead_wrist" ? "overhead_only" : "overhead_wrist"); return; }
@@ -236,6 +252,7 @@ const VIEWS: Record<Workspace, React.LazyExoticComponent<() => ReactNode>> = {
 export function App() {
   const { ws, inspector, set, link, everUp, prefs, layout } = useUi();
   useShortcuts();
+  useGuardPoll();
   const View = VIEWS[ws] ?? VIEWS.operate, bare = ws === "present" || ws === "theatre", solo = ws === "theatre" && /[?&]solo=1/.test(location.hash);
   return (
     <div className={`app ${bare ? "bare" : ""} ${solo ? "solo" : ""}`}>
@@ -256,6 +273,7 @@ export function App() {
       </header>
       <main key={`${ws}${prefs.angle}${layout}`}>
         {everUp && !link.main && <div className="offline" role="alert">Connection to the runtime lost. Values are frozen; reconnecting.</div>}
+        {ws !== "present" && <HoldBanner />}
         {!bare && <FallbackBanner />}
         <Suspense fallback={<div className="empty">Loading</div>}><View /></Suspense>
       </main>
@@ -265,7 +283,7 @@ export function App() {
       <Help />
       <Notifications />
       {!bare && <Welcome />}
-      <Toaster theme="dark" position="bottom-right" offset={40} toastOptions={{ style: { background: "var(--raised)", border: "1px solid var(--line-strong)", color: "var(--text)", font: "13px var(--ui)" } }} />
+      <Toaster theme="dark" position={bare ? "top-center" : "bottom-right"} offset={40} toastOptions={{ style: { background: "var(--raised)", border: "1px solid var(--line-strong)", color: "var(--text)", font: "13px var(--ui)" } }} />
     </div>
   );
 }

@@ -50,8 +50,9 @@ export const FLAGS0: Flags = {
 
 export interface Prefs {
   camera: "keep" | CameraMode; quality: "adaptive" | "high" | "low"; video: "full" | "light"; rate: 5 | 15 | 30; angle: "deg" | "rad"; accent: "cyan" | "violet" | "teal" | "gold";
+  text: 1 | 1.25 | 1.5; contrast: "normal" | "high";
 }
-export const PREFS0: Prefs = { camera: "keep", quality: "adaptive", video: "full", rate: 15, angle: "deg", accent: "cyan" };
+export const PREFS0: Prefs = { camera: "keep", quality: "adaptive", video: "full", rate: 15, angle: "deg", accent: "cyan", text: 1, contrast: "normal" };
 export const ACCENTS: Record<Prefs["accent"], [string, string, string]> = { cyan: ["Cyan", "#3bc8ff", "#10394a"], violet: ["Violet", "#b79bff", "#2b2348"], teal: ["Teal", "#4fd9c0", "#0f3b35"], gold: ["Gold", "#ffcb6b", "#43330f"] };
 /** Factor, unit and extra digits for joint angles as the operator wants them. */
 export const ang = () => (useUi.getState().prefs.angle === "rad" ? { k: 1, u: " rad", d: 2 } : { k: 180 / Math.PI, u: "°", d: 0 });
@@ -78,9 +79,9 @@ export const useUi = create<Ui>()(persist((set) => ({
   flag: (k, v) => set((s) => ({ flags: { ...s.flags, [k]: v ?? !s.flags[k] } })),
 }), { name: "visor-ui-4", partialize: (s) => ({ inspector: s.inspector, flags: s.flags, sections: s.sections, form: s.form, prefs: s.prefs, welcome: s.welcome }) as Ui,
   merge: (p: any, c) => ({ ...c, ...p, prefs: { ...PREFS0, ...p?.prefs }, flags: { ...FLAGS0, ...p?.flags } }) }));
-const paint = (p: Prefs) => { const [, a, d] = ACCENTS[p.accent] ?? ACCENTS.cyan; document.documentElement.style.setProperty("--accent", a); document.documentElement.style.setProperty("--accent-dim", d); };
+const paint = (p: Prefs) => { const [, a, d] = ACCENTS[p.accent] ?? ACCENTS.cyan; document.documentElement.style.setProperty("--accent", a); document.documentElement.style.setProperty("--accent-dim", d); document.documentElement.style.setProperty("--proj", String(p.text)); document.documentElement.dataset.contrast = p.contrast; };
 paint(useUi.getState().prefs);
-useUi.subscribe((s, o) => { if (s.prefs.accent !== o.prefs.accent) paint(s.prefs); });
+useUi.subscribe((s, o) => { if (s.prefs !== o.prefs) paint(s.prefs); });
 
 export const go = (ws: Workspace) => { if (location.hash !== `#/${ws}`) location.hash = `/${ws}`; };
 window.addEventListener("hashchange", () => useUi.getState().set({ ws: hashWs() }));

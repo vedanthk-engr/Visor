@@ -53,7 +53,7 @@ export default function RealData() {
             const v = pct(t.val_cube_h16.base, t.val_cube_h16.finetune), te = pct(t.test_cube_h16.base, t.test_cube_h16.finetune), cl = t.closed_loop;
             return <article key={t.name} className={`rd-tune ${t.decision?.accepted ? "accepted" : "rejected"}`} data-accepted={t.decision?.accepted ? "1" : "0"}>
               <header>{t.decision?.accepted ? <CheckCircle2 className="ok" /> : <CircleX className="danger" />}<b>{MODE(t.camera_mode)}</b>
-                <Badge tone={t.backend === "real" ? "ok" : "info"}>{t.backend === "real" ? "real arm" : "Mock rig"}</Badge><span className="t3 num">{t.name.replace("finetune_", "")}</span></header>
+                <Badge tone={t.backend === "real" ? "ok" : "info"}>{t.backend === "real" ? "real arm" : "Mock rig"}</Badge><span className="t3 num" title={t.name}>{t.name.replace("finetune_", "")}</span></header>
               <dl>
                 <dt>Episodes train / val / test</dt><dd className="num">{t.episodes ? `${t.episodes.train} / ${t.episodes.val} / ${t.episodes.test}` : "–"}</dd>
                 <dt>Cube error at +16, validation</dt><dd className="num">{t.val_cube_h16.base} → {t.val_cube_h16.finetune} mm{v != null && <em className={v > 0 ? "ok" : "danger"}> {v > 0 ? "−" : "+"}{Math.abs(v)} %</em>}</dd>

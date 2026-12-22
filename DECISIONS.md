@@ -230,3 +230,6 @@ One line each: decision — why.
 - v5 harder wrist suite (`HARD_TYPES`): wall_flush, rim_corner, wedged, grasp_occluded, misaligned_more, dark_wrist; designed before looking at any result, not tuned afterwards.
 - v5 Stage 12: a trial is repeated only after an infrastructure error (out of memory, dead worker), logged in eval_raw_infra.jsonl; every other exception is a failed trial.
 - calib/mock/unlock.json counts clean slow Mock episodes and changes with every run_real Mock run; the committed copy is restored after my measurement runs.
+- Zone confirmation from the app or a terminal key only sets a flag; the control loop acts on it with its next picture, because only that thread may talk to the servos.
+- Mission Control projector presets (text 1 / 1.25 / 1.5, high contrast) scale the whole judge-facing area instead of single font sizes, so the layout stays in proportion.
+- Honest wording about the scripted controller: its suggestion is one of about 80 candidates and gets a fixed bonus (`expert_weight` 0.5). On validation the planner takes it in about 71 % of decisions and overrides it in about 29 %. JUDGE_GUIDE and PITCH_NOTES say so; with prediction off (random choice among the same candidates) nothing is sorted.

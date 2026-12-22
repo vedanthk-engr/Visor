@@ -68,14 +68,14 @@ def read_csv(p: Path) -> list[dict]:
 
 
 def collect_results() -> dict:
-    """Every result table of v1 to v4, straight from disk (nothing in the UI is typed in by hand)."""
+    """Every result table of v1 to v5, straight from disk (nothing in the UI is typed in by hand)."""
     out: dict = {}
-    for ver in ("v1", "v2", "v3", "v4"):
+    for ver in ("v1", "v2", "v3", "v4", "v5"):
         d = ROOT / "results" / ver
         if not d.exists():
             continue
         r: dict = {p.stem: read_json(p) for p in sorted(d.glob("*.json"))
-                   if p.stat().st_size < 60_000}              # per-decision dumps (MBs) stay on disk
+                   if p.stat().st_size < (60_000 if ver != "v5" else 250_000)}              # per-decision dumps (MBs) stay on disk
         r.update({p.stem: read_csv(p) for p in sorted(d.glob("*.csv"))})
         r["plots"] = [f"/results/{ver}/plots/{p.name}" for p in sorted((d / "plots").glob("*.png"))]
         out[ver] = r
@@ -123,6 +123,21 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
     @app.post("/api/control")
     async def control(body: dict):
         return JSONResponse(gw.command(body))
+
+    @app.get("/api/guard")
+    def guard_status():
+        """Exclusion zone, stop devices, speed profile and stop/hold counters of a hardware or Mock run."""
+        g = getattr(gw, "guard", None)
+        return dict(active=False) if g is None else dict(g.status(), active=True)
+
+    @app.post("/api/guard/confirm")
+    def guard_confirm():
+        g = getattr(gw, "guard", None)
+        if g is None:
+            return JSONResponse(dict(ok=False, error="No hardware or Mock run is connected."), 409)
+        if not g.request_confirm():
+            return JSONResponse(dict(ok=False, error="Not yet: the workspace has to be clear for one second first."), 409)
+        return dict(ok=True)
 
     async def serve(sock: WebSocket, client: Client, group: set, on_cmd=None):
         async def sender():
@@ -255,7 +270,7 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
             ports = [p.device for p in list_ports.comports()]
         except Exception:
             ports = []
-        return dict(version="VISOR v4", commit=git_commit()[:10], python=platform.python_version(), mujoco=ver("mujoco"), torch=ver("torch"),
+        return dict(version="VISOR v5", commit=git_commit()[:10], python=platform.python_version(), mujoco=ver("mujoco"), torch=ver("torch"),
                     onnxruntime=ver("onnxruntime"), cpus=os.cpu_count(), serial_ports=ports)
 
     @app.get("/api/hardware")

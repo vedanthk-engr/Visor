@@ -1,0 +1,622 @@
+{
+ "id": "rehearsal_mock_overhead_wrist_no_recal",
+ "protocol": "no_recal",
+ "base_seed": 1300000,
+ "backend": "mock",
+ "camera_mode": "overhead_wrist",
+ "counts": {
+  "n_standard": 25,
+  "n_changed": 25,
+  "n_ablation": 10,
+  "n_mixed": 25,
+  "n_norecal": 5
+ },
+ "created": "2026-12-22 16:43:32",
+ "freeze": {
+  "name": "rehearsal_rehearsal_mock_overhead_wrist_no_recal",
+  "code_hash": "5b77f30aec43",
+  "git_commit": "de08812557",
+  "frozen_at": "2026-12-22 16:43:22",
+  "wm": {
+   "overhead_only": "6806a3612796",
+   "overhead_wrist": "6806a3612796"
+  }
+ },
+ "geometry": {
+  "cam": {
+   "fx": 1037.5582065213434,
+   "fy": 1037.5582065213434,
+   "cx": 479.5116724090052,
+   "cy": 269.7110986334125,
+   "w": 960,
+   "h": 540,
+   "R": [
+    [
+     0.9996309462606137,
+     -0.027155567904709643,
+     0.0007391954293249309
+    ],
+    [
+     0.027138652706211717,
+     0.9994808889210951,
+     0.017362206391736922
+    ],
+    [
+     -0.0012102922794344883,
+     -0.01733573803650559,
+     0.9998489922879995
+    ]
+   ],
+   "pos": [
+    -0.005985690991448315,
+    0.06750515578759804,
+    0.7807866114696157
+   ],
+   "px_offset": 0.0,
+   "dist": [
+    -0.03871237245089911,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "base": [
+   -0.00029199417468808746,
+   0.21851014331438867,
+   -0.02067974068559914
+  ],
+  "source": "calib/mock (measured base)"
+ },
+ "note": "",
+ "scenes": {
+  "TN01": {
+   "trial_id": "TN01",
+   "block": "no_recal",
+   "condition": "base_relocation",
+   "seed": 1304000,
+   "cfg": {
+    "seed": 1304000,
+    "condition": "base_relocation",
+    "cube_xy": [
+     [
+      0.12173,
+      0.0875
+     ],
+     [
+      -0.04538,
+      0.08225
+     ],
+     [
+      0.14636,
+      0.14818
+     ]
+    ],
+    "cube_yaw": [
+     0.62137,
+     0.1953,
+     -0.20912
+    ],
+    "bin_xy": [
+     [
+      0.21649,
+      0.07467
+     ],
+     [
+      0.00602,
+      -0.02753
+     ],
+     [
+      -0.1403,
+      0.09915
+     ]
+    ],
+    "base": [
+     0.02396,
+     0.18525,
+     0.01512
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    -0.00029199417468808746,
+    0.21851014331438867,
+    -0.02067974068559914
+   ],
+   "base_after": [
+    0.02396,
+    0.18525,
+    0.01512
+   ],
+   "instruction": "Base relocation: move the arm base to the printed offset marks (no manual recalibration). Move the base +24 mm x, -33 mm y, rotate +2.1 deg (outline B on the sheet).",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 94.7,
+     "min_sep_px": 31.3,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.4,
+      0.4,
+      0.5
+     ],
+     "bin_err_mm": [
+      0.5,
+      0.2,
+      0.5
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "calib/mock (measured base)"
+  },
+  "TN02": {
+   "trial_id": "TN02",
+   "block": "no_recal",
+   "condition": "base_relocation",
+   "seed": 1304010,
+   "cfg": {
+    "seed": 1304010,
+    "condition": "base_relocation",
+    "cube_xy": [
+     [
+      -0.07215,
+      0.12411
+     ],
+     [
+      -0.01465,
+      0.08927
+     ],
+     [
+      0.0861,
+      0.06307
+     ]
+    ],
+    "cube_yaw": [
+     -0.44512,
+     0.29137,
+     -0.75112
+    ],
+    "bin_xy": [
+     [
+      0.00266,
+      -0.01418
+     ],
+     [
+      0.18993,
+      0.05847
+     ],
+     [
+      -0.16732,
+      0.15098
+     ]
+    ],
+    "base": [
+     0.03767,
+     0.19896,
+     -0.17069
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    -0.00029199417468808746,
+    0.21851014331438867,
+    -0.02067974068559914
+   ],
+   "base_after": [
+    0.03767,
+    0.19896,
+    -0.17069
+   ],
+   "instruction": "Base relocation: move the arm base to the printed offset marks (no manual recalibration). Move the base +38 mm x, -20 mm y, rotate -8.6 deg (outline B on the sheet).",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 67.4,
+     "min_sep_px": 48.5,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.3,
+      0.3,
+      0.2
+     ],
+     "bin_err_mm": [
+      0.2,
+      0.3,
+      0.7
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "calib/mock (measured base)"
+  },
+  "TN03": {
+   "trial_id": "TN03",
+   "block": "no_recal",
+   "condition": "base_relocation",
+   "seed": 1304020,
+   "cfg": {
+    "seed": 1304020,
+    "condition": "base_relocation",
+    "cube_xy": [
+     [
+      -0.05228,
+      0.10223
+     ],
+     [
+      0.08623,
+      0.11041
+     ],
+     [
+      0.12318,
+      0.17001
+     ]
+    ],
+    "cube_yaw": [
+     0.3356,
+     0.42897,
+     0.24802
+    ],
+    "bin_xy": [
+     [
+      -0.01451,
+      0.00064
+     ],
+     [
+      -0.1579,
+      0.11682
+     ],
+     [
+      0.17864,
+      0.09292
+     ]
+    ],
+    "base": [
+     0.008,
+     0.20758,
+     -0.02082
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    -0.00029199417468808746,
+    0.21851014331438867,
+    -0.02067974068559914
+   ],
+   "base_after": [
+    0.008,
+    0.20758,
+    -0.02082
+   ],
+   "instruction": "Base relocation: move the arm base to the printed offset marks (no manual recalibration). Move the base +8 mm x, -11 mm y, rotate -0.0 deg (outline B on the sheet).",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 94.9,
+     "min_sep_px": 30.5,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.3,
+      0.2,
+      0.4
+     ],
+     "bin_err_mm": [
+      0.2,
+      0.4,
+      0.1
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "calib/mock (measured base)"
+  },
+  "TN04": {
+   "trial_id": "TN04",
+   "block": "no_recal",
+   "condition": "base_relocation",
+   "seed": 1304030,
+   "cfg": {
+    "seed": 1304030,
+    "condition": "base_relocation",
+    "cube_xy": [
+     [
+      -0.09671,
+      0.12881
+     ],
+     [
+      0.04644,
+      0.11611
+     ],
+     [
+      -0.03625,
+      0.11378
+     ]
+    ],
+    "cube_yaw": [
+     -0.51547,
+     0.34972,
+     -0.368
+    ],
+    "bin_xy": [
+     [
+      0.17767,
+      0.12718
+     ],
+     [
+      -0.01465,
+      0.02611
+     ],
+     [
+      -0.19879,
+      0.15059
+     ]
+    ],
+    "base": [
+     -0.00251,
+     0.23456,
+     -0.13706
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    -0.00029199417468808746,
+    0.21851014331438867,
+    -0.02067974068559914
+   ],
+   "base_after": [
+    -0.00251,
+    0.23456,
+    -0.13706
+   ],
+   "instruction": "Base relocation: move the arm base to the printed offset marks (no manual recalibration). Move the base -2 mm x, +16 mm y, rotate -6.7 deg (outline B on the sheet).",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 66.7,
+     "min_sep_px": 37.8,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.3,
+      0.3,
+      0.4
+     ],
+     "bin_err_mm": [
+      0.4,
+      0.2,
+      0.5
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "calib/mock (measured base)"
+  },
+  "TN05": {
+   "trial_id": "TN05",
+   "block": "no_recal",
+   "condition": "base_relocation",
+   "seed": 1304040,
+   "cfg": {
+    "seed": 1304040,
+    "condition": "base_relocation",
+    "cube_xy": [
+     [
+      0.0856,
+      0.07332
+     ],
+     [
+      -0.04835,
+      0.02618
+     ],
+     [
+      0.11504,
+      0.14973
+     ]
+    ],
+    "cube_yaw": [
+     -0.3799,
+     0.6406,
+     -0.43747
+    ],
+    "bin_xy": [
+     [
+      -0.14183,
+      0.05848
+     ],
+     [
+      0.03856,
+      -0.00918
+     ],
+     [
+      0.19287,
+      0.10167
+     ]
+    ],
+    "base": [
+     -0.00211,
+     0.18808,
+     0.17544
+    ],
+    "light_dir": [
+     -0.25,
+     0.25,
+     -1.0
+    ],
+    "light_scale": 1.0,
+    "light_tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "shadows": true,
+    "table_material": "table_nominal",
+    "table_rgba": null
+   },
+   "base_before": [
+    -0.00029199417468808746,
+    0.21851014331438867,
+    -0.02067974068559914
+   ],
+   "base_after": [
+    -0.00211,
+    0.18808,
+    0.17544
+   ],
+   "instruction": "Base relocation: move the arm base to the printed offset marks (no manual recalibration). Move the base -2 mm x, -30 mm y, rotate +11.2 deg (outline B on the sheet).",
+   "checks": {
+    "reachable": true,
+    "visible": {
+     "ok": true,
+     "margin_px": 118.6,
+     "min_sep_px": 28.3,
+     "hidden": []
+    },
+    "detectable": {
+     "ok": true,
+     "cube_err_mm": [
+      0.2,
+      0.3,
+      0.3
+     ],
+     "bin_err_mm": [
+      0.3,
+      0.3,
+      0.3
+     ]
+    },
+    "ok": true
+   },
+   "geometry": "calib/mock (measured base)"
+  }
+ },
+ "units": [
+  {
+   "uid": "TN01_full",
+   "trial_id": "TN01",
+   "arm": "full",
+   "block": "no_recal",
+   "condition": "base_relocation",
+   "seed": 1304000,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TN01_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TN02_full",
+   "trial_id": "TN02",
+   "arm": "full",
+   "block": "no_recal",
+   "condition": "base_relocation",
+   "seed": 1304010,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TN02_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TN03_full",
+   "trial_id": "TN03",
+   "arm": "full",
+   "block": "no_recal",
+   "condition": "base_relocation",
+   "seed": 1304020,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TN03_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TN04_full",
+   "trial_id": "TN04",
+   "arm": "full",
+   "block": "no_recal",
+   "condition": "base_relocation",
+   "seed": 1304030,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TN04_full/record.json",
+   "attempt": 1
+  },
+  {
+   "uid": "TN05_full",
+   "trial_id": "TN05",
+   "arm": "full",
+   "block": "no_recal",
+   "condition": "base_relocation",
+   "seed": 1304040,
+   "state": "done",
+   "attempts": 1,
+   "record": "units/TN05_full/record.json",
+   "attempt": 1
+  }
+ ],
+ "finished": "2026-12-22 16:44:43"
+}

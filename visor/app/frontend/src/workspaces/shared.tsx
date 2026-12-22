@@ -1,4 +1,5 @@
 /** Views used by several workspaces. All take a feed, so they work live and in replay. */
+import { useGuard } from "../core/guard";
 import { Camera, CameraOff, Eye } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Feed } from "../core/feed";
@@ -116,22 +117,36 @@ export function Evidence({ c, w, seen }: { c: Candidate; w?: WristMsg; seen?: bo
 }
 
 /** A live camera image with perception drawn on top (projected from the base frame with the calibrated camera). */
+/** Exclusion zone of a Mock or real run: its border, and boxes around whatever entered. */
+function drawZone(g: CanvasRenderingContext2D, w: number, q: number) {
+  const z = useGuard.getState().g;
+  if (!z.active || !z.zone || !z.zone_picture) return;
+  const k = (w / z.zone_picture.w) * z.zone_picture.scale, held = !!z.holding?.includes("zone"), h = (z.zone_picture.h * w) / z.zone_picture.w;
+  g.save();
+  g.strokeStyle = held ? "#ff4d5e" : "#3ddc97"; g.lineWidth = (held ? 4 : 1.5) * q; g.setLineDash(held ? [] : [8 * q, 6 * q]);
+  g.strokeRect(3 * q, 3 * q, w - 6 * q, h - 6 * q); g.setLineDash([]);
+  for (const b of z.zone.blobs ?? []) { g.fillStyle = "rgb(255 77 94 / 0.28)"; g.fillRect(b.x * k, b.y * k, b.w * k, b.h * k); g.lineWidth = 2 * q; g.strokeRect(b.x * k, b.y * k, b.w * k, b.h * k); }
+  g.restore();
+}
+
 export function CameraView({ feed, camera, overlay = true, showPaths = true, label }: { feed: Feed; camera: "overhead" | "wrist"; overlay?: boolean; showPaths?: boolean; label?: string }) {
   const ref = useRef<HTMLCanvasElement>(null), [has, setHas] = useState(false), man = useRef<Manifest | null>(null);
   useEffect(() => { loadManifest().then((m) => { man.current = m; }); }, []);
   useEffect(() => {
-    let raf = 0, seen: unknown = null, wr: unknown = null, dec: unknown = null, per: unknown = null, sized = "";
+    let raf = 0, seen: unknown = null, wr: unknown = null, dec: unknown = null, per: unknown = null, sized = "", zon: unknown = null;
     const draw = () => {
       raf = requestAnimationFrame(draw);
       const f = feed.frames[camera], c = ref.current;
       if (!f || !c) return;
       if (!has) setHas(true);
       const size = `${c.clientWidth}x${c.clientHeight}`;
-      if (f.bmp === seen && feed.decision === dec && feed.perception === per && feed.wrist === wr && size === sized) return;
+      if (f.bmp === seen && feed.decision === dec && feed.perception === per && feed.wrist === wr && size === sized && (camera !== "overhead" || useGuard.getState().g === zon)) return;
+      zon = useGuard.getState().g;
       seen = f.bmp; dec = feed.decision; per = feed.perception; wr = feed.wrist; sized = size;
       if (c.width !== f.w) { c.width = f.w; c.height = f.h; }
       const g = c.getContext("2d")!;
       try { g.drawImage(f.bmp, 0, 0, f.w, f.h); } catch { return; }                 // the bitmap was replaced mid-frame
+      if (camera === "overhead" && overlay && feed.live) drawZone(g, f.w, f.w / Math.max(120, Math.min(c.clientWidth || f.w, (c.clientHeight || f.h) * (f.w / f.h))));
       const m = man.current, p = feed.perception;
       if (camera === "wrist") { if (overlay && feed.wrist) drawWrist(g, f.w, f.h, feed.wrist, Math.max(1, f.w / Math.max(120, Math.min(c.clientWidth || f.w, (c.clientHeight || f.h) * (f.w / f.h))))); return; }
       if (camera !== "overhead" || !overlay || !m || !p || p.base_pose?.length !== 3 || Math.abs(f.w / f.h - m.overhead.w / m.overhead.h) > 0.02) return;   // older runs: other camera

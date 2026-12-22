@@ -40,6 +40,7 @@ class SafetyGuard:
             force = ForceBaseline.load(force) if Path(force).exists() else None
         self.force = ForceSupervisor(force) if force is not None else None
         self.zone = ZoneMonitor(zone_cam, base_pose, ik or safety.ik, zone_cfg) if zone_cam is not None else None
+        self._confirm = False                # a confirmation asked for from another thread (app, terminal)
         self.holding: set[str] = set()       # causes of the current hold: "force", "zone"
         self.counts = dict(operator_estop=0, auto_hard_stop=0, safety_hold=0)
 
@@ -55,10 +56,13 @@ class SafetyGuard:
             self.on_event(e)
 
     def status(self) -> dict:
-        return dict(profile=self.profile.to_dict(), stop=dict(self.stop.status, latched=self.stop.latched),
+        z = self.zone
+        return dict(can_resume=bool(z and "zone" in self.holding and z.can_resume(self.safety.clock())),
+                    zone_picture=dict(scale=z.cfg.scale, w=int(z.est.cam["w"]), h=int(z.est.cam["h"]), clear_s=z.cfg.clear_s) if z else None,
+                    profile=self.profile.to_dict(), stop=dict(self.stop.status, latched=self.stop.latched),
                     zone=(self.zone.last if self.zone else None) or ({"state": "clear"} if self.zone else None),
                     force=(dict(state=self.force.state, residual=np.round(self.force.last_residual, 3).tolist()) if self.force else None),
-                    holding=sorted(self.holding), counts=dict(self.counts), safety_state=self.safety.state)
+                    holding=sorted(self.holding), counts=dict(self.counts), events=list(self.events[-20:]), safety_state=self.safety.state)
 
     # ------------------------------------------------------------------ per control step
     def tick(self, st) -> list[str]:
@@ -91,7 +95,17 @@ class SafetyGuard:
             self._log("intrusion", area=r["area"], blobs=len(r["blobs"]))
             self.holding.add("zone")
             self.safety.enter_hold()
+        if self._confirm:
+            self._confirm = False
+            self.confirm_zone(t)
         return r
+
+    def request_confirm(self) -> bool:
+        """The operator says the zone is clear, from another thread (app button, terminal key). The control loop acts on
+        it at its next picture, because only that thread may talk to the servos. False: not possible yet."""
+        ok = self.zone is not None and "zone" in self.holding and self.zone.can_resume(self.safety.clock())
+        self._confirm = ok
+        return ok
 
     def confirm_zone(self, t: float | None = None) -> bool:
         """Operator confirms the zone is clear (key C / the app's Resume button)."""
@@ -180,6 +194,6 @@ def start_terminal_keys(guard: SafetyGuard) -> None:
                 if ch in (" ", "\x1b"):
                     guard.stop.key("space" if ch == " " else "esc")
                 elif ch.lower() == "c":
-                    guard.confirm_zone()
+                    guard.request_confirm()
             time.sleep(0.01)
     threading.Thread(target=loop, daemon=True, name="stop-terminal").start()

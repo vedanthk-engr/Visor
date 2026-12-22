@@ -46,6 +46,7 @@ class ExternalGateway(Gateway):
         from visor.runtime.mirror import Mirror
         super().__init__(cfg, wm_path, root, supervisor=_Sup())
         self.bus, self.safety = bus, safety
+        self.guard = None                    # visor.safety.guard.SafetyGuard of the run (zone, stop devices, profile)
         self.sc = Mirror().scene
         self.r = np.zeros((), STATE)
         self.n = 0

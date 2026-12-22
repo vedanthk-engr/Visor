@@ -1,8 +1,10 @@
 # V.I.S.O.R. — one page for judges
 
 **What it is.** A low-cost SO-101 arm sorts three coloured cubes into three bins. It plans with a learned **world
-model**: every 0.4 s it imagines 48 candidate action sequences (+ refinement), predicts what each would do to the cubes, and
-executes the best one. There is no hand-written pick-and-place script in the full system.
+model**: every 0.4 s it imagines about 80 candidate action sequences, predicts what each would do to the cubes, and
+executes the best one. A few of these candidates are suggestions from a scripted controller. They get a small fixed
+bonus in the score, and the model can still outvote them. With the predictions switched off (the ablation: a random pick
+among the same candidates), no scene was completed.
 
 ## What to watch during a trial
 1. **Placement.** The operator places the cubes and bins from a printed true-scale sheet (QR code = trial id and seed).

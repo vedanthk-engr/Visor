@@ -647,3 +647,25 @@ main > * { animation: fadein var(--slow) var(--ease); }
 .realdata .panel > .body, .preflight .panel > .body, .wi-side .panel > .body { overflow: visible; flex: none; }
 /* the subtitle gives way before the title does */
 .panel > header h2 { flex-shrink: 0; max-width: 72%; }
+
+/* v5: safety hold, stop counters, projector presets */
+.hold { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; padding: 10px 10px 10px 14px; border: 1px solid var(--danger); background: var(--danger-dim); border-radius: var(--r); font-size: 14px; }
+.hold > svg { color: var(--danger); flex: none; }
+.app.bare .hold { position: absolute; z-index: 30; left: 50%; top: 120px; transform: translateX(-50%); width: min(900px, 92%); margin: 0; font-size: 18px; }
+.hold kbd { margin-left: 6px; }
+.taxo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.taxo div { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--raised); }
+.taxo b { font-size: 20px; line-height: 1.1; }
+.taxo span { color: var(--text-2); font-size: 12px; }
+.judge { zoom: var(--proj, 1); }
+:root[data-contrast="high"] { --bg: #000; --panel: #06080b; --raised: #10151c; --line: #4a5666; --line-strong: #7d8b9e; --text: #fff; --text-2: #d5dce6; --text-3: #b4bfcd; --faint: #8f9bab; }
+
+/* v5 review round 1: 1366 and 1280 pixel screens */
+@media (max-width: 1400px) { .cmdbar .seed { width: 76px; } .cmdbar .state { margin-left: 2px; } .cmdbar .state .msg { display: none; } }
+@media (max-width: 1330px) { .cmdbar .speed { display: none; } }
+.cmdbar .state .badge { flex: none; }
+.rd-tune { min-width: 0; } .rd-tunes { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
+.rd-tune header { min-width: 0; } .rd-tune header b { white-space: nowrap; } .rd-tune header .t3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jlock { min-width: 0; } .jlock > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 26ch; } .jlock code { font: inherit; }
+.jtbl th, .jtbl td { padding-left: 6px; padding-right: 6px; }
+@media (max-width: 1330px) { .tbl { font-size: 12px; } .tbl th, .tbl td { padding-left: 5px; padding-right: 5px; } }

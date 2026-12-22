@@ -11,6 +11,7 @@ import socket
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -19,7 +20,7 @@ import pytest
 pw = pytest.importorskip("playwright.sync_api")
 ROOT = Path(__file__).resolve().parents[2]
 WORKSPACES = ["operate", "twin", "planner", "model", "telemetry", "perception", "safety", "hardware", "replay", "results",
-              "present", "settings", "styleguide", "judge", "theatre", "preflight", "whatif"]
+              "present", "settings", "styleguide", "judge", "theatre", "preflight", "whatif", "realdata"]
 WRIST, OVER = "overhead_wrist", "overhead_only"
 
 
@@ -132,7 +133,7 @@ def test_camera_mode_switches_by_mouse_and_key(app, page):
 
 
 def test_start_a_run_from_the_ui(app, page):
-    page.get_by_placeholder("Random seed").fill("990012")
+    page.get_by_label("Scene seed", exact=True).first.fill("990012")
     page.get_by_test_id("start").click()
     app.until(lambda: app.status()["state"] == "running", 20)
     page.wait_for_function("window.__visor.live.decisions.length > 3", timeout=40000)
@@ -235,6 +236,8 @@ def test_hardware_page_refuses_two_cameras_without_the_wrist_stream(app, page):
 
 def test_mode_comparison_page(page):
     page.evaluate("location.hash = '/results'")
+    page.get_by_text("The finale protocol, rehearsed once in simulation").first.wait_for(timeout=15000)      # v5 opens first
+    page.get_by_role("radio", name="v4: camera modes").click()
     page.get_by_text("Two cameras or one").first.wait_for(timeout=15000)
     page.get_by_text("Reading the wrist picture").first.wait_for(timeout=5000)
     assert page.errors == []
@@ -354,9 +357,68 @@ def test_judge_shows_a_session_scoreboard(page):
         assert r.returncode == 0, r.stderr[-800:]
         _go(page, "judge")
         page.wait_for_function("(n) => document.querySelector('main').innerText.includes(n)", arg=name, timeout=15000)
-        page.get_by_text(name).first.click()
+        page.locator("main select").first.select_option(name)
         page.wait_for_function("document.querySelector('main').innerText.match(/2\\s*\\/\\s*\\d+/)", timeout=15000)
         assert page.errors == []
     finally:
         import shutil
         shutil.rmtree(folder, ignore_errors=True)
+
+
+def test_projector_text_and_contrast(page):
+    """Settings: text size applies to Judge Mode, high contrast to the whole window; both are kept."""
+    _go(page, "settings")
+    pick = lambda group, name: page.get_by_role("radiogroup", name=group, exact=True).get_by_text(name, exact=True).click()
+    pick("Projector text size", "150 %")
+    pick("Contrast", "High")
+    assert page.evaluate("document.documentElement.dataset.contrast") == "high"
+    _go(page, "judge")
+    page.locator(".judge").wait_for(timeout=15000)
+    assert page.evaluate("getComputedStyle(document.querySelector('.judge')).zoom") == "1.5"
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    _go(page, "settings")
+    pick("Projector text size", "Normal")
+    pick("Contrast", "Normal")
+    assert page.evaluate("document.documentElement.dataset.contrast") == "normal"
+    assert page.errors == []
+
+
+def test_safety_hold_banner_and_confirmation(page):
+    """Mock run with a synthetic hand: the arm holds, the app says why, a confirmation is refused while the hand is there
+    and accepted afterwards, and the run goes on. Counted as one safety hold."""
+    with socket.socket() as so:
+        so.bind(("127.0.0.1", 0))
+        port = so.getsockname()[1]
+    base = f"http://127.0.0.1:{port}"
+    p = subprocess.Popen([sys.executable, "scripts/run_real.py", "--backend", "mock", "--real", "--slow", "--app", "--port", str(port), "--camera-mode", OVER,
+                          "--seed", "1300700", "--demo-hand", "16", "6"], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        t0 = time.time()
+        while time.time() - t0 < 90:
+            try:
+                if _get(base + "/api/guard").get("active"):
+                    break
+            except OSError:
+                pass
+            assert p.poll() is None, "run_real stopped"
+            time.sleep(0.2)
+        g = page.context.browser.new_page(viewport=dict(width=1366, height=768))
+        errors = []
+        g.on("pageerror", lambda e: errors.append(str(e)))
+        g.add_init_script("localStorage.setItem('visor-ui-4', JSON.stringify({state: {welcome: false}, version: 0}))")
+        g.goto(base + "/#safety")
+        g.get_by_test_id("devices").wait_for(timeout=20000)
+        g.get_by_test_id("hold").wait_for(timeout=90000)
+        if g.get_by_test_id("hold-confirm").is_disabled():
+            r = urllib.request.Request(base + "/api/guard/confirm", b"", method="POST")
+            with pytest.raises(urllib.error.HTTPError):
+                urllib.request.urlopen(r, timeout=5)
+        g.wait_for_function("!document.querySelector('[data-testid=hold-confirm]').disabled", timeout=60000)
+        g.get_by_test_id("hold-confirm").click()
+        g.get_by_test_id("hold").wait_for(state="detached", timeout=20000)
+        s = _get(base + "/api/guard")
+        assert s["counts"]["safety_hold"] == 1 and s["safety_state"] == "ok" and s["holding"] == []
+        assert errors == []
+        g.close()
+    finally:
+        p.kill()

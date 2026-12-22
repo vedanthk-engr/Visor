@@ -167,13 +167,13 @@ export default function Judge() {
         {s && <>
           <Badge tone={s.backend === "real" ? "danger" : s.backend === "mock" ? "warn" : "info"}>{s.backend.toUpperCase()}</Badge>
           <Badge>{s.camera_mode === "overhead_wrist" ? "Overhead + wrist" : "Overhead only"}</Badge>
-          <span className="jlock" title={`Models, config and code verified against freeze ${s.freeze?.name} before every trial`}><Lock size={14} />{s.freeze?.name} · {s.freeze?.code_hash}</span>
+          <span className="jlock" title={`Models, config and code verified against freeze ${s.freeze?.name} before every trial`}><Lock size={14} /><span>{s.freeze?.name}</span><code>{s.freeze?.code_hash}</code></span>
           <span className="grow" />
           {s.sheets && <a className="btn ghost" href={s.sheets} target="_blank" rel="noreferrer"><FileDown size={14} />Placement sheets</a>}
         </>}
         {error && <span className="danger"><TriangleAlert size={14} /> {error}</span>}
       </header>
-      {s && <Split id="judge" sizes={[38, 62]}>
+      {s && <Split id="judge" sizes={[44, 56]}>
         <Scoreboard s={s} />
         <Split id="judge-r" dir="col" sizes={[56, 44]}>
           <Current s={s} />

@@ -86,12 +86,14 @@ After a stop the arm is torque-off. Clear the cause, then restart the run (torqu
 
 The overhead camera watches the whole table. A hand, arm or object coming in from outside (or anything palm-sized
 appearing) puts the arm on **hold** immediately (`safety_hold`). The arm moves again only when the zone has been clear
-for 1 second **and** the operator presses **C** (terminal) or **Resume** (app). Mark the zone on the table with tape
+for 1 second **and** the operator presses **C** (terminal or app) or **Workspace is clear** in the red banner. If nobody
+confirms within 60 s the trial ends and is logged as such. Mark the zone on the table with tape
 (the camera's view, ~71 x 40 cm) and keep spectators behind it.
 
-Measured on synthetic intrusions in the twin (`scripts/zone_eval.py`, `results/v5/safety/zone_eval.json`): 97.4 % of
-hand frames and 116 of 116 intrusions detected, 0 false alarms in 672 frames of normal sorting (all six conditions,
-light to very dark skin, blue and black gloves), 11 ms per frame.
+Measured on synthetic intrusions in the twin (`scripts/zone_eval.py`, `results/v5/safety/zone_eval.json`, 24 episodes):
+227 of 232 intrusions and 93.4 % of hand frames detected (target 95 %, missed; weakest: black gloves 85 %, very light skin
+87 %), and none of the 24 hand-free episodes was stopped by a false alarm. Five hands were **not** seen: the zone is a
+second line of defence, never the reason to reach in. Reach in only when the arm is stopped or torque is off.
 
 ### Force supervisor
 
@@ -139,5 +141,6 @@ python scripts/run_real.py --real --profile trial           # after 3 clean slow
 | Laptop sleeps / screen off | power settings | plug in the charger, Power mode "Best performance", sleep "Never" when plugged in; the trial runner is crash-safe (`--resume`) |
 | Laptop crashes mid-trial | session folder in `results/v5/trials/` | `judge_mode.py --resume <session>`: interrupted unit is voided and repeated |
 | Freeze check fails ("code changed") | `freeze_real.py --status` | `git status`: undo the edit, or release and re-freeze (only before the scored trials) |
-| Arm on hold, will not resume | app banner / terminal | clear the zone, wait 1 s, press C / Resume; repeated holds -> check for something touching the arm |
+| Arm on hold, will not resume | app banner / terminal | clear the zone, wait 1 s, press C in the terminal or **Workspace is clear** in the app; repeated holds -> check for something touching the arm |
+| Text too small on the projector | Settings | text size 1.25 or 1.5, high contrast; the Theatre page has its own size buttons (S to XL) |
 | Wrist camera fails during a run | app shows "overhead_only fallback" | keep going: the run switches to the overhead-only model automatically; fix between trials |

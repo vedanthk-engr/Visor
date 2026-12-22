@@ -192,17 +192,35 @@ def _build_backend(a, cfg):
     return be, calib_dir
 
 
-def serve_app(cfg_path: str, bus, safety, cfg: dict | None = None):
+def demo_hand(be, start: float, seconds: float) -> None:
+    """Mock rehearsal of an intrusion: a synthetic hand and forearm reach into the overhead picture for a while."""
+    from zone_eval import TONES, composite, hand_mask
+    read = be.camera.read
+
+    def with_hand():
+        f = read()
+        t = float(f.t) - start
+        if 0 <= t <= seconds:
+            rng = np.random.default_rng(7)
+            depth = 0.42 * min(1.0, t / 0.8, (seconds - t) / 0.8)          # reaches in, stays, pulls back
+            if depth > 0.04:
+                m, _, _ = hand_mask(f.rgb.shape, rng, "right", depth, 1.0)
+                f.rgb = composite(f.rgb, m, TONES["medium"], rng)
+        return f
+    be.camera.read = with_hand
+
+
+def serve_app(cfg_path: str, bus, safety, cfg: dict | None = None, port: int = 8765):
     """Mission Control on this run's telemetry. The app can only watch and E-STOP."""
     import uvicorn
     from visor.app.external import ExternalGateway
     from visor.app.server import ROOT, create_app, pick_checkpoint
     cfg = cfg or load_config(cfg_path)
     gw = ExternalGateway(cfg, pick_checkpoint(cfg), ROOT, bus, safety)
-    server = uvicorn.Server(uvicorn.Config(create_app(cfg_path, gateway=gw, camera_mode=cfg.get("camera_mode")), host="127.0.0.1", port=8765,
+    server = uvicorn.Server(uvicorn.Config(create_app(cfg_path, gateway=gw, camera_mode=cfg.get("camera_mode")), host="127.0.0.1", port=port,
                                            log_level="warning"))
     threading.Thread(target=server.run, daemon=True).start()
-    print("[run_real] Mission Control at http://127.0.0.1:8765/")
+    print(f"[run_real] Mission Control at http://127.0.0.1:{port}/")
     return gw
 
 
@@ -221,6 +239,9 @@ def main() -> None:
     ap.add_argument("--shadow_steps", type=int, default=12)
     ap.add_argument("--config", default="config.yaml")
     ap.add_argument("--app", action="store_true")
+    ap.add_argument("--port", type=int, default=8765, help="port of Mission Control with --app")
+    ap.add_argument("--demo-hand", dest="demo_hand", type=float, nargs=2, default=None, metavar=("START", "SECONDS"),
+                    help="Mock only: a synthetic hand reaches into the overhead picture (exercises the exclusion zone)")
     ap.add_argument("--profile", choices=["demo", "trial"], default=None, help="venue speed profile (default: config safety.profile)")
     ap.add_argument("--no-guard", dest="no_guard", action="store_true", help="without the v5 stop devices / zone / force supervisor (not recommended)")
     add_mode_arg(ap)
@@ -256,8 +277,12 @@ def main() -> None:
     from visor.control.primitives import PARK_Q
 
     be, calib_dir = build_backend(a, cfg)
+    if a.demo_hand:
+        if be.world is None:
+            sys.exit("--demo-hand is for the Mock rig only.")
+        demo_hand(be, *a.demo_hand)
     bus = Bus()
-    gw = serve_app(a.config, bus, be.safety, cfg) if a.app else None
+    gw = serve_app(a.config, bus, be.safety, cfg, a.port) if a.app else None
     tag = "shadow" if a.shadow else ("slow" if a.slow else "normal")
     run_id = time.strftime("%Y%m%d_%H%M%S") + f"_{a.backend}_{tag}"
     if gw is not None:
@@ -272,6 +297,7 @@ def main() -> None:
                 guard = from_config(be, cfg, calib_dir, a.profile, on_event=lambda e: print(f"[safety] {e}"))
                 start_terminal_keys(guard)
                 if gw is not None:
+                    gw.guard = guard
                     gw.push_status(drive=tag, profile=guard.profile.name)
                 print(f"[run_real] safety: profile {guard.profile.name} ({guard.profile.max_speed} rad/s), stop devices "
                       f"{guard.stop.status}, zone {'on' if guard.zone else 'off'}, force supervisor "

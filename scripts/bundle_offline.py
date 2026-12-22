@@ -64,7 +64,7 @@ def build(out: Path, wheels: bool = True) -> Path:
     for d in EXTRA_DIRS:
         src = ROOT / d
         if src.exists():
-            shutil.copytree(src, out / "visor" / d, dirs_exist_ok=True)
+            shutil.copytree(src, out / "visor" / d, dirs_exist_ok=True, ignore=shutil.ignore_patterns("cand", "__pycache__"))
             print(f"[bundle] + {d}")
     if wheels:
         w = out / "wheels"
@@ -76,12 +76,12 @@ def build(out: Path, wheels: bool = True) -> Path:
         "cd /d %~dp0visor\r\npy -3.12 -m venv .venv || python -m venv .venv\r\n"
         ".venv\\Scripts\\python -m pip install --no-index --find-links ..\\wheels -r requirements.txt || exit /b 1\r\n"
         ".venv\\Scripts\\python -m pip install --no-index --find-links ..\\wheels --no-deps " + " ".join(LEROBOT) + "\r\n"
-        "echo Installed. Start with: launch_v5.bat\r\n")
+        "echo Installed. Start with: scripts\\launch_v5.bat (in the visor folder)\r\n")
     (out / "install.sh").write_text(
         "#!/usr/bin/env sh\n# Offline install: no internet needed. Python 3.12 must be installed.\nset -e\ncd \"$(dirname \"$0\")/visor\"\n"
         "python3.12 -m venv .venv || python3 -m venv .venv\n.venv/bin/python -m pip install --no-index --find-links ../wheels -r requirements.txt\n"
         ".venv/bin/python -m pip install --no-index --find-links ../wheels --no-deps " + " ".join(LEROBOT) + " || true\n"
-        "echo 'Installed. Start with: ./launch_v5.sh'\n")
+        "echo 'Installed. Start with: sh scripts/launch_v5.sh (in the visor folder)'\n")
     files = {str(p.relative_to(out)).replace("\\", "/"): sha(p) for p in sorted(out.rglob("*"))
              if p.is_file() and (p.suffix in (".pt", ".onnx", ".whl", ".json", ".npz") and "node_modules" not in p.parts)}
     (out / "BUNDLE.json").write_text(json.dumps(dict(git_commit=head, dirty_tree_excluded=bool(dirty), built=time.strftime("%F %T"),

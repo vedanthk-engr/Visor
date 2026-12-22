@@ -34,3 +34,16 @@
    run from a git worktree at a commit.
 6. Closed-loop Mock test of the force supervisor: 20 false holds in 10 episodes even with a LOO-fitted envelope.
    **Changed:** `safety.force.enabled: false` by default; the Stage 4 claim (offline residuals only) is corrected here.
+
+## Update: Mock rehearsals after the false zone holds were fixed (commit 4a96fa8, fresh sessions)
+
+| Session on Mock | Autonomous (25) | Generalization (25) | Ablation, prediction on / off | Units done |
+|---|---|---|---|---|
+| overhead_only, before | 25 | 19 | 9 / 0 of 10 | 70/70 |
+| overhead_only, after | 24 (TS09: 2 of 3 cubes) | 25 | 10 / 0 of 10 | 70/70 |
+| overhead_wrist, before | 24 | 19 | 5 / 0 of 5 | 61/70 |
+| overhead_wrist, after | 25 | 25 | 10 / 0 of 10 | 70/70 |
+
+The earlier misses came from the exclusion zone reacting to the arm's own shadow, not from the planner (see stage_3.md,
+stage_4.md). These are practice seeds on simulated hardware: a rehearsal of the procedure, not a prediction of the score on the
+real arm. The sessions are kept in `results/v5/trials/rehearsal_*`; the old ones carry `before_zone_fix` in the name.

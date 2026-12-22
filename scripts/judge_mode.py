@@ -83,6 +83,7 @@ def main() -> None:
     ap.add_argument("--profile", choices=["demo", "trial"], default="trial")
     ap.add_argument("--mock_seed", type=int, default=0)
     ap.add_argument("--app", action="store_true", help="serve Mission Control with Judge Mode")
+    ap.add_argument("--port", type=int, default=8765, help="port of Mission Control with --app")
     ap.add_argument("--config", default="config.yaml")
     add_mode_arg(ap)
     a = ap.parse_args()
@@ -178,7 +179,8 @@ def main() -> None:
     if a.app:
         from run_real import serve_app
         from visor.telemetry.bus import Bus
-        gw = serve_app(a.config, Bus(), getattr(be, "safety", None), cfg_live)
+        gw = serve_app(a.config, Bus(), getattr(be, "safety", None), cfg_live, a.port)
+        gw.guard = guard
         (ROOT / "results" / "v5" / "trials" / "current.json").write_text(json.dumps(dict(session=str(sess.dir))))
         gw.push_status(drive="trial", profile=a.profile, trial_session=sess.data["id"],
                        freeze=dict(name=fz.get("name"), code_hash=fz.get("code_hash"), wm=fz.get("wm")) if isinstance(fz, dict) else None)

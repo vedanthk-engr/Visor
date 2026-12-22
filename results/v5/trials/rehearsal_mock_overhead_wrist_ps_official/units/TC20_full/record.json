@@ -1,0 +1,408 @@
+{
+ "type": "episode_summary",
+ "end": {
+  "cube_rel_bin_mm": [
+   [
+    -1.2,
+    3.1,
+    14.5
+   ],
+   [
+    -8.5,
+    9.5,
+    14.5
+   ],
+   [
+    1.5,
+    5.6,
+    14.5
+   ]
+  ],
+  "gt_sorted": [
+   true,
+   true,
+   true
+  ],
+  "perceived_sorted": [
+   true,
+   true,
+   true
+  ],
+  "perceived_err_mm": [
+   3.5,
+   5.5,
+   8.1
+  ],
+  "gt_in_bin": [
+   [
+    true,
+    false,
+    false
+   ],
+   [
+    false,
+    true,
+    false
+   ],
+   [
+    false,
+    false,
+    true
+   ]
+  ]
+ },
+ "episode_id": 0,
+ "seed": 1301190,
+ "condition": "combined",
+ "scene_config_id": "3ae48f5083",
+ "mode": "full",
+ "checkpoint_id": "6806a3612796ecbb",
+ "success": true,
+ "cubes_correct": 3,
+ "plan_steps": 30,
+ "sim_time_s": 24.399999999997355,
+ "retries": 0,
+ "estops": 1,
+ "collisions": 0,
+ "camera_mode": "overhead_wrist",
+ "fallback": null,
+ "surprises": 2,
+ "observe_actions": 0,
+ "stalls": 0,
+ "unjams": 0,
+ "bins_moved": 0,
+ "disturbance": null,
+ "latency_mean_ms": 48.87010333283494,
+ "latency_p95_ms": 61.01974999837694,
+ "pipeline": {
+  "used": 3,
+  "discarded": 0
+ },
+ "pause_mean_ms": 45.48846551765094,
+ "pause_p95_ms": 96.15416000073309,
+ "expert": {
+  "available": 30,
+  "chosen": 22,
+  "variant": 0,
+  "overridden": 8
+ },
+ "pause_arm_mean_ms": 9.090072414857849,
+ "pause_arm_p95_ms": 47.42666000383903,
+ "collision_steps": 0,
+ "calib": {
+  "ok": true,
+  "base": [
+   -0.030332204311160155,
+   0.17875419481331942,
+   -0.20490428501683397
+  ],
+  "dz": 0.0,
+  "rms": 0.0006079003392633986,
+  "n": 6,
+  "true_base": [
+   -0.02941,
+   0.17963,
+   -0.18623
+  ],
+  "trans_err_mm": 1.2718079715660733,
+  "yaw_err_deg": 1.0699577168889756
+ },
+ "wall_s": 5.6,
+ "contact_kind": [],
+ "careful_moves": 0,
+ "twin": {
+  "n": 30,
+  "link_p50_mm": 3.0,
+  "link_p95_mm": 15.8,
+  "cube_p50_mm": 1.2,
+  "cube_p95_mm": 3.8,
+  "cube_max_mm": 25.5
+ },
+ "safety": {
+  "operator_estop": 0,
+  "auto_hard_stop": 0,
+  "safety_hold": 1,
+  "contact_light": 0,
+  "collision": 0,
+  "contact_unclassified": false
+ },
+ "operator_estop": 0,
+ "auto_hard_stop": 0,
+ "safety_hold": 1,
+ "contact_light": 0,
+ "collision": 0,
+ "contact_unclassified": false,
+ "pauses_arm": [
+  0.0,
+  0.0,
+  32.9,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  24.9,
+  84.7,
+  0.0,
+  0.0,
+  0.0,
+  52.3,
+  0.0,
+  3.8,
+  0.9,
+  0.0,
+  7.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  40.0,
+  0.6,
+  0.0,
+  16.4,
+  0.0
+ ],
+ "uid": "TC20_full",
+ "trial_id": "TC20",
+ "arm": "full",
+ "block": "changed",
+ "attempt": 1,
+ "session": "rehearsal_mock_overhead_wrist_ps_official",
+ "backend": "mock",
+ "auto": {
+  "n_sorted": 3,
+  "mask": [
+   true,
+   true,
+   true
+  ],
+  "visible": [
+   true,
+   true,
+   true
+  ],
+  "uncertain": [],
+  "detail": "red in bin, green in bin, blue in bin",
+  "source": "final overhead picture, robot perception"
+ },
+ "operator": {
+  "n_sorted": 3,
+  "override": false,
+  "by": "mock-operator",
+  "reason": "",
+  "seconds": 0.0
+ },
+ "truth_n_sorted": 3,
+ "placement": {
+  "rounds": [
+   {
+    "n_ok": 4,
+    "bad": [
+     [
+      "blue cube",
+      19.7,
+      0.5
+     ],
+     [
+      "green bin",
+      28.9,
+      null
+     ]
+    ]
+   },
+   {
+    "n_ok": 6,
+    "bad": []
+   }
+  ],
+  "override": null
+ },
+ "zone": {
+  "state": "clear"
+ },
+ "freeze": {
+  "name": "rehearsal_rehearsal_mock_overhead_wrist_ps_official",
+  "code_hash": "509122ca33a5",
+  "git_commit": "4a96fa8d83",
+  "frozen_at": "2026-12-22 19:12:34",
+  "wm": {
+   "overhead_only": "6806a3612796",
+   "overhead_wrist": "6806a3612796"
+  }
+ },
+ "latency": {
+  "mean": 48.9,
+  "p95": 61.0,
+  "n": 30
+ },
+ "decision_ms": [
+  57.6,
+  34.2,
+  60.9,
+  44.1,
+  33.5,
+  52.1,
+  35.8,
+  58.0,
+  46.9,
+  44.1,
+  35.2,
+  54.0,
+  55.0,
+  41.3,
+  50.4,
+  54.3,
+  61.1,
+  52.3,
+  59.1,
+  46.8,
+  46.0,
+  50.9,
+  42.7,
+  41.9,
+  47.7,
+  46.5,
+  53.0,
+  53.2,
+  62.4,
+  45.0
+ ],
+ "safety_counts": {
+  "clamp_speed": 82,
+  "clamp_accel": 31,
+  "clamp_limit": 200,
+  "geofence": 1
+ },
+ "guard": {
+  "operator_estop": 0,
+  "auto_hard_stop": 0,
+  "safety_hold": 0
+ },
+ "video": "video.mp4",
+ "frames": 41,
+ "logs": "logs/",
+ "scene": {
+  "seed": 1301190,
+  "condition": "combined",
+  "cube_xy": [
+   [
+    0.01385,
+    0.04604
+   ],
+   [
+    -0.10028,
+    0.07775
+   ],
+   [
+    -0.1843,
+    0.16605
+   ]
+  ],
+  "cube_yaw": [
+   0.33784,
+   -0.39472,
+   0.10352
+  ],
+  "bin_xy": [
+   [
+    -0.19355,
+    0.03912
+   ],
+   [
+    0.12617,
+    0.03772
+   ],
+   [
+    -0.0607,
+    -0.03373
+   ]
+  ],
+  "base": [
+   -0.02941,
+   0.17963,
+   -0.18623
+  ],
+  "light_dir": [
+   -0.16675737490969192,
+   -0.1244919145160138,
+   -0.978107223740509
+  ],
+  "light_scale": 1.5513768713771015,
+  "light_tint": [
+   0.942,
+   0.894,
+   0.914
+  ],
+  "shadows": false,
+  "table_material": "table_dark",
+  "table_rgba": [
+   0.7237856407974427,
+   0.7134041796760273,
+   0.6851955772684057,
+   1.0
+  ]
+ },
+ "placed": {
+  "seed": 1301190,
+  "condition": "combined",
+  "cube_xy": [
+   [
+    0.012384730834491214,
+    0.04523115760654667
+   ],
+   [
+    -0.10137637191381495,
+    0.0764247432674432
+   ],
+   [
+    -0.1835678771595318,
+    0.16573873550414706
+   ]
+  ],
+  "cube_yaw": [
+   0.23607090855104212,
+   -0.2754649379194202,
+   0.11886133526379952
+  ],
+  "bin_xy": [
+   [
+    -0.19703601644036428,
+    0.039422958585073484
+   ],
+   [
+    0.12575822033673212,
+    0.04091217952716109
+   ],
+   [
+    -0.06547223085945063,
+    -0.03497972091052787
+   ]
+  ],
+  "base": [
+   -0.02941,
+   0.17963,
+   -0.18623
+  ],
+  "light_dir": [
+   -0.16675737490969192,
+   -0.1244919145160138,
+   -0.978107223740509
+  ],
+  "light_scale": 1.5513768713771015,
+  "light_tint": [
+   0.942,
+   0.894,
+   0.914
+  ],
+  "shadows": false,
+  "table_material": "table_dark",
+  "table_rgba": [
+   0.7237856407974427,
+   0.7134041796760273,
+   0.6851955772684057,
+   1.0
+  ]
+ },
+ "instruction": "Combined: new layout + lamp + alternate mat + base on the offset marks. Move the base -29 mm x, -39 mm y, rotate -9.5 deg (outline B on the sheet)."
+}

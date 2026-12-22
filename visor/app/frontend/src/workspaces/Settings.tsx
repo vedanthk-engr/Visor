@@ -36,6 +36,10 @@ export default function Settings() {
           <Seg<Prefs["angle"]> label="Angles" value={prefs.angle} onChange={p("angle")} options={[{ value: "deg", label: "Degrees" }, { value: "rad", label: "Radians" }]} /></Row>
         <Row name="Accent" what="Colour of controls and selections. Cubes and status colours stay as they are.">
           <div className="accents" role="radiogroup" aria-label="Accent">{Object.entries(ACCENTS).map(([k, [l, c]]) => <button key={k} role="radio" aria-checked={prefs.accent === k} aria-label={l} title={l} style={{ background: c }} onClick={() => pref({ accent: k as Prefs["accent"] })} />)}</div></Row>
+        <Row name="Projector" what="Text size of Judge Mode for a screen read from a few metres away. The Theatre has its own size buttons.">
+          <Seg<Prefs["text"]> label="Projector text size" value={prefs.text} onChange={p("text")} options={[{ value: 1, label: "Normal" }, { value: 1.25, label: "125 %" }, { value: 1.5, label: "150 %" }]} /></Row>
+        <Row name="Contrast" what="High contrast uses a black background and brighter text and lines, for a washed-out projector.">
+          <Seg<Prefs["contrast"]> label="Contrast" value={prefs.contrast} onChange={p("contrast")} options={[{ value: "normal", label: "Normal" }, { value: "high", label: "High" }]} /></Row>
         <Row name="Layout" what="Panels can be resized by dragging the gaps between them.">
           {sure ? <><button className="btn sm" onClick={reset}>Reset all panel sizes</button><button className="btn ghost sm" onClick={() => setSure(false)}>Cancel</button></> : <button className="btn sm" onClick={() => setSure(true)}>Reset layout</button>}</Row>
         <Row name="Everything" what="Puts every setting on this page back.">

@@ -1,0 +1,24 @@
+[judge] freeze rehearsal_rehearsal_mock_overhead_wrist_no_recal verified (code 5b77f30aec43, models {'overhead_only': '6806a3612796', 'overhead_wrist': '6806a3612796'})
+[run_real] wrist camera: live
+[judge] 5 trials, scenes checked in 3.7 s on calib/mock (measured base)
+[judge] placement sheets: results\v5\trials\rehearsal_mock_overhead_wrist_no_recal\sheets.pdf (19 pages)
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TN01_full  base_relocation auto 3/3 -> final 3/3  23.2 s robot, 13.3 s wall, latency 110.4 ms
+[safety] {'kind': 'intrusion', 't': 0.20000000000000015, 'area': 1029, 'blobs': 1}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TN02_full  base_relocation auto 3/3 -> final 3/3  24.8 s robot, 13.9 s wall, latency 104.3 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TN03_full  base_relocation auto 3/3 -> final 3/3  22.8 s robot, 5.7 s wall, latency 52.5 ms
+[safety] {'kind': 'intrusion', 't': 0.20000000000000015, 'area': 2227, 'blobs': 2}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TN04_full  base_relocation auto 3/3 -> final 3/3  22.4 s robot, 8.2 s wall, latency 86.6 ms
+[safety] {'kind': 'intrusion', 't': 0.20000000000000015, 'area': 2104, 'blobs': 2}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TN05_full  base_relocation auto 3/3 -> final 3/3  22.0 s robot, 18.1 s wall, latency 154.1 ms
+[judge] 5/5 units done Â· score so far {} Â· overrides 0 Â· void attempts 0
+[judge] session folder: results\v5\trials\rehearsal_mock_overhead_wrist_no_recal
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] torque_off stop joint=-1 value=0 limit=0 judge_mode exit

@@ -1,0 +1,371 @@
+[judge] freeze rehearsal_rehearsal_mock_overhead_only_ps_official verified (code 509122ca33a5, models {'overhead_only': '6806a3612796'})
+[judge] 60 trials, scenes checked in 7.2 s on calib/mock (measured base)
+[judge] placement sheets: results\v5\trials\rehearsal_mock_overhead_only_ps_official\sheets.pdf (182 pages)
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS01_full  standard        auto 3/3 -> final 3/3  22.4 s robot, 4.6 s wall, latency 51.2 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS02_full  standard        auto 3/3 -> final 3/3  27.6 s robot, 6.1 s wall, latency 56.7 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS03_full  standard        auto 3/3 -> final 3/3  24.4 s robot, 4.7 s wall, latency 44.5 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS04_full  standard        auto 3/3 -> final 3/3  24.4 s robot, 4.4 s wall, latency 40.5 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS05_full  standard        auto 3/3 -> final 3/3  25.2 s robot, 4.8 s wall, latency 40.7 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS06_full  standard        auto 3/3 -> final 3/3  27.6 s robot, 6.0 s wall, latency 49.4 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS07_full  standard        auto 3/3 -> final 3/3  28.4 s robot, 5.3 s wall, latency 41.7 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS08_full  standard        auto 3/3 -> final 3/3  23.2 s robot, 4.3 s wall, latency 43.9 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS09_full  standard        auto 3/3 -> final 2/3 (override)  30.0 s robot, 5.2 s wall, latency 39.3 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS10_full  standard        auto 3/3 -> final 3/3  23.6 s robot, 4.2 s wall, latency 41.5 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS11_full  standard        auto 3/3 -> final 3/3  23.2 s robot, 3.8 s wall, latency 41.0 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS12_full  standard        auto 3/3 -> final 3/3  32.8 s robot, 6.2 s wall, latency 39.8 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS13_full  standard        auto 3/3 -> final 3/3  27.6 s robot, 5.4 s wall, latency 42.5 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS14_full  standard        auto 3/3 -> final 3/3  23.6 s robot, 4.1 s wall, latency 39.2 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS15_full  standard        auto 3/3 -> final 3/3  23.6 s robot, 4.1 s wall, latency 40.4 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS16_full  standard        auto 3/3 -> final 3/3  24.4 s robot, 4.7 s wall, latency 46.0 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS17_full  standard        auto 3/3 -> final 3/3  36.8 s robot, 6.7 s wall, latency 40.1 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS18_full  standard        auto 3/3 -> final 3/3  25.6 s robot, 4.8 s wall, latency 39.6 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS19_full  standard        auto 3/3 -> final 3/3  23.6 s robot, 4.0 s wall, latency 40.0 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS20_full  standard        auto 3/3 -> final 3/3  31.2 s robot, 6.8 s wall, latency 52.0 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS21_full  standard        auto 3/3 -> final 3/3  24.8 s robot, 4.4 s wall, latency 41.2 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS22_full  standard        auto 3/3 -> final 3/3  24.0 s robot, 4.3 s wall, latency 41.3 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS23_full  standard        auto 3/3 -> final 3/3  28.8 s robot, 5.2 s wall, latency 39.7 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS24_full  standard        auto 3/3 -> final 3/3  24.0 s robot, 3.9 s wall, latency 39.2 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TS25_full  standard        auto 3/3 -> final 3/3  26.0 s robot, 4.9 s wall, latency 41.9 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC01_full  layout          auto 3/3 -> final 3/3  30.4 s robot, 5.4 s wall, latency 38.5 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC02_full  lighting        auto 3/3 -> final 3/3  24.8 s robot, 4.4 s wall, latency 38.7 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC03_full  surface         auto 3/3 -> final 3/3  24.0 s robot, 4.4 s wall, latency 43.2 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC04_full  base_relocation auto 3/3 -> final 3/3  24.0 s robot, 4.1 s wall, latency 40.1 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC05_full  combined        auto 3/3 -> final 3/3  36.8 s robot, 7.1 s wall, latency 40.9 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC06_full  layout          auto 3/3 -> final 3/3  24.4 s robot, 4.1 s wall, latency 41.1 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC07_full  lighting        auto 3/3 -> final 3/3  28.0 s robot, 4.8 s wall, latency 41.6 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC08_full  surface         auto 3/3 -> final 3/3  23.6 s robot, 4.3 s wall, latency 41.3 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC09_full  base_relocation auto 3/3 -> final 3/3  22.8 s robot, 4.5 s wall, latency 48.0 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC10_full  combined        auto 3/3 -> final 3/3  36.0 s robot, 6.9 s wall, latency 43.0 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC11_full  layout          auto 3/3 -> final 3/3  28.8 s robot, 4.9 s wall, latency 39.0 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC12_full  lighting        auto 3/3 -> final 3/3  28.0 s robot, 4.7 s wall, latency 42.1 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC13_full  surface         auto 3/3 -> final 3/3  26.0 s robot, 4.7 s wall, latency 39.0 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC14_full  base_relocation auto 3/3 -> final 3/3  24.4 s robot, 4.4 s wall, latency 41.2 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC15_full  combined        auto 3/3 -> final 3/3  34.4 s robot, 6.3 s wall, latency 40.4 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC16_full  layout          auto 3/3 -> final 3/3  24.0 s robot, 4.0 s wall, latency 40.5 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC17_full  lighting        auto 3/3 -> final 3/3  23.2 s robot, 4.0 s wall, latency 43.8 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC18_full  surface         auto 3/3 -> final 3/3  35.2 s robot, 7.2 s wall, latency 45.6 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC19_full  base_relocation auto 3/3 -> final 3/3  23.2 s robot, 4.0 s wall, latency 40.4 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC20_full  combined        auto 3/3 -> final 3/3  24.8 s robot, 4.3 s wall, latency 42.1 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC21_full  layout          auto 3/3 -> final 3/3  30.0 s robot, 9.6 s wall, latency 73.4 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC22_full  lighting        auto 3/3 -> final 3/3  29.2 s robot, 7.1 s wall, latency 55.8 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC23_full  surface         auto 3/3 -> final 3/3  23.6 s robot, 4.9 s wall, latency 49.8 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC24_full  base_relocation auto 3/3 -> final 3/3  26.0 s robot, 5.1 s wall, latency 43.5 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TC25_full  combined        auto 3/3 -> final 3/3  30.0 s robot, 6.1 s wall, latency 49.0 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA01_full  standard        auto 3/3 -> final 3/3  26.0 s robot, 4.7 s wall, latency 41.8 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA01_random standard        auto 1/3 -> final 1/3  62.4 s robot, 10.0 s wall, latency 8.2 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA02_full  layout          auto 3/3 -> final 3/3  26.0 s robot, 4.6 s wall, latency 39.9 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA02_random layout          auto 1/3 -> final 1/3  60.4 s robot, 9.8 s wall, latency 8.1 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA03_full  lighting        auto 3/3 -> final 3/3  34.4 s robot, 6.2 s wall, latency 41.6 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA03_random lighting        auto 0/3 -> final 0/3  64.4 s robot, 9.5 s wall, latency 8.4 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA04_full  surface         auto 3/3 -> final 3/3  23.6 s robot, 4.1 s wall, latency 43.0 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA04_random surface         auto 0/3 -> final 0/3  60.4 s robot, 10.3 s wall, latency 8.5 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA05_full  base_relocation auto 3/3 -> final 3/3  41.2 s robot, 8.0 s wall, latency 43.1 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA05_random base_relocation auto 0/3 -> final 0/3  60.4 s robot, 10.3 s wall, latency 8.6 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA06_full  combined        auto 3/3 -> final 3/3  25.6 s robot, 4.4 s wall, latency 41.2 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA06_random combined        auto 0/3 -> final 0/3  60.4 s robot, 9.9 s wall, latency 8.2 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA07_full  standard        auto 3/3 -> final 3/3  29.2 s robot, 5.6 s wall, latency 44.7 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA07_random standard        auto 0/3 -> final 0/3  60.4 s robot, 9.8 s wall, latency 8.3 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA08_full  layout          auto 3/3 -> final 3/3  24.0 s robot, 4.4 s wall, latency 42.2 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA08_random layout          auto 0/3 -> final 0/3  60.4 s robot, 10.0 s wall, latency 8.6 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA09_full  lighting        auto 3/3 -> final 3/3  22.0 s robot, 3.7 s wall, latency 40.7 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA09_random lighting        auto 0/3 -> final 0/3  60.4 s robot, 9.7 s wall, latency 8.3 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA10_full  surface         auto 3/3 -> final 3/3  22.8 s robot, 3.9 s wall, latency 42.0 ms
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[safety] {'kind': 'zone_relearned', 't': 0.20000000000000015}
+[judge] TA10_random surface         auto 0/3 -> final 0/3  60.4 s robot, 10.3 s wall, latency 9.3 ms
+[judge] 70/70 units done · score so far {'autonomous_sorting': 24.0, 'generalization': 25.0} · overrides 1 · void attempts 0
+[judge] ablation full 10 vs prediction-off 0 of 10 pairs, p=0.002
+[judge] session folder: results\v5\trials\rehearsal_mock_overhead_only_ps_official
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] geofence warn joint=-1 value=0 limit=0 tip_below_table
+[safety] torque_off stop joint=-1 value=0 limit=0 judge_mode exit

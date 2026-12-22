@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Badge, Empty, fmt, Panel, Seg } from "../design/ui";
 import { CONDITIONS } from "../shell/labels";
 import { useApi } from "./api";
+import { FinaleResults } from "./FinaleResults";
 import { ModeResults } from "./Modes";
 import { agg, Block, group, Rate, type Row } from "./resultsShared";
 
@@ -26,7 +27,7 @@ function Disturb({ rows }: { rows: Row[] }) {
 }
 const Raw = ({ rows, skip = [] }: { rows: Row[]; skip?: string[] }) => { const k = Object.keys(rows[0] ?? {}).filter((x) => !skip.includes(x)); return <table className="tbl"><thead><tr>{k.map((x) => <th key={x}>{x.replaceAll("_", " ")}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i}>{k.map((x) => <td key={x} className={/^-?[\d.]+$/.test(r[x]) ? "num" : "wrap"}>{/^-?\d+\.\d{3,}$/.test(r[x]) ? fmt(+r[x], 2) : r[x]}</td>)}</tr>)}</tbody></table>; };
 export default function Results() {
-  const { data: R, error } = useApi<any>("/api/results"), { data: P } = useApi<any>("/api/perf"), [ver, setVer] = useState<"v4" | "v3" | "v2" | "v1">("v4");
+  const { data: R, error } = useApi<any>("/api/results"), { data: P } = useApi<any>("/api/perf"), [ver, setVer] = useState<"v5" | "v4" | "v3" | "v2" | "v1">("v5");
   const val = useMemo(() => (R?.validation ?? []) as Row[], [R]);
   if (error) return <Empty title="The results could not be loaded">Error {error}.</Empty>;
   if (!R) return <Empty title="Loading results" />;
@@ -40,8 +41,8 @@ export default function Results() {
   const num = (x: any, ...k: string[]) => k.reduce((a, b) => a?.[b], x);
   return (
     <div className="results">
-      <div className="rhead"><div><h1>Results</h1><p className="t2">Every number is read from the files in results/. Test scenes are used once, after the system is frozen.</p></div><Seg label="Version" value={ver} onChange={setVer} options={[{ value: "v1", label: "v1" }, { value: "v2", label: "v2" }, { value: "v3", label: "v3" }, { value: "v4", label: "v4: camera modes" }]} /></div>
-      {ver === "v4" ? <ModeResults R={R} /> : <>
+      <div className="rhead"><div><h1>Results</h1><p className="t2">Every number is read from the files in results/. Test scenes are used once, after the system is frozen.</p></div><Seg label="Version" value={ver} onChange={setVer} options={[{ value: "v1", label: "v1" }, { value: "v2", label: "v2" }, { value: "v3", label: "v3" }, { value: "v4", label: "v4: camera modes" }, { value: "v5", label: "v5: finale" }]} /></div>
+      {ver === "v5" ? <FinaleResults R={R} /> : ver === "v4" ? <ModeResults R={R} /> : <>
       <Block title="Full system across versions" note="Scenes where all three cubes ended in the right bin. Each version was tested on its own unseen scenes.">
         <div className="tiles">{heads.map((h) => <div key={h.v} className="tile"><span className="t2">{h.v}</span>{h.n ? <><span className="num xl">{h.k}<em>/ {h.n}</em></span><Rate k={h.k} n={h.n} hi /><span className="t2">{h.cubes} of {h.n * 3} cubes</span></> : <span className="t3">Not evaluated yet</span>}</div>)}</div></Block>
       {tested ? <Block title={`Generalisation, ${ver}`}><Generalisation rows={gen} /></Block> : <Block title={`Generalisation, ${ver}`}><Empty title="The frozen test has not been run">Validation results below are from scenes used during development.</Empty></Block>}

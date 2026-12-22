@@ -1,5 +1,18 @@
 # HARDWARE_TODO: everything that can only be verified on the physical SO-101
 
+**v5: follow [`docs/FINALE_RUNBOOK.md`](docs/FINALE_RUNBOOK.md) for the order of work** (Mission Control → Hardware → Bring-up wizard
+runs the same steps). The sections below explain each step and its pass limit. What only the real rig can tell us:
+
+| Open question | How to answer it | If it fails |
+|---|---|---|
+| Does the exclusion zone see real hands, and stay quiet without them? | one sorted episode without hands (0 holds), then ten reaches with the arm parked and torque off | `safety.zone` thresholds; keep people behind the tape |
+| Do the stop devices cut torque? | press each one once in shadow mode, then once at slow speed | do not run at normal speed until each works |
+| Is the force supervisor quiet at rest? | `preflight.py --force-calibrate` | leave it off (the default) |
+| Does the wrist picture help on real pictures? | 10 practice trials per mode, seeds 1300000+ | score with `overhead_only` |
+| Is the pause between moves about as on Mock? | `judge_mode.py` scoreboard, pause column | not a safety matter; report the measured value |
+| Does real data improve the model? | `quick_finetune_real.py` decides on held-out real episodes and rolls back by itself | keep the base model |
+| Is the lock-step twin in step? | Twin page, divergence panel below 5° | re-run `hw_calibrate.py joints` |
+
 **Rehearsed on Mock with v3 (2026-12-16):** shadow, then 3 of 3 slow episodes (which unlocked normal speed), then 3 of 3 at
 normal speed. 20 practice episodes, 15 fully sorted with failures injected on purpose. Fine-tuning ran. The 10-trial
 protocol run gave 9 of 10 scenes, 29 of 30 cubes. Files: `results/v3/real/`, `results/v3/real_eval/`.
