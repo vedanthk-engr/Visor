@@ -1,0 +1,21 @@
+{
+ "mode": "overhead_wrist",
+ "inputs": [
+  "overhead RGB",
+  "joint encoders",
+  "gripper load",
+  "wrist RGB"
+ ],
+ "files": {
+  "visor_wm.pt": "370ef7c2894b2c86",
+  "touch.pt": "5a22883fd3be6a5a",
+  "conformal.json": "21db4b9f56e2fe62",
+  "surprise_threshold.json": "9e081a1bc0aace44",
+  "wrist.onnx": "6d2461bbce05fca2",
+  "wrist.json": "38a3dbbd77ed18a0"
+ },
+ "settings": {},
+ "git_commit": "c338f763200c691db02378fe056093cf2bc5f8f1",
+ "created": "2026-12-22 15:49:40",
+ "note": "quick fine-tune candidate (finetune) from data/real_mock/overhead_wrist"
+}

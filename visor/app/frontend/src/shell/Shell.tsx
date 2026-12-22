@@ -1,6 +1,6 @@
 /** App frame: workspace rail, command bar, status bar, command palette, shortcut sheet and the inspector. */
 import { Command } from "cmdk";
-import { Activity, AlertTriangle, Gavel, BarChart3, Camera, Box, BrainCircuit, CircleStop, Cpu, Eye, Gauge, History, Keyboard, ListTree, Pause, Play, Presentation, Search, ShieldCheck, Settings as Cog, SidebarClose, SidebarOpen, Square, StepForward, X, Zap } from "lucide-react";
+import { Activity, AlertTriangle, Database, FlaskConical, ClipboardCheck, Clapperboard, Gavel, BarChart3, Camera, Box, BrainCircuit, CircleStop, Cpu, Eye, Gauge, History, Keyboard, ListTree, Pause, Play, Presentation, Search, ShieldCheck, Settings as Cog, SidebarClose, SidebarOpen, Square, StepForward, X, Zap } from "lucide-react";
 import { lazy, type ReactNode, Suspense, useEffect, useState } from "react";
 import { Toaster } from "sonner";
 import { command, FLAG_INFO, go, isBusy, live, MODE_NAME, modeLock, setCameraMode, start, useUi, type Workspace } from "../core/store";
@@ -8,6 +8,7 @@ import type { CameraMode } from "../core/types";
 import { Badge, fmt, Live, Tip } from "../design/ui";
 import { Inbell, Notifications, useTrap, Welcome } from "./Dialogs";
 import { Inspector } from "./Inspector";
+import { RunState } from "./RunState";
 import { CONDITIONS, MODES } from "./labels";
 
 export const WORKSPACES: { id: Workspace; label: string; icon: typeof Box; hot: string; about: string }[] = [
@@ -19,10 +20,14 @@ export const WORKSPACES: { id: Workspace; label: string; icon: typeof Box; hot: 
   { id: "perception", label: "Perception", icon: Eye, hot: "6", about: "What the cameras see and what the robot believes" },
   { id: "safety", label: "Safety", icon: ShieldCheck, hot: "7", about: "Rules, limits and recent refusals" },
   { id: "hardware", label: "Hardware", icon: Cpu, hot: "8", about: "SO-101 connection, calibration and gating" },
+  { id: "preflight", label: "Pre-flight", icon: ClipboardCheck, hot: "/", about: "Before every run: cameras, servos, calibration, models, safety devices" },
+  { id: "whatif", label: "What-If", icon: FlaskConical, hot: "\\", about: "Fork one decision: run the chosen action and its rivals from the same moment" },
+  { id: "realdata", label: "Real data", icon: Database, hot: "]", about: "Recorded arm data, fine-tunes, the freeze and the arm runs" },
   { id: "replay", label: "Replay", icon: History, hot: "9", about: "Scrub, compare and export recorded runs" },
   { id: "results", label: "Results", icon: BarChart3, hot: "0", about: "Every version and both camera modes, measured side by side" },
   { id: "present", label: "Present", icon: Presentation, hot: "`", about: "The scrolling story for judges" },
-  { id: "judge", label: "Judge", icon: Gavel, hot: "j", about: "Finale trials: placement guide, scoring and the live scoreboard" },
+  { id: "judge", label: "Judge", icon: Gavel, hot: "-", about: "Finale trials: placement guide, scoring and the live scoreboard" },
+  { id: "theatre", label: "Theatre", icon: Clapperboard, hot: "=", about: "Audience display for a projector: imagined futures, narration, big numbers" },
 ];
 export const DISTURB: [string, string][] = [["push_mid_grasp", "Push the cube during a grasp"], ["knock_carry", "Knock the carried cube away"], ["bin_moved", "Move a bin"], ["cube_on_rim", "Cube starts on a bin rim"],
   ["cubes_touching", "Two cubes start touching"], ["wrong_bin", "Cube starts in a wrong bin"], ["lighting_change", "Dim the lights"], ["occlusion", "Pass a hand over the table"]];
@@ -74,6 +79,7 @@ function CommandBar() {
   const st = link.main ? STATE[s.state] ?? { text: s.state } : { text: "Reconnecting", tone: "warn" as const };
   return (
     <div className="cmdbar" role="toolbar" aria-label="Run controls">
+      <RunState />
       <ModeSwitch />
       {s.external ? <span className="ext"><Badge tone="info">{s.source === "real" ? "Real arm" : "Mock rig"}</Badge><span className="t2">Run by scripts/run_real.py. You can watch and stop it here.</span></span> : <>
       <select className="field" aria-label="Source" value={form.source} onChange={(e) => f({ source: e.target.value })}>
@@ -219,7 +225,7 @@ function useShortcuts() {
 }
 
 const VIEWS: Record<Workspace, React.LazyExoticComponent<() => ReactNode>> = {
-  judge: lazy(() => import("../workspaces/Judge")), operate: lazy(() => import("../workspaces/Operate")), twin: lazy(() => import("../workspaces/Twin")),
+  judge: lazy(() => import("../workspaces/Judge")), theatre: lazy(() => import("../workspaces/Theatre")), preflight: lazy(() => import("../workspaces/Preflight")), whatif: lazy(() => import("../workspaces/WhatIf")), realdata: lazy(() => import("../workspaces/RealData")), operate: lazy(() => import("../workspaces/Operate")), twin: lazy(() => import("../workspaces/Twin")),
   planner: lazy(() => import("../workspaces/Planner")), model: lazy(() => import("../workspaces/Model")),
   telemetry: lazy(() => import("../workspaces/Telemetry")), perception: lazy(() => import("../workspaces/Perception")),
   safety: lazy(() => import("../workspaces/Safety")), hardware: lazy(() => import("../workspaces/Hardware")),
@@ -230,9 +236,9 @@ const VIEWS: Record<Workspace, React.LazyExoticComponent<() => ReactNode>> = {
 export function App() {
   const { ws, inspector, set, link, everUp, prefs, layout } = useUi();
   useShortcuts();
-  const View = VIEWS[ws] ?? VIEWS.operate, bare = ws === "present";
+  const View = VIEWS[ws] ?? VIEWS.operate, bare = ws === "present" || ws === "theatre", solo = ws === "theatre" && /[?&]solo=1/.test(location.hash);
   return (
-    <div className={`app ${bare ? "bare" : ""}`}>
+    <div className={`app ${bare ? "bare" : ""} ${solo ? "solo" : ""}`}>
       <nav className="rail" aria-label="Workspaces">
         <button className="mark" onClick={() => go("present")} aria-label="VISOR, open the story"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d="M2.5 6.5 12 20.5 21.5 6.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" /><circle cx="12" cy="8.2" r="2.6" fill="var(--accent)" /></svg></button>
         {WORKSPACES.map((w) => (

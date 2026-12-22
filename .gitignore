@@ -24,3 +24,6 @@ results/v5/trials/**/*.mp4
 results/v5/trials/**/logs/
 results/v5/trials/**/*.png
 results/v5/trials/*/sheets.pdf
+
+# offline bundle output (scripts/bundle_offline.py)
+/dist/

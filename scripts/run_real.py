@@ -260,6 +260,8 @@ def main() -> None:
     gw = serve_app(a.config, bus, be.safety, cfg) if a.app else None
     tag = "shadow" if a.shadow else ("slow" if a.slow else "normal")
     run_id = time.strftime("%Y%m%d_%H%M%S") + f"_{a.backend}_{tag}"
+    if gw is not None:
+        gw.push_status(drive=tag)                  # the app's big state indicator: SHADOW / SLOW / REAL (MOCK on Mock)
     results = []
     try:
         guard = None
@@ -269,6 +271,8 @@ def main() -> None:
                 from visor.safety.guard import from_config, start_terminal_keys
                 guard = from_config(be, cfg, calib_dir, a.profile, on_event=lambda e: print(f"[safety] {e}"))
                 start_terminal_keys(guard)
+                if gw is not None:
+                    gw.push_status(drive=tag, profile=guard.profile.name)
                 print(f"[run_real] safety: profile {guard.profile.name} ({guard.profile.max_speed} rad/s), stop devices "
                       f"{guard.stop.status}, zone {'on' if guard.zone else 'off'}, force supervisor "
                       f"{'on' if guard.force else ('off (config safety.force.enabled: false)' if not ((cfg.get('safety') or {}).get('force') or {}).get('enabled', True) else 'OFF (no force_baseline.json: run scripts/preflight.py --force-calibrate)')}; "
@@ -310,7 +314,8 @@ def main() -> None:
                        plan_steps=s["plan_steps"], latency_mean_ms=round(s["latency_mean_ms"], 1),
                        safety={k: int(v) for k, v in safety_counts.items() if v},
                        calib=s.get("calib", {}).get("source", "wiggle"), camera_mode=s["camera_mode"], fallback=s["fallback"],
-                       profile=guard.profile.name if guard else None, guard=dict(guard.counts) if guard else None)
+                       profile=guard.profile.name if guard else None, guard=dict(guard.counts) if guard else None,
+                       twin=s.get("twin"), collision_steps=s.get("collision_steps"))
             if a.shadow:
                 row.update(shadow_commands=agent_be.n_cmds,
                            arm_moved_rad=float(np.max(np.abs(be.joints() - PARK_Q))) if be.world is not None else None)

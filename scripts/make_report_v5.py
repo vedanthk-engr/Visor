@@ -451,7 +451,7 @@ def build(runs: list[dict], out: Path, title: str) -> Path:
 
 
 # ---------------------------------------------------------------- judge pack
-def scorecards_pdf(runs: list[dict], path: Path) -> Path:
+def scorecards_pdf(runs: list[dict], path: Path, trial_pages: bool = True) -> Path:
     from reportlab.lib.colors import HexColor
     from reportlab.lib.pagesizes import A4, landscape
     from reportlab.pdfgen import canvas
@@ -498,6 +498,14 @@ def scorecards_pdf(runs: list[dict], path: Path) -> Path:
         fz = run.get("freeze") or {}
         c.drawString(40, 28, f"source {run['path']}   freeze {fz.get('name', fz.get('checkpoint', '–'))} code {fz.get('code_hash', '–')} commit {str(fz.get('git_commit', '–'))[:10]}")
         c.showPage()
+        if run.get("kind") == "session" and trial_pages:          # Stage 7: one page per trial after the cover
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            from make_scorecards import trial_page, video_url_for
+            for r in run["rows"]:
+                ud = Path(r["_dir"])
+                if (ud / "record.json").exists():
+                    rec = json.loads((ud / "record.json").read_text(encoding="utf-8"))
+                    trial_page(c, rec, ud, W, H, video_url_for(dict(rec, session=run["name"]), ud, None))
     c.save()
     return path
 

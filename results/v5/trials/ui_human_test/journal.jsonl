@@ -1,0 +1,15 @@
+{"t": "2026-12-22 16:16:51", "ts": 1797936411.828, "event": "session_created", "protocol": "ps_official", "backend": "mock", "camera_mode": "overhead_wrist", "units": 3}
+{"t": "2026-12-22 16:16:53", "ts": 1797936413.316, "event": "state", "uid": "TS01_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:17:57", "ts": 1797936477.82, "event": "state", "uid": "TS01_full", "state": "running"}
+{"t": "2026-12-22 16:18:04", "ts": 1797936484.901, "event": "state", "uid": "TS01_full", "state": "scoring"}
+{"t": "2026-12-22 16:18:05", "ts": 1797936485.444, "event": "state", "uid": "TS01_full", "state": "done", "record": "units/TS01_full/record.json"}
+{"t": "2026-12-22 16:18:05", "ts": 1797936485.644, "event": "state", "uid": "TC01_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:18:06", "ts": 1797936486.544, "event": "state", "uid": "TC01_full", "state": "running"}
+{"t": "2026-12-22 16:18:13", "ts": 1797936493.525, "event": "state", "uid": "TC01_full", "state": "scoring"}
+{"t": "2026-12-22 16:18:14", "ts": 1797936494.2, "event": "state", "uid": "TC01_full", "state": "done", "record": "units/TC01_full/record.json"}
+{"t": "2026-12-22 16:18:14", "ts": 1797936494.387, "event": "state", "uid": "TC02_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 16:18:15", "ts": 1797936495.275, "event": "state", "uid": "TC02_full", "state": "running"}
+{"t": "2026-12-22 16:18:22", "ts": 1797936502.33, "event": "state", "uid": "TC02_full", "state": "scoring"}
+{"t": "2026-12-22 16:18:22", "ts": 1797936502.893, "event": "score_override", "uid": "TC02_full", "auto": 3, "final": 2, "by": "operator (Mission Control)", "reason": "UI test: judge counted one cube on the rim"}
+{"t": "2026-12-22 16:18:22", "ts": 1797936502.899, "event": "state", "uid": "TC02_full", "state": "done", "record": "units/TC02_full/record.json"}
+{"t": "2026-12-22 16:18:22", "ts": 1797936502.918, "event": "session_finished"}

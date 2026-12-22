@@ -1,0 +1,43 @@
+{
+ "name": "real_mock_20261222_155128",
+ "path": "checkpoints/frozen/real_mock_20261222_155128",
+ "modes": [
+  "overhead_only",
+  "overhead_wrist"
+ ],
+ "files": {
+  "calib/base_pose.json": "d0963a60b2d0782e993a02df7d460d9551f8314608b4671b863460014464756a",
+  "calib/camera.yaml": "5dc0d8781d590327c20b3116bee9662a182c988a3c6fc7322d9517202525b1c9",
+  "calib/cameras.yaml": "c210a6f6212ac61a56a7c6d3cd663ac026481148de070fa14e5d6e1872e18a53",
+  "calib/colors.yaml": "8b1fb61e25269af47b61b9c473646ece9639f17bb499ab4a795c12923684e218",
+  "calib/joints.json": "a9f922e17e9e3d8aecadef353a6f7d24b33fc32016011a1b90b34a731e2de95f",
+  "calib/sysid.yaml": "2db625c9e245fc2263dac16b7bebe09c4ffde0c401e321f5d7f495f8f0d89721",
+  "calib/table.yaml": "a35e5da682ccdcaace4e13d8ffd63728caa7e40cbec44a4038e9199d6334153b",
+  "calib/unlock.json": "189efd80e04d856b01d32a9b3aea9238f13688da423e1920f3dfcc4793b90b47",
+  "calib/wrist_mount.json": "d1aa684f4d4bb98e149b24ba592c71cbea058c11314200569eeaa46595582b4e",
+  "config.yaml": "b9836689eb40a91f4f5b5aedb200c2faea529565186fb002f211ed5e02b21d4d",
+  "overhead_only/conformal.json": "21db4b9f56e2fe6290edf74286e7e2485bda8139fc6e5ce5078bcf4e38b9ab08",
+  "overhead_only/manifest.json": "ee721064fd582a0825c1cb1a05083de2d7f59c057a1652f554b33cf3236ec24b",
+  "overhead_only/surprise_threshold.json": "9e081a1bc0aace443d531d33f5a534af4d035fbe52aba9325c73e1cf96e77918",
+  "overhead_only/touch.pt": "5a22883fd3be6a5a30eb07ad75802879ff8812857fa9d2acd67dccd3331f9160",
+  "overhead_only/visor_wm.pt": "6806a3612796ecbbc696974d01ec636df6c4a9e33ab0b0dff792974e0a8a5e3d",
+  "overhead_wrist/conformal.json": "21db4b9f56e2fe6290edf74286e7e2485bda8139fc6e5ce5078bcf4e38b9ab08",
+  "overhead_wrist/manifest.json": "55cab367e2105e42a82b47e8b0b6970e1ca8be0ab75bc000dcbc40033ef6018f",
+  "overhead_wrist/surprise_threshold.json": "9e081a1bc0aace443d531d33f5a534af4d035fbe52aba9325c73e1cf96e77918",
+  "overhead_wrist/touch.pt": "5a22883fd3be6a5a30eb07ad75802879ff8812857fa9d2acd67dccd3331f9160",
+  "overhead_wrist/visor_wm.pt": "370ef7c2894b2c86ec6e333432dd41bc65587b7959b3fb57883e6f603f558092",
+  "overhead_wrist/wrist.json": "38a3dbbd77ed18a02da01c09b7fbfa0aa352c28f566e7e88223a5f3847f002ec",
+  "overhead_wrist/wrist.onnx": "6d2461bbce05fca2d0b49e62feb50d9749ed5d6681ca9b16597f6b6deb0da4fe"
+ },
+ "code_hash": "03ce33e8e9616c958d0e60abe229fb98aea405a71e5d22790ee861f4c3c39cde",
+ "n_code_files": 211,
+ "git_commit": "c338f763200c691db02378fe056093cf2bc5f8f1",
+ "git_clean": false,
+ "frozen_at": "2026-12-22 15:51:29",
+ "note": "Stage 5 Mock rehearsal",
+ "active": false,
+ "released": {
+  "at": "2026-12-22 15:52:27",
+  "reason": "Stage 5 Mock rehearsal finished"
+ }
+}

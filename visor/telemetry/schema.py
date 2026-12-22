@@ -134,6 +134,8 @@ class Outcome(Header, tag="outcome"):
     threshold_m: float = 0.0
     surprise: bool = False
     phase: str = ""
+    twin_link_mm: list[float] = []               # v5 Twin Divergence Monitor (real / Mock arm): twin vs measured, per link
+    twin_cube_mm: list[Optional[float]] = []      # twin vs perceived, per cube (None = not visible or already sorted)
 
 
 class SafetyEvent(Header, tag="safety"):

@@ -180,6 +180,8 @@ def main() -> None:
         from visor.telemetry.bus import Bus
         gw = serve_app(a.config, Bus(), getattr(be, "safety", None), cfg_live)
         (ROOT / "results" / "v5" / "trials" / "current.json").write_text(json.dumps(dict(session=str(sess.dir))))
+        gw.push_status(drive="trial", profile=a.profile, trial_session=sess.data["id"],
+                       freeze=dict(name=fz.get("name"), code_hash=fz.get("code_hash"), wm=fz.get("wm")) if isinstance(fz, dict) else None)
 
     runner = Runner(sess, be, models, guard_f, op, guard=guard, video=not a.no_video, screen=a.screen, truth=truth,
                     on_event=lambda e: None)

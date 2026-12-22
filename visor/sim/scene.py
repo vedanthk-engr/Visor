@@ -79,6 +79,7 @@ class Scene:
         self.events = {"collision": 0, "estop": 0}
         self.contact_forces: list[float] = []   # v5: peak contact force (N) of every contact step this episode
         self.contact_link: list[bool] = []      # v5: a non-finger link touched something in that step
+        self.contact_kind: list[str] = []       # v5 Stage 3: "<arm part>-<object>" of the strongest contact in that step
         self.contact_load: list[float] = []     # v5: peak servo load / torque limit in that step
         self._noise_rng = np.random.default_rng(0)
         # v3 domain randomisation (visor.sim.domain_rand); neutral by default
@@ -193,7 +194,7 @@ class Scene:
         self._hist = [self.ctrl.copy()] * 3
         mujoco.mj_forward(self.m, self.d)
         self.events = {"collision": 0, "estop": 0}
-        self.contact_forces, self.contact_link, self.contact_load = [], [], []
+        self.contact_forces, self.contact_link, self.contact_load, self.contact_kind = [], [], [], []
         self._noise_rng = np.random.default_rng(cfg.seed + 12345)
         if self.webcam:
             self._new_looks(cfg.seed)
@@ -249,11 +250,16 @@ class Scene:
         """(largest normal force in N, a non-finger link is in contact, largest arm-joint servo load as a fraction of its
         torque limit) for the contacts that :meth:`arm_collision` counts. The load is what the real arm's force supervisor sees."""
         d, f6, best, link = self.d, np.zeros(6), 0.0, False
+        self._kind = "?"
         for k in range(d.ncon):
             g1, g2 = int(d.contact[k].geom1), int(d.contact[k].geom2)
             for a, b in ((g1, g2), (g2, g1)):
                 if self.arm_geom[a] and not self.arm_geom[b] and (not self.jaw_geom[a] or self.bin_geom[b]):
                     mujoco.mj_contactForce(self.m, d, k, f6)
+                    if abs(float(f6[0])) >= best:
+                        part = "finger" if self.jaw_geom[a] else (mujoco.mj_id2name(self.m, mujoco.mjtObj.mjOBJ_BODY, int(self.m.geom_bodyid[a])) or "link")
+                        obj = "bin" if self.bin_geom[b] else "table" if b == self.table_gid else "cube" if b in self._cube_gids() else "other"
+                        self._kind = f"{part}-{obj}"
                     best = max(best, abs(float(f6[0])))
                     link |= not bool(self.jaw_geom[a])
         lim = np.abs(self.m.actuator_forcerange[:5, 1])          # arm joints; the gripper is saturated whenever it squeezes
@@ -265,6 +271,10 @@ class Scene:
         self.contact_forces.append(f)
         self.contact_link.append(link)
         self.contact_load.append(load)
+        self.contact_kind.append(self._kind)
+
+    def _cube_gids(self) -> set:
+        return set(self.cube_gids)
 
     def jaw_contacts(self, i: int) -> tuple[bool, bool]:
         """(fixed jaw touches cube i, moving jaw touches cube i)."""
@@ -417,7 +427,7 @@ class Scene:
         self.ctrl = snap["ctrl"].copy()
         self.events = dict(snap["events"])
         n = snap.get("n_cf", len(self.contact_forces))
-        del self.contact_forces[n:], self.contact_link[n:], self.contact_load[n:]
+        del self.contact_forces[n:], self.contact_link[n:], self.contact_load[n:], self.contact_kind[n:]
         self._hist = list(snap.get("hist", self._hist))
         mujoco.mj_forward(self.m, self.d)
 

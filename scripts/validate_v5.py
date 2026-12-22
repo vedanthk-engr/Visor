@@ -11,6 +11,7 @@ Sets (all from the v5 validation ranges or older validation ranges):
   wrist     v4's wrist-critical validation 965000+ (6 types x 5)
   hard      v5 harder wrist-critical suite 1060000+ (visor.sim.disturb.HARD_TYPES x 5)
   mock      10 Mock-hardware episodes 1080000+
+  contact   the official/mixed scenes that collided in an earlier v5 run (s2_*, s3_*), x3
 Writes results/v5/val/<tag>.json (rows + PS tables) and one line per (set, arm) to results/v5/val/log.csv.
 """
 from __future__ import annotations
@@ -54,6 +55,15 @@ def trials_for(name: str) -> list[Trial]:
         return [Trial(f"VH{ti}{k}", "hard", "standard", 1060000 + 100 * ti + 10 * k) for ti, t in enumerate(HARD_TYPES) for k in range(5)]
     if name == "mock":
         return [Trial(f"VK{k:02d}", "mock", "standard", 1080000 + 100 * k) for k in range(10)]
+    if name == "contact":
+        # v5 Stage 3: every official/mixed validation scene that produced a collision in an earlier v5 run, three times
+        # (collisions there depend on timing, so a single pass is too noisy to compare settings)
+        seen = {}
+        for f in sorted(OUT.glob("s[23]_*.json")):
+            for r in json.loads(f.read_text()).get("rows", []):
+                if r.get("collision") and r.get("set") in ("official", "mixed") and r.get("block") != "ablation":
+                    seen[(int(r["seed"]), r["condition"])] = 1
+        return [Trial(f"VC{s % 100000:05d}{c[:2]}{k}", "contact", c, s) for (s, c) in sorted(seen) for k in range(3)]
     raise ValueError(name)
 
 

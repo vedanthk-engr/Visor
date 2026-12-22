@@ -19,7 +19,7 @@ import pytest
 pw = pytest.importorskip("playwright.sync_api")
 ROOT = Path(__file__).resolve().parents[2]
 WORKSPACES = ["operate", "twin", "planner", "model", "telemetry", "perception", "safety", "hardware", "replay", "results",
-              "present", "settings", "styleguide"]
+              "present", "settings", "styleguide", "judge", "theatre", "preflight", "whatif"]
 WRIST, OVER = "overhead_wrist", "overhead_only"
 
 
@@ -285,3 +285,78 @@ def test_replay_scrub_and_export_clip(app, page, tmp_path):
     d.value.save_as(f)
     assert f.stat().st_size > 20_000
     assert page.errors == []
+
+
+# ── v5 workspaces ─────────────────────────────────────────────────────────────
+
+def _go(page, ws):
+    page.evaluate("(w) => { location.hash = '/' + w }", ws)
+    page.wait_for_timeout(300)
+    if page.locator(".scrim").count():                  # the first-run welcome sheet, when the test runs alone
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(300)
+
+
+def test_whatif_forks_a_decision(page):
+    """What-If: run a fresh exploration from the UI (sim, practice seed) and get the chosen action plus rivals."""
+    _go(page, "whatif")
+    page.get_by_test_id("wi-seed").fill("1300007")
+    page.get_by_test_id("wi-step").fill("3")
+    page.get_by_test_id("wi-run").click()
+    page.wait_for_function("(document.querySelector('.wi-head h2')?.innerText || '').includes('1300007')"
+                           " || !!document.querySelector('.wi-err')", timeout=300000)
+    assert not page.locator(".wi-err").count(), page.locator(".wi-err").inner_text()
+    assert "decision 3" in page.locator(".wi-head h2").inner_text()
+    assert page.locator("[data-testid=wi-card][data-chosen='1']").count() == 1
+    assert page.get_by_test_id("wi-card").count() >= 2
+    assert page.locator(".wi-card img").first.evaluate("i => i.naturalWidth > 0")
+    assert page.errors == []
+    for p in (ROOT / "results" / "v5" / "whatif").glob("1300007_*"):   # test artefact, not evidence
+        p.unlink()
+
+
+def test_whatif_refuses_test_seeds(app):
+    r = urllib.request.Request(app.base + "/api/whatif/run", json.dumps(dict(seed=1100000, step=2)).encode(), {"content-type": "application/json"})
+    out = json.load(urllib.request.urlopen(r, timeout=120))
+    assert "error" in out and "test seeds" in out["error"]
+
+
+def test_theatre_shows_a_live_run(app, page):
+    _go(page, "theatre")
+    page.get_by_test_id("theatre").wait_for(timeout=10000)
+    if app.status()["state"] in ("running", "paused"):
+        app.cmd(cmd="stop")
+        app.until(lambda: app.status()["state"] not in ("running", "paused", "starting"), 30)
+    assert app.cmd(cmd="start", seed=1300011, condition="standard")["ok"]
+    app.until(lambda: app.status()["state"] == "running", 30)
+    page.wait_for_function("document.querySelector('[data-testid=th-narration]').innerText.length > 10", timeout=60000)
+    assert page.get_by_test_id("th-sorted").inner_text().strip()[0].isdigit()
+    app.cmd(cmd="stop")
+    assert page.errors == []
+
+
+def test_preflight_runs_and_catches_a_fault(page):
+    _go(page, "preflight")
+    page.locator("select[aria-label='Rehearse a fault']").select_option("hot_servo")
+    page.get_by_test_id("pf-run").click()
+    page.wait_for_selector("[data-testid=pf-verdict][data-verdict='fail']", timeout=240000)
+    assert page.locator("[data-level=fail]").count() >= 1
+    assert page.errors == []
+
+
+def test_judge_shows_a_session_scoreboard(page):
+    """A 2-unit sim Judge session (Mock operator) written by scripts/judge_mode.py appears with its scoreboard."""
+    name = f"e2e_judge_{int(time.time())}"
+    r = subprocess.run([sys.executable, "scripts/judge_mode.py", "--backend", "sim", "--operator", "mock", "--base-seed", "1301000",
+                        "--max-units", "2", "--no-video", "--sheets", "none", "--session", name], cwd=ROOT, capture_output=True, text=True, timeout=600)
+    folder = ROOT / "results" / "v5" / "trials" / name
+    try:
+        assert r.returncode == 0, r.stderr[-800:]
+        _go(page, "judge")
+        page.wait_for_function("(n) => document.querySelector('main').innerText.includes(n)", arg=name, timeout=15000)
+        page.get_by_text(name).first.click()
+        page.wait_for_function("document.querySelector('main').innerText.match(/2\\s*\\/\\s*\\d+/)", timeout=15000)
+        assert page.errors == []
+    finally:
+        import shutil
+        shutil.rmtree(folder, ignore_errors=True)

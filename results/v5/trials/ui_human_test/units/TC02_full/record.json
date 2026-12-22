@@ -1,0 +1,338 @@
+{
+ "type": "episode_summary",
+ "end": {
+  "cube_rel_bin_mm": [
+   [
+    0.6,
+    -1.0,
+    14.5
+   ],
+   [
+    11.0,
+    -8.7,
+    14.5
+   ],
+   [
+    2.6,
+    -3.5,
+    14.5
+   ]
+  ],
+  "gt_sorted": [
+   true,
+   true,
+   true
+  ],
+  "perceived_sorted": [
+   true,
+   true,
+   true
+  ],
+  "perceived_err_mm": [
+   1.7,
+   6.2,
+   19.6
+  ],
+  "gt_in_bin": [
+   [
+    true,
+    false,
+    false
+   ],
+   [
+    false,
+    true,
+    false
+   ],
+   [
+    false,
+    false,
+    true
+   ]
+  ]
+ },
+ "episode_id": 0,
+ "seed": 1301010,
+ "condition": "lighting",
+ "scene_config_id": "fd3dc4b857",
+ "mode": "full",
+ "checkpoint_id": "6806a3612796ecbb",
+ "success": false,
+ "cubes_correct": 2,
+ "plan_steps": 26,
+ "sim_time_s": 22.799999999998242,
+ "retries": 0,
+ "estops": 1,
+ "collisions": 0,
+ "camera_mode": "overhead_wrist",
+ "fallback": null,
+ "surprises": 1,
+ "observe_actions": 0,
+ "stalls": 0,
+ "unjams": 0,
+ "bins_moved": 0,
+ "disturbance": null,
+ "latency_mean_ms": 70.00833461503274,
+ "latency_p95_ms": 78.03899999998976,
+ "pipeline": {
+  "used": 19,
+  "discarded": 4
+ },
+ "pause_mean_ms": 139.1892600004212,
+ "pause_p95_ms": 218.66261999821285,
+ "expert": {
+  "available": 26,
+  "chosen": 15,
+  "variant": 1,
+  "overridden": 10
+ },
+ "collision_steps": 0,
+ "calib": {
+  "ok": true,
+  "base": [
+   -0.0008807484165784911,
+   0.21712778121672133,
+   -0.03759219175753166
+  ],
+  "dz": 0.0,
+  "rms": 0.0006145299552613722,
+  "n": 6,
+  "true_base": [
+   -0.00029,
+   0.21851,
+   -0.02068
+  ],
+  "trans_err_mm": 1.503167474547795,
+  "yaw_err_deg": 0.9689972100225022
+ },
+ "wall_s": 7.0,
+ "safety": {
+  "operator_estop": 0,
+  "auto_hard_stop": 0,
+  "safety_hold": 1,
+  "contact_light": 0,
+  "collision": 0,
+  "contact_unclassified": false
+ },
+ "operator_estop": 0,
+ "auto_hard_stop": 0,
+ "safety_hold": 1,
+ "contact_light": 0,
+ "collision": 0,
+ "contact_unclassified": false,
+ "uid": "TC02_full",
+ "trial_id": "TC02",
+ "arm": "full",
+ "block": "changed",
+ "attempt": 1,
+ "session": "ui_human_test",
+ "backend": "mock",
+ "auto": {
+  "n_sorted": 3,
+  "mask": [
+   true,
+   true,
+   true
+  ],
+  "visible": [
+   true,
+   true,
+   true
+  ],
+  "uncertain": [],
+  "detail": "red in bin, green in bin, blue in bin",
+  "source": "final overhead picture, robot perception"
+ },
+ "operator": {
+  "n_sorted": 2,
+  "override": true,
+  "by": "operator (Mission Control)",
+  "reason": "UI test: judge counted one cube on the rim",
+  "seconds": 0.4
+ },
+ "truth_n_sorted": 3,
+ "placement": {
+  "rounds": [
+   {
+    "n_ok": 6,
+    "bad": []
+   }
+  ],
+  "override": null,
+  "by": "operator (Mission Control)"
+ },
+ "zone": {
+  "state": "clear"
+ },
+ "freeze": {
+  "name": "rehearsal_ui_human_test",
+  "code_hash": "6dcbf921d661",
+  "git_commit": "c338f76320",
+  "frozen_at": "2026-12-22 16:16:48",
+  "wm": {
+   "overhead_only": "6806a3612796",
+   "overhead_wrist": "6806a3612796"
+  }
+ },
+ "latency": {
+  "mean": 70.0,
+  "p95": 78.0,
+  "n": 26
+ },
+ "decision_ms": [
+  77.8,
+  68.7,
+  74.4,
+  70.9,
+  61.7,
+  71.8,
+  70.4,
+  68.8,
+  70.0,
+  71.6,
+  70.6,
+  69.4,
+  59.5,
+  78.1,
+  62.9,
+  71.3,
+  60.5,
+  75.0,
+  86.3,
+  67.1,
+  70.3,
+  71.5,
+  74.2,
+  64.7,
+  67.2,
+  65.6
+ ],
+ "safety_counts": {
+  "clamp_speed": 75,
+  "clamp_limit": 173,
+  "clamp_accel": 9,
+  "released": 0,
+  "geofence": 1
+ },
+ "guard": {
+  "operator_estop": 0,
+  "auto_hard_stop": 0,
+  "safety_hold": 0
+ },
+ "video": "video.mp4",
+ "frames": 36,
+ "logs": "logs/",
+ "scene": {
+  "seed": 1301010,
+  "condition": "lighting",
+  "cube_xy": [
+   [
+    0.06585,
+    0.08186
+   ],
+   [
+    -0.08977,
+    0.09244
+   ],
+   [
+    0.10819,
+    0.1576
+   ]
+  ],
+  "cube_yaw": [
+   0.4316,
+   -0.69111,
+   0.68822
+  ],
+  "bin_xy": [
+   [
+    -0.17104,
+    0.1354
+   ],
+   [
+    0.19535,
+    0.11093
+   ],
+   [
+    0.01146,
+    0.00133
+   ]
+  ],
+  "base": [
+   -0.00029,
+   0.21851,
+   -0.02068
+  ],
+  "light_dir": [
+   -0.040651158520378546,
+   0.26654218785301703,
+   -0.9629655992845633
+  ],
+  "light_scale": 1.450468413353473,
+  "light_tint": [
+   0.923,
+   0.854,
+   0.976
+  ],
+  "shadows": true,
+  "table_material": "table_nominal",
+  "table_rgba": null
+ },
+ "placed": {
+  "seed": 1301010,
+  "condition": "lighting",
+  "cube_xy": [
+   [
+    0.06585,
+    0.08186
+   ],
+   [
+    -0.08977,
+    0.09244
+   ],
+   [
+    0.10819,
+    0.1576
+   ]
+  ],
+  "cube_yaw": [
+   0.4316,
+   -0.69111,
+   0.68822
+  ],
+  "bin_xy": [
+   [
+    -0.17104,
+    0.1354
+   ],
+   [
+    0.19535,
+    0.11093
+   ],
+   [
+    0.01146,
+    0.00133
+   ]
+  ],
+  "base": [
+   -0.00029,
+   0.21851,
+   -0.02068
+  ],
+  "light_dir": [
+   -0.040651158520378546,
+   0.26654218785301703,
+   -0.9629655992845633
+  ],
+  "light_scale": 1.450468413353473,
+  "light_tint": [
+   0.923,
+   0.854,
+   0.976
+  ],
+  "shadows": true,
+  "table_material": "table_nominal",
+  "table_rgba": null
+ },
+ "instruction": "Lighting: switch on the side lamp (or dim the room lights) as printed on the sheet."
+}

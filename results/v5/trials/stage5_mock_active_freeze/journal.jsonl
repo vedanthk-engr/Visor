@@ -1,0 +1,14 @@
+{"t": "2026-12-22 15:51:38", "ts": 1797934898.943, "event": "session_created", "protocol": "ps_official", "backend": "mock", "camera_mode": "overhead_wrist", "units": 3}
+{"t": "2026-12-22 15:51:39", "ts": 1797934899.211, "event": "state", "uid": "TS01_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:51:40", "ts": 1797934900.966, "event": "state", "uid": "TS01_full", "state": "running"}
+{"t": "2026-12-22 15:51:47", "ts": 1797934907.021, "event": "state", "uid": "TS01_full", "state": "scoring"}
+{"t": "2026-12-22 15:51:47", "ts": 1797934907.188, "event": "state", "uid": "TS01_full", "state": "done", "record": "units/TS01_full/record.json"}
+{"t": "2026-12-22 15:51:47", "ts": 1797934907.35, "event": "state", "uid": "TS02_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:51:47", "ts": 1797934907.674, "event": "state", "uid": "TS02_full", "state": "running"}
+{"t": "2026-12-22 15:52:17", "ts": 1797934937.928, "event": "state", "uid": "TS02_full", "state": "scoring"}
+{"t": "2026-12-22 15:52:18", "ts": 1797934938.088, "event": "state", "uid": "TS02_full", "state": "done", "record": "units/TS02_full/record.json"}
+{"t": "2026-12-22 15:52:18", "ts": 1797934938.294, "event": "state", "uid": "TC01_full", "state": "placing", "attempt": 1}
+{"t": "2026-12-22 15:52:18", "ts": 1797934938.635, "event": "state", "uid": "TC01_full", "state": "running"}
+{"t": "2026-12-22 15:52:25", "ts": 1797934945.276, "event": "state", "uid": "TC01_full", "state": "scoring"}
+{"t": "2026-12-22 15:52:25", "ts": 1797934945.444, "event": "state", "uid": "TC01_full", "state": "done", "record": "units/TC01_full/record.json"}
+{"t": "2026-12-22 15:52:25", "ts": 1797934945.463, "event": "session_finished"}

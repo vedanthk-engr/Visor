@@ -1,0 +1,124 @@
+{
+ "camera_mode": "overhead_only",
+ "overrides": [],
+ "n_free": 6432,
+ "n_contact": 52,
+ "free_deg": {
+  "50": 4.7,
+  "95": 7.69,
+  "99": 8.0,
+  "99.9": 14.94
+ },
+ "contact_deg": {
+  "5": 1.19,
+  "25": 2.24,
+  "50": 4.21,
+  "75": 6.81
+ },
+ "false_stop_rate": {
+  "3": 0.674,
+  "4": 0.5725,
+  "5": 0.4742,
+  "6": 0.3747,
+  "8": 0.01
+ },
+ "contact_caught": {
+  "3": 0.712,
+  "4": 0.5,
+  "5": 0.423,
+  "6": 0.346,
+  "8": 0.096
+ },
+ "scenes": [
+  {
+   "seed": 1050010,
+   "condition": "standard",
+   "contact_steps": 0,
+   "sorted": 3
+  },
+  {
+   "seed": 1050070,
+   "condition": "standard",
+   "contact_steps": 0,
+   "sorted": 3
+  },
+  {
+   "seed": 1050080,
+   "condition": "standard",
+   "contact_steps": 0,
+   "sorted": 3
+  },
+  {
+   "seed": 1050100,
+   "condition": "standard",
+   "contact_steps": 0,
+   "sorted": 3
+  },
+  {
+   "seed": 1050140,
+   "condition": "standard",
+   "contact_steps": 0,
+   "sorted": 3
+  },
+  {
+   "seed": 1051090,
+   "condition": "combined",
+   "contact_steps": 0,
+   "sorted": 3
+  },
+  {
+   "seed": 1051100,
+   "condition": "layout",
+   "contact_steps": 21,
+   "sorted": 3
+  },
+  {
+   "seed": 1051170,
+   "condition": "surface",
+   "contact_steps": 0,
+   "sorted": 3
+  },
+  {
+   "seed": 1051180,
+   "condition": "base_relocation",
+   "contact_steps": 8,
+   "sorted": 3
+  },
+  {
+   "seed": 1051210,
+   "condition": "lighting",
+   "contact_steps": 0,
+   "sorted": 3
+  },
+  {
+   "seed": 1053030,
+   "condition": "standard",
+   "contact_steps": 0,
+   "sorted": 3
+  },
+  {
+   "seed": 1053050,
+   "condition": "layout",
+   "contact_steps": 14,
+   "sorted": 3
+  },
+  {
+   "seed": 1053070,
+   "condition": "layout",
+   "contact_steps": 0,
+   "sorted": 3
+  },
+  {
+   "seed": 1053100,
+   "condition": "lighting",
+   "contact_steps": 5,
+   "sorted": 3
+  },
+  {
+   "seed": 1053240,
+   "condition": "combined",
+   "contact_steps": 7,
+   "sorted": 3
+  }
+ ]
+}

@@ -1,0 +1,155 @@
+# V.I.S.O.R. v5 — Vision-Informed Sorting via Outcome Reasoning (SO-101 digital twin, sim-to-real, finale edition).
+# Single source of configuration for every v5 script. Frozen: config_v4.yaml (= checkpoints/frozen/v4/config.yaml),
+# config_v3.yaml (v3, VISOR_PROFILE=v3), config_v2.yaml, config_v1.yaml (v1, VISOR_ROBOT=so100).
+# Every v5 feature has its own key below; when a key is missing (v4 config) the feature is off, so v4 stays bit-identical.
+
+seed: 0
+robot: so101               # informational: the arm is selected by the VISOR_ROBOT env var (default so101)
+
+camera_mode: overhead_wrist  # overhead_wrist (default) | overhead_only; also --camera-mode and the switch in the app
+
+cameras:                   # what is mounted on the rig (visor/cameras.py turns this into lens and picture models)
+  overhead:                # Logitech C270 class webcam on its own stand, straight down
+    name: Logitech C270 class webcam
+    diag_fov_deg: 55.0
+    aspect: [16, 9]
+    height: 0.78           # m above the table
+    center: [0.0, 0.06]    # m: the picture covers 71 x 40 cm, centred on the work area
+    capture: [1280, 720]
+    process: [960, 540]    # size that perception works on
+    k1: -0.04              # radial lens distortion
+    fps: 30
+  wrist:                   # innomaker U20CAM-720P on the official one-piece SO-101 wrist mount
+    name: innomaker U20CAM-720P
+    hfov_deg: 102.0
+    capture: [640, 480]
+    process: [320, 240]
+    k1: -0.06
+    fps: 30
+
+perception:
+  depth: false             # debugging only: the real webcam has no depth
+  wrist_stale_ms: 500      # no new wrist picture for this long: fall back to overhead_only at the next decision
+
+wrist:                     # overhead_wrist only; each feature can be switched off (results/v4/wrist_features.csv)
+  fusion: true             # combine the two cameras' estimates of every cube
+  refine: true             # re-centre the last centimetres of a grasp on the wrist-measured offset
+  release_gate: true       # open the gripper only if the cube will land inside the bin
+  verify_grasp: false      # off: same scenes with it off, less contact and time (results/v4/wrist_features.csv)
+  held_head: network       # who answers "what is held": network | geometry (results/v4/wrist_heads.json)
+
+paths:                     # v5 artifacts never overwrite v1-v4; <mode> folders below checkpoints and frozen
+  data: data/v5
+  checkpoints: checkpoints/v5
+  results: results/v5
+  frozen: checkpoints/frozen/v5
+
+sim:
+  timestep: 0.002          # physics step (s)
+  control_hz: 20           # control rate; one control step = 0.05 s
+  table_size: 0.6          # m (square)
+  cube_size: 0.025         # m (edge)
+  cube_mass: 0.02          # kg
+  bin_inner: 0.08          # m
+  bin_wall_h: 0.03         # m
+  min_separation: 0.06     # m between any two objects
+  simplified_grasp: auto   # auto | on | off  (auto: decided in Stage 1, see DECISIONS.md)
+
+randomize:
+  base_shift: 0.04         # +/- m in x and y (base_relocation)
+  base_yaw_deg: 15         # +/- deg
+  light_scale: [0.4, 1.6]
+
+control:
+  max_joint_speed: 1.5     # rad/s cap enforced by safety.py (= the real safety layer's default, all modes)
+  max_joint_accel: 10.0    # rad/s^2 (v2): same motion limits in sim, data collection and on the real arm
+  chunk_vmax: 1.4          # rad/s peak joint speed of planned chunks (below the cap: no clamping on hardware)
+  min_tip_z: 0.005         # m above table (outside bins)
+  workspace: {xmin: -0.30, xmax: 0.30, ymin: -0.42, ymax: 0.05, zmax: 0.55}   # SO-101: folded park pose reaches z 0.52 (camera at 0.65)
+
+data:
+  sources: [data/v2/episodes, data/v2/episodes_onpolicy]   # expert demos + DAgger-style on-policy rounds
+  n_episodes: 300
+  failure_rate: 0.18       # injected grasp failures
+  explore_rate: 0.15       # fraction of chunks replaced by a random candidate
+  frame_every: 2
+  frame_size: [128, 96]
+  split: [0.70, 0.15, 0.15]
+  max_steps: 900           # control steps per episode
+  condition_weights: {standard: 0.35, layout: 0.15, lighting: 0.125, surface: 0.125, base_relocation: 0.125, combined: 0.125}
+
+model:
+  max_minutes_per_member: 3.5   # wall-clock cap per ensemble member (CPU budget)
+  horizon: 16              # action chunk length (control steps)
+  mid: 8                   # intermediate prediction (executed segment length)
+  ensemble: 5
+  flat_hidden: 256
+  oc_dim: 96
+  oc_heads: 4
+  oc_layers: 2
+  epochs: 60
+  batch: 512
+  lr: 0.001
+  weight_decay: 0.0001
+  event_weight: 0.5
+  patience: 10
+  input_noise: 0.004       # m, perception-noise augmentation on object positions
+
+planner:
+  n_candidates: 48
+  cem_iters: 2
+  cem_elite: 8
+  execute_steps: 8
+  early_look: true         # v3: look + plan during the last 100 ms of a chunk (live and, emulated, in evaluation)
+  max_plan_steps: 120
+  weights: {progress: 10.0, grasp: 1.0, place: 1.5, collision: 3.0, drop: 2.0, uncertainty: 20.0, commit: 0.3}
+  sort_bonus: 1.0
+  surprise_percentile: 95
+
+eval:
+  generalization: {standard: 5, layout: 5, lighting: 5, surface: 5, base_relocation: 3, combined: 2}
+  ablation_scenes: 10
+  test_seed_offset: 900000   # eval seeds never used in collection (collection uses < 100000)
+
+# ---------------------------------------------------------------- v5: physical safety (visor/safety, docs/FINALE_RUNBOOK.md)
+safety:
+  profile: demo              # demo (0.8 rad/s) | trial (1.4 rad/s, the validated speed of the scored trials); both below RealSafety caps
+  stop:
+    hid_keys: [f9, pause, scroll_lock]   # keys a USB foot pedal / big USB button may send (read system-wide on Windows)
+    serial_port: null        # e.g. COM5: ESP32/Arduino e-stop (hardware/estop/estop.ino); STOP or a missing heartbeat stops
+    serial_baud: 115200
+    heartbeat_s: 0.3
+  zone:
+    enabled: true            # overhead-camera exclusion zone: a hand in the workspace -> hold; resume after 1 s + confirm (C)
+  force:
+    baseline: force_baseline.json   # in calib/ (calib/mock/ for Mock): written by scripts/preflight.py --force-calibrate
+
+# ---------------------------------------------------------------- v2: hardware (Stages 2-4, 11)
+hw:
+  port: COM3                 # SO-101 follower serial port (Device Manager -> Ports); see HARDWARE_TODO.md
+  robot_id: visor_so101      # LeRobot calibration id (lerobot-calibrate --robot.id=visor_so101)
+  cameras: calib/cameras.yaml  # which USB index is overhead / wrist, exposure lock (scripts/hw_cameras.py writes it)
+  calib_dir: calib           # real calibration files; Mock calibration writes calib/mock/
+  control_hz: 20
+  slow_factor: 0.3
+  unlock_after_clean_slow_episodes: 3
+
+upgrades:                  # v2 upgrades A-K; each can be switched off for the on/off ablation (results/v3/upgrades.csv)
+  touch: true              # A: proprioceptive touch classifier gates the "held" inference (touch.pt)
+  touch_ckpt: auto         # auto = the touch classifier in the mode's model folder
+  touch_veto_prob: 0.6     # jaw blocked + P(bin_wall or table) above this => not holding a cube
+  stall: true              # C: stall detector + boredom penalty (detector always counts stalls; this makes it act)
+  conformal: true          # E: per-phase split-conformal surprise thresholds (conformal.json of the mode)
+  conformal_alpha: 0.05
+  value: false             # B: learned value head (checkpoints/v3/value.pt, not used): score += w * (V(s+16) - V(s))
+  value_ckpt: checkpoints/v3/value.pt
+  value_weight: 1.0
+  ik_table: false          # J: precomputed top-down IK table (checkpoints/v3/ik_table_so101.npz) for latency
+  # ---- v3
+  pipeline: true           # plan decision k+1 from the predicted +8 state while chunk k executes
+  stall_cube_steps: 15     # a cube the planner loops on is put aside for this many decisions (0 = off)
+  stall_contact_relax: 0.2 # every cube left has stalled: predicted contact counts this much of its normal cost (1 = off)
+  unjam: true              # gripper > 15 mm off its commanded height for 2 decisions: let go, rise, grasp from another side
+  nudge: true              # v4: press on a cube that no finger pair can reach around (corner, rim) and drag it free
+  expert_proposals: true   # P1: scripted controller's chunk (+ 2 perturbations) as extra candidates
+  expert_weight: 0.5       # P1: score prior for the expert's proposal (0 = none); chosen on validation, see results/v3/val

@@ -1,0 +1,171 @@
+{
+ "run_id": "20261222_180159_mock_slow",
+ "args": {
+  "shadow": false,
+  "real": true,
+  "slow": true,
+  "backend": "mock",
+  "mock_seed": 0,
+  "episodes": 5,
+  "mode": "full",
+  "seed": 1301500,
+  "wrist_fault": 5.0,
+  "shadow_steps": 12,
+  "config": "config.yaml",
+  "app": false,
+  "profile": null,
+  "no_guard": false,
+  "camera_mode": "overhead_wrist"
+ },
+ "episodes": [
+  {
+   "episode": 0,
+   "seed": 1301500,
+   "tag": "slow",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 21.3,
+   "plan_steps": 27,
+   "latency_mean_ms": 36.6,
+   "safety": {
+    "clamp_speed": 945,
+    "clamp_accel": 175,
+    "clamp_limit": 116
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": {
+    "reason": "picture old",
+    "age_ms": 6600
+   },
+   "profile": "demo",
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 0
+   },
+   "unlock": "14/3 UNLOCKED"
+  },
+  {
+   "episode": 1,
+   "seed": 1301501,
+   "tag": "slow",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 37.2,
+   "plan_steps": 45,
+   "latency_mean_ms": 35.1,
+   "safety": {
+    "clamp_speed": 2836,
+    "clamp_accel": 468,
+    "clamp_limit": 284,
+    "geofence": 1
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": {
+    "reason": "picture old",
+    "age_ms": 6600
+   },
+   "profile": "demo",
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 0
+   },
+   "unlock": "15/3 UNLOCKED"
+  },
+  {
+   "episode": 2,
+   "seed": 1301502,
+   "tag": "slow",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 50.3,
+   "plan_steps": 66,
+   "latency_mean_ms": 35.7,
+   "safety": {
+    "clamp_speed": 5263,
+    "clamp_accel": 826,
+    "clamp_limit": 412,
+    "geofence": 2
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": {
+    "reason": "picture old",
+    "age_ms": 6600
+   },
+   "profile": "demo",
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 0
+   },
+   "unlock": "16/3 UNLOCKED"
+  },
+  {
+   "episode": 3,
+   "seed": 1301503,
+   "tag": "slow",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 32.7,
+   "plan_steps": 42,
+   "latency_mean_ms": 35.1,
+   "safety": {
+    "clamp_speed": 6912,
+    "clamp_accel": 1067,
+    "clamp_limit": 517,
+    "geofence": 4
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": {
+    "reason": "picture old",
+    "age_ms": 6600
+   },
+   "profile": "demo",
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 0
+   },
+   "unlock": "17/3 UNLOCKED"
+  },
+  {
+   "episode": 4,
+   "seed": 1301504,
+   "tag": "slow",
+   "backend": "mock",
+   "success": true,
+   "cubes_correct": 3,
+   "wall_s": 32.9,
+   "plan_steps": 38,
+   "latency_mean_ms": 36.4,
+   "safety": {
+    "clamp_speed": 8617,
+    "clamp_accel": 1304,
+    "clamp_limit": 694,
+    "geofence": 5
+   },
+   "calib": "wiggle",
+   "camera_mode": "overhead_wrist",
+   "fallback": {
+    "reason": "picture old",
+    "age_ms": 6600
+   },
+   "profile": "demo",
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 0
+   },
+   "unlock": "18/3 UNLOCKED"
+  }
+ ]
+}

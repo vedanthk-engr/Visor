@@ -7,7 +7,7 @@ import { Split } from "../shell/Split";
 import type { TwinEngine } from "../twin/engine";
 import { TwinView } from "../twin/TwinView";
 import { ViewButtons } from "./Twin";
-import { CameraView, DecisionSummary, EventList, SurpriseMeter, WristPanel } from "./shared";
+import { CameraView, DecisionSummary, EventList, SurpriseMeter, TwinDivergence, WristPanel } from "./shared";
 
 export default function Operate() {
   const eng = useRef<TwinEngine | null>(null), s = useUi((x) => x.status);
@@ -15,8 +15,9 @@ export default function Operate() {
     <Split id="operate" sizes={[66, 34]}>
       <Split id="operate-l" dir="col" sizes={[68, 32]}>
         <Panel title="Twin" sub="double-click a part to focus, scroll to reveal detail" fit actions={<ViewButtons eng={eng} />}><TwinView feed={live} ref={eng} /></Panel>
-        <Split id="operate-b" sizes={[40, 30, 30]}>
+        <Split id="operate-b4" sizes={[27, 27, 24, 22]}>
           <Panel title="Surprise" sub="prediction against reality" pad><SurpriseMeter feed={live} /></Panel>
+          <Panel title="Twin divergence" sub="twin against arm and table" pad><TwinDivergence feed={live} /></Panel>
           <Panel title="Disturb the scene" pad>
             {s.external ? <p className="t2">Disturb the real scene by hand: push a cube, move a bin, pass your hand over the table. Keep clear of the arm.</p> : <div className="stack">
               <div className="chips">{LIVE_DISTURB.map(([k, l]) => <button key={k} className="btn sm" disabled={s.state !== "running"} onClick={() => command("disturb", { kind: k })}><Zap />{l}</button>)}</div>

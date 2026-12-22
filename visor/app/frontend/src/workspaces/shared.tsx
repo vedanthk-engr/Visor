@@ -19,7 +19,7 @@ export const SOURCE: Record<string, string> = { expert: "Scripted rule", expert_
 const KIND: Record<string, string> = { reach: "Reach", descend: "Descend", grasp: "Close jaw", lift: "Lift", carry: "Carry", place: "Lower", release: "Release", recentre: "Re-centre", nudge: "Free the cube", perturb: "Adjust", home: "Fold away", look: "Look" };
 
 const CN = ["red", "green", "blue"];
-const inWords = (c?: Candidate) => !c ? "the next best" : `${(KIND[c.kind] ?? c.kind).toLowerCase()}${(c.cube ?? -1) >= 0 ? ` ${CN[c.cube!]}` : ""}${(c.bin ?? -1) >= 0 ? ` to the ${CN[c.bin!]} bin` : ""}`;
+export const inWords = (c?: Candidate) => !c ? "the next best" : `${(KIND[c.kind] ?? c.kind).toLowerCase()}${(c.cube ?? -1) >= 0 ? ` ${CN[c.cube!]}` : ""}${(c.bin ?? -1) >= 0 ? ` to the ${CN[c.bin!]} bin` : ""}`;
 /** The planner's decision as a sentence, built from the same score terms as the chart below it. */
 export function why(d: Decision): string {
   const by = new Map(d.candidates.map((c) => [c.id, c])), a = by.get(d.chosen), b = by.get(d.runner_up ?? -1);
@@ -239,6 +239,58 @@ export function SurpriseMeter({ feed }: { feed: Feed }) {
         {last.map((x, i) => <i key={i} className={x.surprise ? "s" : ""} style={{ height: `${Math.max(2, (100 * Math.min(m, (x.prediction_error_m ?? 0) * 1000)) / m)}%` }} />)}
       </div>
       <div className="foot t3"><span>Last {last.length} decisions</span><span>Surprise above <span className="num">{fmt(thr, 1)}<em>mm</em></span></span></div>
+    </div>
+  );
+}
+
+/** Twin Divergence Monitor: is the twin still a faithful copy of the arm and the table?  Two signals:
+ *  joint tracking (commanded against measured joint angles, median over the last 2 s: a blocked arm or a slipping servo;
+ *  amber above 10 deg, red above 16 deg: free motion in sim has p99 8 deg, p99.9 15 deg, results/v5/perf/tracking_probe_*.json)
+ *  and model tracking (surprise rate and median prediction error over the last 8 decisions: the world stopped following
+ *  the world model: camera moved, lighting, an object the model never saw). */
+export function TwinDivergence({ feed }: { feed: Feed }) {
+  useFeed(feed);
+  const buf = useRef<{ t: number; e: number }[]>([]);
+  const state = useUi((x) => x.status.state), live = state === "running" || state === "paused";
+  const b = feed.latest?.b, L = feed.layout;
+  let jointNow = 0;
+  if (!live) buf.current = [];                 // between runs the command is not meaningful: judge only a live run
+  else if (b && L) {
+    const q = feed.field(b, "q"), c = feed.field(b, "ctrl");
+    for (let j = 0; j < 5; j++) jointNow = Math.max(jointNow, Math.abs(q[j] - c[j]));
+    const t = feed.latest!.t, B = buf.current;
+    if (!B.length || t > B[B.length - 1].t) B.push({ t, e: (jointNow * 180) / Math.PI });
+    else if (t < B[B.length - 1].t) buf.current = [{ t, e: (jointNow * 180) / Math.PI }];
+    while (buf.current.length && buf.current[0].t < t - 2) buf.current.shift();
+  }
+  const es = buf.current.map((x) => x.e).sort((a, z) => a - z), joint = es.length ? es[Math.floor(es.length / 2)] : 0;
+  const last = feed.outcomes.slice(-8), thr = (feed.outcome?.threshold_m ?? 0.02) * 1000;
+  const errs = last.map((o) => (o.prediction_error_m ?? 0) * 1000).sort((a, z) => a - z), med = errs.length ? errs[Math.floor(errs.length / 2)] : 0;
+  const surprises = last.filter((o) => o.surprise).length;
+  const jl = joint > 16 ? 2 : joint > 10 ? 1 : 0, ml = last.length >= 4 && (surprises >= 4 || med > thr) ? 2 : surprises >= 2 || med > 0.6 * thr ? 1 : 0;
+  // lock-step twin (real / Mock arm only): twin replayed the sent commands; divergence of the arm links and the cubes
+  const tw = [...feed.outcomes].reverse().find((o) => o.twin_link_mm?.length), twLink = tw ? Math.max(...tw.twin_link_mm!) : 0;
+  const twCube = tw ? Math.max(0, ...tw.twin_cube_mm!.filter((x): x is number => x != null)) : 0;
+  const tl = !tw ? 0 : twCube > 40 || twLink > 30 ? 2 : twCube > 20 || twLink > 15 ? 1 : 0;
+  const lvl = Math.max(jl, ml, tl);
+  const [word, tone] = ([["In step", "ok"], ["Drifting", "warn"], ["Diverged", "danger"]] as const)[lvl];
+  const advice = lvl === 0 ? "Arm follows its commands; table follows the predictions." :
+    tl > Math.max(jl, ml) ? "The lock-step twin and the measured arm/table disagree: a push, a slip, or a calibration drift." :
+    jl >= ml ? "The arm lags its commands: blocked, or a servo slips. Pause if it is pushing." :
+      "The table stopped following the predictions: camera moved, light, or a stray object?";
+  if (!b || !live) return <Empty title="Judged during a run">Compares the arm with its commands and the table with the predictions while an episode runs.</Empty>;
+  return (
+    <div className={`divergence ${tone}`} data-testid="divergence" data-level={lvl}>
+      <div className="dv-head"><b>{word}</b><span className="t2">{advice}</span></div>
+      <div className="dv-sig">
+        <span>Joint tracking</span><span className={`num ${["", "warn", "danger"][jl]}`}>{fmt(joint, 1)}°</span>
+        <div className="dv-bar"><i style={{ width: `${Math.min(100, (100 * joint) / 20)}%` }} className={["ok", "warn", "danger"][jl]} /><u style={{ left: "50%" }} /><u style={{ left: "80%" }} /></div>
+        {tw && <><span>Lock-step twin</span><span className={`num ${["", "warn", "danger"][tl]}`}>arm {fmt(twLink, 0)} mm · cubes {tw.twin_cube_mm!.map((x) => (x == null ? "–" : fmt(x, 0))).join(" / ")} mm</span>
+          <div className="dv-bar"><i style={{ width: `${Math.min(100, (100 * Math.max(twCube, twLink)) / 50)}%` }} className={["ok", "warn", "danger"][tl]} /><u style={{ left: "40%" }} /><u style={{ left: "80%" }} /></div></>}
+        <span>Model tracking</span><span className={`num ${["", "warn", "danger"][ml]}`}>{fmt(med, 1)} mm · {surprises}/{last.length}</span>
+        <div className="dv-bar"><i style={{ width: `${Math.min(100, (100 * med) / (1.5 * thr))}%` }} className={["ok", "warn", "danger"][ml]} /><u style={{ left: `${100 * 0.6 / 1.5}%` }} /><u style={{ left: `${100 / 1.5}%` }} /></div>
+      </div>
+      <div className="foot t3"><span>median of the last 2 s / last 8 decisions</span><span>surprise above {fmt(thr, 1)} mm</span></div>
     </div>
   );
 }

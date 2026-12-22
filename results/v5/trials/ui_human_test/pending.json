@@ -1,0 +1,24 @@
+{
+ "id": "score-1797936502.526",
+ "kind": "score",
+ "prompt": "Automatic score: 3/3 sorted (red in bin, green in bin, blue in bin). Enter = confirm, or '<n> <reason>' to override",
+ "payload": {
+  "auto": {
+   "n_sorted": 3,
+   "mask": [
+    true,
+    true,
+    true
+   ],
+   "visible": [
+    true,
+    true,
+    true
+   ],
+   "uncertain": [],
+   "detail": "red in bin, green in bin, blue in bin",
+   "source": "final overhead picture, robot perception"
+  }
+ },
+ "keys": "Enter / <n> <reason>"
+}

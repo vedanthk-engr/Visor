@@ -51,7 +51,12 @@ def slim(r: dict) -> dict:
     out["decision_ms"] = [round(float(x), 2) for x in lat]
     if len(obs) == len(lat) and len(lat):
         out["e2e_ms"] = [round(float(a + b), 2) for a, b in zip(lat, obs)]
-    out["pauses"] = [round(float(h.get("pause_ms", 0.0)), 1) for h in r.get("history", []) if h.get("pause_ms")]
+    H = r.get("history", [])
+    if any("paused" in h for h in H):          # v5: one entry per real pause (older rows repeated the last one)
+        out["pauses"] = [round(float(h["pause_ms"]), 1) for h in H if h.get("paused")]
+        out["pauses_arm"] = [round(float(h.get("pause_arm_ms", 0.0)), 1) for h in H if h.get("paused")]
+    else:
+        out["pauses"] = [round(float(h.get("pause_ms", 0.0)), 1) for h in H if h.get("pause_ms")]
     return out
 
 

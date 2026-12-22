@@ -70,7 +70,7 @@
    "id": "calib_age",
    "name": "Calibration age",
    "level": "pass",
-   "value": "oldest camera.yaml: 0.4 h",
+   "value": "oldest camera.yaml: 2.5 h",
    "fix": ""
   },
   {
@@ -112,12 +112,12 @@
    "id": "disk",
    "name": "Disk space",
    "level": "pass",
-   "value": "78.8 GB free",
+   "value": "77.5 GB free",
    "fix": ""
   }
  ],
- "seconds": 3.22,
- "at": "2026-12-22 16:13:13",
+ "seconds": 3.97,
+ "at": "2026-12-22 18:18:37",
  "backend": "mock",
  "injected": null
 }

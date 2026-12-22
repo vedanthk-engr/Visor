@@ -30,6 +30,7 @@ cameras:                   # what is mounted on the rig (visor/cameras.py turns 
 perception:
   depth: false             # debugging only: the real webcam has no depth
   wrist_stale_ms: 500      # no new wrist picture for this long: fall back to overhead_only at the next decision
+  wrist_deadline_ms: 450   # v5: heartbeat checked every control step (50 ms): fall back within 0.5 s of the last new picture
 
 wrist:                     # overhead_wrist only; each feature can be switched off (results/v4/wrist_features.csv)
   fusion: true             # combine the two cameras' estimates of every cube
@@ -149,6 +150,11 @@ upgrades:                  # v2 upgrades A-K; each can be switched off for the o
   ik_table: false          # J: precomputed top-down IK table (checkpoints/v3/ik_table_so101.npz) for latency
   # ---- v3
   pipeline: true           # plan decision k+1 from the predicted +8 state while chunk k executes
+  pipeline_fresh: true     # v5: with early looks, still plan ahead during grasp / release chunks (their next look is a fresh one)
+  early_look_hw: true      # v5: early looks on the Mock / real arm (StreamHardwareBackend; real: a drain thread keeps the arm moving)
+  surprise_fresh_once: true  # v5: after a surprise on a look that was already fresh, do not look a second time
+  twin_lockstep: true          # v5 Stage 7: ideal twin replays every command sent to the real / Mock arm (Twin Divergence Monitor)
+  twin_surprise_mm: 40        # a perceived cube this far from the twin counts as a surprise (look again, replan)
   stall_cube_steps: 15     # a cube the planner loops on is put aside for this many decisions (0 = off)
   stall_contact_relax: 0.2 # every cube left has stalled: predicted contact counts this much of its normal cost (1 = off)
   unjam: true              # gripper > 15 mm off its commanded height for 2 decisions: let go, rise, grasp from another side

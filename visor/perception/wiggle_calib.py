@@ -82,6 +82,9 @@ def run_wiggle(scene, estimator, safety, builder: ChunkBuilder, settle_steps: in
         W.append(mw)
     if len(B) < 3:
         return dict(ok=False, n=len(B))
+    span = float(np.ptp(np.array(B)[:, :2], axis=0).max())
+    if span < 0.04:      # v5: the arm hardly moved (held by the safety layer?): yaw is undetermined, never trust that fit
+        return dict(ok=False, n=len(B), span_m=round(span, 4), reason="the arm did not move during the wiggle")
     tx, ty, yaw, rms = kabsch_2d(np.array(B), np.array(W))
     dz = float(np.mean(np.array(W)[:, 2] - np.array(B)[:, 2]))
     return dict(ok=True, base=[tx, ty, yaw], dz=dz, rms=rms, n=len(B))

@@ -11,7 +11,7 @@
 - `visor/finale/runner.py` + `scripts/judge_mode.py`: crash-safe session (atomic JSON + fsync journal), unit states,
   void-on-resume, freeze verify before each trial, mock or human operator (terminal keys or Mission Control),
   H.264 videos, per-unit records and a live scoreboard (`simrun.summarize`, McNemar for ablation pairs).
-- Mission Control "Judge" workspace (`J`): scoreboard, per-condition table, ablation chips, current trial with guide
+- Mission Control "Judge" workspace (`-`): scoreboard, per-condition table, ablation chips, current trial with guide
   image, operator questions (placement go/override, zone clear, score confirm/correct with reason), unit grid + detail.
 
 ## Tests / evidence

@@ -31,7 +31,7 @@ holds and e-stops are reported per condition next to the score.
 - If the laptop crashes, the interrupted trial is **voided and repeated**; the void is counted on the scoreboard.
 
 ## Where the evidence is
-- Live: Mission Control -> **Judge** (`J`): scoreboard, every trial's video, final picture and record.
+- Live: Mission Control -> **Judge** (`-`): scoreboard, every trial's video, final picture and record.
 - `results/v5/trials/<session>/`: `session.json`, `journal.jsonl` (every event, time-stamped), `units/*/record.json`.
 - `judge_pack/INDEX.html`: report, simulation test results, model and dataset cards, safety evidence.
 - `docs/FINALE_RUNBOOK.md`: how the rig was brought up and calibrated; `DECISIONS.md`: every judgement call.

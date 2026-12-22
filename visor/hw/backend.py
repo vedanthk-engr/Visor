@@ -64,6 +64,13 @@ class SimBackend:
         take = lambda: Frame(rgb=self.scene.observe_wrist(), t=t)
         return self.wrist_fault(t, take) if self.wrist_fault is not None else take()
 
+    def wrist_heartbeat(self) -> float | None:
+        """Seconds since the wrist stream last delivered a NEW picture (v5 Stage 3: checked every control step, no
+        picture is taken). The simulated stream delivers 30 pictures/s until its injected fault starts."""
+        f = self.wrist_fault
+        t = float(self.time)
+        return max(0.0, t - f.at) if f is not None and f.kind and t >= f.at else 0.0
+
     def wrist_mount(self) -> dict:
         """Wrist camera relative to the gripper + intrinsics, as calibrated."""
         return self.scene.wrist_mount()
@@ -195,6 +202,7 @@ class HardwareBackend:
         self.on_state = None            # callback(RobotState) after every control step (telemetry)
         self.on_frame = None            # callback(Frame) after every camera read (telemetry)
         self.guard = None               # v5: visor.safety.guard.SafetyGuard (stop devices, zone, force supervisor)
+        self.twin = None                # v5: visor.hw.twin.TwinShadow, stepped with every command sent
 
     @property
     def time(self) -> float:
@@ -216,6 +224,8 @@ class HardwareBackend:
         else:
             self.robot.send_joint_targets(target)
             self.ctrl = target.copy()
+        if self.twin is not None:
+            self.twin.step(self.ctrl)
         n0 = self.n_collisions()
         self.robot.wait_tick(self.dt)
         self._st = self.robot.read_state()
@@ -256,6 +266,17 @@ class HardwareBackend:
     def wrist_mount(self) -> dict | None:
         return self.wrist_cam
 
+    def wrist_heartbeat(self) -> float | None:
+        """Seconds since the wrist camera last delivered a new (changed) picture; None without a wrist camera."""
+        if self.wrist is None or not hasattr(self.wrist, "heartbeat"):
+            return None
+        t_last = self.wrist.heartbeat()
+        if t_last is None:
+            return None
+        if self.source == "real":
+            return max(0.0, _time.time() - t_last)          # grab thread: wall clock
+        return max(0.0, self.time - t_last)                # mock: the world clock
+
     def reset_episode(self, scfg, park_q: np.ndarray) -> None:
         if self.world is not None:       # mock: the "operator" lays out the scene; the arm starts parked
             self.world.reset(scfg, park_q)
@@ -265,6 +286,8 @@ class HardwareBackend:
             self.ctrl = np.asarray(park_q, float).copy()
             if self.safety is not None:
                 self.safety.reset(self.ctrl)
+            if self.guard is not None:   # v5: the scene was laid out again (base moved, cubes placed): new zone background
+                self.guard.new_scene(self.camera.read().rgb, self._st.q)
         else:                            # real: drive to park slowly through the safety layer
             self._st = self.robot.read_state()
             self.ctrl = self._st.q.copy()
@@ -279,3 +302,135 @@ class HardwareBackend:
 
     def n_collisions(self) -> int:
         return int(self.world.scene.events["collision"]) if self.world is not None else 0
+
+
+class StreamHardwareBackend:
+    """Early-look executor for the hardware path (v5 Stage 2): the last ``LAG`` targets of a chunk stay queued, so the
+    agent can look and decide while they still execute, and the arm does not stop between chunks.
+
+    Mock (lock-step physics): time is frozen during the look, exactly like :class:`StreamSimBackend`; the pause is then
+    the look + decision time beyond the ``LAG`` x 50 ms lead. Real arm: a drain thread sends the queued targets at the
+    control rate (each through RealSafety and the guard, as always) while the main thread looks and plans; ``look_done``
+    joins it. Only one thread ever sends commands: the main thread is inside the look while the drain thread runs.
+    Every other access (joints, a fresh picture, reset) first executes the queue, so nothing sees a stale arm.
+    """
+    LAG = 2
+
+    def __init__(self, inner: HardwareBackend, threaded: bool | None = None):
+        import threading
+        self.inner = inner
+        self._q: deque = deque()
+        self._cmd = None
+        self._early = False
+        self._lock = threading.RLock()
+        self._drain = None
+        self.threaded = (inner.source == "real") if threaded is None else bool(threaded)
+
+    def __getattr__(self, name):
+        if name == "inner":
+            raise AttributeError(name)
+        return getattr(self.inner, name)
+
+    @property
+    def ctrl(self) -> np.ndarray:
+        return self._cmd if self._cmd is not None else self.inner.ctrl
+
+    @ctrl.setter
+    def ctrl(self, v) -> None:
+        self.flush()
+        self._cmd = None
+        self.inner.ctrl = np.asarray(v, float)
+
+    @property
+    def time(self) -> float:
+        return self.inner.time + self.inner.dt * len(self._q)
+
+    @property
+    def use_depth(self) -> bool:
+        return self.inner.use_depth
+
+    @use_depth.setter
+    def use_depth(self, v) -> None:
+        self.inner.use_depth = v
+
+    def _step_inner(self, target) -> dict:
+        if self.inner.source == "real":         # the real camera is read without blocking on a control tick
+            return self.inner.step(target)
+        with self._lock:
+            return self.inner.step(target)
+
+    def step(self, target: np.ndarray) -> dict:
+        self._join()
+        self._cmd = np.asarray(target, float).copy()
+        self._q.append(self._cmd)
+        info: dict = dict(collision=False)
+        while len(self._q) > self.LAG:
+            info = self._step_inner(self._q.popleft())
+        return info
+
+    def _join(self) -> None:
+        if self._drain is not None:
+            self._drain.join()
+            self._drain = None
+
+    def flush(self) -> None:
+        if self._early:                 # inside a look: the queued targets are still "on their way"
+            return
+        self._join()
+        while self._q:
+            self._step_inner(self._q.popleft())
+
+    def look_early(self) -> np.ndarray:
+        """Returns the command the arm is following now; mock: freezes time for the look; real: keeps executing."""
+        import threading
+        self._join()
+        self._early = True
+        snap = self.inner.ctrl.copy()
+        if self.threaded and self._q:
+            pending = list(self._q)
+            self._q.clear()
+
+            def drain():
+                for t in pending:
+                    self._step_inner(t)
+            self._drain = threading.Thread(target=drain, name="early-look-drain", daemon=True)
+            self._drain.start()
+        return snap
+
+    def look_done(self) -> None:
+        self._early = False
+
+    def joints(self) -> np.ndarray:
+        self.flush()
+        return self.inner.joints()
+
+    def robot_state(self):
+        self.flush()
+        return self.inner.robot_state()
+
+    def observe_camera(self):
+        self.flush()
+        if self._drain is not None and self.inner.source != "real":   # threaded test on Mock: one MuJoCo user at a time
+            with self._lock:
+                return self.inner.observe_camera()
+        return self.inner.observe_camera()      # real: the grab thread's newest picture while the arm still moves
+
+    def observe_wrist(self):
+        self.flush()
+        if self._drain is not None and self.inner.source != "real":
+            with self._lock:
+                return self.inner.observe_wrist()
+        return self.inner.observe_wrist()
+
+    def reset_episode(self, scfg, park_q: np.ndarray) -> None:
+        self._early = False
+        self.flush()
+        self._cmd = None
+        self.inner.reset_episode(scfg, park_q)
+
+    def gt_sorted(self):
+        self.flush()
+        return self.inner.gt_sorted()
+
+    def n_collisions(self) -> int:
+        return self.inner.n_collisions()

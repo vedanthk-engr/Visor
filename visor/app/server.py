@@ -13,6 +13,7 @@ from __future__ import annotations
 import asyncio
 import csv
 import json
+import sys
 import struct
 import time
 from contextlib import asynccontextmanager
@@ -314,6 +315,143 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
             res = dict(name=step, ok=False, residuals={}, error=repr(e))
         res = json.loads(json.dumps(res, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o)))
         return res
+
+    @app.get("/api/preflight")
+    def preflight_latest():
+        """The newest pre-flight result (scripts/preflight.py writes it; the real rig's run is the one that counts)."""
+        p = ROOT / "results" / "v5" / "preflight" / "latest.json"
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else dict(verdict="none", checks=[])
+
+    @app.post("/api/preflight/run")
+    def preflight_run(body: dict | None = None):
+        """Run the pre-flight on the Mock rig (read-only; the real rig: scripts/preflight.py --real on the robot laptop).
+        ``inject`` rehearses a fault (camera_unplugged, wrist_unplugged, stale_calibration, wrong_checkpoint, hot_servo)."""
+        import subprocess
+        body = body or {}
+        args = [sys.executable, str(ROOT / "scripts" / "preflight.py"), "--json", "--camera-mode", str(body.get("mode") or cfg.get("camera_mode", "overhead_wrist"))]
+        if body.get("inject"):
+            args += ["--inject", str(body["inject"])]
+        try:
+            r = subprocess.run(args, cwd=str(ROOT), capture_output=True, text=True, timeout=240)
+        except subprocess.TimeoutExpired:
+            return dict(verdict="error", checks=[], error="pre-flight took longer than 4 minutes")
+        k = r.stdout.find("{\n")                     # the JSON block printed last (log lines come before it)
+        out = r.stdout[k:] if k >= 0 else ""
+        try:
+            return json.loads(out)
+        except json.JSONDecodeError:
+            return dict(verdict="error", checks=[], error=(r.stderr or r.stdout)[-800:])
+
+    @app.get("/api/realdata")
+    def realdata():
+        """Real (or Mock) data, its fine-tunes, the freezes and the arm runs, for the Real Data workspace (read-only)."""
+        def rd(p):
+            try:
+                return json.loads(Path(p).read_text(encoding="utf-8"))
+            except Exception:
+                return None
+        sets = []
+        for kind in ("real", "real_mock"):
+            for d in sorted((ROOT / "data" / kind).glob("*")):
+                if d.is_dir():
+                    eps = sorted(d.glob("ep_*.npz"))
+                    meta = rd(d / "dataset.json") or {}
+                    sets.append(dict(source="real" if kind == "real" else "mock", camera_mode=d.name, episodes=len(eps),
+                                     mb=round(sum(p.stat().st_size for p in eps) / 1e6, 1),
+                                     updated=time.strftime("%F %H:%M", time.localtime(max((p.stat().st_mtime for p in eps), default=0))) if eps else None,
+                                     windows=meta.get("windows"), seeds=meta.get("seeds", [])[:3] if isinstance(meta.get("seeds"), list) else None))
+        tunes = []
+        for p in sorted((ROOT / "results" / "v5" / "real").glob("finetune_*.json"), reverse=True):
+            d = rd(p) or {}
+            pick = lambda s, k: {m: round(float((d.get(s) or {}).get(m, {}).get(k, float("nan"))), 2) for m in ("base", "finetune")}
+            tunes.append(dict(name=p.stem, camera_mode=d.get("camera_mode"), backend=d.get("backend"), episodes=d.get("episodes"),
+                              val_cube_h16=pick("val", "moving_cube_err_mm_h16"), test_cube_h16=pick("test", "moving_cube_err_mm_h16"),
+                              closed_loop={k: (d.get("closed_loop") or {}).get(k) for k in ("base", "candidate")},
+                              decision=d.get("decision"), minutes=d.get("total_minutes")))
+        freezes = []
+        for f in sorted((ROOT / "checkpoints" / "frozen").glob("real_*/freeze.json"), reverse=True):
+            d = rd(f) or {}
+            freezes.append(dict(name=d.get("name", f.parent.name), modes=d.get("modes"), created=d.get("created") or d.get("at"),
+                                n_files=len(d.get("files") or {}), code_hash=d.get("code_hash")))
+        active = rd(ROOT / "checkpoints" / "frozen" / "real_active.json")
+        runs = []
+        for p in sorted((ROOT / "results" / "v5" / "real").glob("2*_*.json"), reverse=True)[:20]:
+            d = rd(p) or {}
+            E, a = d.get("episodes") or [], d.get("args") or {}
+            runs.append(dict(name=p.stem, backend=a.get("backend"), drive="shadow" if a.get("shadow") else "slow" if a.get("slow") else "normal",
+                             camera_mode=a.get("camera_mode"), episodes=len(E), success=sum(bool(e.get("success")) for e in E),
+                             cubes=sum(int(e.get("cubes_correct") or 0) for e in E), fallbacks=sum(bool(e.get("fallback")) for e in E)))
+        return dict(datasets=sets, finetunes=tunes, freezes=freezes, active=active, runs=runs)
+
+    UNC = ROOT / "results" / "v5" / "uncertainty"
+
+    @app.get("/api/uncertainty")
+    def uncertainty_list():
+        """Uncertainty heat-maps written by scripts/uncertainty_map.py (newest first)."""
+        out = []
+        for p in sorted(UNC.glob("*.json"), key=lambda q: q.stat().st_mtime, reverse=True):
+            try:
+                d = json.loads(p.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            if (UNC / f"{p.stem}.png").exists():
+                out.append(dict(name=p.stem, seed=d.get("seed"), camera_mode=d.get("camera_mode"), cube=d.get("cube"),
+                                checkpoint=d.get("checkpoint"), cells=d.get("cells")))
+        return dict(items=out)
+
+    @app.get("/api/uncertainty/{name}.png")
+    def uncertainty_png(name: str):
+        p = (UNC / f"{name}.png").resolve()
+        if p.parent != UNC.resolve() or not p.exists():
+            return JSONResponse(dict(error="not found"), status_code=404)
+        return FileResponse(p, media_type="image/png")
+
+    WHATIF = ROOT / "results" / "v5" / "whatif"
+
+    @app.get("/api/whatif")
+    def whatif_list():
+        """Saved What-If explorations (scripts/whatif.py writes them), newest first, without pictures."""
+        out = []
+        for p in sorted(WHATIF.glob("*.json"), key=lambda q: q.stat().st_mtime, reverse=True)[:60]:
+            try:
+                d = json.loads(p.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            ch = next((r for r in d.get("rows", []) if r.get("chosen")), {})
+            out.append(dict(name=p.stem, seed=d.get("seed"), condition=d.get("condition"), step=d.get("step"),
+                            camera_mode=d.get("camera_mode"), n_candidates=d.get("n_candidates"), chosen=ch.get("label", "")))
+        return dict(items=out)
+
+    @app.get("/api/whatif/{name}")
+    def whatif_get(name: str):
+        p = WHATIF / f"{name}.json"
+        if not p.exists() or p.parent != WHATIF:
+            return JSONResponse(dict(error="not found"), status_code=404)
+        return json.loads(p.read_text(encoding="utf-8"))
+
+    @app.post("/api/whatif/run")
+    def whatif_run(body: dict | None = None):
+        """Re-simulate a scene to a decision and run the chosen action and its rivals from the same snapshot (sim only)."""
+        import subprocess
+        body = body or {}
+        try:
+            seed, step = int(body.get("seed", 1300000)), max(1, int(body.get("step", 5)))
+        except (TypeError, ValueError):
+            return dict(error="seed and step must be whole numbers")
+        cond = str(body.get("condition") or "standard")
+        mode = str(body.get("mode") or cfg.get("camera_mode", "overhead_wrist"))
+        if mode not in ("overhead_wrist", "overhead_only"):
+            return dict(error="unknown camera mode")
+        args = [sys.executable, str(ROOT / "scripts" / "whatif.py"), "--json", "--seed", str(seed), "--condition", cond,
+                "--step", str(step), "--camera-mode", mode]
+        try:
+            r = subprocess.run(args, cwd=str(ROOT), capture_output=True, text=True, timeout=300)
+        except subprocess.TimeoutExpired:
+            return dict(error="the exploration took longer than 5 minutes")
+        line = [x for x in r.stdout.splitlines() if x.startswith("{")]
+        if r.returncode != 0 or not line:
+            return dict(error=(r.stderr or r.stdout)[-800:])
+        return whatif_get(Path(json.loads(line[-1])["path"]).stem)
 
     @app.post("/api/calibration_result")
     def calibration_result(body: dict):

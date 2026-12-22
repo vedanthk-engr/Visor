@@ -33,7 +33,7 @@ export type CameraMode = "overhead_wrist" | "overhead_only";
 export interface CameraInfo { camera: string; name: string; w: number; h: number; capture: number[]; fps: number; active: boolean; exposure_locked?: boolean }
 export interface Pack { name?: string; error?: string; inputs?: string[]; files?: string[]; created?: string }
 export interface Outcome extends Head {
-  predicted_cubes: Vec3[]; actual_cubes: Vec3[]; prediction_error_m?: number; threshold_m?: number; surprise?: boolean; phase?: string;
+  predicted_cubes: Vec3[]; actual_cubes: Vec3[]; prediction_error_m?: number; threshold_m?: number; surprise?: boolean; phase?: string; twin_link_mm?: number[]; twin_cube_mm?: (number | null)[];
 }
 export interface LogEvent extends Head {
   kind?: string; label?: string; severity?: string; joint?: number; value?: number; limit?: number; detail?: string;
@@ -48,6 +48,8 @@ export interface Status {
   state: string; source: string; condition: string; seed: number | null; mode: string; run_id: string; message: string;
   external?: boolean; stepping: boolean; autoplay: boolean; speed: number; success: boolean | null; cubes_correct?: number;
   camera_mode?: CameraMode; cameras?: CameraInfo[]; packs?: Record<CameraMode, Pack>; wrist_unplugged?: boolean; fallback?: { reason: string; age_ms: number; run_id?: string } | null;
+  /** v5: how the arm is driven (run_real / judge_mode), the active speed profile, the freeze in force and the trial session. */
+  drive?: "shadow" | "slow" | "normal" | "trial"; profile?: string; freeze?: { name?: string; code_hash?: string; wm?: Record<string, string> } | null; trial_session?: string;
 }
 export interface Perf {
   camera_fps?: Record<string, number>; camera_dropped?: Record<string, number>; camera_delay_ms?: Record<string, number>; rtf?: number; latency_mean?: number; latency_p95?: number; clients?: number;

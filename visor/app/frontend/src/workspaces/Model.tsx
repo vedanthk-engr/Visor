@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import type { Feed } from "../core/feed";
-import { live, useFeed } from "../core/store";
+import { live, useFeed, useUi } from "../core/store";
 import { CUBES } from "../core/types";
 import { Chart, Cube, Empty, fmt, INK, Panel, Seg } from "../design/ui";
 import { Split } from "../shell/Split";
@@ -14,7 +14,7 @@ export function ModelView({ feed }: { feed: Feed }) {
   const sc = useMemo(() => O.filter((o) => unc.has(o.step ?? 0)).map((o) => [unc.get(o.step ?? 0)!, (o.prediction_error_m ?? 0) * 1000]).sort((a, b) => a[0] - b[0]), [feed.version]);
   const ai = "xyz".indexOf(axis);
   const ev = m?.eval, H = ev?.H16 ? [["H8", "0.4 s"], ["H16", "0.8 s"], ["H32", "1.6 s"]].filter(([k]) => ev[k]) : [];
-  if (!O.length) return <Split id="model-e" sizes={[68, 32]}><Panel title="Prediction against reality"><Empty title="Nothing predicted yet">Start an episode. The world model predicts where every cube will be 0.4 s after each action; the camera then checks it.</Empty></Panel><ModelCard m={m} H={H} /></Split>;
+  if (!O.length) return <Split id="model-e" sizes={[68, 32]}><Panel title="Prediction against reality"><Empty title="Nothing predicted yet">Start an episode. The world model predicts where every cube will be 0.4 s after each action; the camera then checks it.</Empty></Panel><Split id="model-e-r" dir="col" sizes={[42, 58]}><UncertaintyMap /><ModelCard m={m} H={H} /></Split></Split>;
   return (
     <Split id="model" sizes={[68, 32]}>
       <Split id="model-l" dir="col" sizes={[38, 31, 31]}>
@@ -31,10 +31,11 @@ export function ModelView({ feed }: { feed: Feed }) {
             data={() => [D.map((d) => d.step ?? 0), ...(["grasp", "place", "collision", "drop"] as const).map((k) => D.map((d) => (d.events?.[k] ?? 0) * 100))]} />
         </Panel>
       </Split>
-      <Split id="model-r" dir="col" sizes={[42, 58]}>
+      <Split id="model-r3" dir="col" sizes={[30, 34, 36]}>
         <Panel title="Doubt against real error" sub="one dot per decision" fit>
           <Chart scatter version={feed.version} unit="mm" min={0} series={[{ label: "Error", color: INK[1] }]} data={() => [sc.map((p) => p[0]), sc.map((p) => p[1])]} xlabel={(v) => `${+v.toFixed(2)} mm`} />
         </Panel>
+        <UncertaintyMap />
         <ModelCard m={m} H={H} />
       </Split>
     </Split>
@@ -60,3 +61,17 @@ function ModelCard({ m, H }: { m: any; H: string[][] }) {
   );
 }
 export default function Model() { return <ModelView feed={live} />; }
+
+/** Where the world model is unsure (scripts/uncertainty_map.py): the ensemble's disagreement if a cube lay at each spot. */
+function UncertaintyMap() {
+  const mode = useUi((x) => x.status.camera_mode);
+  const { data } = useApi<{ items: { name: string; seed: number; camera_mode: string; cube: number }[] }>("/api/uncertainty");
+  const it = data?.items.find((x) => x.camera_mode === mode) ?? data?.items[0];
+  return (
+    <Panel title="Uncertainty map" sub="where the model is unsure: bright = the ensemble disagrees" fit>
+      {!it ? <Empty title="No map yet">python scripts/uncertainty_map.py --seed 1300000</Empty> :
+        <figure className="unc-map" data-testid="unc-map"><img src={`/api/uncertainty/${it.name}.png`} alt={`Uncertainty map, seed ${it.seed}, ${it.camera_mode}`} />
+          <figcaption className="t3">seed {it.seed} · {it.camera_mode === "overhead_only" ? "overhead only" : "overhead + wrist"} · bright near the reach limit and inside the bins, where the arm is careful and looks again</figcaption></figure>}
+    </Panel>
+  );
+}

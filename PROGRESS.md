@@ -11,11 +11,11 @@ Order follows the prompt's §18 priorities. Resume: read this table, then `resul
 | 6 Judge Mode trial runner + placement guide | done | `reviews/stage_6.md`; sim rehearsal 70/70 x2; Mock rehearsal re-run from worktree `V:/Project/Visor_rh` |
 | 11 Bring-up kit, runbook, preflight | done | `reviews/stage_11.md`, `docs/FINALE_RUNBOOK.md`, `docs/JUDGE_GUIDE.md` |
 | 8 Judge pack | done | `reviews/stage_8.md`, `scripts/make_report_v5.py --pack judge_pack` |
-| 2 Pause <= 50 ms | todo | |
-| 3 Collisions, veto, fallback timing | todo | |
-| 7 Stand-out features | todo | |
+| 2 Pause <= 50 ms | in progress | keys on (pipeline_fresh, early_look_hw, surprise_fresh_once); validation not lower; quiet re-measure pending |
+| 3 Collisions, veto, fallback timing | done, collision target missed | `reviews/stage_3.md`, `perf/contacts.md`; veto/careful rejected on data; heartbeat fallback |
+| 7 Stand-out features | in progress | What-If, Theatre, Pre-flight, Twin Divergence, scorecards (judge pack) done; bundle script written, untested; uncertainty map, clips todo |
 | 9 Fine-tuning | todo | |
-| 10 Mission Control v5 polish (+ "make the UI great") | todo | |
+| 10 Mission Control v5 polish (+ "make the UI great") | in progress | Judge, Theatre, What-If, Real Data, Pre-flight workspaces; run-state pill; rail fits 720-1080 |
 | 12 Freeze and test once | todo | |
 | 13 Docs | todo | |
 | 14 Final launch | todo | |

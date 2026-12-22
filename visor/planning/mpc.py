@@ -91,6 +91,10 @@ class VisorAgent:
                  seed: int = 0, nominal_base: bool = False):
         """``scene``: a :class:`Scene` (pure sim, wrapped in a SimBackend) or any backend from :mod:`visor.hw.backend`
         (Mock hardware, real SO-101) — the agent code is identical for all of them."""
+        from visor.hw.backend import HardwareBackend, StreamHardwareBackend
+        if isinstance(scene, HardwareBackend) and cfg["planner"].get("early_look", False) and \
+                (cfg.get("upgrades") or {}).get("early_look_hw", False):
+            scene = StreamHardwareBackend(scene)          # v5 Stage 2: early looks on the Mock / real arm too
         self.early = bool(cfg["planner"].get("early_look", False)) and (isinstance(scene, Scene)
                                                                        or hasattr(scene, "look_early"))
         if isinstance(scene, Scene):
@@ -109,6 +113,8 @@ class VisorAgent:
         self.wrist = None             # wrist perception (overhead_wrist): created per episode
         self.wrist_frame = None
         self.health = StreamHealth(float((cfg.get("perception") or {}).get("wrist_stale_ms", 500)) / 1000)
+        hb = (cfg.get("perception") or {}).get("wrist_deadline_ms")      # v5 Stage 3: heartbeat with a deadline
+        self.hb_deadline = float(hb) / 1000 if hb else None
         self.fallback = None          # (cfg, world model) of overhead_only, used when the wrist camera fails
         self.fallback_info = None
         self.on_event = None          # callback(agent, kind, dict): mode_fallback, release_gate, grasp_check...
@@ -160,6 +166,11 @@ class VisorAgent:
         self.unjam_on = bool(up.get("unjam", True))
         self.no_early = tuple(k for k in ("grasp", "release") if k not in (cfg["planner"].get("early_after") or []))
         self.pipeline = bool(up.get("pipeline", False)) and mode == "full" and not self.early
+        # v5 (Stage 2): with early looks on, still plan ahead during the chunks after which no early look is taken
+        # (grasp, release): the fresh look then only checks the decision planned ahead instead of planning from scratch
+        self.pipe_fresh = bool(up.get("pipeline_fresh", False)) and mode == "full" and self.early
+        self.surprise_fresh_once = bool(up.get("surprise_fresh_once", False))
+        self._cam_ms = 0.0            # camera capture time of the current decision (sim/Mock render; real: frame copy)
         self.realtime = False         # True in the live runtime: plan ahead on a thread while the chunk executes
         self._pool: ThreadPoolExecutor | None = None
         if self.expert_on:
@@ -191,7 +202,28 @@ class VisorAgent:
         from visor.planning.event_calibration import EventCalibration
         self.ev_cal = EventCalibration.load(f"{pack}/events.json") if pack else None       # v4: calibrated event probabilities
         self.veto_p = float(self.ev_cal.veto if self.ev_cal is not None and up.get("collision_veto", True) else 1.0)
+        raw = up.get("veto_raw_p")          # v5 Stage 3: veto on the raw collision head when no calibration exists
+        if self.ev_cal is None and raw and up.get("collision_veto", True):
+            from visor.hw.backend import HardwareBackend
+            hw = isinstance(getattr(self.sc, "inner", self.sc), HardwareBackend)
+            if up.get("veto_scope", "hw") == "all" or hw:
+                self.veto_p = float(raw)
         self.veto_cost = float(up.get("veto_cost", 4.0))
+        # v5 Stage 3: a reach / descend the collision head calls risky runs at half speed, so a touch of a wall stays light
+        self.careful_p = float(up.get("careful_p", 1.0))
+        self.n_careful = 0
+        # v5 Stage 7: Twin Divergence Monitor on the real / Mock arm (an ideal twin replays every command sent)
+        self.twin = None
+        tw_mm = up.get("twin_surprise_mm")
+        self.twin_mm = float(tw_mm) if tw_mm else None
+        if up.get("twin_lockstep"):
+            from visor.hw.backend import HardwareBackend
+            inner = getattr(self.sc, "inner", self.sc)
+            if isinstance(inner, HardwareBackend):
+                from visor.hw.twin import TwinShadow
+                if getattr(inner, "twin", None) is None:
+                    inner.twin = TwinShadow()
+                self.twin = inner.twin
         self.wrist_net = None
         self.threshold = load_surprise_threshold(path=f"{pack}/surprise_threshold.json" if pack else None)
 
@@ -201,10 +233,11 @@ class VisorAgent:
         if self.on_event:
             self.on_event(self, kind, e)
 
-    def _fall_back(self, reason: str) -> None:
+    def _fall_back(self, reason: str, age_s: float | None = None) -> None:
         """The wrist camera is lost: go on with the overhead camera and the models trained for it."""
         self.wrist = self.wrist_frame = None
-        self.fallback_info = dict(reason=reason, age_ms=round(1000 * self.health.age(float(self.sc.time))))
+        age = self.health.age(float(self.sc.time)) if age_s is None else age_s
+        self.fallback_info = dict(reason=reason, age_ms=round(1000 * age))
         self.camera_mode = "overhead_only"
         if self.fallback is not None:
             cfg, wm = self.fallback
@@ -217,7 +250,9 @@ class VisorAgent:
 
     def _look_wrist(self, obs, g) -> None:
         """Take the newest wrist picture; check the stream; let the wrist branch refine ``obs`` (Stage 4)."""
+        t_cam = time.perf_counter()
         self.wrist_frame = f = self.sc.observe_wrist()
+        self._cam_ms += (time.perf_counter() - t_cam) * 1000
         if not self.health.update(float(self.sc.time), f):
             self._fall_back(self.health.reason)
             return
@@ -286,7 +321,9 @@ class VisorAgent:
         if self.gt_state:
             from visor.data.expert import gt_observation
             return gt_observation(sc.scene), g
+        t_cam = time.perf_counter()
         rgb, depth = sc.observe_camera()  # always a fresh camera frame (``fresh`` kept for logging clarity)
+        self._cam_ms += (time.perf_counter() - t_cam) * 1000
         self.n_obs += 1
         if (fresh or self.n_obs % 5 == 0) and hasattr(self.est, "track_bins"):
             moved = self.est.track_bins(rgb, depth)   # a bin moved by someone: accepted only from a complete view
@@ -351,6 +388,10 @@ class VisorAgent:
             if self.recorder is not None:
                 self.recorder.after(safe, info)
             self.ctrl_steps += 1
+            if self.hb_deadline is not None and self.camera_mode == "overhead_wrist" and hasattr(self.sc, "wrist_heartbeat"):
+                age = self.sc.wrist_heartbeat()          # every control step: no waiting for the next look
+                if age is not None and age > self.hb_deadline:
+                    self._fall_back(f"no new wrist picture for {1000 * age:.0f} ms (heartbeat)", age)
             if self.perturb is not None:
                 self._maybe_perturb()
             if self.disturber is not None and self.sc.scene is not None:
@@ -537,7 +578,7 @@ class VisorAgent:
             best = int(self.rng.integers(len(all_c)))
         ex = [k for k, c in enumerate(all_c) if c.source == "expert"]
         return all_c[best], dict(cands=all_c, scores=scores, pred8=s8[best], pred16=s16[best], top=top,
-                                 unc=scores["uncertainty"][best], expert=ex[0] if ex else -1)
+                                 unc=scores["uncertainty"][best], expert=ex[0] if ex else -1, p_coll=float(cat("events")[best, 2]))
 
     # ------------------------------------------------------------------ pipelining (plan k+1 while chunk k executes)
     def _predicted_obs(self, obs, pred8: np.ndarray) -> Observation:
@@ -585,7 +626,7 @@ class VisorAgent:
         pred, sc_ = self._evaluate([new], s_now, obs, prev_best)
         if pred["events"][0, 2] > min(0.5, self.veto_p):            # a predicted collision on the fresh state: plan again
             return None
-        info = dict(ahead["info"], pred8=pred["state8"][0], pred16=pred["state16"][0])
+        info = dict(ahead["info"], pred8=pred["state8"][0], pred16=pred["state16"][0], p_coll=float(pred["events"][0, 2]))
         info["cands"] = [new if x is c else x for x in info["cands"]]
         return new, info
 
@@ -601,6 +642,10 @@ class VisorAgent:
     def run_episode(self, scfg: SceneConfig, episode_id: int = 0) -> dict:
         t_wall = time.time()
         cal = self.reset(scfg)
+        self.n_careful = 0
+        if self.twin is not None:
+            with self.twin.lock:
+                self.twin.ready, self.twin.history, self.twin.last = False, [], None
         sc = self.sc
         exe = self.pc["execute_steps"]
         prev_best = None
@@ -620,6 +665,7 @@ class VisorAgent:
         ahead = None                     # planned-ahead decision (dict or Future)
         pipe = dict(used=0, discarded=0)
         pauses, t_free = [], None        # wall time from the end of a chunk to the start of the next one
+        pauses_arm = []                  # the same without camera capture (sim/Mock render; a real camera's grab thread)
         pending = None                   # log record waiting for the outcome (the next observation)
         expert_stat = dict(available=0, chosen=0, variant=0, overridden=0)
         self.unseen_count = np.zeros(3, int)
@@ -632,13 +678,17 @@ class VisorAgent:
         self.gen.reset()
         for step in range(self.pc["max_plan_steps"]):
             t_obs = time.perf_counter()
+            self._cam_ms = 0.0
             early = self.early and slow == 0 and not fresh and prev_best is not None \
                 and prev_best.kind not in self.no_early
             obs, g = self.observe_ahead() if early else self.observe(fresh=fresh)
             t_obs = (time.perf_counter() - t_obs) * 1000
+            t_log = time.perf_counter()
             if pending is not None:
                 self.logger.log(self._log_record(*pending, obs))
                 pending = None
+            t_log = (time.perf_counter() - t_log) * 1000
+            t_pre0 = time.perf_counter()
             if hasattr(ahead, "result"):
                 ahead = ahead.result()
             fresh = False
@@ -649,10 +699,18 @@ class VisorAgent:
                 thr = self.conformal.threshold(state_from_obs(obs, g)) if self.conformal is not None \
                     else self.threshold
                 sflag = self.use_surprise and surprise > thr
+            twin_dv = None
+            if self.twin is not None:              # v5: the twin replayed the commands of the last chunk; compare, re-seed
+                twin_dv = self.twin.check(self.sc.joints(), obs)
+                if twin_dv is not None and self.twin_mm is not None and not sflag and self.use_surprise \
+                        and twin_dv["cube_max_mm"] > self.twin_mm:
+                    sflag = True                   # the table did not do what physics says it should: look again, replan
+                    self.event("twin_divergence", cube_mm=twin_dv["cube_max_mm"], link_mm=twin_dv["link_max_mm"])
             if sflag:
                 n_surprise += 1
                 slow = 2
-                obs, g = self.observe(fresh=True)  # force a fresh observation, then replan immediately
+                if early or not self.surprise_fresh_once:      # v5: a fresh look needs no second fresh look
+                    obs, g = self.observe(fresh=True)  # force a fresh observation, then replan immediately
                 pipe["discarded"] += ahead is not None
                 ahead = None
             if obs.sorted_mask.all():
@@ -728,12 +786,14 @@ class VisorAgent:
                 retries += 1  # lost a cube that was not placed correctly -> will retry
             prev_held = obs.held.copy()
             t0 = time.perf_counter()
+            t_pre = (t0 - t_pre0) * 1000
             got = self._accept_ahead(ahead, obs, g, prev_best) if ahead is not None and slow == 0 \
                 and not self.stall.bored else None
             if ahead is not None:
                 pipe["used" if got else "discarded"] += 1
             piped = got is not None
             best, info = got if piped else self.plan(obs, g, prev_best)
+            t_plan = (time.perf_counter() - t0) * 1000
             if self.wrist is not None:
                 if self.wrist.on["release_gate"]:
                     best, info = self._release_gate(best, info, obs, g, prev_best)
@@ -762,6 +822,11 @@ class VisorAgent:
                 expert_stat["chosen" if best.source == "expert" else "variant" if best.source == "expert_var"
                             else "overridden"] += 1
             chunk = best.chunk
+            if (slow == 0 and self.careful_p < 1.0 and best.kind in ("reach", "descend", "look")
+                    and float(info.get("p_coll") or 0.0) > self.careful_p):
+                slow = 1
+                self.n_careful += 1
+                self.event("careful", move=best.kind, cube=int(best.cube), p=round(float(info["p_coll"]), 3))
             was_slow = slow > 0
             if slow > 0:  # surprise: execute at half speed
                 q0 = sc.ctrl.copy()
@@ -771,10 +836,13 @@ class VisorAgent:
                 slow -= 1
             if self.on_decision is not None:  # analysis hook: scene is still in the pre-execution state
                 self.on_decision(self, best, info, obs, g)
+            t_post = (time.perf_counter() - t0) * 1000 - t_plan
+            t_gap = None
             if t_free is not None:
-                gap = (time.perf_counter() - t_free) * 1000     # the last ``LOOK_AHEAD`` steps were still executing
+                gap = t_gap = (time.perf_counter() - t_free) * 1000     # the last ``LOOK_AHEAD`` steps were still executing
                 pauses.append(max(0.0, gap - 50.0 * self.LOOK_AHEAD) if early else gap)
-            if self.pipeline and not was_slow and self._speed_scale() > 0.999:
+                pauses_arm.append(max(0.0, gap - self._cam_ms - (50.0 * self.LOOK_AHEAD if early else 0.0)))
+            if (self.pipeline or (self.pipe_fresh and best.kind in self.no_early)) and not was_slow and self._speed_scale() > 0.999:
                 if self.realtime:
                     if self._pool is None:
                         self._pool = ThreadPoolExecutor(1, thread_name_prefix="plan-ahead")
@@ -791,7 +859,10 @@ class VisorAgent:
                     pred_state8=info["pred8"], pred_state16=info["pred16"], top=info["top"], surprise=surprise,
                     surprise_flag=sflag, latency_ms=lat, phase=best.describe(), pipelined=piped,
                     pause_ms=pauses[-1] if pauses else 0.0))
+            _scn0 = getattr(sc, "scene", None) or getattr(getattr(sc, "world", None), "scene", None)
+            n_c0 = len(getattr(_scn0, "contact_kind", []))
             ev = ev + self._exec(chunk[sent:exe])
+            n_contacts = len(getattr(_scn0, "contact_kind", [])) - n_c0     # contact steps during this chunk (analysis)
             t_free = time.perf_counter()
             steps_done = step + 1
             # a slowed chunk does not match its 8-step prediction, so skip the surprise check after it
@@ -807,7 +878,10 @@ class VisorAgent:
                              pipelined=piped, pause_ms=pauses[-1] if pauses else 0.0)
             history.append(dict(step=step, kind=best.kind, cube=best.cube, bin=best.bin, surprise=surprise,
                                 surprise_flag=sflag, latency_ms=lat, source=best.source, pipelined=piped,
-                                observe_ms=t_obs, pause_ms=pauses[-1] if pauses else 0.0))
+                                observe_ms=t_obs, pause_ms=pauses[-1] if pauses else 0.0, early=bool(early),
+                                log_ms=round(t_log, 2), plan_wall_ms=round(t_plan, 2), paused=t_gap is not None,
+                                contacts=n_contacts, camera_ms=round(self._cam_ms, 2), pause_arm_ms=round(pauses_arm[-1], 2) if t_gap is not None else 0.0,
+                                pre_ms=round(t_pre, 2), post_ms=round(t_post, 2), twin=twin_dv))
             if self.on_plan:
                 self.on_plan(self, rec)
             if self.logger:
@@ -844,10 +918,16 @@ class VisorAgent:
                        latency_p95_ms=float(np.percentile(latencies, 95)) if latencies else 0.0,
                        pipeline=pipe, pause_mean_ms=float(np.mean(pauses)) if pauses else 0.0,
                        pause_p95_ms=float(np.percentile(pauses, 95)) if pauses else 0.0, expert=expert_stat,
+                       pause_arm_mean_ms=float(np.mean(pauses_arm)) if pauses_arm else 0.0,
+                       pause_arm_p95_ms=float(np.percentile(pauses_arm, 95)) if pauses_arm else 0.0,
                        collision_steps=sc.n_collisions(), calib=cal, wall_s=time.time() - t_wall, history=history)
         _scn = getattr(sc, "scene", None) or getattr(getattr(sc, "world", None), "scene", None)
         summary["contact_forces"] = [round(float(f), 2) for f in getattr(_scn, "contact_forces", [])]   # v5 taxonomy
         summary["contact_link"] = [bool(x) for x in getattr(_scn, "contact_link", [])]
+        summary["contact_kind"] = list(getattr(_scn, "contact_kind", []))
+        summary["careful_moves"] = int(self.n_careful)
+        if self.twin is not None:
+            summary["twin"] = self.twin.summary()
         summary["contact_load"] = [round(float(x), 3) for x in getattr(_scn, "contact_load", [])]
         summary["decision_ms"] = [round(float(x), 2) for x in latencies]
         from visor.finale.taxonomy import classify_episode

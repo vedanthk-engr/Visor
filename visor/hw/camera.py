@@ -95,6 +95,11 @@ class MockCamera(CameraInterface):
         p = sc.camera_params(self.camera, self.w, self.h)
         return dict(fx=p["fx"], fy=p["fy"], cx=p["cx"], cy=p["cy"], w=self.w, h=self.h, dist=[0.0] * 5)
 
+    def heartbeat(self) -> float:
+        """World time of the newest NEW picture of this (30 pictures/s) stream: now, or when its fault began."""
+        t, f = self.world.time, self.fault
+        return min(t, f.at) if f.kind and t >= f.at else t
+
     def read(self) -> Frame:
         sc, g = self.world.scene, self.world.gaps
         if sc.webcam:                                # v4: the webcam model, with the look drawn from the hidden gaps
@@ -134,6 +139,8 @@ class USBCamera(CameraInterface):
         self._thread = None
         self.seq = 0
         self.locked_settings: dict = {}
+        self._sig = None
+        self.changed_t: float | None = None     # wall time of the newest picture that differs from the one before
 
     def connect(self) -> None:
         backend = cv2.CAP_DSHOW if hasattr(cv2, "CAP_DSHOW") else cv2.CAP_ANY
@@ -171,8 +178,15 @@ class USBCamera(CameraInterface):
             if self.out_size is not None:
                 bgr = cv2.resize(bgr, self.out_size, interpolation=cv2.INTER_AREA)
             self.seq += 1
+            sig = hash(bgr[::16, ::16].tobytes())        # a frozen driver repeats the picture exactly; noise changes it
+            if sig != self._sig:
+                self._sig, self.changed_t = sig, t
             with self._lock:
                 self._frame = Frame(rgb=cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB), t=t, seq=self.seq)
+
+    def heartbeat(self) -> float | None:
+        """Wall time of the newest picture that changed (None before the first); read without taking a frame."""
+        return self.changed_t
 
     def read(self) -> Frame:
         t0 = time.time()

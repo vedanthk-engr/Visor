@@ -11,3 +11,31 @@ time,tag,camera_mode,set,arm,ckpt,n,success,cubes,time_s,contact_light,collision
 2026-12-22 14:49:43,baseline_v4_overhead_only,overhead_only,official:standard,scripted,6806a3612796ecbb,25,25,75,20.1,1,1,0,15,3.2,6.9,
 2026-12-22 14:49:43,baseline_v4_overhead_only,overhead_only,mixed:mixed,full,6806a3612796ecbb,25,25,75,19.2,12,16,19,15,140.4,173.7,
 2026-12-22 14:49:43,baseline_v4_overhead_only,overhead_only,mixed:mixed,scripted,6806a3612796ecbb,25,25,75,19.1,16,22,0,10,1.3,2.6,
+2026-12-22 16:44:11,s2_off_overhead_wrist,overhead_wrist,official:changed,full,6806a3612796ecbb,25,25,75,17.6,1,10,24,9,150.7,218.2,upgrades.pipeline_fresh=false upgrades.surprise_fresh_once=false
+2026-12-22 16:44:11,s2_off_overhead_wrist,overhead_wrist,official:standard,full,6806a3612796ecbb,25,24,74,19.0,0,16,15,15,158.7,243.0,upgrades.pipeline_fresh=false upgrades.surprise_fresh_once=false
+2026-12-22 16:44:11,s2_off_overhead_wrist,overhead_wrist,mixed:mixed,full,6806a3612796ecbb,25,25,75,17.6,1,20,17,6,106.8,131.9,upgrades.pipeline_fresh=false upgrades.surprise_fresh_once=false
+2026-12-22 16:46:54,s2_on_overhead_wrist,overhead_wrist,official:changed,full,6806a3612796ecbb,25,25,75,17.5,2,16,22,7,120.0,153.0,
+2026-12-22 16:46:54,s2_on_overhead_wrist,overhead_wrist,official:standard,full,6806a3612796ecbb,25,25,75,18.6,1,3,20,14,144.2,220.1,
+2026-12-22 16:46:54,s2_on_overhead_wrist,overhead_wrist,mixed:mixed,full,6806a3612796ecbb,25,25,75,17.5,1,20,18,5,109.9,138.8,
+2026-12-22 16:49:36,s2_off_overhead_only,overhead_only,official:changed,full,6806a3612796ecbb,25,25,75,19.8,3,76,37,18,139.5,191.1,upgrades.pipeline_fresh=false upgrades.surprise_fresh_once=false
+2026-12-22 16:49:36,s2_off_overhead_only,overhead_only,official:standard,full,6806a3612796ecbb,25,25,75,20.6,14,23,25,24,125.9,157.0,upgrades.pipeline_fresh=false upgrades.surprise_fresh_once=false
+2026-12-22 16:49:36,s2_off_overhead_only,overhead_only,mixed:mixed,full,6806a3612796ecbb,25,25,75,19.2,12,16,19,15,132.6,186.1,upgrades.pipeline_fresh=false upgrades.surprise_fresh_once=false
+2026-12-22 16:52:43,s2_on_overhead_only,overhead_only,official:changed,full,6806a3612796ecbb,25,24,74,22.4,6,44,30,19,129.0,162.0,
+2026-12-22 16:52:43,s2_on_overhead_only,overhead_only,official:standard,full,6806a3612796ecbb,25,25,75,19.5,2,44,19,19,123.9,152.6,
+2026-12-22 16:52:43,s2_on_overhead_only,overhead_only,mixed:mixed,full,6806a3612796ecbb,25,25,75,19.6,0,8,18,22,176.5,248.2,
+2026-12-22 17:25:30,s3_veto0.3_overhead_only,overhead_only,official:changed,full,6806a3612796ecbb,25,24,74,22.3,4,37,29,18,160.3,197.8,upgrades.veto_raw_p=0.3 upgrades.veto_scope=all
+2026-12-22 17:25:30,s3_veto0.3_overhead_only,overhead_only,official:standard,full,6806a3612796ecbb,25,25,75,19.5,1,21,18,20,159.2,199.4,upgrades.veto_raw_p=0.3 upgrades.veto_scope=all
+2026-12-22 17:25:30,s3_veto0.3_overhead_only,overhead_only,mixed:mixed,full,6806a3612796ecbb,25,25,75,19.4,3,5,19,22,168.6,267.4,upgrades.veto_raw_p=0.3 upgrades.veto_scope=all
+2026-12-22 17:28:55,s3_veto0.3_overhead_wrist,overhead_wrist,official:changed,full,6806a3612796ecbb,25,25,75,17.7,2,32,22,8,140.6,175.9,upgrades.veto_raw_p=0.3 upgrades.veto_scope=all
+2026-12-22 17:28:55,s3_veto0.3_overhead_wrist,overhead_wrist,official:standard,full,6806a3612796ecbb,25,25,75,18.9,0,1,21,16,163.6,234.3,upgrades.veto_raw_p=0.3 upgrades.veto_scope=all
+2026-12-22 17:28:55,s3_veto0.3_overhead_wrist,overhead_wrist,mixed:mixed,full,6806a3612796ecbb,25,25,75,17.2,1,14,17,3,135.0,175.8,upgrades.veto_raw_p=0.3 upgrades.veto_scope=all
+2026-12-22 17:31:41,s3_veto0.6_overhead_only,overhead_only,official:changed,full,6806a3612796ecbb,25,24,74,22.1,6,26,29,18,136.6,162.8,upgrades.veto_raw_p=0.6 upgrades.veto_scope=all
+2026-12-22 17:31:41,s3_veto0.6_overhead_only,overhead_only,official:standard,full,6806a3612796ecbb,25,25,75,19.5,1,21,17,19,136.9,171.8,upgrades.veto_raw_p=0.6 upgrades.veto_scope=all
+2026-12-22 17:31:41,s3_veto0.6_overhead_only,overhead_only,mixed:mixed,full,6806a3612796ecbb,25,25,75,19.6,3,5,18,22,135.7,169.3,upgrades.veto_raw_p=0.6 upgrades.veto_scope=all
+2026-12-22 17:34:35,s3_veto0.6_overhead_wrist,overhead_wrist,official:changed,full,6806a3612796ecbb,25,25,75,17.5,2,16,22,7,138.8,169.4,upgrades.veto_raw_p=0.6 upgrades.veto_scope=all
+2026-12-22 17:34:35,s3_veto0.6_overhead_wrist,overhead_wrist,official:standard,full,6806a3612796ecbb,25,17,51,12.7,1,2,16,10,149.2,181.7,upgrades.veto_raw_p=0.6 upgrades.veto_scope=all
+2026-12-22 17:34:35,s3_veto0.6_overhead_wrist,overhead_wrist,mixed:mixed,full,6806a3612796ecbb,25,25,75,17.4,1,7,21,5,139.5,173.7,upgrades.veto_raw_p=0.6 upgrades.veto_scope=all
+2026-12-22 17:56:54,s3c_base_overhead_only,overhead_only,contact:contact,full,6806a3612796ecbb,45,42,132,25.3,24,288,39,42,103.6,124.3,
+2026-12-22 17:58:20,s3c_careful0.15_overhead_only,overhead_only,contact:contact,full,6806a3612796ecbb,45,42,132,25.1,24,381,45,45,109.6,148.9,upgrades.careful_p=0.15
+2026-12-22 17:59:32,s3c_base_overhead_wrist,overhead_wrist,contact:contact,full,6806a3612796ecbb,45,45,135,19.4,12,117,39,21,102.9,125.9,
+2026-12-22 18:00:46,s3c_careful0.15_overhead_wrist,overhead_wrist,contact:contact,full,6806a3612796ecbb,45,45,135,19.2,9,129,48,21,103.9,126.1,upgrades.careful_p=0.15

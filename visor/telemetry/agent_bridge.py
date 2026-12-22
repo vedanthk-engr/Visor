@@ -145,6 +145,12 @@ class TelemetryBridge:
             self.bus.publish(S.Frame(t=t, step=self.step, camera=cam, jpeg=jpg.tobytes(), w=W, h=H,
                                      overlay=self.last_overlay if cam == "overhead" else {}))
 
+    @staticmethod
+    def _twin(agent) -> dict:
+        tw = getattr(agent, "twin", None)
+        last = tw.last if tw is not None else None
+        return dict(twin_link_mm=list(last["link_mm"]), twin_cube_mm=list(last["cube_mm"])) if last else {}
+
     # ------------------------------------------------------------------ per decision
     def on_plan(self, agent, rec) -> None:
         self.step = rec.step
@@ -159,7 +165,7 @@ class TelemetryBridge:
                                        actual_cubes=[_r(p) for p in obs.cube_pos],
                                        prediction_error_m=round(float(rec.surprise), 5),
                                        threshold_m=round(float(agent.threshold), 5), surprise=bool(rec.surprise_flag),
-                                       phase=rec.phase))
+                                       phase=rec.phase, **self._twin(agent)))
             if rec.surprise_flag:
                 self.marker("surprise", f"prediction error {rec.surprise * 1000:.0f} mm")
         self.last_pred8 = rec.pred_state8

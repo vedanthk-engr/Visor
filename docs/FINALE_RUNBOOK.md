@@ -63,7 +63,7 @@ training is refused until `freeze_real.py --release "reason"`.
 python scripts/preflight.py --real
 python scripts/judge_mode.py --backend real --real --freeze active --operator human --app --screen
 ```
-Mission Control -> Judge (`J`) shows the scoreboard and asks the operator: placement OK (with the guide picture),
+Mission Control -> Judge (`-`) shows the scoreboard and asks the operator: placement OK (with the guide picture),
 zone clear, score confirm/correct (a correction needs a reason and is shown as an override). If anything crashes,
 rerun with `--resume <session>`: the interrupted trial is voided and repeated, nothing is lost.
 
