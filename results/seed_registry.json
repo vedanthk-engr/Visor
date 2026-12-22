@@ -227,9 +227,9 @@
    "stop": 1150000,
    "kind": "test",
    "purpose": "v5 one-time test: ps_official 25+25, 10 ablation pairs, mixed, no-recal, Mock, fallback",
-   "used": false,
-   "used_at": "",
-   "used_by": "",
+   "used": true,
+   "used_at": "2026-12-22 20:49:55",
+   "used_by": "scripts/evaluate_v5.py --run",
    "requires_freeze": "results/v5/freeze.json"
   },
   {
@@ -238,9 +238,9 @@
    "stop": 1200000,
    "kind": "test",
    "purpose": "v5 one-time disturbance test",
-   "used": false,
-   "used_at": "",
-   "used_by": "",
+   "used": true,
+   "used_at": "2026-12-22 20:49:55",
+   "used_by": "scripts/evaluate_v5.py --run",
    "requires_freeze": "results/v5/freeze.json"
   },
   {
@@ -249,9 +249,9 @@
    "stop": 1250000,
    "kind": "test",
    "purpose": "v5 one-time harder wrist-critical test",
-   "used": false,
-   "used_at": "",
-   "used_by": "",
+   "used": true,
+   "used_at": "2026-12-22 20:49:55",
+   "used_by": "scripts/evaluate_v5.py --run",
    "requires_freeze": "results/v5/freeze.json"
   },
   {

@@ -34,7 +34,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LEROBOT = ["lerobot==0.7.1", "rustypot", "draccus", "mergedeep", "typing-inspect", "mypy_extensions", "toml", "termcolor", "huggingface_hub"]
-EXTRA_DIRS = ["checkpoints/v5", "checkpoints/frozen/v5", "checkpoints/real"]       # untracked model packs, if present
+EXTRA_DIRS = ["checkpoints/v5", "checkpoints/frozen/v5", "checkpoints/real", "judge_pack"]       # untracked model packs, if present
 WIN = os.name == "nt"
 
 

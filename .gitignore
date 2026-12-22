@@ -27,3 +27,6 @@ results/v5/trials/*/sheets.pdf
 
 # offline bundle output (scripts/bundle_offline.py)
 /dist/
+
+# built by scripts/make_report_v5.py --pack judge_pack
+/judge_pack/

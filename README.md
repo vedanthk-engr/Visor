@@ -5,13 +5,92 @@ what about 80 possible moves would do, makes the best one, and compares the resu
 
 CodeRed26 · Track 4 · PS-1 *World-Model-Based Robotic Sorting*.
 
-<p align="center"><img src="docs/images/v4/operate_overhead_wrist.png" width="900" alt="Mission Control in Overhead + Wrist mode: live twin, both camera pictures, and the reason for the current decision"></p>
+<p align="center"><img src="docs/images/v5/operate_1920.png" width="900" alt="Mission Control in Overhead + Wrist mode: live twin, both camera pictures, and the reason for the current decision"></p>
 
 **Everything here ran in simulation or on Mock hardware**, a second simulation with hidden errors behind the real arm's
 interface. Nothing has run on a physical SO-101 yet. [`HARDWARE_TODO.md`](HARDWARE_TODO.md) lists the steps for that.
 
-> **Use the `v4` branch.** The `main` and `v2` branches lack the `visor/data/` package (it was caught by an ignore rule there),
+> **Use the `v5` branch** (or `v4`). The `main` and `v2` branches lack the `visor/data/` package (it was caught by an ignore rule there),
 > so their code does not run from a fresh clone.
+
+## v5: ready for the finale
+
+v5 adds what a team needs on the day: calibration steps, recording on the real arm, a quick fine-tune that rejects itself if it is not
+better, a freeze, a trial runner with a scoreboard, and safety around people. The planner and the world model are v4's, with smaller fixes.
+
+### Results of the one-time test (simulation)
+
+Both camera modes, the configuration and the code were frozen first. The test ran once, on scenes nobody had used.
+
+| Scenes with all three cubes sorted | v5, two cameras | v5, one camera | v4, two | v4, one | Scripted, two | Scripted, one |
+|---|---|---|---|---|---|---|
+| Standard scenes | 25/25 | 25/25 | 25/25 | 25/25 | 25/25 | 25/25 |
+| Changed scenes (layout, light, table, base, all) | 25/25 | 25/25 | 25/25 | 25/25 | 25/25 | 25/25 |
+| Disturbed on purpose | 23/24 | 23/24 | 23/24 | 24/24 | 24/24 | 24/24 |
+| Harder close-look scenes | 29/30 | 30/30 | 28/30 | 30/30 | 30/30 | 29/30 |
+| Prediction on / off, 10 scenes | 10 / 0 | 10 / 0 |  |  |  |  |
+| Mock hardware | 10/10 | 10/10 |  |  |  |  |
+| Base moved, no recalibration step | 5/5 | 5/5 |  |  |  |  |
+| Wrist camera unplugged | 5/5 |  |  |  |  |  |
+| Mean time per finale scene | 17.9 s | 19.3 s | 18.5 s | 19.5 s | 18.1 s | 19.6 s |
+| Collision steps, finale scenes | 4 | 59 | 9 | 86 | 47 | 160 |
+
+- **v5, v4 and the scripted rules are level.** No difference in the table is larger than chance (p = 1.0 in every comparison).
+- **Prediction is what makes the planner work.** Choosing at random among the same moves sorts none of the 10 scenes (p = 0.002).
+- **These scenes are too easy to rank good systems.** A perfect score here says little about the physical arm.
+- **Not tried twice.** 739 trials, none lost to a technical error, none repeated.
+
+### Quick start
+
+```bash
+python -m venv .venv && .venv\Scripts\activate && pip install -r requirements.txt
+python scripts/launch_v5.py                # Mission Control, the MuJoCo viewer, the report and the judge pack
+python scripts/launch_v5.py --theatre      # also the Imagination Theatre on the second screen
+python scripts/launch_v5.py --judge        # Judge Mode: trials and scoreboard
+```
+
+Without internet: `python scripts/bundle_offline.py build` makes a zip with the code, the models and every Python package.
+`install.bat` inside it installs without a connection. Python 3.12 has to be on the laptop already.
+
+### On finale day
+
+[`docs/FINALE_RUNBOOK.md`](docs/FINALE_RUNBOOK.md) has the day plan, the packing list, every command and a table of failures with fixes. In short:
+
+| Step | Command |
+|---|---|
+| Calibrate | Mission Control → Hardware → Bring-up wizard |
+| Check | `python scripts/preflight.py --real` |
+| Watch without moving, then slowly | `python scripts/run_real.py --shadow`, then `--real --slow` |
+| Record | `python scripts/collect_real.py --camera-mode overhead_wrist --n 30` |
+| Fine-tune, freeze | `python scripts/quick_finetune_real.py --data <folder>`, `python scripts/freeze_real.py --packs <folder>` |
+| Scored trials | `python scripts/judge_mode.py --backend real --real --freeze active --app` |
+| Report for the judges | `python scripts/make_report_v5.py --pack judge_pack` |
+
+Every step was rehearsed on Mock hardware. Nothing moves the arm without `--real` and a typed confirmation.
+
+### New in the app
+
+- **What-If:** pick a past decision, choose another move, and see it played out from the same moment next to what the model imagined.
+- **Imagination Theatre:** a full-screen view for an audience.
+- **Judge Mode:** placement guide, live scoreboard, every trial with its record.
+- **Safety:** a hand in the workspace stops the arm; a person has to confirm before it goes on.
+- **Twin divergence, Real Data, Pre-flight, uncertainty map.** Text sizes and contrast for projectors are in Settings.
+
+### Limitations
+
+- No result from a physical arm.
+- In simulation v5 does not sort more scenes than v4 or the scripted rules.
+- The planner's candidates include a suggestion from the scripted controller, with a small fixed bonus. It was chosen in about 71 % of decisions on validation.
+- The hand detector missed 5 of 232 simulated hands. Tape and an operator at the stop button stay necessary.
+- The pause between moves misses its target of 50 ms: 95 % are shorter than 79 ms (two cameras) and 67 ms (one). About 84 % of the hand-overs have no pause at all.
+- The force supervisor gave false alarms in closed loop and is off.
+- Contacts with the bin walls did not get fewer. The goal was half as many.
+
+Design: [`docs/ARCHITECTURE_V5.md`](docs/ARCHITECTURE_V5.md). For judges: [`docs/JUDGE_GUIDE.md`](docs/JUDGE_GUIDE.md).
+
+---
+
+# v4 (kept as published)
 
 ## v4: two camera modes
 

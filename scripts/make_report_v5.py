@@ -399,11 +399,52 @@ def sec_compliance() -> str:
         ["Group", "PS requirement", "Status", "Evidence", "Note"], rows)
 
 
+TESTS = [("official", "Finale protocol (25 standard, 25 changed, 10 ablation scenes)"), ("disturbance", "Disturbed on purpose"), ("hard", "Harder close-look scenes"),
+         ("norecal", "Base moved, no recalibration step"), ("mock", "Mock hardware"), ("fallback", "Wrist camera unplugged after 8 s")]
+SYS = {"v5": "v5", "v4": "v4", "scripted": "Scripted controller"}
+
+
+def sec_test() -> str:
+    """The one-time test after the freeze (results/v5/summary.json, eval_raw.jsonl) and the fine-tuning table."""
+    s, fz = _json(need("results/v5/summary.json") or Path("-")), _json(need("results/v5/freeze.json") or Path("-")) or {}
+    if not isinstance(s, dict):
+        return '<p class="missing">The frozen v5 test has not been run (scripts/evaluate_v5.py).</p>'
+    out = [f"<p>Models, configuration and code were frozen on {E(fz.get('frozen_at', '–'))} (commit <code>{E(str(fz.get('git_commit', '–'))[:10])}</code>). Each scene was then used once. "
+           f"All systems got the same scenes. Trials repeated after a technical error: {s.get('infra_retries', 0)}. <b>Simulation and Mock hardware only, not the physical arm.</b></p>"]
+    for m, M in s["modes"].items():
+        rows = [[E(t), SYS[v], f"<b>{a['success']}/{a['n']}</b>", f"{a['cubes']}/{3 * a['n']}", f1(a["time_s"], " s", 1), a["collision"], a["contact_light"], a["safety_hold"],
+                 a["retries"], f"{f1(a['latency']['mean'])} / {f1(a['latency']['p95'])} ms"]
+                for k, t in TESTS for v in SYS if v in M["suites"].get(k, {}) for a in [M["suites"][k][v]["all"]]]
+        out.append(f"<h3>{MODE[m]}</h3>" + table(["Test", "System", "All 3 sorted", "Cubes", "Mean time", "Collision steps", "Light contact", "Safety holds", "Retries", "Planning mean / p95"], rows))
+        out.append(table(["Same scenes compared", "n", "Only v5 sorted", "Only the other sorted", "p (McNemar)"],
+                         [[f"v5 and {SYS[p['b']]}, {E(p['suite'])}", p["n"], p["only_a"], p["only_b"], pv(p["p_mcnemar"])] for p in M["paired"]]))
+        pc = M["suites"]["official"]["v5"]["protocol"]["per_condition"]
+        out.append(table(["v5 by condition", "All 3 sorted", "Cube accuracy", "Mean time", "Retries", "Operator stops", "Planning mean / p95"],
+                         [[COND.get(c, c), f"{a['success']}/{a['n']}", f1(100 * a["cube_acc"], " %"), f1(a["time_s"], " s", 1), a["retries"], a["operator_estop"], f"{f1(a['latency']['mean'])} / {f1(a['latency']['p95'])} ms"]
+                          for b in ("standard", "changed") for c, a in pc.get(b, {}).items()]))
+        ab = M["suites"]["official"]["v5"]["protocol"]["ablation"]
+        out.append(f"<p>Prediction on against off, same scenes, candidates and step budget: <b>{ab['full']}</b> against <b>{ab['off']}</b> of {len(ab['pairs'])} (p = {pv(ab['p_mcnemar'])}).</p>")
+    out.append('<p class="note">Planning times in this table were measured with several simulations running at once. With nothing else running they are about 40 ms.</p>')
+    raw = Path("results/v5/eval_raw.jsonl")
+    if raw.exists():
+        bad = [r for r in map(json.loads, raw.read_text(encoding="utf-8").splitlines()) if r["variant"] == "v5" and r["arm"] == "full" and not r["success"]]
+        out.append("<h3>Every scene v5 did not finish</h3>" + table(["Trial", "Camera mode", "Kind", "Cubes", "Decisions", "Collision steps", "Cubes the robot believed sorted"],
+                   [[E(r["trial_id"]), MODE[r["camera_mode"]], E(str(r.get("disturb") or r["condition"]).replace("_", " ")), f"{r['cubes_correct']}/3", r["plan_steps"], r["collision"],
+                     f"{sum((r.get('end') or {}).get('perceived_sorted') or [])}/3"] for r in bad]))
+    ft = Path("results/v5/finetune.csv")
+    if ft.exists():
+        import csv
+        R = list(csv.DictReader(ft.open(encoding="utf-8")))
+        out.append("<h3>Fine-tuning before the freeze (144 validation scenes per mode)</h3>" + table(["Camera mode", "Model", "All 3 sorted", "Cubes", "Prediction error, 0.8 s", "Taken over", "Reason"],
+                   [[MODE[r["mode"]], E(r["name"]), f"{r['success']}/{r['n']}", f"{r['cubes']}/{3 * int(r['n'])}", f"{r['test_H16_mm']} mm", "in use" if r["name"] == "deployed" else E(r["accepted"]), E(r["reason"])] for r in R]))
+    return "\n".join(out)
+
+
 def sec_modes_arch() -> str:
     return ("<p>V.I.S.O.R. plans with a learned, action-conditioned world model: an ensemble of 5 object-centric networks "
             "predicts, for a 16-step action chunk, where the robot and each cube will be after +8 and +16 control steps, whether "
             "each cube will be held or sorted, and four events (grasp, place, collision, drop). Every 0.4 s the planner scores 48 "
-            "candidate chunks (+ cross-entropy refinement), executes the first 8 steps of the best, and replans early when "
+            "candidate chunks (+ cross-entropy refinement), a few of them suggested by a scripted controller with a small fixed bonus, executes the first 8 steps of the best, and replans early when "
             "the observation disagrees with the prediction. Perception (RGB only) turns the overhead picture, and in "
             "<b>Overhead + Wrist</b> mode also the gripper camera, into the object state the model needs. <b>Overhead only</b> "
             "uses the webcam alone; each mode has its own validated model pack, and a wrist camera that fails mid-run switches "
@@ -424,7 +465,8 @@ nav{position:sticky;top:0;background:#0d1117ee;border-bottom:1px solid #30363d;p
 
 
 def build(runs: list[dict], out: Path, title: str) -> Path:
-    S = [("overview", "Results at a glance", sec_overview(runs)),
+    S = [("test", "One-time test after the freeze", sec_test()),
+         ("overview", "Judge Mode sessions and runs", sec_overview(runs)),
          ("compliance", "PS compliance", sec_compliance()),
          ("arch", "Architecture and camera modes", sec_modes_arch()),
          ("conditions", "Per condition, with planning latency", sec_conditions(runs)),
@@ -531,7 +573,7 @@ def judge_pack(runs: list[dict], report: Path, dest: Path, videos: int) -> Path:
         if Path(f).exists():
             shutil.copy2(f, dest / "configs" / f)
     (dest / "evidence").mkdir()
-    for f in ("results/v5/ps_compliance.json", "results/v5/training_evidence.json", "results/v5/freeze.json", "results/v5/safety/zone_eval.json",
+    for f in ("results/v5/ps_compliance.json", "results/v5/training_evidence.json", "results/v5/freeze.json", "results/v5/summary.json", "results/v5/finetune.csv", "results/v5/safety/zone_eval.json",
               "checkpoints/frozen/real_active.json"):
         if Path(f).exists():
             shutil.copy2(f, dest / "evidence" / Path(f).name)
@@ -575,7 +617,7 @@ def judge_pack(runs: list[dict], report: Path, dest: Path, videos: int) -> Path:
            '<a class=card href="docs/JUDGE_GUIDE.html"><b>Judge guide</b><span>what to watch, how scoring works</span></a>'
            '<a class=card href="runs/"><b>Logs and freeze records</b><span>session, journal, freeze per run</span></a>'
            '<a class=card href="configs/"><b>Configs</b><span>config.yaml, frozen v4 config</span></a></div>'
-           f"<h2>Results at a glance</h2>{overview}<h2>Documents</h2><p>{' · '.join(links)}</p></main></body></html>")
+           f"<h2>One-time test after the freeze</h2>{sec_test()}<h2>Judge Mode sessions</h2>{overview}<h2>Documents</h2><p>{' · '.join(links)}</p></main></body></html>")
     (dest / "INDEX.html").write_text(idx, encoding="utf-8")
     return dest
 
