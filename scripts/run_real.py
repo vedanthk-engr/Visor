@@ -221,6 +221,8 @@ def main() -> None:
     ap.add_argument("--shadow_steps", type=int, default=12)
     ap.add_argument("--config", default="config.yaml")
     ap.add_argument("--app", action="store_true")
+    ap.add_argument("--profile", choices=["demo", "trial"], default=None, help="venue speed profile (default: config safety.profile)")
+    ap.add_argument("--no-guard", dest="no_guard", action="store_true", help="without the v5 stop devices / zone / force supervisor (not recommended)")
     add_mode_arg(ap)
     a = ap.parse_args()
     cfg = apply_mode(load_config(a.config), a.camera_mode)
@@ -260,8 +262,17 @@ def main() -> None:
     run_id = time.strftime("%Y%m%d_%H%M%S") + f"_{a.backend}_{tag}"
     results = []
     try:
+        guard = None
         if a.real:
             be.safety.connect()                       # torque on (after the typed confirmation)
+            if not a.no_guard:                        # v5: stop devices, exclusion zone, force supervisor, speed profile
+                from visor.safety.guard import from_config, start_terminal_keys
+                guard = from_config(be, cfg, calib_dir, a.profile, on_event=lambda e: print(f"[safety] {e}"))
+                start_terminal_keys(guard)
+                print(f"[run_real] safety: profile {guard.profile.name} ({guard.profile.max_speed} rad/s), stop devices "
+                      f"{guard.stop.status}, zone {'on' if guard.zone else 'off'}, force supervisor "
+                      f"{'on' if guard.force else 'OFF (no calib/force_baseline.json: run scripts/preflight.py --force-calibrate)'}; "
+                      "Space/Esc = stop, C = confirm a clear zone")
         agent_be = ShadowBackend(be) if a.shadow else be
         for ep in range(a.episodes):
             seed = a.seed + ep
@@ -294,7 +305,8 @@ def main() -> None:
                        cubes_correct=int(s["cubes_correct"]), wall_s=round(time.time() - t0, 1),
                        plan_steps=s["plan_steps"], latency_mean_ms=round(s["latency_mean_ms"], 1),
                        safety={k: int(v) for k, v in safety_counts.items() if v},
-                       calib=s.get("calib", {}).get("source", "wiggle"), camera_mode=s["camera_mode"], fallback=s["fallback"])
+                       calib=s.get("calib", {}).get("source", "wiggle"), camera_mode=s["camera_mode"], fallback=s["fallback"],
+                       profile=guard.profile.name if guard else None, guard=dict(guard.counts) if guard else None)
             if a.shadow:
                 row.update(shadow_commands=agent_be.n_cmds,
                            arm_moved_rad=float(np.max(np.abs(be.joints() - PARK_Q))) if be.world is not None else None)
@@ -306,6 +318,8 @@ def main() -> None:
     finally:
         if be.safety is not None:
             be.safety.stop(True, "run_real exit")     # hold + torque off through the safety layer
+        if getattr(be, "guard", None) is not None:
+            be.guard.close()
         out = P["results"] / "real" / f"{run_id}.json"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(dict(run_id=run_id, args=vars(a), episodes=results), indent=1, default=str))

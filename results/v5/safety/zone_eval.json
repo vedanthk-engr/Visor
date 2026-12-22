@@ -1,0 +1,104 @@
+{
+ "tp": 452,
+ "fn": 12,
+ "fp": 0,
+ "tn": 672,
+ "tp_rate": 0.9741,
+ "fp_rate": 0.0,
+ "events": 116,
+ "events_detected": 116,
+ "per_tone": {
+  "light": {
+   "detected": 50,
+   "frames": 52,
+   "rate": 0.962
+  },
+  "medium": {
+   "detected": 41,
+   "frames": 44,
+   "rate": 0.932
+  },
+  "tan": {
+   "detected": 91,
+   "frames": 92,
+   "rate": 0.989
+  },
+  "dark": {
+   "detected": 64,
+   "frames": 64,
+   "rate": 1.0
+  },
+  "very_dark": {
+   "detected": 58,
+   "frames": 60,
+   "rate": 0.967
+  },
+  "glove_blue": {
+   "detected": 80,
+   "frames": 80,
+   "rate": 1.0
+  },
+  "glove_black": {
+   "detected": 68,
+   "frames": 72,
+   "rate": 0.944
+  }
+ },
+ "per_condition": {
+  "standard": {
+   "tp": 71,
+   "fn": 1,
+   "fp": 0,
+   "tn": 112
+  },
+  "lighting": {
+   "tp": 68,
+   "fn": 4,
+   "fp": 0,
+   "tn": 102
+  },
+  "surface": {
+   "tp": 84,
+   "fn": 0,
+   "fp": 0,
+   "tn": 124
+  },
+  "combined": {
+   "tp": 72,
+   "fn": 4,
+   "fp": 0,
+   "tn": 106
+  },
+  "base_relocation": {
+   "tp": 83,
+   "fn": 1,
+   "fp": 0,
+   "tn": 120
+  },
+  "layout": {
+   "tp": 74,
+   "fn": 2,
+   "fp": 0,
+   "tn": 108
+  }
+ },
+ "ms_per_frame": {
+  "mean": 10.97,
+  "p95": 13.28
+ },
+ "episodes": 12,
+ "frames": 1148,
+ "conditions": [
+  "base_relocation",
+  "combined",
+  "layout",
+  "lighting",
+  "standard",
+  "surface"
+ ],
+ "accept": {
+  "tp_rate": ">= 0.95",
+  "fp_rate": "<= 0.02"
+ },
+ "passed": true
+}

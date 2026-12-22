@@ -111,6 +111,19 @@ eval:
   ablation_scenes: 10
   test_seed_offset: 900000   # eval seeds never used in collection (collection uses < 100000)
 
+# ---------------------------------------------------------------- v5: physical safety (visor/safety, docs/FINALE_RUNBOOK.md)
+safety:
+  profile: demo              # demo (0.8 rad/s) | trial (1.4 rad/s, the validated speed of the scored trials); both below RealSafety caps
+  stop:
+    hid_keys: [f9, pause, scroll_lock]   # keys a USB foot pedal / big USB button may send (read system-wide on Windows)
+    serial_port: null        # e.g. COM5: ESP32/Arduino e-stop (hardware/estop/estop.ino); STOP or a missing heartbeat stops
+    serial_baud: 115200
+    heartbeat_s: 0.3
+  zone:
+    enabled: true            # overhead-camera exclusion zone: a hand in the workspace -> hold; resume after 1 s + confirm (C)
+  force:
+    baseline: force_baseline.json   # in calib/ (calib/mock/ for Mock): written by scripts/preflight.py --force-calibrate
+
 # ---------------------------------------------------------------- v2: hardware (Stages 2-4, 11)
 hw:
   port: COM3                 # SO-101 follower serial port (Device Manager -> Ports); see HARDWARE_TODO.md

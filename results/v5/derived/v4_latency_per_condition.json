@@ -1,0 +1,366 @@
+{
+ "note": "DERIVED from results/v4/eval_raw.json (per-decision latency_ms in each episode history). The v4 test ran in a 10-worker pool: these are pool times, not single-process planning latency (v4 single-process: 42/43 ms mean, results/v4/perf/MODES.md).",
+ "source": "results/v4/eval_raw.json",
+ "table": {
+  "ablation": {
+   "overhead_only": {
+    "all": {
+     "mean": 163.3,
+     "p95": 201.1,
+     "max": 259.0,
+     "n": 301
+    },
+    "base_relocation": {
+     "mean": 166.0,
+     "p95": 191.9,
+     "max": 219.6,
+     "n": 40
+    },
+    "combined": {
+     "mean": 157.6,
+     "p95": 194.1,
+     "max": 216.0,
+     "n": 58
+    },
+    "layout": {
+     "mean": 168.1,
+     "p95": 201.6,
+     "max": 259.0,
+     "n": 64
+    },
+    "lighting": {
+     "mean": 163.3,
+     "p95": 202.2,
+     "max": 236.8,
+     "n": 49
+    },
+    "standard": {
+     "mean": 160.9,
+     "p95": 191.1,
+     "max": 250.4,
+     "n": 51
+    },
+    "surface": {
+     "mean": 164.3,
+     "p95": 204.2,
+     "max": 218.4,
+     "n": 39
+    }
+   },
+   "overhead_wrist": {
+    "all": {
+     "mean": 162.6,
+     "p95": 202.6,
+     "max": 327.6,
+     "n": 295
+    },
+    "base_relocation": {
+     "mean": 160.1,
+     "p95": 202.1,
+     "max": 215.7,
+     "n": 23
+    },
+    "combined": {
+     "mean": 166.6,
+     "p95": 203.6,
+     "max": 232.5,
+     "n": 52
+    },
+    "layout": {
+     "mean": 163.4,
+     "p95": 224.2,
+     "max": 327.6,
+     "n": 71
+    },
+    "lighting": {
+     "mean": 158.7,
+     "p95": 196.3,
+     "max": 218.4,
+     "n": 61
+    },
+    "standard": {
+     "mean": 163.2,
+     "p95": 189.7,
+     "max": 218.0,
+     "n": 63
+    },
+    "surface": {
+     "mean": 163.0,
+     "p95": 216.5,
+     "max": 228.7,
+     "n": 25
+    }
+   }
+  },
+  "disturbance": {
+   "overhead_only": {
+    "all": {
+     "mean": 138.0,
+     "p95": 213.4,
+     "max": 840.3,
+     "n": 1027
+    },
+    "standard": {
+     "mean": 138.0,
+     "p95": 213.4,
+     "max": 840.3,
+     "n": 1027
+    }
+   },
+   "overhead_wrist": {
+    "all": {
+     "mean": 139.8,
+     "p95": 207.3,
+     "max": 760.0,
+     "n": 989
+    },
+    "standard": {
+     "mean": 139.8,
+     "p95": 207.3,
+     "max": 760.0,
+     "n": 989
+    }
+   }
+  },
+  "fallback": {
+   "overhead_wrist": {
+    "all": {
+     "mean": 169.5,
+     "p95": 229.1,
+     "max": 307.4,
+     "n": 131
+    },
+    "standard": {
+     "mean": 169.5,
+     "p95": 229.1,
+     "max": 307.4,
+     "n": 131
+    }
+   }
+  },
+  "gen": {
+   "overhead_only": {
+    "all": {
+     "mean": 172.3,
+     "p95": 225.1,
+     "max": 401.8,
+     "n": 761
+    },
+    "base_relocation": {
+     "mean": 166.6,
+     "p95": 209.8,
+     "max": 244.2,
+     "n": 76
+    },
+    "combined": {
+     "mean": 169.7,
+     "p95": 214.0,
+     "max": 247.9,
+     "n": 59
+    },
+    "layout": {
+     "mean": 169.0,
+     "p95": 220.0,
+     "max": 258.4,
+     "n": 145
+    },
+    "lighting": {
+     "mean": 166.8,
+     "p95": 206.5,
+     "max": 251.4,
+     "n": 171
+    },
+    "standard": {
+     "mean": 180.7,
+     "p95": 255.3,
+     "max": 401.8,
+     "n": 156
+    },
+    "surface": {
+     "mean": 176.8,
+     "p95": 233.8,
+     "max": 272.9,
+     "n": 154
+    }
+   },
+   "overhead_wrist": {
+    "all": {
+     "mean": 170.8,
+     "p95": 216.2,
+     "max": 479.7,
+     "n": 690
+    },
+    "base_relocation": {
+     "mean": 163.9,
+     "p95": 198.4,
+     "max": 212.0,
+     "n": 79
+    },
+    "combined": {
+     "mean": 170.5,
+     "p95": 206.2,
+     "max": 273.6,
+     "n": 57
+    },
+    "layout": {
+     "mean": 169.7,
+     "p95": 215.4,
+     "max": 394.1,
+     "n": 145
+    },
+    "lighting": {
+     "mean": 165.3,
+     "p95": 205.9,
+     "max": 243.9,
+     "n": 133
+    },
+    "standard": {
+     "mean": 175.1,
+     "p95": 213.2,
+     "max": 479.7,
+     "n": 132
+    },
+    "surface": {
+     "mean": 177.0,
+     "p95": 248.6,
+     "max": 327.4,
+     "n": 144
+    }
+   },
+   "v3": {
+    "all": {
+     "mean": 115.8,
+     "p95": 154.1,
+     "max": 369.8,
+     "n": 787
+    },
+    "base_relocation": {
+     "mean": 93.7,
+     "p95": 119.9,
+     "max": 132.4,
+     "n": 104
+    },
+    "combined": {
+     "mean": 90.2,
+     "p95": 111.9,
+     "max": 134.2,
+     "n": 57
+    },
+    "layout": {
+     "mean": 130.1,
+     "p95": 170.7,
+     "max": 369.8,
+     "n": 160
+    },
+    "lighting": {
+     "mean": 113.7,
+     "p95": 140.5,
+     "max": 154.7,
+     "n": 160
+    },
+    "standard": {
+     "mean": 131.1,
+     "p95": 174.9,
+     "max": 275.2,
+     "n": 154
+    },
+    "surface": {
+     "mean": 112.3,
+     "p95": 135.3,
+     "max": 162.9,
+     "n": 152
+    }
+   }
+  },
+  "mock": {
+   "overhead_only": {
+    "all": {
+     "mean": 310.4,
+     "p95": 920.6,
+     "max": 2342.2,
+     "n": 275
+    },
+    "standard": {
+     "mean": 310.4,
+     "p95": 920.6,
+     "max": 2342.2,
+     "n": 275
+    }
+   },
+   "overhead_wrist": {
+    "all": {
+     "mean": 696.4,
+     "p95": 860.5,
+     "max": 55225.1,
+     "n": 277
+    },
+    "standard": {
+     "mean": 696.4,
+     "p95": 860.5,
+     "max": 55225.1,
+     "n": 277
+    }
+   }
+  },
+  "norecal": {
+   "overhead_only": {
+    "all": {
+     "mean": 171.1,
+     "p95": 253.3,
+     "max": 306.2,
+     "n": 144
+    },
+    "base_relocation": {
+     "mean": 171.1,
+     "p95": 253.3,
+     "max": 306.2,
+     "n": 144
+    }
+   },
+   "overhead_wrist": {
+    "all": {
+     "mean": 165.1,
+     "p95": 208.2,
+     "max": 259.4,
+     "n": 138
+    },
+    "base_relocation": {
+     "mean": 165.1,
+     "p95": 208.2,
+     "max": 259.4,
+     "n": 138
+    }
+   }
+  },
+  "wrist_critical": {
+   "overhead_only": {
+    "all": {
+     "mean": 120.6,
+     "p95": 145.4,
+     "max": 285.1,
+     "n": 645
+    },
+    "standard": {
+     "mean": 120.6,
+     "p95": 145.4,
+     "max": 285.1,
+     "n": 645
+    }
+   },
+   "overhead_wrist": {
+    "all": {
+     "mean": 125.8,
+     "p95": 149.5,
+     "max": 174.0,
+     "n": 697
+    },
+    "standard": {
+     "mean": 125.8,
+     "p95": 149.5,
+     "max": 174.0,
+     "n": 697
+    }
+   }
+  }
+ }
+}

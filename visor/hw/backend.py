@@ -194,6 +194,7 @@ class HardwareBackend:
         self.ctrl = self._st.q.copy()
         self.on_state = None            # callback(RobotState) after every control step (telemetry)
         self.on_frame = None            # callback(Frame) after every camera read (telemetry)
+        self.guard = None               # v5: visor.safety.guard.SafetyGuard (stop devices, zone, force supervisor)
 
     @property
     def time(self) -> float:
@@ -220,6 +221,8 @@ class HardwareBackend:
         self._st = self.robot.read_state()
         if self.safety is not None:
             info["safety"] = info.get("safety", []) + self.safety.monitor(self._st)
+        if self.guard is not None:
+            info["safety"] = info.get("safety", []) + self.guard.tick(self._st)
         info["collision"] = self.n_collisions() > n0
         if self.on_state:
             self.on_state(self._st)
@@ -229,6 +232,8 @@ class HardwareBackend:
         f = self.camera.read()
         if self.on_frame:
             self.on_frame(f)
+        if self.guard is not None:
+            self.guard.frame(self.time, f.rgb, self._st.q)
         return f.rgb, (f.depth if self.use_depth else None)
 
     def camera_params(self) -> dict:

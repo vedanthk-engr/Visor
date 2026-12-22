@@ -850,6 +850,8 @@ class VisorAgent:
         summary["contact_link"] = [bool(x) for x in getattr(_scn, "contact_link", [])]
         summary["contact_load"] = [round(float(x), 3) for x in getattr(_scn, "contact_load", [])]
         summary["decision_ms"] = [round(float(x), 2) for x in latencies]
+        from visor.finale.taxonomy import classify_episode
+        summary["safety"] = classify_episode(summary)          # v5 taxonomy: operator_estop / safety_hold / contact / collision
         if self.logger:
             self.logger.log({k: v for k, v in summary.items() if k != "history"})
             self.logger.close()

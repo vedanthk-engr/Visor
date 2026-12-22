@@ -202,3 +202,8 @@ One line each: decision — why.
 - Validation protocol mirrors the finale: ps_official = 25 standard + 25 changed (conditions cycled) + 10 ablation pairs (full vs random choice among the same candidates, same plan-step budget); ps_mixed = 25 in v4's proportions.
 - Safety taxonomy: contact steps split at 10 N peak normal force (~ static push limit of a 3.35 N m servo at 0.3 m) or any non-finger link contact. Sim servo load saturates at every contact, so it cannot be the criterion in sim; the real force supervisor still uses servo load.
 - Latency in parallel validation pools is not planning latency (4-5x inflated); PS latency comes from a single-process pass over the same deterministic scenes.
+- PS latency per condition = single-process re-run of the same scenes (`scripts/latency_pass.py`), which also verifies identical outcomes; pool latency is never reported as planning latency.
+- A lost serial-e-stop heartbeat is logged as `auto_hard_stop`, not `operator_estop` (nobody pressed anything); the PS "emergency stops" column is operator + automatic hard stops.
+- Force supervisor: gravity baseline from 45 free-space poses + a calibrated motion envelope; sensitive at rest / slow phases only, because Mock servo loads in fast free motion reach ~0.9 of stall. RealSafety's absolute load limit still covers fast motion.
+- Zone monitor counts a blob as "entering" if it is near the picture edge or touches the ignored arm region; synthetic hands (7 tones incl. gloves) composited on twin frames are the test (no real images exist yet).
+- Speed profiles: demo 0.8 rad/s, trial 1.4 rad/s (= planner chunk peak, no clamping), both under RealSafety's 1.5 rad/s.
