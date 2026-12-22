@@ -134,6 +134,7 @@ def md_to_html(text: str) -> str:
         s = E(s)
         s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
         s = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", s)
+        s = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", r'<img src="\2" alt="\1" style="max-width:100%">', s)
         return re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', s)
     while i < len(lines):
         ln = lines[i]
@@ -567,6 +568,10 @@ def judge_pack(runs: list[dict], report: Path, dest: Path, videos: int) -> Path:
             (dest / "docs" / f"{name}.html").write_text(f"<!DOCTYPE html><html><head><meta charset=utf-8><title>{name}</title><style>{CSS}</style></head><body><main>"
                                                        + md_to_html(p.read_text(encoding="utf-8")) + "</main></body></html>", encoding="utf-8")
             shutil.copy2(p, dest / "docs" / p.name)
+            for img in re.findall(r"!\[[^\]]*\]\((?!https?:)([^)\s]+)\)", p.read_text(encoding="utf-8")):      # pictures the page shows
+                if (p.parent / img).exists():
+                    (dest / "docs" / img).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(p.parent / img, dest / "docs" / img)
             links.append(f'<a href="docs/{name}.html">{name.replace("_", " ").title()}</a>')
     (dest / "configs").mkdir()
     for f in ("config.yaml", "config_v4.yaml"):

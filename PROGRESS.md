@@ -6,19 +6,21 @@ Order follows the prompt's §18 priorities. Resume: read this table, then `resul
 |---|---|---|
 | 0 Safeguard, push, seed registry, baseline | done | `reviews/stage_0.md`, `baseline.json`; v4 + tag pushed |
 | 1 PS reporting gaps + compliance checker | done | `reviews/stage_1.md`, `check_ps_compliance.py` 20/25 (rest = later stages) |
-| 4 Physical safety (Mock-verified) | done | `reviews/stage_4.md`; zone TP 97.4 % / FP 0 %; 15 safety tests |
+| 4 Physical safety (Mock-verified) | done | `reviews/stage_4.md`; hands: 93.4 % of pictures, 227 of 232 events, no false alarm in 24 episodes |
 | 5 Real data -> quick fine-tune -> freeze | done on Mock | `reviews/stage_5.md`; wrist ft accepted, overhead_only rolled back (contacts) |
-| 6 Judge Mode trial runner + placement guide | done | `reviews/stage_6.md`; sim rehearsal 70/70 x2; Mock rehearsal re-run from worktree `V:/Project/Visor_rh` |
+| 6 Judge Mode trial runner + placement guide | done | `reviews/stage_6.md`; Mock 24+25 and 25+25; live view added |
 | 11 Bring-up kit, runbook, preflight | done | `reviews/stage_11.md`, `docs/FINALE_RUNBOOK.md`, `docs/JUDGE_GUIDE.md` |
 | 8 Judge pack | done | `reviews/stage_8.md`, `scripts/make_report_v5.py --pack judge_pack` |
-| 2 Pause <= 50 ms | in progress | keys on (pipeline_fresh, early_look_hw, surprise_fresh_once); validation not lower; quiet re-measure pending |
-| 3 Collisions, veto, fallback timing | done, collision target missed | `reviews/stage_3.md`, `perf/contacts.md`; veto/careful rejected on data; heartbeat fallback |
-| 7 Stand-out features | in progress | What-If, Theatre, Pre-flight, Twin Divergence, scorecards (judge pack) done; bundle script written, untested; uncertainty map, clips todo |
-| 9 Fine-tuning | todo | |
-| 10 Mission Control v5 polish (+ "make the UI great") | in progress | Judge, Theatre, What-If, Real Data, Pre-flight workspaces; run-state pill; rail fits 720-1080 |
-| 12 Freeze and test once | todo | |
-| 13 Docs | todo | |
-| 14 Final launch | todo | |
+| 2 Pause <= 50 ms | done, target missed | `reviews/stage_2.md`; 79 / 67 ms, was 112 / 108 |
+| 3 Collisions, veto, fallback timing | done, collision target missed | `reviews/stage_3.md` |
+| 7 Stand-out features | done | `reviews/stage_7.md`, clips in `outputs/`, two story chapters, bundle tested |
+| 9 Fine-tuning | done, nothing taken over | `reviews/stage_9.md`, `finetune.csv` |
+| 10 Mission Control v5 polish | done | `reviews/stage_10.md`; soaks in `perf/soak_<mode>.json` |
+| 12 Freeze and test once | done, run once | `reviews/stage_12.md`, `summary.json`, tag `v5-frozen` |
+| 13 Docs | done | README, PITCH_NOTES (30 questions), HARDWARE_TODO, ARCHITECTURE_V5, cards |
+| 14 Final launch | done | `FINAL_SUMMARY.md` |
+
+The test seeds of v5 are used up. From now on only `scripts/evaluate_v5.py --tables_only`.
 
 ---
 

@@ -1,8 +1,7 @@
 # Stage 7 review: stand-out features
 
-**Verdict:** the features work in sim, and on Mock where relevant. Still pending:
-- demo clips, which come with the Stage 14 videos;
-- the offline bundle test in a clean venv (Stage 14).
+**Verdict:** the features work in sim, and on Mock where relevant. Clips of Theatre, What-If, the intrusion hold and Judge Mode are in `outputs/`
+(`demo_v5_*.mp4`). The offline bundle passed its clean-install test (`results/v5/bundle_test.json`).
 
 | # | Feature | Where | Evidence |
 |---|---|---|---|
@@ -12,7 +11,7 @@
 | 4 | Per-trial scorecards | `scripts/make_scorecards.py`, inside `judge_pack/scorecards.pdf` | A cover page per session, then one page per trial: outcome, final overhead picture, decision timeline (setup span, surprise ticks), key decisions with prediction error, latency, safety, checkpoint and freeze hashes, and a QR code to the trial video. |
 | 5 | Uncertainty heat-map | `scripts/uncertainty_map.py`, `/api/uncertainty`, World model workspace | Ensemble disagreement if a cube lay at each 2 cm cell of the table, using the planner's own reach/descend actions. The model is unsure near the reach limit and inside the bins, which is where the Stage 3 contacts happen. |
 | 6 | Pre-flight in the app | workspace (`/`), `/api/preflight/run` | The same checks as `scripts/preflight.py`, plus fault rehearsal. With an injected hot servo it showed NOT READY with only the temperature check red. e2e `test_preflight_runs_and_catches_a_fault`. |
-| 7 | Offline bundle | `scripts/bundle_offline.py build / test` | Contents: code at HEAD (git archive), model packs, wheels, and offline install scripts. The test unpacks into an empty folder, makes a clean venv, installs with `--no-index`, then runs the Mock pre-flight, a sim decision and the app (checking there is no CDN). Runs in Stage 14. |
+| 7 | Offline bundle | `scripts/bundle_offline.py build / test` | Contents: code at HEAD (git archive), model packs, wheels, and offline install scripts. The test unpacks into an empty folder, makes a clean venv, installs with `--no-index`, then runs the Mock pre-flight, a sim decision and the app (checking there is no CDN). The first test found three packages missing from `requirements.txt` (numba, scikit-learn, pillow), now fixed. |
 
 ## Thresholds chosen on data, not by feel
 

@@ -1,3 +1,80 @@
+# V.I.S.O.R. v5 "Finale Edition": final summary
+
+v5 is ready for the assembly on 28 December: calibration, recording, fine-tuning, freeze, scored trials, scoreboard and report run as one
+workflow, rehearsed end to end on Mock hardware. **Nothing has run on a physical SO-101 yet.** In simulation v5 sorts all 50 scenes of the
+finale protocol in both camera modes. So do v4 and the scripted controller: these scenes no longer separate good systems.
+
+## Do this after assembly
+
+Everything is in [`docs/FINALE_RUNBOOK.md`](docs/FINALE_RUNBOOK.md), with a table of failures and fixes. The order:
+
+1. Install on the finale laptop from `dist/visor_v5_offline.zip` (`install.bat`, no internet needed, Python 3.12 has to be there).
+2. `python scripts/launch_v5.py`, then Hardware → **Bring-up wizard**: servos, directions, cameras, lens, table, base, joints, wrist, colours.
+3. `python scripts/preflight.py --real --save-ref`, then `python scripts/preflight.py --real`: every line green.
+4. **Press every stop device once.** Then hold a hand over the table with torque off and check that the red banner appears.
+5. `python scripts/run_real.py --shadow` (arm still), then `--real --slow --profile demo --episodes 3`, then `--real --profile trial`.
+6. Record about 30 episodes per camera mode, fine-tune, freeze. A rejected fine-tune is a normal result.
+7. Rehearse six trials with practice seeds. Then `python scripts/judge_mode.py --backend real --real --freeze active --operator human --app --screen`.
+8. `python scripts/make_report_v5.py --pack judge_pack` for the judges.
+
+Look at cubes near a bin edge yourself before you confirm a score: the robot's own count was wrong there in simulation.
+
+## Results (frozen at `c9bd132`, tag `v5-frozen`, 739 trials, run once, no technical errors)
+
+| Scenes with all three cubes sorted | v5, two cameras | v5, one | v4, two | v4, one | Scripted, two | Scripted, one |
+|---|---|---|---|---|---|---|
+| 25 standard + 25 changed | 50 | 50 | 50 | 50 | 50 | 50 |
+| 24 disturbed on purpose | 23 | 23 | 23 | 24 | 24 | 24 |
+| 30 harder close-look scenes | 29 | 30 | 28 | 30 | 30 | 29 |
+| 10 scenes, prediction on / off | 10 / 0 | 10 / 0 | | | | |
+| 10 on Mock, 5 without recalibration, 5 with the wrist camera unplugged | 10, 5, 5 | 10, 5 | | | | |
+
+No difference between v5, v4 and the scripted controller is larger than chance (p = 1.0). Prediction on against off: p = 0.002.
+
+## What was built
+
+| Area | Result |
+|---|---|
+| PS requirements | `scripts/check_ps_compliance.py`: 25 of 25 software items pass; 4 need the arm (real data, real trials, force limits on real servos, the demo) |
+| Finale trials | Judge Mode: seeded scenes, printed true-scale sheets, camera-checked placement, crash-safe runner, override with reason, live scoreboard and live view |
+| Real data to freeze | recorder with labels, fine-tune that rejects itself if it is not better, freeze that refuses changed code or models |
+| Safety | stop by keyboard, app, foot pedal or button board; hand detection with hold and confirmation; speed profiles; operator stops, hard stops and holds counted separately |
+| Stand-out features | What-If, Imagination Theatre, twin divergence, uncertainty map, scorecards, pre-flight in the app |
+| App | 5 new pages, safety banner, projector text sizes and contrast, v5 results; reviewed at 1920, 1366 and 1280 pixels; 23 browser tests |
+| Offline bundle | installed and tested in a clean environment without internet |
+
+## Missed or not shown
+
+| Target | Result |
+|---|---|
+| Pause between moves at most 50 ms (95th percentile) | 79 ms (two cameras) and 67 ms (one); v4 had 112 and 108. About 84 % of hand-overs have no pause |
+| Fine-tuned model better than v4's | none of 12 comparisons; better predictions, fewer scenes sorted. v5 keeps the v4 model (`reviews/stage_9.md`) |
+| Half as many collisions | no: fewer in finale scenes (4 against 9, 59 against 86), more in disturbed ones |
+| Disturbances at least as good as the scripted controller | one scene short in each mode |
+| Wrist camera visibly better on harder scenes | not shown (29 against 30 of 30) |
+| Hands detected in 95 % of pictures | 93.4 %; 5 of 232 simulated hands were missed completely. Tape and a person at the stop button stay necessary |
+| Force supervisor | gave false alarms in closed loop; off |
+
+## Good to know
+
+- Part of the planner's candidates come from the scripted controller, with a small fixed bonus. It takes them in about 71 % of decisions. Say so when asked; `PITCH_NOTES.md` has the wording.
+- Two problems would have hurt at the venue and were found late: the arm's own shadow counted as a hand and stopped 12 of 41 Mock episodes, and
+  `requirements.txt` lacked three packages, so a fresh laptop could not have started the program. Both are fixed and tested.
+- `outputs/demo_v5_judge_mode.mp4` is a second take. In the first, the robot counted three sorted cubes where two were, and the operator corrected it.
+- `launch_v4.py` and the frozen v3 and v4 models are unchanged.
+
+## Housekeeping
+
+- **Push:** `v4` and the tag `v4-final` are on GitHub. `v5` is committed locally only, because pushing it was not part of the task:
+  `git push -u origin v5` and `git push origin v5-frozen`.
+- Please delete `V:\tmp_ref2.json` by hand (a stray file from an earlier version).
+- Not in git because of size: `outputs/` (videos, report), `judge_pack/`, `dist/`. Copy them to the USB stick.
+- Videos: `outputs/demo_v5_{operate_wrist,theatre,whatif,safety_intrusion,judge_mode}.mp4`. Report: `outputs/report_v5.html`. For judges: `judge_pack/INDEX.html`.
+
+@@SOAK@@
+
+---
+
 # V.I.S.O.R. v4: final summary
 
 v4 sorts cubes from a plain webcam (no depth) and, optionally, a wrist camera, in two separately trained and frozen camera modes.

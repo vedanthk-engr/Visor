@@ -30,6 +30,11 @@ VisorAgent ──▶ planner safety filter ──▶ StreamHardwareBackend ─�
 - During a hold the agent waits for up to `upgrades.hold_wait_s` and then starts again from a fresh look. It does not use up planning steps on moves that nobody executes.
 - A confirmation from the app or terminal is only a request. The control loop carries it out at its next picture, so one thread alone uses the servo bus.
 
+## Live view during trials
+
+`visor/finale/liveview.py` passes the telemetry of the running trial to the app. It is wrapped: the first display error switches it off for that trial, and the
+trial goes on. Do not call anything in the app from the trial runner without this wrapper.
+
 ## Exclusion zone
 
 `visor/safety/zone.py` compares each overhead picture with a learnt background. It ignores the area where the arm must be, computed from the joint angles. Three details matter if you change it:
