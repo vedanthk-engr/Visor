@@ -35,6 +35,21 @@ def warp(img: np.ndarray, old: dict, new: dict) -> np.ndarray:
     return cv2.remap(img, m[..., 0], m[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
 
+def plain(img: np.ndarray, skip: np.ndarray) -> np.ndarray:
+    """The bare table alone: a smooth fit (cubic in x and y, per channel) of the wood's colour and light, without what
+    stands, hangs or throws a shadow in ``img``. ``skip``: pixels known to be something else."""
+    h, w = skip.shape
+    y, x = np.mgrid[-1:1:h * 1j, -1:1:w * 1j]
+    A = np.stack([x ** i * y ** j for i in range(4) for j in range(4 - i)], -1).astype(np.float32)
+    L = np.log(cv2.GaussianBlur(img, (0, 0), 2).astype(np.float32) + 1.0)
+    ok = ~skip
+    for _ in range(8):
+        C = np.linalg.lstsq(A[ok][::7], L[ok][::7], rcond=None)[0]
+        e = L - A @ C
+        ok = ~skip & (np.abs(e).max(2) < max(0.12, 2.0 * float(np.median(np.abs(e[ok])))))
+    return np.clip(np.exp(A @ C) - 1.0, 0, 255).astype(np.uint8)
+
+
 def crop(cubes, bins, base) -> list:
     """Rectangle on the table: the arm's whole work area, always, stretched where an object lies near or beyond its edge."""
     P = np.r_[np.asarray(cubes)[:, :2], np.asarray(bins)[:, :2]]
@@ -54,6 +69,12 @@ class SceneCheck:
         m = self._cover(est, cubes, bins) | cv2.dilate(cv2.resize(est.arm_small, (ref_cam["w"], ref_cam["h"]), interpolation=0), np.ones((41, 41), np.uint8))
         small = lambda x: cv2.resize(x, (ref_cam["w"] // 4, ref_cam["h"] // 4), interpolation=cv2.INTER_AREA)
         self.empty = cv2.inpaint(small(ref_rgb), (small(m * 255) > 0).astype(np.uint8), 5, cv2.INPAINT_TELEA)
+        # the arm stood upright in that picture: its shadow, the wrist camera and a cable are in it, but not on the table now
+        hidden = small(m * 255) > 0
+        p = plain(self.empty, hidden)
+        off = np.abs(np.log(cv2.blur(self.empty, (3, 3)) + 1.0) - np.log(p + 1.0)).max(2) > 0.22
+        off = cv2.morphologyEx((off | hidden).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+        self.empty = np.where(cv2.dilate(off, np.ones((5, 5), np.uint8))[..., None] > 0, p, self.empty)
 
     @classmethod
     def load(cls, calib_dir, base, park_q):
