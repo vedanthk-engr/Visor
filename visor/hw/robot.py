@@ -153,13 +153,15 @@ class MockRobot(RobotInterface):
 class SO101Robot(RobotInterface):
     """Real SO-101 follower through LeRobot 0.7.1 (``SOFollower``, Feetech STS3215 bus via rustypot).
 
-    A dedicated 20 Hz thread reads position/velocity/load/current/temperature/voltage and writes the latest target, so
-    the planner never blocks on the serial bus. Every target that reaches this class has already passed
+    A dedicated thread reads position/velocity/load/current/temperature/voltage and writes the latest target, so the
+    planner never blocks on the serial bus. v5.1: all readings come in one packet per servo (registers 40..70) at 50 Hz;
+    at every connection that block is compared with LeRobot's own six reads, and if anything differs, or the block stops
+    coming, the six reads at 20 Hz are used as before. Every target that reaches this class has already passed
     :class:`visor.hw.safety_real.RealSafety` (the only object scripts are allowed to command).
     """
     source = "real"
 
-    def __init__(self, port: str, robot_id: str = "visor_so101", joint_map: JointMap | None = None, hz: float = 20.0,
+    def __init__(self, port: str, robot_id: str = "visor_so101", joint_map: JointMap | None = None, hz: float = 50.0,
                  calibration_dir: str | None = None):
         self.port = port
         self.robot_id = robot_id
@@ -168,6 +170,7 @@ class SO101Robot(RobotInterface):
         self.calibration_dir = calibration_dir
         self.robot = None
         self._lock = threading.Lock()
+        self._bus = threading.RLock()         # LeRobot's bus is not thread safe: one conversation on the port at a time
         self._target: np.ndarray | None = None
         self._state: RobotState | None = None
         self._stop = threading.Event()
@@ -175,6 +178,9 @@ class SO101Robot(RobotInterface):
         self._next_tick = time.perf_counter()
         self.latency_s: float | None = None
         self.errors = 0
+        self.block = False                    # one read for everything (decided at connect)
+        self._misses = 0                      # block reads in a row without an answer
+        self._temp, self._temp_new = None, None      # last believed temperatures, bad readings in a row
 
     # ------------------------------------------------------------------ lifecycle
     def connect(self) -> None:
@@ -185,9 +191,16 @@ class SO101Robot(RobotInterface):
             from pathlib import Path
             kw["calibration_dir"] = Path(self.calibration_dir)
         self.robot = SO101Follower(SO101FollowerConfig(**kw))
-        self.robot.connect(calibrate=False)   # calibration is done once with LeRobot's own tool (HARDWARE_TODO.md)
+        bus = self.robot.bus
+        enable, bus.enable_torque = bus.enable_torque, lambda *a, **k: None    # LeRobot's connect() ends with torque ON
+        try:
+            self.robot.connect(calibrate=False)   # calibration is done once with LeRobot's own tool (HARDWARE_TODO.md)
+        finally:
+            bus.enable_torque = enable
         self.torque_off()                     # always start limp; RealSafety turns torque on after confirmation
         self._state = self._read_bus()
+        self.block = self._block_agrees()
+        print(f"[arm] servo bus: {f'one read for all values, {self.hz:.0f} Hz' if self.block else 'six reads, 20 Hz'}")
         self._stop.clear()
         self._thread = threading.Thread(target=self._loop, name="so101-bus", daemon=True)
         self._thread.start()
@@ -200,6 +213,32 @@ class SO101Robot(RobotInterface):
             self.robot.disconnect()
 
     # ------------------------------------------------------------------ bus access
+    def _read_block(self) -> RobotState:
+        """Registers 40..70 of all six servos in one conversation (~2 ms instead of six reads)."""
+        from visor.hw.arm_reader import STATE_LEN, STATE_REG, signed
+        bus = self.robot.bus
+        ids = [bus.motors[m].id for m in LEROBOT_MOTORS]
+        got = bus._connected_bus.sync_read_raw_with_error(ids, STATE_REG, STATE_LEN, retries=0)
+        B = [bytes(b) for b, _ in got]
+        if len(B) != 6 or any(len(b) != STATE_LEN for b in B):
+            raise ConnectionError("incomplete answer")
+        w = lambda reg, bit: [signed(int.from_bytes(b[reg - STATE_REG:reg - STATE_REG + 2], "little"), bit) for b in B]
+        val = bus._normalize(dict(zip(ids, w(56, 15))))
+        return self._sample(self.jm.from_lerobot({m: val[i] for m, i in zip(LEROBOT_MOTORS, ids)}), np.array(w(58, 15), float), np.array(w(60, 10), float),
+                            np.array(w(69, 15), float), np.array([float(b[63 - STATE_REG]) for b in B]), np.array([float(b[62 - STATE_REG]) for b in B]))
+
+    def _block_agrees(self) -> bool:
+        """Does the block say the same as LeRobot's reads? The arm is limp and at rest; three tries, because it may be held by hand."""
+        try:
+            for _ in range(3):
+                a, b = self._read_bus(), self._read_block()
+                if np.abs(a.q - b.q).max() < 0.03 and np.abs(a.voltage - b.voltage).max() <= 0.5 and np.abs(a.load - b.load).max() < 0.15 \
+                        and np.abs(a.current - b.current).max() < 0.2 and np.abs(a.temperature - b.temperature).max() <= 3:
+                    return True
+        except Exception as e:
+            print(f"[arm] block read not possible: {e!r}"[:160])
+        return False
+
     def _read_bus(self) -> RobotState:
         bus = self.robot.bus
         pos = bus.sync_read("Present_Position")
@@ -209,32 +248,56 @@ class SO101Robot(RobotInterface):
             try:
                 raw[reg] = bus.sync_read(reg, normalize=False)
             except Exception:
-                raw[reg] = {m: 0 for m in LEROBOT_MOTORS}
+                raw[reg] = None if reg == "Present_Temperature" else {m: 0 for m in LEROBOT_MOTORS}
         arr = lambda reg: np.array([float(raw[reg].get(m, 0)) for m in LEROBOT_MOTORS])
-        vel_deg = arr("Present_Velocity") * 360.0 / 4096.0        # steps/s -> deg/s
-        load = np.clip(arr("Present_Load") / 1000.0, -1, 1)       # 0.1 % units, signed
-        cur = arr("Present_Current") * 0.0065                      # 6.5 mA per unit
-        temp = arr("Present_Temperature")
-        volt = arr("Present_Voltage") / 10.0
+        return self._sample(q, arr("Present_Velocity"), arr("Present_Load"), arr("Present_Current"),
+                            None if raw["Present_Temperature"] is None else arr("Present_Temperature"), arr("Present_Voltage"))
+
+    def _sample(self, q, vel, load, cur, temp, volt) -> RobotState:
+        """Register values of the six servos -> one state."""
+        vel_deg = vel * 360.0 / 4096.0                            # steps/s -> deg/s
+        load = np.clip(load / 1000.0, -1, 1)                      # 0.1 % units, signed
+        cur = cur * 0.0065                                         # 6.5 mA per unit
+        temp = self._steady_temperature(temp)
+        volt = volt / 10.0
         with self._lock:
             q_cmd = self._target.copy() if self._target is not None else q.copy()
         return RobotState(t=time.time(), q=q, qd=self.jm.vel_from_lerobot(np.r_[vel_deg[:5], 0.0]), q_cmd=q_cmd,
                           load=load, current=cur, temperature=temp, voltage=volt)
 
+    def _steady_temperature(self, t: np.ndarray | None) -> np.ndarray:
+        """A servo cannot heat up by 8 degrees in 50 ms: such a jump is a bad reading (74 C seen on a motor at 33 C). It counts
+        only when all readings of 0.15 s agree on it, so real overheating still stops the arm. ``None``: read failed."""
+        if self._temp is None:
+            self._temp, self._temp_new = (np.zeros(6) if t is None else t.copy()), np.zeros(6, int)
+        if t is None:
+            return self._temp.copy()
+        jump = np.abs(t - self._temp) > 8
+        self._temp_new = np.where(jump, self._temp_new + 1, 0)
+        take = ~jump | (self._temp_new >= (max(3, round(0.15 * self.hz)) if self.block else 3))
+        self._temp = np.where(take, t, self._temp)
+        self._temp_new[take] = 0
+        return self._temp.copy()
+
     def _loop(self) -> None:
-        period = 1.0 / self.hz
         nxt = time.perf_counter()
         while not self._stop.is_set():
             try:
-                st = self._read_bus()
-                with self._lock:
-                    self._state = st
-                    tgt = None if self._target is None else self._target.copy()
-                if tgt is not None:
-                    self.robot.send_action(self.jm.to_lerobot(self.jm.clip(tgt)))
+                with self._bus:
+                    st = self._read_block() if self.block else self._read_bus()
+                    self._misses = 0
+                    with self._lock:
+                        self._state = st
+                        tgt = None if self._target is None else self._target.copy()
+                    if tgt is not None:
+                        self.robot.send_action(self.jm.to_lerobot(self.jm.clip(tgt)))
             except Exception:
                 self.errors += 1
-            nxt += period
+                self._misses += 1
+                if self.block and self._misses >= 10:         # 0.2 s: go back to the reads LeRobot itself uses
+                    self.block = False
+                    print("[arm] the servo bus lost ten answers in a row: back to six reads at 20 Hz")
+            nxt = max(nxt + 1.0 / (self.hz if self.block else 20.0), time.perf_counter())       # late: go on from now, no burst
             time.sleep(max(0.0, nxt - time.perf_counter()))
 
     # ------------------------------------------------------------------ RobotInterface
@@ -249,17 +312,39 @@ class SO101Robot(RobotInterface):
         return q
 
     def torque_on(self) -> None:
-        self.robot.bus.enable_torque()
+        off = np.degrees(np.abs(self.jm.offset_rad))
+        if off.max() > 20:                    # part of the twin's range lies beyond the encoder's end: never drive like this
+            raise RuntimeError(f"{LEROBOT_MOTORS[int(off.argmax())]} zero is {off.max():.0f} deg off (calib/joint_map.yaml): "
+                               "fine for watching, not for moving. Run lerobot-calibrate again from the middle pose.")
+        with self._bus:
+            self.goal_to_present()
+            self.robot.bus.enable_torque()
+
+    def goal_to_present(self) -> None:
+        """Motors run to their stored goal the moment torque comes on. After power-up that goal is 0, not the present
+        position: the arm would slam into its end stops. So make every motor's goal its own position and read it back."""
+        bus = self.robot.bus
+        with self._lock:
+            self._target = None
+        raw = lambda reg: {m: bus.read(reg, m, normalize=False, num_retry=3) for m in LEROBOT_MOTORS}
+        for m, v in raw("Present_Position").items():
+            bus.write("Goal_Position", m, int(v), normalize=False, num_retry=3)
+        goal, pos = raw("Goal_Position"), raw("Present_Position")
+        far = [m for m in LEROBOT_MOTORS if abs(goal[m] - pos[m]) > 60]                                  # 5 deg
+        if far:
+            raise RuntimeError(f"torque stays off: the goal of {', '.join(far)} is not at the present position (arm still moving?)")
 
     def torque_off(self) -> None:
         with self._lock:
             self._target = None
-        self.robot.bus.disable_torque()
+        with self._bus:
+            self.robot.bus.disable_torque(num_retry=5)
 
     def set_torque_limits(self, frac: np.ndarray) -> None:
         """Write conservative Torque_Limit registers (0..1000 = 0..100 % of stall torque)."""
         for m, f in zip(LEROBOT_MOTORS, np.clip(np.asarray(frac, float), 0.05, 1.0)):
-            self.robot.bus.write("Torque_Limit", m, int(round(f * 1000)), normalize=False)
+            with self._bus:
+                self.robot.bus.write("Torque_Limit", m, int(round(f * 1000)), normalize=False, num_retry=3)
 
     def wait_tick(self, dt: float) -> None:
         self._next_tick = max(self._next_tick + dt, time.perf_counter())

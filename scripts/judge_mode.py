@@ -80,11 +80,12 @@ def main() -> None:
     ap.add_argument("--max-units", type=int, default=None)
     ap.add_argument("--no-video", action="store_true")
     ap.add_argument("--screen", action="store_true", help="also record the Mission Control screen (real trials)")
-    ap.add_argument("--profile", choices=["demo", "trial"], default="trial")
+    ap.add_argument("--profile", choices=["demo", "medium", "trial"], default="trial")
     ap.add_argument("--mock_seed", type=int, default=0)
     ap.add_argument("--app", action="store_true", help="serve Mission Control with Judge Mode")
     ap.add_argument("--realtime", action="store_true", help="Mock/simulation with --app: no faster than the clock (for an audience)")
     ap.add_argument("--port", type=int, default=8765, help="port of Mission Control with --app")
+    ap.add_argument("--fixed-base", action="store_true", help="base clamped (touch calibration): leave out the scenes that move the base")
     ap.add_argument("--config", default="config.yaml")
     add_mode_arg(ap)
     a = ap.parse_args()
@@ -159,14 +160,25 @@ def main() -> None:
 
     # ---------------- session
     if sess is None:
-        from visor.seeds import guard_validation
-        base = a.base_seed if a.base_seed is not None else (1400000 if a.backend == "real" else 1300000)
+        from visor.seeds import claim_real_trials, guard_validation, in_checked_out
+        base = claim_real_trials("judge_mode", folder.parent) if a.backend == "real" else 1300000
+        base = a.base_seed if a.base_seed is not None else base
         counts = dict(n_standard=a.n_standard, n_changed=a.n_changed, n_ablation=a.n_ablation, n_mixed=a.n_mixed,
                       n_norecal=a.n_norecal)
         trials = trials_for(a.protocol, base, counts)
-        guard_validation([t.seed for t in trials])
+        moved = [t.trial_id for t in trials if t.condition in ("base_relocation", "combined")]
+        if a.fixed_base:
+            trials = [t for t in trials if t.trial_id not in moved]
+            print(f"[judge] fixed base: {len(moved)} scenes that move the base are LEFT OUT: {', '.join(moved)}")
+        elif moved and getattr(be, "fixed_base", None) is not None:
+            sys.exit(f"{len(moved)} scenes move the base, but the base was measured by touch and cannot be found again without the "
+                     "wrist marker. Add --fixed-base to leave them out (the protocol is then incomplete: tell the judges).")
+        seeds = [t.seed for t in trials]
+        in_checked_out(seeds, "real_trials") if a.backend == "real" else guard_validation(seeds)
+        from visor.hw.camera_guard import camera_down
         t0 = time.time()
-        scenes = generate_all(trials, geom, render_check=a.render_check)
+        scenes = generate_all(trials, geom, render_check=a.render_check,
+                              camera_down=camera_down(cfg_live.get("hw", {}), a.backend == "real"))
         print(f"[judge] {len(trials)} trials, scenes checked in {time.time() - t0:.1f} s on {geom.source}")
         sess = Session.create(folder, a.protocol, base, a.backend, mode, scenes, trials, fz, geom.to_dict(), counts)
         if a.sheets != "none":

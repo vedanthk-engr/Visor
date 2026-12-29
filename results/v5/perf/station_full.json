@@ -1,0 +1,183 @@
+{
+ "args": {
+  "speed": "full",
+  "runs": 2,
+  "camera_mode": "overhead_wrist",
+  "port": 8831,
+  "out": "results/v5/perf/station_full.json",
+  "browser": true
+ },
+ "runs": [
+  {
+   "seed": 940000,
+   "speed": "full",
+   "success": true,
+   "cubes_correct": 3,
+   "aborted": "",
+   "sim_time_s": 29.1052405834198,
+   "plan_steps": 53,
+   "latency_mean_ms": 48.8,
+   "safety": {
+    "clamp_limit": 38,
+    "clamp_speed": 217,
+    "clamp_accel": 142,
+    "geofence": 1,
+    "torque_off": 1
+   },
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 0
+   },
+   "decision_period_s": 0.413,
+   "hands": 3,
+   "display": {
+    "state_ms": {
+     "n": 606,
+     "median": 13.0,
+     "p95": 30.4,
+     "max": 36.6
+    },
+    "state_hz": 18.3,
+    "state_gap_ms": {
+     "n": 605,
+     "median": 47.8,
+     "p95": 79.1,
+     "max": 110.7
+    },
+    "overhead_ms": {
+     "n": 583,
+     "median": 22.1,
+     "p95": 48.7,
+     "max": 60.5
+    },
+    "wrist_ms": {
+     "n": 570,
+     "median": 31.8,
+     "p95": 68.1,
+     "max": 238.8
+    },
+    "decision_ms": {
+     "n": 49,
+     "median": 13.4,
+     "p95": 26.0,
+     "max": 33.3
+    }
+   },
+   "pause_ms": {
+    "n": 48,
+    "median": 0.0,
+    "p95": 137.5,
+    "max": 144.3
+   },
+   "observe_ms": {
+    "n": 48,
+    "median": 74.5,
+    "p95": 278.8,
+    "max": 291.1
+   },
+   "plan_ms": {
+    "n": 48,
+    "median": 46.8,
+    "p95": 61.7,
+    "max": 71.5
+   },
+   "page": {
+    "fps": 60,
+    "late_ms": [
+     13,
+     30
+    ],
+    "gap_ms": [
+     49,
+     80
+    ]
+   }
+  },
+  {
+   "seed": 940001,
+   "speed": "full",
+   "success": true,
+   "cubes_correct": 3,
+   "aborted": "",
+   "sim_time_s": 27.461207389831543,
+   "plan_steps": 51,
+   "latency_mean_ms": 48.6,
+   "safety": {
+    "clamp_limit": 18,
+    "clamp_speed": 178,
+    "clamp_accel": 123,
+    "torque_off": 1
+   },
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 0
+   },
+   "decision_period_s": 0.406,
+   "hands": 3,
+   "display": {
+    "state_ms": {
+     "n": 571,
+     "median": 13.5,
+     "p95": 29.8,
+     "max": 33.6
+    },
+    "state_hz": 18.2,
+    "state_gap_ms": {
+     "n": 570,
+     "median": 47.7,
+     "p95": 79.2,
+     "max": 110.0
+    },
+    "overhead_ms": {
+     "n": 550,
+     "median": 24.2,
+     "p95": 48.3,
+     "max": 60.2
+    },
+    "wrist_ms": {
+     "n": 544,
+     "median": 33.2,
+     "p95": 82.0,
+     "max": 151.1
+    },
+    "decision_ms": {
+     "n": 49,
+     "median": 13.2,
+     "p95": 22.9,
+     "max": 25.0
+    }
+   },
+   "pause_ms": {
+    "n": 48,
+    "median": 0.0,
+    "p95": 119.0,
+    "max": 131.9
+   },
+   "observe_ms": {
+    "n": 48,
+    "median": 73.3,
+    "p95": 267.0,
+    "max": 281.7
+   },
+   "plan_ms": {
+    "n": 48,
+    "median": 46.8,
+    "p95": 66.8,
+    "max": 70.0
+   },
+   "page": {
+    "fps": 60,
+    "late_ms": [
+     13,
+     30
+    ],
+    "gap_ms": [
+     48,
+     81
+    ]
+   }
+  }
+ ]
+}

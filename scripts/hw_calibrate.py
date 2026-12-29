@@ -5,6 +5,8 @@
     python scripts/hw_calibrate.py table --real
     python scripts/hw_calibrate.py colors --real
     python scripts/hw_calibrate.py wrist --real             # wrist camera: focus, lens, tilt (arm limp, no motion)
+    python scripts/hw_calibrate.py touch --real             # robot base by hand-guided touches (arm limp, no marker, no motion)
+    python scripts/hw_calibrate.py board --real             # MOVES THE ARM (slow): base, joint zeros, wrist camera from pictures of the board
     python scripts/hw_calibrate.py base --real              # MOVES THE ARM (slow, through RealSafety): typed confirmation
     python scripts/hw_calibrate.py joints --real            # MOVES THE ARM: the autonomy gate (RMS < 5 mm)
     python scripts/hw_calibrate.py directions --real        # MOVES THE ARM: each joint +5 deg and back (sign check)
@@ -56,19 +58,41 @@ def run_real(steps, cfg) -> dict:
     try:
         for name in steps:
             if name == "intrinsics":
+                op.shots = out / "checker_shots"
                 r = C.cal_intrinsics(cam, op)
+                op.shots = None
             elif name == "table":
                 r = C.cal_table(cam, yaml.safe_load((out / "camera.yaml").read_text(encoding="utf-8")), op,
                                 board_half_t=0.0001)
             elif name == "colors":
                 r = C.cal_colors(cam, op)
+                camp, bp = C.load_camera(out), out / "base_pose.json"
+                if camp is not None and bp.exists():       # the real question: does the arm's own detector see them all?
+                    import cv2
+                    base = json.loads(bp.read_text(encoding="utf-8"))["base"]
+                    while True:
+                        found, img = C.see_objects(cam, camp, base)
+                        cv2.imwrite(str(out / "colors_check.png"), img[..., ::-1])
+                        for k, v in found.items():
+                            print(f"    {k:11s}", "NOT SEEN" if v is None else f"seen at x {1000 * v[0]:+.0f} mm, y {1000 * v[1]:+.0f} mm")
+                        print(f"    picture: {out / 'colors_check.png'}")
+                        lost = [k for k, v in found.items() if v is None]
+                        if not lost or input("move the missing ones (shadow, glare, too close to another?), "
+                                             "then press ENTER to look again (s = stop): ").strip() == "s":
+                            break
+                    r["ok"] = not lost                      # the detector decides; the colour numbers are for the record
+                    if lost:
+                        r["error"] = "not seen: " + ", ".join(lost)
             elif name == "wrist":                         # the arm stays torque-off; the jaw is closed by hand
+                from visor.hw.arm_reader import find_port
                 from visor.hw.robot import SO101Robot
                 from visor.sim.scene import Scene
-                nominal = Scene().wrist_mount()
+                sc = Scene()
+                sc.set_camera_side(hw.get("wrist_camera_side") == "opposite")
+                nominal = sc.wrist_mount()
                 wcam = open_usb_camera(cfg, "wrist")
                 wcam.connect()
-                bot = SO101Robot(hw.get("port", "COM3"), hw.get("robot_id", "visor_so101"))
+                bot = SO101Robot(find_port(hw.get("port")), hw.get("robot_id", "visor_so101"))
                 bot.connect()
                 try:
                     while True:
@@ -86,7 +110,8 @@ def run_real(steps, cfg) -> dict:
                 if backend is None:
                     from visor.hw.factory import make_real_backend
                     from visor.robot_spec import SPEC
-                    backend = make_real_backend(dict(cfg, camera_mode="overhead_only"), camp, slow=True, camera=cam)
+                    backend = make_real_backend(dict(cfg, camera_mode="overhead_only"), camp, slow=True, camera=cam,
+                                                use_saved_base=False)
                     backend.safety.connect()          # torque on (after confirm_real)
                     C.move_to(backend, SPEC.park_q, max_steps=200)
                 if name == "directions":
@@ -129,13 +154,45 @@ def publish(results: dict) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["all", "intrinsics", "table", "base", "joints", "colors", "wrist", "directions"])
+    ap.add_argument("step", choices=["all", "intrinsics", "table", "base", "joints", "colors", "wrist", "directions", "touch", "board"])
     ap.add_argument("--real", action="store_true", help="real camera / arm (default: Mock rig)")
+    ap.add_argument("--refit", action="store_true", help="board --real: compute again from the last recorded pictures, no motion")
     ap.add_argument("--seed", type=int, default=0, help="Mock: hidden-gap seed")
     ap.add_argument("--config", default="config.yaml")
     a = ap.parse_args()
     steps = ["intrinsics", "table", "base", "joints", "colors"] + (["wrist"] if mode_of(load_config(a.config)) == "overhead_wrist" else []) if a.step == "all" else [a.step]
-    if a.real:
+    if a.step == "board":                                 # MOVES THE ARM: typed confirmation inside
+        from visor.hw import board_view
+        if not a.real:
+            res = {"board": board_view.simulate(a.seed, print)}
+        else:
+            cfg = load_config(a.config)
+            try:
+                hw = cfg.get("hw", {})
+                r = board_view.finish(Path(hw.get("calib_dir", "calib")), hw.get("robot_id", "visor_so101")) if a.refit else board_view.run_real(cfg)
+            except RuntimeError as e:
+                sys.exit(f"board calibration: {e}")
+            if r["ok"]:
+                out = Path(cfg.get("hw", {}).get("calib_dir", "calib"))
+                C.write_result(dict(r, source="real"), out)
+                C.write_result(dict(board_view.wrist_mount_result(r), source="real"), out)
+            res = {"board": r}
+    elif a.step == "touch":                                 # no camera and no motion: the operator moves the limp arm
+        from visor.hw import touch
+        if not a.real:
+            res = {"touch": touch.simulate(a.seed)}
+        else:
+            cfg = load_config(a.config)
+            try:
+                r = touch.run_real(cfg)
+            except KeyboardInterrupt:
+                sys.exit("\nstopped, nothing saved")
+            except RuntimeError as e:
+                sys.exit(f"touch calibration: {e}")
+            if r["ok"]:
+                C.write_result(dict(r, source="real"), Path(cfg.get("hw", {}).get("calib_dir", "calib")))
+            res = {"touch": r}
+    elif a.real:
         cfg = load_config(a.config)
         confirm_real(steps)
         res = run_real(steps, cfg)

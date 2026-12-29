@@ -7,6 +7,7 @@ from the measured joints through the twin's kinematics; cubes and bins are drawn
 """
 from __future__ import annotations
 
+import threading
 import time
 from pathlib import Path
 
@@ -46,10 +47,12 @@ class ExternalGateway(Gateway):
         from visor.runtime.mirror import Mirror
         super().__init__(cfg, wm_path, root, supervisor=_Sup())
         self.bus, self.safety = bus, safety
+        self.station = None                  # visor.app.station.Station: this window may also start and stop the arm
         self.guard = None                    # visor.safety.guard.SafetyGuard of the run (zone, stop devices, profile)
         self.sc = Mirror().scene
         self.r = np.zeros((), STATE)
         self.n = 0
+        self._scene_lock = threading.Lock()  # state, pictures and decisions come from threads of their own (visor/telemetry/live.py)
         self._last_tick = time.perf_counter()
         self.status.update(external=True, state="idle", message="waiting for the robot program")
 
@@ -84,6 +87,14 @@ class ExternalGateway(Gateway):
                          message=f"{summary['cubes_correct']}/3 sorted in {summary['sim_time_s']:.0f} s")
         self._end_recording()
 
+    def show(self, camera: str, jpeg: bytes, w: int, h: int) -> None:
+        """A picture with its own drawings on it (placing the objects); the app adds no overlay."""
+        self.frames[camera] = jpeg
+        self._fcount[camera] = self._fcount.get(camera, 0) + 1
+        now = time.time()
+        self._cast(camera, wire.enc.encode(dict(type="frame", camera=camera, t=now, wall=now, seq=self.n, w=w, h=h, jpeg=jpeg,
+                                                real=True)), frames=True)
+
     # ------------------------------------------------------------------ telemetry
     def on_msg(self, m) -> None:
         if isinstance(m, S.Frame):
@@ -93,10 +104,12 @@ class ExternalGateway(Gateway):
                                                       w=m.w, h=m.h, jpeg=m.jpeg)), frames=True)
             return
         if isinstance(m, S.JointState):
-            self._state(m)
+            with self._scene_lock:
+                self._state(m)
             return
         if isinstance(m, S.PerceptionState):
-            self._objects(m)
+            with self._scene_lock:
+                self._objects(m)
         raw = S.to_msgpack(m)
         k = wire.dec.decode(raw).get("type")
         if k in ("decision", "perception", "outcome", "wrist"):
@@ -160,6 +173,15 @@ class ExternalGateway(Gateway):
         if b.get("cmd") == "estop":
             if self.safety is not None:
                 self.safety.estop(str(b.get("source", "app")))
+            if self.station is not None:
+                self.station.abort = "estop"
             self.push_status(state="estop", message="E-STOP (operator)")
+            return dict(ok=True)
+        if self.station is not None and b.get("cmd") in self.station.COMMANDS:
+            return self.station.command(b)
+        feed = getattr(self.station, "feed", None)
+        if b.get("cmd") == "display" and feed is not None:        # pictures for the window only; the robot's own do not change
+            feed.fps = float(np.clip(float(b.get("fps", 25)), 5, 30))
+            feed.q = int(np.clip(int(b.get("quality", 70)), 30, 95))
             return dict(ok=True)
         return dict(ok=False, error="This run belongs to scripts/run_real.py. From here you can watch it and stop it.")

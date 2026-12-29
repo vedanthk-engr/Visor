@@ -59,6 +59,7 @@ def main() -> None:
     from visor.control.self_reset import SelfReset
     from visor.data.real_record import RealStepRecorder
     from visor.planning.mpc import VisorAgent
+    from visor.hw.camera_guard import camera_down, describe, sample_real
     from visor.sim.randomize import sample_scene
     from visor.sim.scene import make_reach_check
 
@@ -73,16 +74,17 @@ def main() -> None:
     try:
         if a.backend == "real":
             be.safety.connect()
+        down = camera_down(cfg.get("hw", {}), a.backend == "real")      # camera hangs down: nothing close to the base
         for ep in range(a.n):
             idx = k0 + ep
             seed = a.seed + idx
             policy = "expert" if ep % 2 == 0 else "planner"
             chk = be.world.scene if be.world is not None else None
-            scfg = sample_scene(seed, "standard", make_reach_check(chk) if chk is not None else None)
+            scfg = sample_real(seed, "standard") if down else sample_scene(seed, "standard", make_reach_check(chk) if chk is not None else None)
             if a.backend == "real" and not (a.self_reset and ep > 0):
                 if ep % a.condition_every == 0 and ep > 0:
                     print("Operator:", PROMPTS[(ep // a.condition_every - 1) % len(PROMPTS)])
-                input(f"[{ep + 1}/{a.n}] lay out template seed {seed}, then press Enter (workspace clear)...")
+                input(f"[{ep + 1}/{a.n}] lay out seed {seed}:\n{describe(scfg)}\nthen press Enter (workspace clear)...")
             agent = VisorAgent(be, cfg, wm if policy == "planner" else None,
                                mode="full" if policy == "planner" else "scripted", seed=seed)
             if policy == "planner":

@@ -33,8 +33,9 @@ class LiveView:
         run = f"{self.session}_{u['uid']}_{u['attempts']}"
         self.bus.set_header(source=self.backend, run_id=run, episode_id=0)
         bridge = Bridge(agent, self.bus).attach()
-        for k in ("on_control_step", "on_plan", "on_final", "on_event"):
-            setattr(agent, k, self._safe(getattr(agent, k)))
+        for k in ("on_control_step", "on_decided", "on_plan", "on_final", "on_event"):
+            if getattr(agent, k, None) is not None:
+                setattr(agent, k, self._safe(getattr(agent, k)))
         if self.realtime:
             t0 = [None, 0.0]
             shown = agent.on_control_step

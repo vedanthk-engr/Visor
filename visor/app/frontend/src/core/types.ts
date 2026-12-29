@@ -44,7 +44,23 @@ export interface SceneMsg extends Head {
     table_rgba: number[] | null; light_dir: number[]; light_scale: number; light_tint: number[]; shadows: boolean };
   source: string; seed: number; epoch: number; gaps?: Record<string, unknown> | null;
 }
+/** Read-only link to the physical arm (source "arm", visor/hw/arm_reader.py). */
+export interface ArmLink { ok: boolean; port: string; demo: boolean; torque: boolean; hz: number; error: string; warning: string; camera_opposite?: boolean }
+/** Robot station (visor/app/station.py): this window starts and stops the arm. */
+export interface Station {
+  phase: "checking" | "placing" | "countdown" | "running" | "parking" | "scoring"; ready: boolean; hint: string; left?: number; clean: number; need: number; speeds: { id: string; label: string; ok: boolean }[];
+  loose: boolean; light: string; override: boolean; wrist_view: boolean; tally: { runs: number; success: number; cubes: number };
+  trial: { session: string; uid: string; trial_id: string; arm: string; condition: string; speed: string; instruction: string; done: number; total: number; note: string } | null;
+  preflight: { verdict: string; bad: { name: string; level: string; value: string }[] } | null;
+}
+/** What scripts/mission_control.py runs behind this window (visor/app/engines.py). */
+export type EngineKind = "sim" | "mock" | "real";
+export interface Engine { kind: EngineKind; note: string; port?: string }
 export interface Status {
+  station?: Station; engine?: Engine | null; camera_opposite?: boolean; camera_view?: Manifest["overhead"];
+  arm?: ArmLink | null;
+  /** Source "arm": is the picture of each camera the physical one, and if not, why. */
+  live_cameras?: Record<string, { real: boolean; error: string } | null>;
   state: string; source: string; condition: string; seed: number | null; mode: string; run_id: string; message: string;
   external?: boolean; stepping: boolean; autoplay: boolean; speed: number; success: boolean | null; cubes_correct?: number;
   camera_mode?: CameraMode; cameras?: CameraInfo[]; packs?: Record<CameraMode, Pack>; wrist_unplugged?: boolean; fallback?: { reason: string; age_ms: number; run_id?: string } | null;

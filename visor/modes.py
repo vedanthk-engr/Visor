@@ -113,7 +113,13 @@ def load_pack(root: str | Path, mode: str) -> ModePack:
             raise ManifestError(f"{root}: {n} is missing")
         if _hash(root / n) != h:
             raise ManifestError(f"{root}: {n} was changed after the manifest was written")
-    return ModePack(mode, root, ("v4 frozen " if "frozen" in root.parts else "v4 ") + m["files"][WM][:8], m)
+    return ModePack(mode, root, _label(root) + m["files"][WM][:8], m)
+
+
+def _label(root: Path) -> str:
+    """"v5 frozen " etc.: the version is in the folder's name (checkpoints/frozen/v5/..., checkpoints/v4/...)."""
+    ver = next((p for p in reversed(root.parts) if p[:1] == "v" and p[1:].isdigit()), "v5")
+    return f"{ver} frozen " if "frozen" in root.parts else f"{ver} "
 
 
 def find_pack(cfg: dict, mode: str | None = None, which: str = "auto") -> ModePack:

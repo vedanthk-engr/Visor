@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>SO-101 calibration guide</title>
+<meta name="claude:search" content="A picture guide to setting up and calibrating an SO-101 follower robot arm with LeRobot on Windows. Shows a labelled middle pose, a looping animation of each joint moving to both ends, a wiring diagram, commands to copy and fixes for common problems. White page with teal picture panels and an orange arm.">
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1a1f);--ink:light-dark(#10242b,#e9f1f3);--soft:light-dark(#4a5f67,#a9bcc3);--line:light-dark(#cfdadd,#2b4049);--teal:light-dark(#14657c,#0f4c5e);--hot:#ff7a1a;--code:light-dark(#edf3f4,#15272e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.teal{background:var(--teal);color:#fff}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.08;margin:0 0 12px;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(27px,3.4vw,36px)}h3{font-size:22px}
+p{margin:0 0 14px;max-width:66ch}ul,ol{padding-left:1.3em;margin:0 0 14px;max-width:66ch}li{margin-bottom:7px}
+img,svg{max-width:100%;height:auto;display:block}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:clamp(20px,4vw,48px);align-items:center}
+.hero{grid-template-columns:minmax(0,1fr)}@media(min-width:860px){.hero{grid-template-columns:minmax(0,5fr) minmax(0,8fr)}}
+.hero svg{width:100%}svg text{font-family:Barlow,sans-serif;font-weight:600}
+nav{display:flex;gap:8px 22px;flex-wrap:wrap}nav a{color:inherit;padding:10px 0}
+a{color:inherit;text-underline-offset:3px}
+section.band+section.band:not(.teal){border-top:1px solid var(--line)}
+.cmd{background:var(--code);color:var(--ink);border-radius:8px;margin:0 0 16px;display:flex;align-items:start}
+.cmd pre{margin:0;padding:15px;white-space:pre-wrap;overflow-wrap:anywhere;flex:1;font:15px/1.6 Consolas,ui-monospace,monospace}
+button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;margin:6px;border:0;border-radius:6px;background:var(--hot);color:#201005;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.joints{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:34px 26px}
+.pic{background:var(--teal);border-radius:8px;height:290px;display:grid;place-items:center;padding:14px;margin-bottom:14px}
+.pic img{max-height:262px;width:auto}.joints p{margin:0 0 6px}.joints .n{color:var(--soft);font-size:16px}
+.stop .pic{outline:4px solid #d3271c;outline-offset:-4px}
+.warn{border:2px solid var(--hot);border-radius:8px;padding:14px 18px;margin:0 0 18px}.warn p:last-child{margin:0}
+dt{font-weight:600;font-size:18px}dd{margin:2px 0 18px;max-width:66ch}
+</style></head><body>
+<header class="band teal"><div class="in two hero"><div>
+<h1>Calibrate your SO-101 arm</h1>
+<p>Calibration teaches the software where each joint's middle and ends are. You move the arm by hand; the motors stay limp.</p>
+<p><strong>Three things to do:</strong></p>
+<ol><li>Hold the arm in the pose shown here and press Enter.</li><li>Move five joints to both ends.</li><li>Press Enter to save.</li></ol>
+<nav aria-label="Sections"><a href="#wiring">Wiring</a><a href="#ids">Motor IDs</a><a href="#start">Start</a><a href="#pose">Middle pose</a><a href="#joints">Move joints</a><a href="#save">Save</a><a href="#help">Problems</a></nav>
+</div>
+<svg viewBox="-60 -110 1060 850" role="img" aria-label="Side view of the arm in the middle pose: upper arm straight up, forearm level and pointing forward, gripper half open. Joints are numbered 1 to 6 from base to gripper.">
+<image href="middle.webp" x="0" y="0" width="944" height="694"/>
+<g stroke="#ff7a1a" stroke-width="5" fill="none"><path d="M180 502L345 592M228 402H345M280 158V-20M579 146V262M707 147V352M752 103V-20"/></g>
+<g fill="#ff7a1a" stroke="#fff" stroke-width="4"><circle cx="180" cy="502" r="13"/><circle cx="228" cy="402" r="13"/><circle cx="280" cy="158" r="13"/><circle cx="579" cy="146" r="13"/><circle cx="707" cy="147" r="13"/><circle cx="752" cy="103" r="13"/></g>
+<g fill="#fff" font-size="38"><text x="355" y="605">1 Base turn</text><text x="355" y="415">2 Shoulder</text><text x="280" y="-36" text-anchor="middle">3 Elbow</text><text x="565" y="300" text-anchor="middle">4 Wrist tilt</text><text x="745" y="392" text-anchor="middle">5 Wrist roll</text><text x="752" y="-36" text-anchor="middle">6 Gripper</text></g>
+</svg></div></header>
+
+<section class="band" id="wiring"><div class="in"><h2>Wire it with the 12 V off</h2>
+<div class="two"><svg viewBox="0 0 620 470" role="img" aria-label="Wiring: laptop to driver board by USB-C, 12 volt supply to driver board, then motor cables from the board to motors 1, 2, 3, 4, 5 and 6 in a chain.">
+<rect width="620" height="470" rx="10" fill="var(--teal)"/>
+<g fill="none" stroke="#fff" stroke-width="6"><path d="M160 90H240"/><path d="M460 90H380" stroke="#ff7a1a"/><path d="M310 140V205H110V245M150 285H270M350 285H470M510 325V365M470 400H350M270 400H150"/></g>
+<g fill="#fff"><rect x="30" y="50" width="130" height="80" rx="8"/><rect x="240" y="40" width="140" height="100" rx="8"/><rect x="460" y="50" width="130" height="80" rx="8"/></g>
+<g fill="#ff7a1a"><rect x="70" y="245" width="80" height="80" rx="8"/><rect x="270" y="245" width="80" height="80" rx="8"/><rect x="470" y="245" width="80" height="80" rx="8"/><rect x="470" y="365" width="80" height="70" rx="8"/><rect x="270" y="365" width="80" height="70" rx="8"/><rect x="70" y="365" width="80" height="70" rx="8"/></g>
+<g font-size="23" fill="#10242b" text-anchor="middle"><text x="95" y="98">Laptop</text><text x="310" y="84">Driver</text><text x="310" y="112">board</text><text x="525" y="84">12 V 5 A</text><text x="525" y="112">supply</text></g>
+<g font-size="38" fill="#201005" text-anchor="middle"><text x="110" y="299">1</text><text x="310" y="299">2</text><text x="510" y="299">3</text><text x="510" y="414">4</text><text x="310" y="414">5</text><text x="110" y="414">6</text></g>
+<g font-size="21" fill="#fff" text-anchor="middle"><text x="200" y="76">USB-C</text><text x="420" y="76">Power</text><text x="110" y="350">Base</text><text x="110" y="458">Gripper</text></g></svg>
+<div><ol><li>Clamp the base to the table.</li><li>Connect the board to motor 1, then each motor to the next, up to motor 6.</li><li>Plug the USB-C cable into the laptop.</li><li>Support the arm, then switch on the 12 V.</li></ol>
+<div class="warn"><p><strong>Never plug or unplug a motor cable while the 12 V is on.</strong> Use 12 V only with 12 V servos; it can burn out the 7.4 V version.</p></div></div></div></div></section>
+
+<section class="band" id="ids"><div class="in two"><div><h2>Give each motor its own ID, once</h2>
+<p><strong>If all six motors already show “found”, skip to <a href="#start">Start</a>.</strong> Check with this command. Nothing moves.</p>
+<div class="cmd"><pre>cd V:\Project\Visor
+.venv\Scripts\python scripts\motor_check.py --scan</pre></div></div>
+<div><h3>Only if the IDs aren't set</h3>
+<div class="cmd"><pre>.venv\Scripts\lerobot-setup-motors --robot.type=so101_follower --robot.port=COM3</pre></div>
+<p>It asks for one motor at a time: gripper (6), wrist roll (5), wrist tilt (4), elbow (3), shoulder (2), base (1). For each one: 12 V off, connect only that motor, 12 V on, press Enter.</p></div></div></section>
+
+<section class="band" id="start"><div class="in"><h2>Start the calibration</h2>
+<p>Hold the arm before you press Enter: it goes limp and will drop if nothing supports it. Close any other program that is using the arm.</p>
+<div class="cmd"><pre>cd V:\Project\Visor
+.venv\Scripts\lerobot-calibrate --robot.type=so101_follower --robot.port=COM3 --robot.id=visor_so101</pre></div>
+<p>Keep the name <code>visor_so101</code> exactly as written; VISOR looks for it. If your board isn't on COM3, change the port.</p>
+<p>If it says a calibration file already exists, type <code>c</code> and press Enter to make a new one.</p></div></section>
+
+<section class="band teal" id="pose"><div class="in two"><img src="middle_angle.webp" alt="The middle pose seen from an angle: upper arm up, forearm level, gripper half open">
+<div><h2>Hold the middle pose, then press Enter</h2>
+<p>The terminal says “Move the joints to the middle of their range of motion and press ENTER”.</p>
+<ul><li><strong>Base:</strong> arm points straight ahead</li><li><strong>Upper arm:</strong> straight up</li><li><strong>Forearm:</strong> level, pointing forward</li><li><strong>Wrist:</strong> in line with the forearm</li><li><strong>Wrist roll:</strong> not twisted; the jaws open up and down, as in the picture</li><li><strong>Gripper:</strong> about half open</li></ul>
+<p>By eye is good enough. Hold it steady with one hand and press Enter with the other.</p></div></div></section>
+
+<section class="band" id="joints"><div class="in"><h2>Move each joint to both ends</h2>
+<p>Orange is the part that moves. Go slowly until the joint stops by itself, then go to the other end. Don't force it. The order doesn't matter, and other joints may move while you work.</p>
+<p>The terminal shows a live table. MIN and MAX should spread apart as you move a joint. The gap given below is a rough guide from the 3D model; yours will differ a little.</p>
+<div class="joints" id="list"></div></div></section>
+
+<section class="band" id="save"><div class="in two"><div><h2>Press Enter to save</h2>
+<p>First check the table: all five joints you moved should have a wide gap between MIN and MAX. Then support the arm and press Enter.</p>
+<p>You're done when you see <strong>“Calibration saved to …”</strong>.</p></div>
+<div><h3>What comes next</h3>
+<p>Connect the overhead and wrist cameras, then set them up. The arm doesn’t move in this step.</p>
+<div class="cmd"><pre>.venv\Scripts\python scripts\hw_cameras.py
+.venv\Scripts\python scripts\hw_cameras.py --check</pre></div>
+<p>Next come the lens and table calibration. Only after those, run the joint direction check. <strong>It moves the whole arm</strong> to its parked pose first, then nudges each joint about 5°.</p></div></div></div></section>
+
+<section class="band" id="help"><div class="in"><h2>If something goes wrong</h2><dl>
+<dt>I made a mistake halfway</dt><dd>Press Ctrl-C and run the start command again. The calibration file is only written at the end, so finish a full run before using the arm.</dd>
+<dt>“Some motors have the same min and max values”</dt><dd>You missed a joint. Start again and move all five.</dd>
+<dt>MIN is near 0 and MAX is near 4095 on a joint</dt><dd>The starting pose was too far from the middle, so the count wrapped around. Start again from the middle pose.</dd>
+<dt>It can't open COM3</dt><dd>Close other programs that use the arm, check the USB cable, and look up the port in Device Manager under Ports.</dd>
+<dt>A motor is missing or doesn't reply</dt><dd>Switch the 12 V off, push in the cable to that motor and the one before it, switch on and run the scan again.</dd>
+<dt>A motor gets hot or smells</dt><dd>Switch the 12 V off straight away.</dd></dl></div></section>
+<script>{
+const J=[['pan','1 Base turn','shoulder_pan','Swing the whole arm left, then right.','2500'],
+['lift','2 Shoulder','shoulder_lift','Lean the upper arm all the way back, then all the way forward. Bend the elbow as needed to miss the table.','2300'],
+['elbow','3 Elbow','elbow_flex','Open the elbow fully, then fold it fully. Lean the shoulder back for more room.','2200'],
+['wrist','4 Wrist tilt','wrist_flex','Tilt the gripper all the way up, then all the way down.','2150'],
+['roll','5 Wrist roll','wrist_roll','Leave this one alone. The software sets its range, so it isn’t in the table.',''],
+['gripper','6 Gripper','gripper','Close the jaw fully, then open it fully.','1250']];
+document.getElementById('list').innerHTML=J.map(([f,t,n,d,g])=>`<article${g?'':' class="stop"'}><div class="pic"><picture>${g?`<source media="(prefers-reduced-motion: no-preference)" srcset="${f}.webp">`:''}<img src="${f}_still.webp" alt="${t}: ${d}"></picture></div><h3>${t}${g?'':': don’t move'}</h3><p>${d}</p><p class="n">In the terminal: <code>${n}</code>${g?`. Gap about ${g}`:''}</p></article>`).join('');
+for(const c of document.querySelectorAll('.cmd')){const b=document.createElement('button');b.textContent='Copy';b.onclick=async()=>{try{await navigator.clipboard.writeText(c.querySelector('pre').textContent);b.textContent='Copied'}catch{b.textContent='Select it'}setTimeout(()=>b.textContent='Copy',1500)};c.append(b)}
+}</script></body></html>

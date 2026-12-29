@@ -298,6 +298,18 @@ export class TwinEngine {
   }
 
   // ------------------------------------------------------------------ public controls
+  private flipped = false;
+  /** Real arm whose wrist camera sits on the other face of the gripper: mirror the one-piece mount (Scene.set_camera_side). */
+  cameraSide(opposite: boolean) {
+    if (!this.ready || opposite === this.flipped) return;
+    this.flipped = opposite;
+    const S = new THREE.Matrix4().makeScale(1, -1, 1), X = new THREE.Matrix4().makeScale(-1, 1, 1);
+    const mounts = [...this.visual, ...this.coll].filter((x) => x.userData.geom !== undefined && String(x.userData.material).startsWith("wrist_cam_mount"));
+    const shapes = new Set(mounts.map((x) => x.geometry)), ghosts = this.ghosts.flatMap((g) => g.parts.flatMap((p) => p.o.children)).filter((o) => shapes.has((o as THREE.Mesh).geometry));
+    for (const o of [...mounts, ...ghosts]) { if (o.matrixAutoUpdate) { o.updateMatrix(); o.matrixAutoUpdate = false; } o.matrix.premultiply(S); o.matrixWorldNeedsUpdate = true; }
+    const b = this.m.bodies.indexOf("wrist_camera_mount");
+    if (b >= 0) this.kin.local[b].premultiply(S).multiply(X);
+  }
   setFeed(f: Feed) {
     this.feed = f;
     this.seenDecision = null;

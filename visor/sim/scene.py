@@ -152,6 +152,46 @@ class Scene:
             self._mount = dict(sp.params(Rg.T @ (d.cam_xpos[c] - d.site_xpos[s]), Rg.T @ d.cam_xmat[c].reshape(3, 3)))
         return dict(self._mount)
 
+    camera_opposite = False
+
+    def set_camera_side(self, opposite: bool) -> None:
+        """Real arm only: put the wrist camera on the other face of the gripper (mirror of the one-piece mount at the
+        plane through the wrist-roll axis; the rest of that part is symmetric to 0.3 mm). Same call undoes it."""
+        if opposite == self.camera_opposite:
+            return
+        self.camera_opposite, self._mount, m = opposite, None, self.m
+        S, R, out = np.diag([1.0, -1.0, 1.0]), np.zeros(9), np.zeros(4)
+        k = m.mesh("wrist_cam_mount_32x32_so101").id
+        span = lambda a, n: slice(int(a), int(a) + int(n))
+        v, n, f = span(m.mesh_vertadr[k], m.mesh_vertnum[k]), span(m.mesh_normaladr[k], m.mesh_normalnum[k]), span(m.mesh_faceadr[k], m.mesh_facenum[k])
+        G = np.flatnonzero((m.geom_type == mujoco.mjtGeom.mjGEOM_MESH) & (m.geom_dataid == k))
+        mujoco.mju_quat2Mat(R, m.geom_quat[G[0]])
+        A, p = R.reshape(3, 3), m.geom_pos[G[0]]
+        M, t = A.T @ S @ A, A.T @ (S @ p - p)
+        m.mesh_vert[v] = m.mesh_vert[v] @ M.T + t
+        m.mesh_normal[n] = m.mesh_normal[n] @ M.T
+        m.mesh_face[f], m.mesh_facenormal[f] = m.mesh_face[f][:, ::-1].copy(), m.mesh_facenormal[f][:, ::-1].copy()
+        y = span(m.mesh_polyadr[k], m.mesh_polynum[k])
+        m.mesh_polynormal[y] = m.mesh_polynormal[y] @ M.T
+        for a, c in zip(m.mesh_polyvertadr[y], m.mesh_polyvertnum[y]):
+            m.mesh_polyvert[span(a, c)] = m.mesh_polyvert[span(a, c)][::-1].copy()
+        lo, hi = m.mesh_vert[v].min(0), m.mesh_vert[v].max(0)
+        m.geom_aabb[G] = np.r_[(lo + hi) / 2, (hi - lo) / 2]
+        m.geom_rbound[G] = np.linalg.norm(m.mesh_vert[v], axis=1).max()
+        b = m.body("wrist_camera_mount").id
+        m.body_pos[b] = S @ m.body_pos[b]
+        mujoco.mju_quat2Mat(R, m.body_quat[b])
+        mujoco.mju_mat2Quat(out, (S @ R.reshape(3, 3) @ np.diag([-1.0, 1.0, 1.0])).ravel())
+        m.body_quat[b] = out
+        for r in self._renderers.values():
+            self.upload_mount(r)
+
+    def upload_mount(self, r) -> None:
+        """Tell an open renderer that the mount's mesh has changed."""
+        if r._gl_context:
+            r._gl_context.make_current()
+        mujoco.mjr_uploadMesh(self.m, r._mjr_context, self.m.mesh("wrist_cam_mount_32x32_so101").id)
+
     def wrist_params(self) -> dict:
         """True intrinsics of the wrist camera; its pose comes from forward kinematics (``wrist_mount``)."""
         c = self.m.camera("wrist_cam").id

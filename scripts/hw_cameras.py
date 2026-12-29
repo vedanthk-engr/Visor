@@ -21,6 +21,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from visor.cameras import load_specs  # noqa: E402
+from visor.hw import dshow  # noqa: E402
 from visor.modes import add_mode_arg, apply_mode  # noqa: E402
 from visor.paths import load_config  # noqa: E402
 
@@ -101,12 +102,15 @@ def main() -> None:
             i = getattr(a, k)
             while i not in found:
                 i = int(input(f"Which number shows the {k} view? {sorted(found)}: ") or -1)
-            data[k] = dict(data.get(k) or {}, index=i, name=load_specs()[k].name)
+            dev = dshow.names()
+            data[k] = dict(data.get(k) or {}, index=i, name=load_specs()[k].name, device=dev[i].strip() if i < len(dev) else None)
         if len({data[k]["index"] for k in need}) < len(need):
             sys.exit("the same camera was chosen twice")
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(yaml.safe_dump(data), encoding="utf-8")
         print(f"saved {file}")
+        from visor.hw import devices
+        devices.save({k: v for k, v in devices.choice().items() if k not in need})      # this answer is newer than a choice made in the window
     from visor.hw.factory import open_usb_camera
     cams = {k: open_usb_camera(cfg, k) for k in need}
     try:

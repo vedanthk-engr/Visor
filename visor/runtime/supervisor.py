@@ -57,7 +57,7 @@ class Supervisor:
         self.events: list = []
         rt = (cfg.get("runtime") or {})
         self.specs = {
-            "world": (_world, (self.ring.name, self.ports)),
+            "world": (_world, (self.ring.name, self.ports, dict(cfg.get("hw") or {}))),
             "planner": (_planner, (self.ring.name, self.ports, cfg, wm_path, str(root))),
         }
         if render:

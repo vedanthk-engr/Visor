@@ -62,12 +62,15 @@ export abstract class Feed {
   events: LogEvent[] = [];
   summary: LogEvent | null = null;
   hist = new History();
-  frames: Record<string, { bmp: ImageBitmap; t: number; w: number; h: number; n: number } | undefined> = {};
+  frames: Record<string, { bmp: ImageBitmap; t: number; w: number; h: number; n: number; real?: boolean } | undefined> = {};
   /** Bumped whenever decisions / outcomes / events / scene change; React panels subscribe to it. */
   version = 0;
   private subs = new Set<() => void>();
   subscribe = (f: () => void) => { this.subs.add(f); return () => { this.subs.delete(f); }; };
   getVersion = () => this.version;
+  /** The real arm stamps its messages with the clock of the computer: count from the start of the run, as the simulation does. */
+  private zero = 0;
+  protected rel(m: any) { if (m.t > 1e6) m.t -= (this.zero ||= m.t); return m; }
   protected bump() { this.version++; this.subs.forEach((f) => f()); }
 
   abstract readonly live: boolean;
@@ -108,7 +111,7 @@ export abstract class Feed {
   protected ingest(m: any) {
     switch (m.type) {
       case "decision": m.candidates ??= []; this.decision = m; this.decisions.push(m); break;
-      case "perception": m.cubes ??= []; this.perception = m; return;
+      case "perception": m.cubes ??= []; m.cubes.forEach((c: any) => { c.visible ??= true; });      /* true is the default and not sent */ this.perception = m; return;
       case "outcome": this.outcome = m; this.outcomes.push(m); break;
       case "scene": this.scene = m; break;
       case "episode_summary": this.summary = m; this.events.push(m); break;
@@ -125,6 +128,7 @@ export abstract class Feed {
     return undefined;
   }
   reset() {
+    this.zero = 0;
     this.decision = this.perception = this.outcome = this.summary = this.wrist = null;
     this.decisions = []; this.outcomes = []; this.events = []; this.wrists = [];
     this.hist.clear();
@@ -152,11 +156,12 @@ export class LiveFeed extends Feed {
   private lastArrival = 0;
 
   onMessage(m: any) {
+    this.rel(m);
     if (m.type === "state") return this.onState(m);
     if (m.type === "frame") {
       const p = this.frames[m.camera];
       p?.bmp.close();
-      this.frames[m.camera] = { bmp: m.bmp, t: m.t, w: m.w, h: m.h, n: (p?.n ?? 0) + 1 };
+      this.frames[m.camera] = { bmp: m.bmp, t: m.t, w: m.w, h: m.h, n: (p?.n ?? 0) + 1, real: m.real };
       return;
     }
     if (m.type === "hello") { this.layout = m.layout; return; }
@@ -197,7 +202,7 @@ export class LiveFeed extends Feed {
 export class ReplayFeed extends Feed {
   readonly live = false;
   states: StateMsg[] = [];
-  jpegs: Record<string, { t: number; data: Uint8Array }[]> = {};
+  jpegs: Record<string, { t: number; data: Uint8Array; real?: boolean }[]> = {};
   all: { i: number; t: number; m: any }[] = [];
   meta: any = null;
   t0 = 0; t1 = 0; cursor = 0; playing = false; speed = 1;
@@ -229,12 +234,12 @@ export class ReplayFeed extends Feed {
       const n = dv.getUint32(o, true);
       o += 4;
       if (o + n > buf.length) break;
-      const m = decode(buf.subarray(o, o + n)) as any;
+      const m = this.rel(decode(buf.subarray(o, o + n)));
       o += n;
       if (m.type === "meta") { this.meta = m; this.layout = m.layout; }
       else if (m.type === "scene") { epoch = m.epoch; this.scene = m; this.states = []; this.all.push({ i: this.all.length, t: 0, m }); }
       else if (m.type === "state") { if (m.epoch === epoch) this.states.push({ ...m, b: new Float32Array(m.b.slice().buffer) }); }
-      else if (m.type === "frame") (this.jpegs[m.camera] ??= []).push({ t: m.t, data: m.jpeg });
+      else if (m.type === "frame") (this.jpegs[m.camera] ??= []).push({ t: m.t, data: m.jpeg, real: !!m.real });
       else if (m.type !== "status") this.all.push({ i: this.all.length, t: m.t ?? this.states.at(-1)?.t ?? 0, m });
     }
     this.t0 = this.states[0]?.t ?? 0;
@@ -275,7 +280,7 @@ export class ReplayFeed extends Feed {
       if (!l[i] || this.lastFrame[cam] === i) continue;
       this.lastFrame[cam] = i;
       createImageBitmap(new Blob([l[i].data as BlobPart], { type: "image/jpeg" })).then((bmp) => {
-        if (this.lastFrame[cam] === i) this.frames[cam] = { bmp, t: l[i].t, w: bmp.width, h: bmp.height, n: i };
+        if (this.lastFrame[cam] === i) this.frames[cam] = { bmp, t: l[i].t, w: bmp.width, h: bmp.height, n: i, real: l[i].real };
       });
     }
   }

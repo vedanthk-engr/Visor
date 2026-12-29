@@ -6,6 +6,7 @@ the agent, its backend and its estimator. Frames are rendered/captured every ``f
 from __future__ import annotations
 
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import cv2
 import numpy as np
@@ -14,6 +15,7 @@ from visor.data.dataset import CUBE_DIM, ROBOT_DIM
 from visor.perception.wrist_estimator import LANDING
 from visor.profile import V4
 from visor.telemetry import schema as S
+from visor.telemetry.live import joint_msg, picture_msg
 
 TERM_NAMES = ("progress", "grasp", "place", "collision", "drop", "uncertainty", "commit", "value", "stall", "info")
 
@@ -54,6 +56,14 @@ class TelemetryBridge:
         self._prev_cb = None
         self._prev_plan = None
         self.last_rgb: dict = {}       # newest pictures the agent itself has taken (nothing is captured twice)
+        # physical arm: asking the queueing backend for its state would first execute the queue, i.e. stop the arm for the
+        # display. The rig below it is read instead, and decisions are published by a thread while the arm moves.
+        from visor.hw.backend import HardwareBackend, StreamHardwareBackend
+        be = agent.sc.inner if isinstance(agent.sc, StreamHardwareBackend) else agent.sc          # (shadow mode has a wrapper of its own)
+        self.rig = be if isinstance(be, HardwareBackend) and be.source == "real" else None
+        self.feed = getattr(be, "feed", None)          # visor.telemetry.live.LiveFeed: state and pictures without the control loop
+        self._pool = ThreadPoolExecutor(1, thread_name_prefix="telemetry") if self.rig is not None else None
+        self._late = None
 
     # ------------------------------------------------------------------ wiring
     def attach(self) -> "TelemetryBridge":
@@ -69,10 +79,29 @@ class TelemetryBridge:
                 self._prev_plan(agent, rec)
             self.on_plan(agent, rec)
         self.agent.on_control_step = on_ctrl
-        self.agent.on_plan = on_plan
-        self.agent.on_final = lambda agent, obs: self.publish_perception(agent, obs, self.step, final=True)
+        if self.rig is not None:               # the decision is shown when it is taken, not after it has been carried out
+            self.agent.on_decided = self._decided
+        else:
+            self.agent.on_plan = on_plan
+        self.agent.on_final = self._final
         self.agent.on_event = self.on_event
         return self
+
+    def _decided(self, agent, rec) -> None:
+        self.wait()
+        self._late = self._pool.submit(self.on_plan, agent, rec)
+
+    def wait(self) -> None:
+        """Until the last decision is published. A mistake in the display must not end a run of the arm: it is only reported."""
+        f, self._late = self._late, None
+        if f is not None and f.exception() is not None:
+            print(f"[telemetry] decision not shown: {f.exception()!r}")
+
+    def _final(self, agent, obs) -> None:
+        self.wait()
+        self.publish_perception(agent, obs, self.step, final=True)
+        if self._pool is not None:
+            self._pool.shutdown(wait=False)
 
     def on_event(self, agent, kind: str, e: dict) -> None:
         """Camera mode events of the agent (fallback, release gate, grasp check) become markers."""
@@ -84,6 +113,8 @@ class TelemetryBridge:
             self.marker("release_gate", f"would land {e['verdict']}: {e['action']}")
         elif kind == "nudge":
             self.marker("nudge", f"cube{e['cube']}: no room for the fingers, dragged free")
+        elif kind == "empty_grasp":
+            self.marker("empty_grasp", f"cube{e['cube']}: closed on nothing, once more from another side")
         elif kind == "grasp_check":
             self.marker("grasp_check", str(e["verdict"]))
 
@@ -93,6 +124,9 @@ class TelemetryBridge:
     # ------------------------------------------------------------------ 20 Hz
     def on_control_step(self, agent) -> None:
         be = agent.sc
+        if self.rig is not None:
+            self._real_step(agent)
+            return
         st = be.robot_state()
         msg = S.JointState(t=float(st.t), step=self.step, q=_r(st.q), qd=_r(st.qd), q_cmd=_r(be.ctrl), load=_r(st.load),
                            current=_r(st.current, 3), temperature=_r(st.temperature, 1), voltage=_r(st.voltage, 2))
@@ -106,6 +140,26 @@ class TelemetryBridge:
         self.k += 1
         if self.k % self.frame_every == 0:
             self.publish_frames(agent)
+
+    def _real_step(self, agent) -> None:
+        """Without a feed (scripts/run_real.py) the control loop still publishes, but only what the rig already holds."""
+        if self.feed is not None:
+            self.feed.step, self.feed.overlay = self.step, self.last_overlay
+            return
+        st = self.rig.robot_state()
+        self.bus.publish(joint_msg(st, self.step, self.rig.ctrl))
+        self.k += 1
+        if self.k % self.frame_every:
+            return
+        for cam, dev in (("overhead", self.rig.camera), ("wrist", self.rig.wrist if agent.camera_mode == "overhead_wrist" else None)):
+            if dev is None:
+                continue
+            try:
+                f = dev.read()
+            except Exception:
+                continue
+            if f is not None:
+                self.bus.publish(picture_msg(cam, f.rgb, f.t, f.t, self.step, 640 if cam == "overhead" else 480, self.q, self.last_overlay if cam == "overhead" else None))
 
     def publish_frames(self, agent) -> None:
         be = agent.sc

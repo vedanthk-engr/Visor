@@ -1,0 +1,172 @@
+{
+ "args": {
+  "speed": "medium",
+  "runs": 2,
+  "camera_mode": "overhead_only",
+  "port": 8831,
+  "out": "results/v5/perf/station_overhead_only.json",
+  "browser": true
+ },
+ "runs": [
+  {
+   "seed": 940000,
+   "speed": "medium",
+   "success": true,
+   "cubes_correct": 3,
+   "aborted": "",
+   "sim_time_s": 33.82866549491882,
+   "plan_steps": 42,
+   "latency_mean_ms": 46.2,
+   "safety": {
+    "clamp_limit": 36,
+    "clamp_speed": 156,
+    "clamp_accel": 129,
+    "torque_off": 1
+   },
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 0
+   },
+   "decision_period_s": 0.602,
+   "hands": 3,
+   "display": {
+    "state_ms": {
+     "n": 745,
+     "median": 14.1,
+     "p95": 30.5,
+     "max": 34.1
+    },
+    "state_hz": 19.3,
+    "state_gap_ms": {
+     "n": 744,
+     "median": 47.5,
+     "p95": 78.3,
+     "max": 93.5
+    },
+    "overhead_ms": {
+     "n": 705,
+     "median": 23.0,
+     "p95": 48.1,
+     "max": 60.4
+    },
+    "wrist_ms": null,
+    "decision_ms": {
+     "n": 41,
+     "median": 13.3,
+     "p95": 20.0,
+     "max": 22.9
+    }
+   },
+   "pause_ms": {
+    "n": 40,
+    "median": 0.0,
+    "p95": 111.6,
+    "max": 117.9
+   },
+   "observe_ms": {
+    "n": 40,
+    "median": 65.1,
+    "p95": 310.3,
+    "max": 322.5
+   },
+   "plan_ms": {
+    "n": 40,
+    "median": 44.4,
+    "p95": 64.9,
+    "max": 69.7
+   },
+   "page": {
+    "fps": 60,
+    "late_ms": [
+     14,
+     30
+    ],
+    "gap_ms": [
+     48,
+     79
+    ]
+   }
+  },
+  {
+   "seed": 940001,
+   "speed": "medium",
+   "success": true,
+   "cubes_correct": 3,
+   "aborted": "",
+   "sim_time_s": 20.047624111175537,
+   "plan_steps": 26,
+   "latency_mean_ms": 51.8,
+   "safety": {
+    "clamp_limit": 23,
+    "clamp_speed": 130,
+    "clamp_accel": 93,
+    "torque_off": 1
+   },
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 0
+   },
+   "decision_period_s": 0.591,
+   "hands": 3,
+   "display": {
+    "state_ms": {
+     "n": 485,
+     "median": 14.8,
+     "p95": 29.7,
+     "max": 36.2
+    },
+    "state_hz": 19.3,
+    "state_gap_ms": {
+     "n": 484,
+     "median": 47.4,
+     "p95": 77.6,
+     "max": 84.4
+    },
+    "overhead_ms": {
+     "n": 463,
+     "median": 20.2,
+     "p95": 46.7,
+     "max": 55.4
+    },
+    "wrist_ms": null,
+    "decision_ms": {
+     "n": 26,
+     "median": 13.6,
+     "p95": 22.6,
+     "max": 24.5
+    }
+   },
+   "pause_ms": {
+    "n": 25,
+    "median": 0.0,
+    "p95": 60.3,
+    "max": 79.9
+   },
+   "observe_ms": {
+    "n": 25,
+    "median": 64.9,
+    "p95": 303.6,
+    "max": 308.2
+   },
+   "plan_ms": {
+    "n": 25,
+    "median": 47.9,
+    "p95": 80.6,
+    "max": 90.0
+   },
+   "page": {
+    "fps": 60,
+    "late_ms": [
+     14,
+     30
+    ],
+    "gap_ms": [
+     48,
+     78
+    ]
+   }
+  }
+ ]
+}

@@ -131,11 +131,18 @@ safety:
 hw:
   port: COM3                 # SO-101 follower serial port (Device Manager -> Ports); see HARDWARE_TODO.md
   robot_id: visor_so101      # LeRobot calibration id (lerobot-calibrate --robot.id=visor_so101)
+  wrist_camera_side: opposite  # this arm: camera DOWN (towards the arm) when the gripper points at the table, moving jaw LEFT seen from behind (standard | opposite)
+  grasp_aim:                 # v5.1, this gripper: measured on its own 36 first grasps of 28/29 Dec (results/v5/real_grasps.json)
+    across_mm: 3.5           # the fingers hold a cube that lies up to 10 mm on one side, but only 3 mm on the other: aim at the middle of that
+    spread_mm: 4.0           # largest sideways offset the planner may try (the twin forgives 8 mm and more)
+    gate_mm: 6.0             # farther beside the aim than this: approach again instead of closing on nothing
+    regrasp: true            # closed on nothing: rise, look, take another side (off: closes again at the same place)
   cameras: calib/cameras.yaml  # which USB index is overhead / wrist, exposure lock (scripts/hw_cameras.py writes it)
   calib_dir: calib           # real calibration files; Mock calibration writes calib/mock/
   control_hz: 20
   slow_factor: 0.3
   unlock_after_clean_slow_episodes: 3
+  station_all_speeds: true   # operator override: Medium and Full in the window without the 3 clean slow runs, also with both cameras (false = locked again)
 
 upgrades:                  # v2 upgrades A-K; each can be switched off for the on/off ablation (results/v3/upgrades.csv)
   touch: true              # A: proprioceptive touch classifier gates the "held" inference (touch.pt)
@@ -154,6 +161,8 @@ upgrades:                  # v2 upgrades A-K; each can be switched off for the o
   early_look_hw: true      # v5: early looks on the Mock / real arm (StreamHardwareBackend; real: a drain thread keeps the arm moving)
   surprise_fresh_once: true  # v5: after a surprise on a look that was already fresh, do not look a second time
   twin_lockstep: true          # v5 Stage 7: ideal twin replays every command sent to the real / Mock arm (Twin Divergence Monitor)
+  adaptive_lead: true      # v5.1, real arm: the look starts so early that looking and deciding are over when the move ends
+  world_model_any_speed: true  # v5.1, real arm: surprise check and plan-ahead at Slow and Medium too, not at full speed only
   hold_wait_s: 60              # v5: during a safety hold the planner waits for the operator this long (sim/robot seconds)
   twin_surprise_mm: 40        # a perceived cube this far from the twin counts as a surprise (look again, replan)
   stall_cube_steps: 15     # a cube the planner loops on is put aside for this many decisions (0 = off)

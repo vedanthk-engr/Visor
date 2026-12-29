@@ -119,6 +119,9 @@ class MockCamera(CameraInterface):
         return Frame(rgb=np.clip(rgb, 0, 255).astype(np.uint8), t=self.world.time, depth=depth, seq=self.seq)
 
 
+_OPEN = threading.Lock()                    # DirectShow: one device is opened or set up at a time
+
+
 class USBCamera(CameraInterface):
     """OpenCV webcam with locked exposure / gain / white balance (after a short auto warm-up) and a grab thread that
     always holds the newest frame (no stale buffered frames). Intrinsics come from ``calib/camera.yaml``."""
@@ -126,9 +129,12 @@ class USBCamera(CameraInterface):
 
     def __init__(self, index: int = 0, w: int = 1280, h: int = 720, fps: int = 30, exposure: float | None = None,
                  gain: float | None = None, wb_kelvin: float | None = 4500, warmup_s: float = 1.5,
-                 calib_file: str = "calib/camera.yaml", out_size: tuple[int, int] | None = (640, 480)):
+                 calib_file: str = "calib/camera.yaml", out_size: tuple[int, int] | None = (640, 480),
+                 auto_wb: bool = False, device: str | None = None):
+        self.device = device                    # name in Windows; the number is looked up at every connection (visor/hw/dshow.py)
         self.index, self.w, self.h, self.fps = index, w, h, fps
         self.exposure, self.gain, self.wb = exposure, gain, wb_kelvin
+        self.auto_wb = auto_wb                  # True: for cameras whose manual white balance has a colour cast
         self.warmup_s = warmup_s
         self.calib_file = calib_file
         self.out_size = out_size
@@ -140,16 +146,24 @@ class USBCamera(CameraInterface):
         self.seq = 0
         self.locked_settings: dict = {}
         self._sig = None
+        self.soft: np.ndarray | None = None     # gain per colour channel after the camera (fit_light), None = untouched
+        self._want_exposure: float | None = None
         self.changed_t: float | None = None     # wall time of the newest picture that differs from the one before
 
     def connect(self) -> None:
         backend = cv2.CAP_DSHOW if hasattr(cv2, "CAP_DSHOW") else cv2.CAP_ANY
-        self.cap = cv2.VideoCapture(self.index, backend)
-        if not self.cap.isOpened():
-            raise RuntimeError(f"camera {self.index} could not be opened")
-        self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.w)
-        self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.h)
-        self.cap.set(cv2.CAP_PROP_FPS, self.fps)
+        with _OPEN:
+            if self.device:
+                from visor.hw.dshow import find
+                self.index = find(self.device, self.index)
+            self.cap = cv2.VideoCapture(self.index, backend)
+            if not self.cap.isOpened():
+                raise RuntimeError(f"camera {self.index} could not be opened")
+            self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.w)
+            self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.h)
+            self.cap.set(cv2.CAP_PROP_FPS, self.fps)
+            if self.auto_wb:
+                self.cap.set(cv2.CAP_PROP_AUTO_WB, 1)
         # warm up with auto exposure / white balance, then lock what auto settled on (or the configured values)
         t0 = time.time()
         while time.time() - t0 < self.warmup_s:
@@ -159,8 +173,9 @@ class USBCamera(CameraInterface):
         self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0.25)   # DirectShow/V4L2: 0.25 = manual
         self.cap.set(cv2.CAP_PROP_EXPOSURE, exp)
         self.cap.set(cv2.CAP_PROP_GAIN, gain)
-        self.cap.set(cv2.CAP_PROP_AUTO_WB, 0)
-        if self.wb is not None:
+        if not self.auto_wb:
+            self.cap.set(cv2.CAP_PROP_AUTO_WB, 0)
+        if self.wb is not None and not self.auto_wb:
             self.cap.set(cv2.CAP_PROP_WB_TEMPERATURE, self.wb)
         self.locked_settings = dict(exposure=exp, gain=gain, wb_kelvin=self.wb,
                                     w=self.cap.get(cv2.CAP_PROP_FRAME_WIDTH), h=self.cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
@@ -170,6 +185,10 @@ class USBCamera(CameraInterface):
 
     def _grab(self) -> None:
         while not self._stop.is_set():
+            if self._want_exposure is not None:         # set by the thread that owns the device
+                self.exposure, self._want_exposure = self._want_exposure, None
+                self.cap.set(cv2.CAP_PROP_EXPOSURE, self.exposure)
+                self.locked_settings["exposure"] = self.exposure
             ok, bgr = self.cap.read()
             t = time.time()
             if not ok:
@@ -181,8 +200,14 @@ class USBCamera(CameraInterface):
             sig = hash(bgr[::16, ::16].tobytes())        # a frozen driver repeats the picture exactly; noise changes it
             if sig != self._sig:
                 self._sig, self.changed_t = sig, t
+            if self.soft is not None:
+                bgr = np.clip(bgr * self.soft[::-1].astype(np.float32), 0, 255).astype(np.uint8)
             with self._lock:
                 self._frame = Frame(rgb=cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB), t=t, seq=self.seq)
+
+    def set_exposure(self, v: float) -> None:
+        """DirectShow counts exposure in powers of two: -5 is half the light of -4."""
+        self._want_exposure = float(v)
 
     def heartbeat(self) -> float | None:
         """Wall time of the newest picture that changed (None before the first); read without taking a frame."""

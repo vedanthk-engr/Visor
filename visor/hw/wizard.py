@@ -33,9 +33,10 @@ STEPS = [
     dict(id="table", name="Table plane (ArUco)", motion=False,
          what="Marker board flat on the table; solves where the camera is.",
          real="python scripts/hw_calibrate.py table --real"),
-    dict(id="base", name="Robot base (wiggle)", motion=True,
-         what="The arm moves a marked wrist to 5 poses; solves the base position and rotation.",
-         real="python scripts/hw_calibrate.py base --real"),
+    dict(id="base", name="Robot base", motion=True,
+         what="Real arm: guide the limp arm by hand onto 6 dots of the ArUco board (12 touches). Mock: the marked wrist "
+              "moves to 5 poses. Solves the base position and rotation.",
+         real="python scripts/hw_calibrate.py touch --real"),
     dict(id="joints", name="Joint zeros", motion=True,
          what="Compares encoder angles with the camera; solves the zero offsets (autonomy gate: RMS < 5 mm).",
          real="python scripts/hw_calibrate.py joints --real"),

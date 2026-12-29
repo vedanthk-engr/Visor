@@ -54,3 +54,25 @@ def test_limits_have_margin_and_clip():
     assert np.all(lim[:5, 1] <= SIM_RANGES[:5, 1] - math.radians(3) + 1e-9)
     q = jm.clip(np.full(6, 10.0))
     assert np.all(q <= lim[:, 1] + 1e-12)
+
+
+def test_offsets_are_void_after_a_new_calibration(tmp_path):
+    import json
+    import yaml
+    cal, p = tmp_path / "arm.json", tmp_path / "jm.yaml"
+    cal.write_text(json.dumps({"wrist_roll": {"homing_offset": 7}}))
+    p.write_text(yaml.safe_dump(dict(offset_deg=[0, 0, 0, 0, 95], measured_with=dict(file=str(cal), homing_offset={"wrist_roll": 7}))))
+    assert abs(math.degrees(JointMap.load(p).offset_rad[4]) - 95) < 1e-9
+    cal.write_text(json.dumps({"wrist_roll": {"homing_offset": 8}}))
+    assert JointMap.load(p).offset_rad[4] == 0
+
+
+def test_wrist_roll_wraps_and_a_large_offset_blocks_torque():
+    import pytest
+    from visor.hw.robot import SO101Robot
+    jm = JointMap(offset_rad=np.radians([0, 0, 0, 0, 95.0]))
+    v = {m: 0.0 for m in LEROBOT_MOTORS}
+    assert abs(math.degrees(jm.from_lerobot({**v, "wrist_roll": -5.0})[4]) - 90) < 1e-9
+    assert abs(math.degrees(jm.from_lerobot({**v, "wrist_roll": 170.0})[4]) + 95) < 1e-9
+    with pytest.raises(RuntimeError, match="wrist_roll"):
+        SO101Robot("none", joint_map=jm).torque_on()

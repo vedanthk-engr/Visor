@@ -1,0 +1,36 @@
+{
+ "run_id": "20261229_050802_real_normal",
+ "args": {
+  "station": true,
+  "speed": "medium",
+  "slow": false,
+  "backend": "real",
+  "camera_mode": "overhead_wrist"
+ },
+ "episodes": [
+  {
+   "episode": 0,
+   "seed": 940003,
+   "tag": "normal",
+   "speed": "medium",
+   "backend": "real",
+   "success": false,
+   "cubes_correct": 0,
+   "aborted": "stop",
+   "wall_s": 85.4,
+   "safety": {
+    "clamp_limit": 100,
+    "clamp_speed": 92,
+    "clamp_accel": 65,
+    "released": 3,
+    "torque_off": 1
+   },
+   "camera_mode": "overhead_wrist",
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 4
+   }
+  }
+ ]
+}

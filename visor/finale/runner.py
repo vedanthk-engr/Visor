@@ -47,7 +47,14 @@ def _atomic(path: Path, obj) -> None:
         json.dump(obj, f, indent=1, default=_np)
         f.flush()
         os.fsync(f.fileno())
-    os.replace(tmp, path)
+    for k in range(60):                       # Windows refuses while Mission Control is reading the old file
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            if k == 59:
+                raise
+            time.sleep(0.05)
 
 
 def _np(o):
@@ -482,6 +489,9 @@ class Runner:
                 return placed, log
         raise RuntimeError(f"{u['uid']}: scene not placed in tolerance after {self.place_rounds} rounds")
 
+    def _episode(self, agent, scfg) -> dict:
+        return agent.run_episode(scfg, episode_id=0)
+
     def _auto_score(self, agent) -> dict:
         """Automatic score from the final overhead picture (arm at home) through the robot's own perception."""
         obs = agent.observe(fresh=True)[0]
@@ -489,7 +499,7 @@ class Runner:
         vis = np.asarray(obs.cube_visible, bool)
         uncertain = [i for i in range(3) if not vis[i]]
         names = ["red", "green", "blue"]
-        detail = ", ".join(f"{names[i]} {'in bin' if mask[i] else ('not seen' if not vis[i] else 'not in bin')}" for i in range(3))
+        detail = ", ".join(f"{names[i]} {('in bin' if vis[i] else 'NOT SEEN CLEARLY, look yourself') if mask[i] else ('not seen' if not vis[i] else 'not in bin')}" for i in range(3))
         return dict(n_sorted=int(mask.sum()), mask=mask.tolist(), visible=vis.tolist(), uncertain=uncertain, detail=detail,
                     source="final overhead picture, robot perception")
 
@@ -535,7 +545,7 @@ class Runner:
             self.live.begin(agent, u, ts.condition)
         t0, summ = time.time(), None
         try:
-            summ = agent.run_episode(SceneConfig.from_dict(placed), episode_id=0)
+            summ = self._episode(agent, SceneConfig.from_dict(placed))
         finally:
             if tap is not None:
                 tap.close()

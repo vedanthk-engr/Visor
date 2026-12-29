@@ -1,13 +1,14 @@
 /** App frame: workspace rail, command bar, status bar, command palette, shortcut sheet and the inspector. */
 import { Command } from "cmdk";
-import { Hand, Activity, AlertTriangle, Database, FlaskConical, ClipboardCheck, Clapperboard, Gavel, BarChart3, Camera, Box, BrainCircuit, CircleStop, Cpu, Eye, Gauge, History, Keyboard, ListTree, Pause, Play, Presentation, Search, ShieldCheck, Settings as Cog, SidebarClose, SidebarOpen, Square, StepForward, X, Zap } from "lucide-react";
+import { Hand, Activity, AlertTriangle, Database, FlaskConical, ClipboardCheck, Clapperboard, Gavel, BarChart3, Camera, Box, BrainCircuit, CircleStop, Cpu, Eye, Gauge, History, Keyboard, ListTree, Pause, Play, Presentation, Radio, Search, ShieldCheck, Settings as Cog, SidebarClose, SidebarOpen, Square, StepForward, X, Zap } from "lucide-react";
 import { confirmZone, useGuard, useGuardPoll } from "../core/guard";
 import { lazy, type ReactNode, Suspense, useEffect, useState } from "react";
 import { Toaster } from "sonner";
 import { command, FLAG_INFO, go, isBusy, live, MODE_NAME, modeLock, setCameraMode, start, useUi, type Workspace } from "../core/store";
 import type { CameraMode } from "../core/types";
 import { Badge, fmt, Live, Tip } from "../design/ui";
-import { Inbell, Notifications, useTrap, Welcome } from "./Dialogs";
+import { EngineBanner, EngineSwitch } from "./Arm";
+import { ArmDialog, Inbell, Notifications, useTrap, Welcome } from "./Dialogs";
 import { Inspector } from "./Inspector";
 import { RunState } from "./RunState";
 import { CONDITIONS, MODES } from "./labels";
@@ -73,6 +74,20 @@ function HoldBanner() {
   );
 }
 
+/** Watching the physical arm: what is real, what is not, and what the operator can do about the link. */
+function ArmBanner() {
+  const s = useUi((x) => x.status), a = s.arm;
+  if (s.source !== "arm" || !a) return null;
+  return (
+    <div className={`fallback armlink ${a.ok ? "" : "lost"}`} role={a.ok ? "status" : "alert"} data-testid="arm-banner" data-ok={a.ok}>
+      {a.ok ? <Radio size={16} /> : <AlertTriangle size={16} />}
+      <span>{!a.ok ? <><b>No signal from the arm.</b> {a.error} The twin shows the last pose; it reconnects by itself.</>
+        : <><b>{a.demo ? "Demo arm: no hardware is connected." : "The twin follows the real arm."}</b> The cubes in the twin are virtual{Object.values(s.live_cameras ?? {}).some((c) => c?.real) ? ", the camera pictures are real" : " and so are the camera pictures"}, and the app cannot move the arm. {a.warning || (a.torque ? "Torque is on, so the joints are stiff." : "Torque is off: move the arm by hand and the model replans from its pose.")}</>}</span>
+      <span className="grow" /><span className="num t2">{a.port} · {fmt(a.hz, 0)}<em> Hz</em></span>
+    </div>
+  );
+}
+
 function FallbackBanner() {
   const s = useUi((x) => x.status), [seen, setSeen] = useState("");
   const f = s.fallback, key = f ? `${f.run_id}${f.reason}` : "";
@@ -87,6 +102,19 @@ function FallbackBanner() {
   );
 }
 
+/** The arm is worked from here: what to do now, Start and Stop. */
+function StationBar() {
+  const s = useUi((x) => x.status), up = useUi((x) => x.link.main), t = s.station!, placing = t.phase === "placing", moving = ["countdown", "running", "parking"].includes(t.phase), u = t.trial;
+  return (
+    <span className="ext station" data-testid="station" data-phase={t.phase} data-ready={t.ready}>
+      {placing ? <button className="btn primary big" onClick={start} disabled={!up || !t.ready} data-testid="start"><Play />{u ? `Start trial ${u.trial_id}` : "Start the arm"}</button>
+        : !moving ? null : <button className="btn big" onClick={() => command("stop")} disabled={!up} data-testid="stop"><Square />Stop</button>}
+      <b className={placing ? (t.ready ? "ok" : "warn") : ""}>{placing ? (t.ready ? "Ready" : `Not ready: ${t.hint || "measuring"}`) : t.phase === "countdown" ? `Hands off! ${t.left ?? 0}` : t.phase === "parking" ? "Folding down" : t.phase === "checking" ? `One moment: ${t.hint}` : t.phase === "scoring" ? "Confirm the score" : "Sorting"}</b>
+      {u && <button className="btn sm" onClick={() => go("judge")} data-testid="trial-chip">Trial {u.done + 1} of {u.total}</button>}
+    </span>
+  );
+}
+
 function CommandBar() {
   const { status: s, form, set, link } = useUi();
   const f = (p: Partial<typeof form>) => set({ form: { ...form, ...p } });
@@ -95,11 +123,12 @@ function CommandBar() {
   return (
     <div className="cmdbar" role="toolbar" aria-label="Run controls">
       <RunState />
+      <EngineSwitch />
       <ModeSwitch />
-      {s.external ? <span className="ext"><Badge tone="info">{s.source === "real" ? "Real arm" : "Mock rig"}</Badge><span className="t2">Run by the robot program. You can watch and stop it here.</span></span> : <>
-      <select className="field" aria-label="Source" value={form.source} onChange={(e) => f({ source: e.target.value })}>
-        <option value="sim">Twin</option><option value="mock">Mock rig</option>
-      </select>
+      {s.station ? <StationBar /> : s.external ? <span className="ext"><Badge tone="info">{s.source === "real" ? "Real arm" : "Mock rig"}</Badge><span className="t2">Run by the robot program. You can watch and stop it here.</span></span> : <>
+      {!s.engine && <select className="field" aria-label="Source" value={form.source} onChange={(e) => f({ source: e.target.value })}>
+        <option value="sim">Twin</option><option value="mock">Mock rig</option><option value="arm">Real arm (watch)</option>
+      </select>}
       <select className="field" aria-label="Scenario" value={form.condition} onChange={(e) => f({ condition: e.target.value })}>
         {CONDITIONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
       </select>
@@ -147,8 +176,8 @@ function StatusBar() {
   return (
     <footer className="statusbar">
       {s.camera_mode && <span><Badge tone={s.fallback ? "warn" : "info"}>{MODE_NAME[s.camera_mode]}{s.fallback ? " (fallback)" : ""}</Badge></span>}
-      <span><i>Source</i>{ws === "replay" && replayRun ? "Replay" : s.source === "real" ? "Real arm" : s.source === "mock" ? "Mock rig" : "Twin"}</span>
-      <span><i>Sim time</i><Live get={() => fmt(live.latest?.t ?? NaN, 1)} unit="s" /></span>
+      <span><i>Source</i>{ws === "replay" && replayRun ? "Replay" : s.source === "arm" ? (s.arm?.demo ? "Demo arm, virtual cubes" : "Real arm, virtual cubes") : s.source === "real" ? "Real arm" : s.source === "mock" ? "Mock rig" : "Twin"}</span>
+      <span><i>{s.source === "real" ? "Run time" : "Sim time"}</i><Live get={() => fmt(live.latest?.t ?? NaN, 1)} unit="s" /></span>
       <span title="Simulated time divided by wall-clock time"><i>Real-time factor</i><Live get={() => fmt(live.value("rtf"), 2)} /></span>
       <span><i>Display</i><span className="num">{fps}<em>fps</em></span></span>
       {(s.cameras ?? []).filter((c) => c.active).map((c) => <CameraChip key={c.camera} id={c.camera} want={c.fps} fps={cam[c.camera] ?? 0} lost={p.camera_dropped?.[c.camera] ?? 0} delay={p.camera_delay_ms?.[c.camera]} locked={c.exposure_locked} live={isBusy(s)} />)}
@@ -214,8 +243,9 @@ function useShortcuts() {
       const ui = useUi.getState(), t = e.target as HTMLElement;
       if (e.key === " " && e.shiftKey) { e.preventDefault(); command("estop"); return; }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); ui.set({ palette: !ui.palette, help: false }); return; }
-      if (e.key === "Escape") { ui.set({ palette: false, help: false, welcome: false, inbox: false }); return; }
-      if (ui.welcome || ui.inbox) return;
+      if (e.key === "Escape") { ui.set({ palette: false, help: false, welcome: false, inbox: false, armDialog: false }); return; }
+      if (e.key === " " && ui.status.station && ["countdown", "running", "parking"].includes(ui.status.station.phase)) { e.preventDefault(); command("estop"); return; }     // like in the terminal
+      if (ui.welcome || ui.inbox || ui.armDialog) return;
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); start(); return; }
       if (ui.palette || e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(t.tagName)) return;
       if (e.key === " ") {
@@ -250,7 +280,7 @@ const VIEWS: Record<Workspace, React.LazyExoticComponent<() => ReactNode>> = {
 };
 
 export function App() {
-  const { ws, inspector, set, link, everUp, prefs, layout } = useUi();
+  const { ws, inspector, set, link, everUp, prefs, layout, switching } = useUi();
   useShortcuts();
   useGuardPoll();
   const View = VIEWS[ws] ?? VIEWS.operate, bare = ws === "present" || ws === "theatre", solo = ws === "theatre" && /[?&]solo=1/.test(location.hash);
@@ -272,8 +302,10 @@ export function App() {
         <Tip text="Inspector ([)"><button className="btn ghost icon" aria-label="Toggle inspector" aria-pressed={inspector} onClick={() => set({ inspector: !inspector })}>{inspector ? <SidebarClose /> : <SidebarOpen />}</button></Tip>
       </header>
       <main key={`${ws}${prefs.angle}${layout}`}>
-        {everUp && !link.main && <div className="offline" role="alert">Connection to the runtime lost. Values are frozen; reconnecting.</div>}
+        {!link.main && switching ? null : everUp && !link.main && <div className="offline" role="alert">Connection to the runtime lost. Values are frozen; reconnecting.</div>}
         {ws !== "present" && <HoldBanner />}
+        {!bare && <EngineBanner />}
+        {!bare && <ArmBanner />}
         {!bare && <FallbackBanner />}
         <Suspense fallback={<div className="empty">Loading</div>}><View /></Suspense>
       </main>
@@ -282,6 +314,7 @@ export function App() {
       <Palette />
       <Help />
       <Notifications />
+      <ArmDialog />
       {!bare && <Welcome />}
       <Toaster theme="dark" position={bare ? "top-center" : "bottom-right"} offset={40} toastOptions={{ style: { background: "var(--raised)", border: "1px solid var(--line-strong)", color: "var(--text)", font: "13px var(--ui)" } }} />
     </div>

@@ -4,7 +4,7 @@ import { Camera, CameraOff, Eye } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Feed } from "../core/feed";
 import { loadManifest, MODE_NAME, modeLock, setCameraMode, useFeed, useUi } from "../core/store";
-import { type Candidate, CUBE_HEX, CUBE_INK, type Decision, type Manifest, type WristMsg } from "../core/types";
+import { type Candidate, CUBE_HEX, CUBE_INK, type Decision, type Manifest, type Status, type WristMsg } from "../core/types";
 import { Badge, Bin, Cube, Empty, fmt, Tip } from "../design/ui";
 
 export const TERM_LABEL: Record<string, string> = {
@@ -89,6 +89,7 @@ export function WristPanel({ feed, mode }: { feed: Feed; mode?: string }) {
   useFeed(feed);
   const s = useUi((x) => x.status), on = (mode ?? s.camera_mode ?? "overhead_wrist") === "overhead_wrist", lock = modeLock(s), [, tick] = useState(0);
   useEffect(() => { const t = setInterval(() => tick((x) => x + 1), 400); return () => clearInterval(t); }, []);
+  if (!on && feed.live && s.station?.wrist_view) return <div className="wristp" data-testid="wrist-view"><div className="camera"><CameraView feed={feed} camera="wrist" overlay={false} /></div><p className="t3 small pad-x">Live picture for you. In this mode the robot decides from the overhead camera alone.</p></div>;
   if (!on) return (
     <div className="wristoff" data-testid="wrist-off"><CameraOff size={26} /><b>{feed.live && s.fallback ? "Wrist camera lost" : "Wrist camera off"}</b>
       <p>In {MODE_NAME.overhead_only} the robot works from the overhead picture alone, with models trained for one camera. It cannot check a grasp or a release from close up.</p>
@@ -99,7 +100,7 @@ export function WristPanel({ feed, mode }: { feed: Feed; mode?: string }) {
   return (
     <div className="wristp" data-testid="wrist-panel">
       <div className="camera"><CameraView feed={feed} camera="wrist" />
-        {w && <div className="hud">
+        {w && !feed.frames.wrist?.real && <div className="hud">
           {w.rim && <span title="Where the cube would come to rest if the gripper opened now"><span className={`rimv ${w.rim}`}>{w.rim === "inside" ? "Lands inside" : w.rim === "rim" ? "Lands on the rim" : "Lands outside"}</span><span className="num t2">{fmt(w.clear_mm ?? 0, 0)}<em>mm free</em></span></span>}
           {p > 0.15 && <span>Held <Cube i={k} /><span className="num">{fmt(p * 100, 0)}<em>%</em></span></span>}
           {near !== undefined && <span title="Cube to jaw axis: along the jaw, across the jaw"><Cube i={near} /><span className="num">{fmt(w.offset_mm[near][0], 1)} <em>/</em> {fmt(w.offset_mm[near][1], 1)}<em>mm</em></span></span>}
@@ -129,6 +130,9 @@ function drawZone(g: CanvasRenderingContext2D, w: number, q: number) {
   g.restore();
 }
 
+/** Panel title of a camera: says when the picture is the twin's although the arm is real. */
+export const camTitle = (s: Status, k: "overhead" | "wrist") => `${k === "wrist" ? "Wrist" : "Overhead"} camera${s.source !== "arm" ? "" : s.live_cameras?.[k]?.real ? " (real)" : " (virtual)"}`;
+
 export function CameraView({ feed, camera, overlay = true, showPaths = true, label }: { feed: Feed; camera: "overhead" | "wrist"; overlay?: boolean; showPaths?: boolean; label?: string }) {
   const ref = useRef<HTMLCanvasElement>(null), [has, setHas] = useState(false), man = useRef<Manifest | null>(null);
   useEffect(() => { loadManifest().then((m) => { man.current = m; }); }, []);
@@ -146,11 +150,12 @@ export function CameraView({ feed, camera, overlay = true, showPaths = true, lab
       if (c.width !== f.w) { c.width = f.w; c.height = f.h; }
       const g = c.getContext("2d")!;
       try { g.drawImage(f.bmp, 0, 0, f.w, f.h); } catch { return; }                 // the bitmap was replaced mid-frame
+      if (f.real) return;                                                          // the overlays belong to the virtual cubes
       if (camera === "overhead" && overlay && feed.live) drawZone(g, f.w, f.w / Math.max(120, Math.min(c.clientWidth || f.w, (c.clientHeight || f.h) * (f.w / f.h))));
       const m = man.current, p = feed.perception;
       if (camera === "wrist") { if (overlay && feed.wrist) drawWrist(g, f.w, f.h, feed.wrist, Math.max(1, f.w / Math.max(120, Math.min(c.clientWidth || f.w, (c.clientHeight || f.h) * (f.w / f.h))))); return; }
-      if (camera !== "overhead" || !overlay || !m || !p || p.base_pose?.length !== 3 || Math.abs(f.w / f.h - m.overhead.w / m.overhead.h) > 0.02) return;   // older runs: other camera
-      const k = f.w / m.overhead.w, cam = m.overhead, b = p.base_pose, co = Math.cos(b[2]), si = Math.sin(b[2]);
+      if (camera !== "overhead" || !overlay || !m || !p || p.base_pose?.length !== 3 || Math.abs(f.w / f.h - (feed.live && useUi.getState().status.camera_view ? useUi.getState().status.camera_view!.w / useUi.getState().status.camera_view!.h : m.overhead.w / m.overhead.h)) > 0.02) return;   // older runs: other camera
+      const cam = (feed.live && useUi.getState().status.camera_view) || m.overhead, k = f.w / cam.w, b = p.base_pose, co = Math.cos(b[2]), si = Math.sin(b[2]);
       const px = (q: ArrayLike<number>): [number, number] => {
         const w = [b[0] + co * q[0] - si * q[1] - cam.pos[0], b[1] + si * q[0] + co * q[1] - cam.pos[1], q[2] - cam.pos[2]];
         const R = cam.R, x = R[0][0] * w[0] + R[1][0] * w[1] + R[2][0] * w[2], y = R[0][1] * w[0] + R[1][1] * w[1] + R[2][1] * w[2], z = R[0][2] * w[0] + R[1][2] * w[1] + R[2][2] * w[2];

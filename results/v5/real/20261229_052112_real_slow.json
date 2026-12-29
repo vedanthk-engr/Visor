@@ -1,0 +1,53 @@
+{
+ "run_id": "20261229_052112_real_slow",
+ "args": {
+  "station": true,
+  "speed": "slow",
+  "slow": true,
+  "backend": "real",
+  "camera_mode": "overhead_wrist"
+ },
+ "episodes": [
+  {
+   "episode": 0,
+   "seed": 940007,
+   "tag": "slow",
+   "speed": "slow",
+   "backend": "real",
+   "success": true,
+   "cubes_correct": 3,
+   "aborted": "",
+   "wall_s": 130.2,
+   "safety": {
+    "clamp_limit": 227,
+    "clamp_speed": 122,
+    "clamp_accel": 94,
+    "released": 1,
+    "torque_off": 1
+   },
+   "camera_mode": "overhead_wrist",
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 1
+   },
+   "plan_steps": 38,
+   "latency_mean_ms": 75.3,
+   "calib": "calib file",
+   "fallback": {
+    "reason": "no new wrist picture for 480 ms (heartbeat)",
+    "age_ms": 480
+   },
+   "twin": {
+    "n": 38,
+    "link_p50_mm": 9.4,
+    "link_p95_mm": 20.1,
+    "cube_p50_mm": 0.9,
+    "cube_p95_mm": 46.2,
+    "cube_max_mm": 51.3
+   },
+   "collision_steps": 0,
+   "sim_time_s": 118.7023606300354
+  }
+ ]
+}
