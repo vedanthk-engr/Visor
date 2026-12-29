@@ -29,7 +29,7 @@ from visor.paths import load_config  # noqa: E402
 class Launcher:
     def __init__(self, a):
         self.a, self.hw = a, load_config(a.config).get("hw", {})
-        self.mode = dict.fromkeys(E.KINDS, a.camera_mode or "overhead_wrist")
+        self.mode = dict(sim=a.camera_mode or "overhead_wrist", mock=a.camera_mode or "overhead_wrist", real=a.camera_mode or "overhead_wrist")
         self.child: subprocess.Popen | None = None
         self.procs: list[subprocess.Popen] = []
         self.spare: subprocess.Popen | None = None              # scripts/engine_host.py: loaded and waiting for the next change
@@ -40,7 +40,7 @@ class Launcher:
         print(f"[mission control] {s}", flush=True)
 
     def start(self, kind: str, note: str = "") -> subprocess.Popen:
-        a, info = self.a, dict(kind=kind, note=note, port=E.port_of(self.hw)[0])
+        a, info = self.a, dict(kind=kind, note=note, port=self.hw.get("port"))
         env = dict(os.environ, VISOR_ENGINE=json.dumps(info), PYTHONUNBUFFERED="1")
         base = ["--port", str(a.port), "--camera-mode", self.mode[kind], "--config", a.config]
         what = ["--headless", "--autorun"] if kind == "sim" else ["--backend", kind, "--seed", str(a.seed), "--mock_seed", str(a.mock_seed)]
@@ -142,9 +142,8 @@ class Launcher:
             return 1
         kind, note = a.engine, ""
         if kind == "auto":
-            port, no = E.port_of(self.hw)
-            kind = "real" if port else "sim"
-            note = "" if kind == "real" else f"{no} Until then this is the simulation. Then press Connect."
+            kind = "real" if E.port_there(self.hw) else "sim"
+            note = "" if kind == "real" else f"The arm is not plugged in ({self.hw.get('port')} was not found), so this is the simulation. Plug the USB in, switch 12 V on and press Connect."
         threading.Thread(target=self.windows, daemon=True).start()
         crashes = 0
         while not self.end.is_set():

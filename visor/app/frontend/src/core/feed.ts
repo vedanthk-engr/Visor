@@ -68,9 +68,6 @@ export abstract class Feed {
   private subs = new Set<() => void>();
   subscribe = (f: () => void) => { this.subs.add(f); return () => { this.subs.delete(f); }; };
   getVersion = () => this.version;
-  /** The real arm stamps its messages with the clock of the computer: count from the start of the run, as the simulation does. */
-  private zero = 0;
-  protected rel(m: any) { if (m.t > 1e6) m.t -= (this.zero ||= m.t); return m; }
   protected bump() { this.version++; this.subs.forEach((f) => f()); }
 
   abstract readonly live: boolean;
@@ -128,7 +125,6 @@ export abstract class Feed {
     return undefined;
   }
   reset() {
-    this.zero = 0;
     this.decision = this.perception = this.outcome = this.summary = this.wrist = null;
     this.decisions = []; this.outcomes = []; this.events = []; this.wrists = [];
     this.hist.clear();
@@ -156,7 +152,6 @@ export class LiveFeed extends Feed {
   private lastArrival = 0;
 
   onMessage(m: any) {
-    this.rel(m);
     if (m.type === "state") return this.onState(m);
     if (m.type === "frame") {
       const p = this.frames[m.camera];
@@ -234,7 +229,7 @@ export class ReplayFeed extends Feed {
       const n = dv.getUint32(o, true);
       o += 4;
       if (o + n > buf.length) break;
-      const m = this.rel(decode(buf.subarray(o, o + n)));
+      const m = decode(buf.subarray(o, o + n)) as any;
       o += n;
       if (m.type === "meta") { this.meta = m; this.layout = m.layout; }
       else if (m.type === "scene") { epoch = m.epoch; this.scene = m; this.states = []; this.all.push({ i: this.all.length, t: 0, m }); }

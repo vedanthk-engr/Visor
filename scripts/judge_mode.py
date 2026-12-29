@@ -80,7 +80,7 @@ def main() -> None:
     ap.add_argument("--max-units", type=int, default=None)
     ap.add_argument("--no-video", action="store_true")
     ap.add_argument("--screen", action="store_true", help="also record the Mission Control screen (real trials)")
-    ap.add_argument("--profile", choices=["demo", "medium", "trial"], default="trial")
+    ap.add_argument("--profile", choices=["demo", "trial"], default="trial")
     ap.add_argument("--mock_seed", type=int, default=0)
     ap.add_argument("--app", action="store_true", help="serve Mission Control with Judge Mode")
     ap.add_argument("--realtime", action="store_true", help="Mock/simulation with --app: no faster than the clock (for an audience)")

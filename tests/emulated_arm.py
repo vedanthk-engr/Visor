@@ -30,11 +30,10 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 class World(threading.Thread):
     """Owns the hidden world and its pictures; runs at the clock's speed."""
 
-    def __init__(self, two: bool = False):
+    def __init__(self):
         super().__init__(daemon=True)
         self.jobs, self.state, self.frame, self.target, self.on = queue.Queue(), None, None, None, False
         self.bus = self.camera = True
-        self.two, self.wframe = two, None          # two: the wrist camera as well
         self.ready = threading.Event()
         self.seq = 0
 
@@ -48,7 +47,7 @@ class World(threading.Thread):
         sc = Scene()
         sc.set_camera_side(True)
         w = MockWorld(Gaps.random(np.random.default_rng(0), level=1.0), sc, seed=0)
-        rob, cam, wcam = MockRobot(w), MockCamera(w), MockCamera(w, camera="wrist")
+        rob, cam = MockRobot(w), MockCamera(w)
         self.base, self.ik, self.w = tuple(NOMINAL_BASE), sc.ik, w
         q0 = np.clip(R.REST_Q, *np.array(w.scene.m.jnt_range[:6]).T)
         self.q0 = q0
@@ -81,10 +80,6 @@ class World(threading.Thread):
                 f = cam._shoot()
                 f.t, f.seq = time.time(), self.seq
                 self.frame = f
-                if self.two:
-                    g = wcam._shoot()
-                    g.t, g.seq = f.t, self.seq
-                    self.wframe = g
             self.ready.set()
             time.sleep(max(0.0, 0.05 - (time.time() - now)))
 
@@ -137,17 +132,10 @@ class Camera:
         return replace(f, rgb=np.clip(f.rgb * self.soft, 0, 255).astype(np.uint8))
 
 
-class Wrist(Camera):
-    def heartbeat(self): return self.w.wframe.t
-    def read(self): return self.w.wframe
-
-
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--folder", required=True)
     ap.add_argument("--port", type=int, default=8791)
-    ap.add_argument("--camera-mode", dest="mode", choices=["overhead_only", "overhead_wrist"], default="overhead_only")
-    ap.add_argument("--all-speeds", dest="all_speeds", action="store_true", help="Medium and Full without the clean slow runs")
     a = ap.parse_args()
     d = Path(a.folder).resolve()
     calib = d / "calib"
@@ -167,22 +155,19 @@ def main() -> None:
     from visor.finale.scenegen import Geometry
     cfg = yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))
     cfg["hw"]["calib_dir"], cfg["paths"]["results"] = str(calib), str(d / "results")
-    cfg["hw"]["station_all_speeds"] = a.all_speeds      # the tests check the lock itself, whatever the operator set
-    cfg["hw"]["grasp_aim"] = dict(cfg["hw"].get("grasp_aim") or {}, across_mm=0.0, gate_mm=9.0)     # the twin's fingers are centred
+    cfg["hw"]["station_all_speeds"] = False      # the tests check the lock itself, whatever the operator set
     (d / "config.yaml").write_text(yaml.safe_dump(cfg), encoding="utf-8")
-    w = World(a.mode == "overhead_wrist")
+    w = World()
     w.start()
     w.ready.wait(60)
     (calib / "base_pose.json").write_text(json.dumps(dict(base=list(w.base), method="touch")), encoding="utf-8")
 
     def build(x, c):
-        cam, two = load_camera(calib), a.mode == "overhead_wrist"
-        be = HardwareBackend(Robot(w), Camera(w), w.ik, cam, safety=RealSafety(Robot(w), w.ik, slow=True), world=None,
-                             wrist=Wrist(w) if two else None, wrist_cam=w.w.scene.wrist_mount() if two else None)
+        cam = load_camera(calib)
+        be = HardwareBackend(Robot(w), Camera(w), w.ik, cam, safety=RealSafety(Robot(w), w.ik, slow=True), world=None)
         be.fixed_base, be.camera_opposite = list(w.base), True
         return be, calib
     R._build_backend = build
-    R.check_wrist = lambda *k: None                                          # its pictures come at 20 per second, not 30
     SceneCheck.load = classmethod(lambda cls, c, base, q: cls(base, w.frame.rgb.copy(), load_camera(calib), w.q0))
     factory.open_usb_camera = lambda *k: (_ for _ in ()).throw(RuntimeError("emulated arm has no wrist picture"))
     preflight.write = lambda *k: None
@@ -234,7 +219,7 @@ def main() -> None:
             self.wfile.write(r)
     threading.Thread(target=HTTPServer(("127.0.0.1", a.port + 1), Hands).serve_forever, daemon=True).start()
     del Geometry
-    sys.argv = ["robot_station.py", "--backend", "real", "--port", str(a.port), "--config", str(d / "config.yaml"), "--camera-mode", a.mode]
+    sys.argv = ["robot_station.py", "--backend", "real", "--port", str(a.port), "--config", str(d / "config.yaml"), "--camera-mode", "overhead_only"]
     code = 1
     try:
         code = RS.main()

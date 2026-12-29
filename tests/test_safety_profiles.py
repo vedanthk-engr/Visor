@@ -14,7 +14,7 @@ def test_profiles_below_caps():
         profiles.get("fast")
 
 
-@pytest.mark.parametrize("name", ["demo", "medium", "trial"])
+@pytest.mark.parametrize("name", ["demo", "trial"])
 def test_mock_arm_respects_profile(name):
     from visor.hw.factory import make_mock_backend
     be = make_mock_backend(seed=2, cam_params="nominal", with_depth=False)

@@ -17,7 +17,6 @@ hand in the zone         hold pose; resume after 1 s clear    safety_hold
 """
 from __future__ import annotations
 
-import threading
 import time
 from pathlib import Path
 
@@ -44,9 +43,6 @@ class SafetyGuard:
         self.relocate = None                 # real arm: measures a moved camera again, () -> "" or why not (run_real.py)
         self._confirm = False                # a confirmation asked for from another thread (app, terminal)
         self.holding: set[str] = set()       # causes of the current hold: "force", "zone"
-        self._zone_lock = threading.RLock()  # real arm: the look and the moving arm both bring pictures
-        self._seq = None                     # number of the picture checked last
-        self.frame_t = 0.0                   # perf_counter of the last check
         self.counts = dict(operator_estop=0, auto_hard_stop=0, safety_hold=0)
 
     # ------------------------------------------------------------------ bookkeeping
@@ -92,31 +88,17 @@ class SafetyGuard:
         return []
 
     # ------------------------------------------------------------------ per overhead frame
-    def frame(self, t: float, rgb: np.ndarray, q, seq: int | None = None, moving: bool = False) -> dict | None:
-        """``seq``: number of the camera picture. The zone counts consecutive pictures, so the same one never counts twice.
-        ``moving``: called from inside a control step; the operator's confirmation then waits for the next look."""
-        if self.zone is None or not self._zone_lock.acquire(blocking=not moving):
-            return None                          # (moving: the look checks a picture at this very moment)
-        try:
-            self.frame_t = time.perf_counter()
-            if seq is not None and seq == self._seq:
-                r = self.zone.last
-            else:
-                self._seq = seq
-                r = self._frame(t, rgb, q)
-            if self._confirm and not moving:
-                self._confirm = False
-                self.confirm_zone(t)
-            return r
-        finally:
-            self._zone_lock.release()
-
-    def _frame(self, t: float, rgb: np.ndarray, q) -> dict:
+    def frame(self, t: float, rgb: np.ndarray, q) -> dict | None:
+        if self.zone is None:
+            return None
         r = self.zone.update(t, rgb, q)
         if r["intrusion"] and "zone" not in self.holding and self.safety.state not in ("estop", "stopped"):
             self._log("intrusion", area=r["area"], blobs=len(r["blobs"]), **({"camera_moved": True} if r.get("camera_moved") else {}))
             self.holding.add("zone")
             self.safety.enter_hold()
+        if self._confirm:
+            self._confirm = False
+            self.confirm_zone(t)
         return r
 
     def request_confirm(self) -> bool:

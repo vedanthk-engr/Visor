@@ -4,13 +4,12 @@ import { command, live, MODE_NAME, modeLock, setCameraMode, useUi } from "../cor
 import { JOINTS } from "../core/types";
 import { Badge, Empty, fmt, Live, LiveBar, loadTone, Panel } from "../design/ui";
 import { ArmTools } from "../shell/Arm";
-import { Devices } from "../shell/Devices";
 import { Split } from "../shell/Split";
 import { useApi } from "./api";
 
 const GATES = [
   { name: "Connect", what: "Choose Real arm at the top. The arm is limp and the live picture tells you where the cubes and bins may lie." },
-  { name: "Slow", what: "Press Start and confirm. The arm moves at 30 % speed. Use it for the first run after anything was changed." },
+  { name: "Slow", what: "Press Start and confirm. The arm moves at 30 % speed. Three clean runs in a row unlock the faster speeds." },
   { name: "Medium and full", what: "Chosen in the start dialog. Every command still goes through the safety layer." },
   { name: "Trials", what: "Judge page: new session, place, start, confirm the score." },
 ];
@@ -50,8 +49,8 @@ export default function Hardware() {
               <td className="r"><Live get={() => fmt(live.value(`current.${i}`), 2)} unit="A" /></td><td className="r"><Live get={() => fmt(live.value(`voltage.${i}`), 1)} unit="V" /></td><td className="r"><Live get={() => fmt(live.value(`temperature.${i}`), 0)} unit="°C" /></td></tr>)}</tbody></table>
         </Panel>
       </Split>
-      <Split id="hw-r" dir="col" sizes={[46, 22, 32]}>
-        <Panel title="Arm and cameras" sub="recognised automatically; choose yourself if something is wrong" pad><Devices /><h3 className="h">{`Used in ${MODE_NAME[mode]}`}</h3><div className="stack" data-testid="hw-cameras">
+      <Split id="hw-r" dir="col" sizes={[27, 41, 32]}>
+        <Panel title="Cameras this mode needs" sub={MODE_NAME[mode]} pad><div className="stack" data-testid="hw-cameras">
           <dl className="kv">{(s.cameras ?? []).map((c) => { const need = c.camera === "overhead" || two, out = c.camera === "wrist" && s.wrist_unplugged; return (
             <div key={c.camera}><dt>{c.camera === "wrist" ? "Wrist" : "Overhead"}: {c.name}</dt><dd>{s.source === "arm" ? (s.live_cameras?.[c.camera]?.real ? <Badge tone="ok">live</Badge> : <span title={s.live_cameras?.[c.camera]?.error}><Badge tone="warn">virtual</Badge></span>) : !need ? <Badge>not needed</Badge> : out ? <Badge tone="danger">no pictures</Badge> : <Badge tone="ok">ready</Badge>}</dd></div>); })}</dl>
           {dead ? <div className="warnbox" role="alert"><p>An episode with both cameras does not start while the wrist camera is silent.</p><button className="btn primary sm" disabled={!!lock} onClick={() => setCameraMode("overhead_only")}>Use Overhead only</button></div>
@@ -60,7 +59,7 @@ export default function Hardware() {
         </div></Panel>
         <Panel title="Getting to full speed" sub="everything from this window" pad><div className="stack">
           {GATES.map((g, i) => <div key={g.name} className="gate"><Badge tone={i === 0 ? "info" : undefined}>{i + 1}</Badge><div><h3>{g.name}</h3><p className="t2">{g.what}</p></div></div>)}
-          <dl className="kv"><div><dt>Clean slow episodes so far{unlock && !real ? " (Mock rig)" : ""}</dt><dd className="num">{unlock?.clean_slow_episodes ?? 0} / 3</dd></div><div><dt>Port in use</dt><dd className="num">{s.engine?.port ?? "–"}</dd></div></dl>
+          <dl className="kv"><div><dt>Clean slow episodes so far{unlock && !real ? " (Mock rig)" : ""}</dt><dd className="num">{unlock?.clean_slow_episodes ?? 0} / 3</dd></div><div><dt>Port</dt><dd className="num">{h?.hw?.port ?? "–"}</dd></div></dl>
         </div></Panel>
         <Panel title="Tools for the real arm" sub="calibration and checks"><div className="pad-x"><ArmTools /></div><h3 className="h pad-x">Saved calibration</h3>{h && Object.keys(h.calib).length ? <div className="files">{Object.entries<any>(h.calib).map(([k, v]) => <details key={k}><summary><span className="num">{k}</span><span className="t3">{new Date(v.mtime * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</span></summary>
           <dl className="kv">{Object.entries(v.data ?? {}).slice(0, 14).map(([a, b]) => <div key={a}><dt>{a.replaceAll("_", " ")}</dt><dd className="num clip" title={show(b)}>{show(b)}</dd></div>)}</dl></details>)}</div> : <Empty title="No calibration files">Run the steps on the left.</Empty>}</Panel>

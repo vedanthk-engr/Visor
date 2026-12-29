@@ -485,7 +485,7 @@ class Gateway:
             self.status["arm"] = None
         self._auto_at = None
         self._end_recording()
-        ver = "v5" if cam_mode else "v3"
+        ver = "v4" if cam_mode else "v3"
         run_id = time.strftime(f"{ver}_%Y%m%d_%H%M%S") + f"_{source}_{cond}_{seed}"
         self.keep.clear()
         self.lat.clear()

@@ -41,18 +41,9 @@ trial goes on. Do not call anything in the app from the trial runner without thi
 
 1. The arm's place in the picture depends on the calibrated base pose. `VisorAgent.reset` passes it on after the base calibration; until then the ignored area is wider.
 2. The parked arm's shadow is part of the background. A pixel that gets brighter and has the table's colour means the table was uncovered, so it is not an intruder.
-   On the real (wooden) table also: a margin around the arm that grows with height and ignores only what looks like the arm; anything lighter than the table ever was; anything large that moves (`ZoneConfig`, `_margin`, `_lit`, `_sweep`).
 3. The background is learnt again for every new scene (`SafetyGuard.new_scene`).
 
 `scripts/zone_eval.py` measures detected hands and, separately, how many hand-free episodes would be stopped.
-
-## Real arm in Mission Control (v5.1)
-
-- `visor/telemetry/live.py` sends joints (40 Hz) and pictures (25 Hz) to the window from threads of its own, so the window does not wait for the planner. A decision is sent before its move starts (`VisorAgent.on_decided`).
-- `upgrades.adaptive_lead`: the look starts early enough that looking and planning end together with the move.
-- `hw.grasp_aim`: where this gripper has to aim across the jaw, measured on its own grasps (`scripts/real_grasps.py`).
-- `visor/hw/devices.py`: port and cameras are recognised by USB chip and by Windows name. The operator's choice is kept in `calib/devices.yaml`.
-- `scripts/bench_station.py` measures run time, pause and delay on an emulated arm.
 
 ## Configuration
 

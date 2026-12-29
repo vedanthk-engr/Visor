@@ -109,8 +109,6 @@ def main() -> None:
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(yaml.safe_dump(data), encoding="utf-8")
         print(f"saved {file}")
-        from visor.hw import devices
-        devices.save({k: v for k, v in devices.choice().items() if k not in need})      # this answer is newer than a choice made in the window
     from visor.hw.factory import open_usb_camera
     cams = {k: open_usb_camera(cfg, k) for k in need}
     try:

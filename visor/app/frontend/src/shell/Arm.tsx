@@ -34,7 +34,6 @@ export function EngineBanner() {
   return (
     <div className="fallback" role="alert" data-testid="engine-note">
       <AlertTriangle size={16} /><span>{e.note}</span><span className="grow" />
-      <button className="btn sm" onClick={() => go("hardware")} data-testid="choose-devices">Choose port and cameras</button>
       <button className="btn primary sm" onClick={() => engineTo("real")}><Plug />Connect the real arm</button>
     </div>
   );

@@ -84,7 +84,6 @@ def run_real(steps, cfg) -> dict:
                     if lost:
                         r["error"] = "not seen: " + ", ".join(lost)
             elif name == "wrist":                         # the arm stays torque-off; the jaw is closed by hand
-                from visor.hw.arm_reader import find_port
                 from visor.hw.robot import SO101Robot
                 from visor.sim.scene import Scene
                 sc = Scene()
@@ -92,7 +91,7 @@ def run_real(steps, cfg) -> dict:
                 nominal = sc.wrist_mount()
                 wcam = open_usb_camera(cfg, "wrist")
                 wcam.connect()
-                bot = SO101Robot(find_port(hw.get("port")), hw.get("robot_id", "visor_so101"))
+                bot = SO101Robot(hw.get("port", "COM3"), hw.get("robot_id", "visor_so101"))
                 bot.connect()
                 try:
                     while True:

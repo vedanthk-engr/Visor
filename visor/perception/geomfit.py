@@ -40,32 +40,6 @@ def label(rgb, wb, rules, min_v, out):
 
 
 @njit(cache=True, nogil=True)
-def label_surface(blur, ref, rgb, lim, cube_red, roi):
-    """Colour labels on a wooden table (real rig), in one pass: colour of every pixel relative to the bare table around it.
-    Returns (labels 1 red / 2 green / 4 blue, pale green, pale blue, red enough for a bin, red enough for a cube)."""
-    H, W = roi.shape
-    f = np.float32
-    lab, pg, pb = np.zeros((H, W), np.uint8), np.zeros((H, W), np.uint8), np.zeros((H, W), np.uint8)
-    br, tr = np.zeros((H, W), np.uint8), np.zeros((H, W), np.uint8)
-    for v in range(H):
-        for u in range(W):
-            r, g, b = f(blur[v, u, 0]) / ref[v, u, 0], f(blur[v, u, 1]) / ref[v, u, 1], f(blur[v, u, 2]) / ref[v, u, 2]
-            s = f(f(f(r + g) + b) + f(1e-6))
-            r, g, b = f(r / s), f(g / s), f(b / s)
-            red, green, blue = min(f(r - g), f(r - b)), min(f(g - r), f(g - b)), min(f(b - r), f(b - g))
-            br[v, u], tr[v, u] = red > f(0.08), red > cube_red
-            if not roi[v, u]:
-                continue
-            bg = f(b - g)
-            if f(g - r) > f(0.08) and bg < f(0.03) and bg > f(-0.05) and rgb[v, u, 1] > 150:
-                pg[v, u] = 1
-            if max(rgb[v, u, 0], rgb[v, u, 1], rgb[v, u, 2]) > 40:
-                lab[v, u] = (1 if red > lim[0] else 0) | (2 if green > lim[1] else 0) | (4 if blue > lim[2] else 0)
-                pb[v, u] = 1 if f(b - r) > f(0.15) and bg > f(0.01) and not pg[v, u] else 0
-    return lab, pg, pb, br, tr
-
-
-@njit(cache=True, nogil=True)
 def _hull(P, n, out):
     """Convex hull (monotone chain) of P[:n]; returns the number of vertices in ``out`` (counter-clockwise in x, y)."""
     idx = np.argsort(P[:n, 0] + 1e-9 * P[:n, 1])

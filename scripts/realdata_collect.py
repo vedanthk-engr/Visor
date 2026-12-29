@@ -47,7 +47,7 @@ def main() -> None:
     ap.add_argument("--condition-every", dest="condition_every", type=int, default=10)
     ap.add_argument("--max-plan-steps", dest="max_plan_steps", type=int, default=90)
     ap.add_argument("--confirm-timeout", dest="confirm_timeout", type=float, default=None, help="auto-accept after S seconds")
-    ap.add_argument("--profile", choices=["demo", "medium", "trial"], default="trial")
+    ap.add_argument("--profile", choices=["demo", "trial"], default="trial")
     ap.add_argument("--config", default="config.yaml")
     add_mode_arg(ap)
     a = ap.parse_args()

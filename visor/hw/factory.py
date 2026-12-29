@@ -66,19 +66,13 @@ def open_usb_camera(cfg: dict, key: str) -> "object":
     p = Path(hw.get("cameras", "calib/cameras.yaml"))
     if not p.exists():
         raise FileNotFoundError(f"{p}: run scripts/hw_cameras.py first (it finds out which camera is which)")
-    data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
-    c = data.get(key)
+    c = (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get(key)
     if not c:
         raise KeyError(f"{p} has no {key!r} camera: run scripts/hw_cameras.py")
     s = load_specs()[key]
-    from visor.hw import devices
-    have = devices.cameras()
-    i = devices.camera_index(key, c, have)
-    device = next((x["name"] for x in have if x["index"] == i), None)
-    c = devices.camera_settings(key, data, device)
     name = "camera.yaml" if key == "overhead" else "wrist_camera.yaml"
-    return USBCamera(i, *s.capture, fps=s.fps, exposure=c.get("exposure"), gain=c.get("gain"),
-                     wb_kelvin=c.get("wb_kelvin", 4500), auto_wb=bool(c.get("auto_wb", False)), device=device,
+    return USBCamera(int(c["index"]), *s.capture, fps=s.fps, exposure=c.get("exposure"), gain=c.get("gain"),
+                     wb_kelvin=c.get("wb_kelvin", 4500), auto_wb=bool(c.get("auto_wb", False)), device=c.get("device"),
                      calib_file=f"{hw.get('calib_dir', 'calib')}/{name}", out_size=(s.w, s.h))
 
 
@@ -120,14 +114,13 @@ def make_real_backend(cfg: dict, cam_params: dict, safety_cfg: dict | None = Non
     only through ``backend.safety.connect()`` after the operator's typed confirmation (scripts/run_real.py)."""
     from visor.control.ik import IKSolver
     from visor.cameras import mode_of
-    from visor.hw.arm_reader import find_port
     from visor.hw.robot import SO101Robot
     from visor.hw.safety_real import RealSafety
     from visor.hw.touch import saved_base
     hw = cfg.get("hw", {})
     base = saved_base(hw.get("calib_dir", "calib"), hw.get("robot_id", "visor_so101")) if use_saved_base else None
     ik = IKSolver()                       # kinematic twin (no physics scene on the real path)
-    robot = SO101Robot(find_port(hw.get("port")), hw.get("robot_id", "visor_so101"))
+    robot = SO101Robot(hw.get("port", "COM3"), hw.get("robot_id", "visor_so101"))
     cam = camera or (None if opening else open_usb_camera(cfg, "overhead"))     # ``camera``: one that the caller has already opened
     wrist = wrist_cam = None
     if mode_of(cfg) == "overhead_wrist":

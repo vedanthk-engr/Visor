@@ -137,18 +137,14 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
             return JSONResponse(dict(ok=False, error="Commands are accepted from this window only."), 403)
         return JSONResponse(do(body))
 
-    seen: dict = dict(raw=None, d={})
-
     @app.get("/api/mirror")
     def mirror():
         """Pose of the arm and the objects as shown in the twin, for scripts/arm_viewer.py (MuJoCo's own window)."""
         r = gw.sv.ring.latest()
         if r is None:
             return dict(state=gw.status["state"])
-        raw = gw.keep.get("decision") if gw.status["state"] == "running" else None
-        if raw is not seen["raw"]:                          # the viewer asks many times a second: decode a decision once
-            seen.update(raw=raw, d=wire.dec.decode(raw) if raw is not None else {})
-        d = seen["d"]
+        d = gw.keep.get("decision") if gw.status["state"] == "running" else None
+        d = wire.dec.decode(d) if d is not None else {}
         return dict(state=gw.status["state"], qpos=r["qpos"].tolist(), base=r["base"].tolist(), bins=r["bins"].tolist(), chosen=d.get("chosen"),
                     futures=[dict(id=f.get("candidate_id"), path=f.get("gripper_traj", []), cubes=(f.get("cube_traj") or [[]])[-1]) for f in d.get("futures", [])])
 
@@ -285,9 +281,10 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
 
     @app.get("/api/perf")
     def perf():
-        """Speed measurements of v3, v4 and v5 by file name (the newest version wins when two have the same name)."""
-        return {str(p.relative_to(d)).replace("\\", "/"): read_json(p) for d in (ROOT / "results" / v / "perf" for v in ("v3", "v4", "v5"))
-                for p in sorted(d.rglob("*.json")) if "speedscope" not in p.name and p.stat().st_size < 500_000}
+        d = ROOT / "results" / "v4" / "perf"
+        d = d if d.exists() else ROOT / "results" / "v3" / "perf"
+        return {str(p.relative_to(d)).replace("\\", "/"): read_json(p) for p in sorted(d.rglob("*.json"))
+                if "speedscope" not in p.name}
 
     @app.get("/api/about")
     def about():
@@ -334,8 +331,8 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
 
     @app.get("/api/doc/{name}")
     def doc(name: str):
-        allowed = {"report": next((r for r in ("outputs/report_v5.html", "outputs/report_v4.html") if (ROOT / r).exists()), "outputs/report_v3.html"), "pitch": "PITCH_NOTES.md", "readme": "README.md",
-                   "decisions": "DECISIONS.md", "architecture": "docs/ARCHITECTURE_V5.md"}
+        allowed = {"report": "outputs/report_v4.html" if (ROOT / "outputs/report_v4.html").exists() else "outputs/report_v3.html", "pitch": "PITCH_NOTES.md", "readme": "README.md",
+                   "decisions": "DECISIONS.md", "architecture": "docs/ARCHITECTURE_V4.md"}
         p = ROOT / allowed.get(name, "-")
         return FileResponse(p) if p.is_file() else JSONResponse({"error": "not available yet"}, 404)
 
@@ -351,51 +348,6 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
         gw.publish(S.CalibrationResult(name=name, ok=bool(res.get("ok")), residuals=res.get("residuals", {}),
                                        values=res.get("values", {}), source="mock"))
         return res
-
-    # ------------------------------------------------------------------ which port is the arm, which camera is which
-    @app.get("/api/devices")
-    def devices():
-        """USB ports and cameras, what is used now and what the operator chose (names only: nothing is opened)."""
-        from visor.hw import devices as D
-        return dict(D.overview(cfg.get("hw", {})), connected=gw.status.get("source") == "real", can_connect=engines.info() is not None)
-
-    @app.post("/api/devices")
-    def devices_choose(body: dict, request: Request):
-        """{port, overhead, wrist}: "auto" or a port name / camera number. It counts from the next connection."""
-        from visor.hw import devices as D
-        if foreign(request) or arm_busy():
-            return JSONResponse(dict(ok=False, error="Not while the arm is running."), 409)
-        try:
-            return dict(D.choose(cfg.get("hw", {}), body), ok=True)
-        except (D.DeviceError, ValueError) as e:
-            return JSONResponse(dict(ok=False, error=str(e)), 409)
-
-    @app.post("/api/devices/picture/{index}")
-    def devices_picture(index: int, request: Request):
-        """What camera ``index`` sees now, so that the operator can tell them apart."""
-        import subprocess
-        import tempfile
-
-        from fastapi.responses import Response
-
-        from visor.hw import devices as D
-        if foreign(request) or arm_busy():
-            return JSONResponse(dict(ok=False, error="Not while the arm is running."), 409)
-        if gw.status.get("source") == "real":               # the station has it open: show its own picture
-            o = D.overview(cfg.get("hw", {}))
-            role = next((r for r in D.ROLES if o[r]["index"] == index and gw.frames.get(r)), None)
-            if role:
-                return Response(gw.frames[role], media_type="image/jpeg")
-        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
-            f = Path(t) / "shot.jpg"
-            try:
-                code = subprocess.run([sys.executable, "-m", "visor.hw.devices", "--shot", str(index), str(f)], cwd=str(ROOT), timeout=20,
-                                      creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).returncode
-            except subprocess.TimeoutExpired:
-                code = 1
-            if code or not f.exists():
-                return JSONResponse(dict(ok=False, error="No picture from this camera. Another program may be using it."), 409)
-            return Response(f.read_bytes(), media_type="image/jpeg")
 
     @app.get("/api/tools")
     def tools():

@@ -58,20 +58,13 @@ def parse(buf: bytes, n: int) -> dict[int, bytes]:
 
 
 def find_port(configured: str | None = None) -> str:
-    """The servo board's port: the one chosen in Mission Control, else the only CH34x USB board, else the configured port, else the only
-    USB serial port."""
+    """The servo board's port: the only CH34x USB board, else the configured port, else the only USB serial port."""
     if os.environ.get("VISOR_ARM") == "demo":
         return "demo"
-    from visor.hw.devices import choice
     from serial.tools import list_ports
     ports = [p for p in list_ports.comports() if p.vid is not None]            # USB only: skips Bluetooth COM ports
     boards = [p.device for p in ports if p.vid == 0x1A86]
     names = [p.device for p in ports]
-    if want := choice().get("port"):
-        if want in names:
-            return want
-        raise ArmError(f"The arm's port chosen in Mission Control ({want}) is not plugged in (found: {', '.join(names) or 'none'}). "
-                       "Plug it in, or change the choice on the Hardware page.")
     if len(boards) == 1:
         return boards[0]
     if configured in names:
@@ -80,7 +73,7 @@ def find_port(configured: str | None = None) -> str:
         return names[0]
     if not names:
         raise ArmError("No arm found: plug in the USB cable of the servo board and switch on its power supply.")
-    raise ArmError(f"Several USB serial ports ({', '.join(names)}): choose the arm's on the Hardware page of Mission Control.")
+    raise ArmError(f"Several USB serial ports ({', '.join(names)}): set hw.port in config.yaml.")
 
 
 def camera_opposite() -> bool:

@@ -177,7 +177,7 @@ function StatusBar() {
     <footer className="statusbar">
       {s.camera_mode && <span><Badge tone={s.fallback ? "warn" : "info"}>{MODE_NAME[s.camera_mode]}{s.fallback ? " (fallback)" : ""}</Badge></span>}
       <span><i>Source</i>{ws === "replay" && replayRun ? "Replay" : s.source === "arm" ? (s.arm?.demo ? "Demo arm, virtual cubes" : "Real arm, virtual cubes") : s.source === "real" ? "Real arm" : s.source === "mock" ? "Mock rig" : "Twin"}</span>
-      <span><i>{s.source === "real" ? "Run time" : "Sim time"}</i><Live get={() => fmt(live.latest?.t ?? NaN, 1)} unit="s" /></span>
+      <span><i>Sim time</i><Live get={() => { const t = live.latest?.t ?? NaN; return fmt(t > 1e6 ? NaN : t, 1); }} unit="s" /></span>
       <span title="Simulated time divided by wall-clock time"><i>Real-time factor</i><Live get={() => fmt(live.value("rtf"), 2)} /></span>
       <span><i>Display</i><span className="num">{fps}<em>fps</em></span></span>
       {(s.cameras ?? []).filter((c) => c.active).map((c) => <CameraChip key={c.camera} id={c.camera} want={c.fps} fps={cam[c.camera] ?? 0} lost={p.camera_dropped?.[c.camera] ?? 0} delay={p.camera_delay_ms?.[c.camera]} locked={c.exposure_locked} live={isBusy(s)} />)}

@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from visor.app.engines import TOOLS, port_of  # noqa: E402
+from visor.app.engines import TOOLS  # noqa: E402
 from visor.paths import load_config  # noqa: E402
 
 
@@ -17,7 +17,7 @@ def main() -> None:
     print(f"\n  {t['name']}\n  {t['what']}\n")
     try:
         for cmd in filter(None, (t["cmd"], t.get("then"))):
-            code = subprocess.call([x.format(port=port_of(hw)[0] or hw.get("port"), robot_id=hw.get("robot_id")) for x in cmd], cwd=ROOT)
+            code = subprocess.call([x.format(port=hw.get("port"), robot_id=hw.get("robot_id")) for x in cmd], cwd=ROOT)
             if code:
                 print(f"\n  This step did not finish (code {code}). The old calibration is still in use unless it says otherwise above.")
                 break

@@ -38,15 +38,6 @@ def on_console_close(f) -> None:
     ctypes.windll.kernel32.SetConsoleCtrlHandler(_keep[-1], 1)
 
 
-def first_in_line() -> None:
-    """The arm's control comes before browsers and other programs of the laptop (above normal, not real-time)."""
-    if os.name == "nt":
-        import ctypes
-        k = ctypes.windll.kernel32
-        k.GetCurrentProcess.restype = ctypes.c_void_p
-        k.SetPriorityClass(ctypes.c_void_p(k.GetCurrentProcess()), 0x8000)
-
-
 def preload() -> None:
     """Everything that takes seconds to import, in one thread; nothing is opened."""
     import torch  # noqa: F401
@@ -96,15 +87,12 @@ def main() -> int:
     a = ap.parse_args()
     a.slow, a.any_layout, a.wrist_fault, a.live, a.wrist_s = True, True, None, True, 1.0
     t0 = time.time()
-    if a.backend == "real":
-        first_in_line()
     from launch_v5 import free_port
     if free_port(a.port) != a.port:
         raise SystemExit(f"Port {a.port} is in use: another Mission Control is open. Close it first (two programs cannot share the arm).")
 
     cfg = apply_mode(load_config(a.config), a.camera_mode)
     hw = cfg.get("hw", {})
-    cfg["planner"].setdefault("wm_threads", 2)          # one arm, one planner: same numbers, a third less thinking time per call
     if a.backend == "real":
         from visor.hw.factory import Opening
         a.opening = Opening(cfg, ["overhead", "wrist"] if a.camera_mode == "overhead_wrist" else ["overhead"])

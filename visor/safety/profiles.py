@@ -1,8 +1,7 @@
-"""Venue speed profiles. All stay below the RealSafety caps (1.5 rad/s, 12 rad/s^2, gripper 4 rad/s).
+"""Venue speed profiles. Both stay below the RealSafety caps (1.5 rad/s, 12 rad/s^2, gripper 4 rad/s).
 
 ``demo``   conservative: for showing the arm to visitors and judges between trials, and for the first runs after
            assembly (after shadow and slow mode).
-``medium`` the Medium button of Mission Control (v5.1): between the two. The motors' load limit stays that of ``demo``.
 ``trial``  validated: the speed the scored trials run at; equal to the planner's own chunk speed (1.4 rad/s peak), so
            nothing is clamped and the world model sees the motion it was trained on.
 
@@ -35,7 +34,6 @@ class SpeedProfile:
 
 PROFILES = {
     "demo": SpeedProfile("demo", 0.8, 6.0, 2.5, 0.75, "conservative: visitors, first runs after assembly"),
-    "medium": SpeedProfile("medium", 1.1, 8.0, 3.0, 0.75, "Medium in Mission Control: 4/5 of the planned speed"),
     "trial": SpeedProfile("trial", 1.4, 10.0, 3.5, 0.85, "validated: scored trials (planner chunk speed, no clamping)"),
 }
 

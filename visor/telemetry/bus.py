@@ -73,28 +73,12 @@ class Recorder:
         (self.dir / "frames").mkdir(parents=True, exist_ok=True)
         self.f = open(self.dir / "telemetry.jsonl", "ab")
         self.n = 0
-        self._last: dict = {}
         self._lock = threading.Lock()
         self.bus = bus
         bus.subscribe(self)
 
-    FRAME_S, STATE_S = 0.095, 0.045       # the live feed shows more than a recording needs: pictures 10 Hz, states 20 Hz
-
-    def _due(self, key: str, wall: float, every: float) -> bool:
-        if self.bus.header.get("source") != "real" or not wall:
-            return True
-        if wall - self._last.get(key, 0.0) < every:
-            return False
-        self._last[key] = wall
-        return True
-
     def __call__(self, msg) -> None:
-        if isinstance(msg, S.Frame) and not self._due(msg.camera, msg.wall, self.FRAME_S) or \
-                isinstance(msg, S.JointState) and not self._due("state", msg.wall, self.STATE_S):
-            return
         with self._lock:
-            if self.f.closed:                # a last message of the live feed
-                return
             if isinstance(msg, S.Frame) and msg.jpeg:
                 name = f"frames/{msg.camera}_{self.n:07d}.jpg"
                 (self.dir / name).write_bytes(msg.jpeg)

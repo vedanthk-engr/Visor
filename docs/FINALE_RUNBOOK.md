@@ -142,7 +142,6 @@ covered by RealSafety's absolute load limit (85 % for 150 ms).
 | Profile | Arm joints | Acceleration | Gripper | Use |
 |---|---|---|---|---|
 | `demo` | 0.8 rad/s | 6 rad/s^2 | 2.5 rad/s | first runs after assembly, visitors, rehearsals in a crowd |
-| `medium` | 1.1 rad/s | 8 rad/s^2 | 3.0 rad/s | **Medium** in Mission Control |
 | `trial` | 1.4 rad/s | 10 rad/s^2 | 3.5 rad/s | scored trials (the planner's own chunk speed: nothing clamped) |
 
 RealSafety caps (never exceeded): 1.5 rad/s, 12 rad/s^2, gripper 4 rad/s; `--slow` multiplies by 0.3. The active profile
@@ -158,7 +157,7 @@ python scripts/run_real.py --real --profile trial           # after 3 clean slow
 
 | Symptom | Check | Fix |
 |---|---|---|
-| Camera not detected | Hardware page, **Arm and cameras**; `hw_cameras.py --check`; Device Manager | replug directly into the laptop (not the hub); other port; close other apps using the camera; then `hw_cameras.py --overhead N --wrist M` (writes `calib/cameras.yaml`) |
+| Camera not detected | `hw_cameras.py --check`; Device Manager | replug directly into the laptop (not the hub); other port; close other apps using the camera; then `hw_cameras.py --overhead N --wrist M` (writes `calib/cameras.yaml`) |
 | Both cameras show the same picture | preflight `wrist` check "same device" | `hw_cameras.py --overhead N --wrist M` with the indices swapped; the wrist camera is the one that sees the gripper |
 | Camera picture black / frozen | preflight `overhead` | remove lens cap; replug; lower resolution to 640x480; one camera per USB controller |
 | USB bandwidth ("could not start stream") | two cameras on one hub | overhead on a laptop port, wrist on the powered hub; MJPG format; 640x480 |
@@ -215,11 +214,10 @@ to the arm, else it plays the simulation and says why. Change at the top: **Simu
 | Hand in the picture during a run | The arm holds. Clear the table, **Workspace is clear** (or C) |
 | A joint is overloaded | The arm rests half a second and goes on; the fourth time the run ends |
 | Overhead camera out during a run | The arm holds up to 20 s and goes on when the picture is back |
-| Wrong COM port or camera | Hardware page, **Arm and cameras**: choose it, **Save and connect**. **Automatic** goes back to recognition |
 | Camera or base moved, new cubes | Hardware page, **Tools for the real arm** |
 
 - **Stop**: the arm folds down, then goes limp. **E-STOP** or Space: limp at once, it drops.
-- Medium is 1.1 rad/s, Full 1.4 rad/s. Both are open now (`hw.station_all_speeds: true`). With `false` they unlock after 3 clean slow runs in a row. Do one slow run after every change to the rig.
+- Medium (0.8 rad/s) and Full (1.4 rad/s) unlock after 3 clean slow runs in a row. A stopped or failed slow run starts the count again.
 - Pre-flight page: checks the connected rig. Judge page: **Make the report** builds the report and the judge pack.
 - A change between Simulation, Rehearsal and Real arm takes a few seconds: the next engine waits in the background, loaded (about 400 MB of memory, never loading during a run).
 - Servo readings late (busy laptop): the arm stays where it is and goes on; no answer for 4 s ends the run. Close other heavy programs.

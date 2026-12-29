@@ -48,12 +48,6 @@ class CandidateGenerator:
         self.offset_max = offset_max
         self._grasps: dict = {}
         self._side: dict = {}            # cube -> jaw direction of the last grasp chosen for it
-        # real arm (config.yaml hw.grasp_aim, measured on its own grasps): how far beside the cube's centre the fingers have to
-        # aim, across the jaw, how far a sampled offset may move that aim, and how far off closing still makes sense
-        self.aim = 0.0
-        self.spread: float | None = None
-        self.gate: float | None = None
-        self.refused = 0                 # closings not offered in a row because the gripper stood beside the cube
         self.failed: list = []           # (cube, xy, yaw) of grasps that ran into something: avoided while the cube stays
 
     # ------------------------------------------------------------------ building
@@ -68,13 +62,6 @@ class CandidateGenerator:
             # jaw axis turned by 90 deg instead
             xy = obs.cube_pos[c.cube][:2]
             yaw, jaw, shift = self.grasp(obs, c.cube, flip=p.get("yaw_flip", 0) > 0.5)
-            if self.spread is not None and c.kind == "descend":
-                n = math.hypot(*dxy)
-                if n > self.spread:
-                    dxy = (dxy[0] * self.spread / n, dxy[1] * self.spread / n)
-                    p.update(dx=dxy[0], dy=dxy[1])
-            if self.aim:
-                dxy = (dxy[0] - self.aim * math.sin(yaw), dxy[1] + self.aim * math.cos(yaw))
             dxy = (dxy[0] + shift * math.cos(yaw), dxy[1] + shift * math.sin(yaw))
             jaw = p.get("jaw", jaw)
         if c.kind in ("reach", "look"):
@@ -141,20 +128,8 @@ class CandidateGenerator:
         self._grasps.clear()
         self._side.pop(i, None)
 
-    def on_target(self, obs, q: np.ndarray) -> bool:
-        """Real arm: does the gripper stand where closing holds the cube below it? In the twin a cube may sit 8 mm beside
-        the middle of the fingers; on the real arm those closings came up empty."""
-        if self.gate is None:
-            return True
-        p, R = self.b.ik.fk(np.asarray(q, float)[:5])
-        i = int(np.argmin([np.linalg.norm(np.asarray(c)[:2] - p[:2]) for c in obs.cube_pos]))
-        up = np.array([-R[1, 0], R[0, 0]])
-        across = float(up @ (obs.cube_pos[i][:2] - p[:2])) / max(1e-6, float(np.linalg.norm(up)))
-        return abs(across + self.aim) <= self.gate
-
     def reset(self) -> None:
         """Forget everything remembered about grasps (new episode)."""
-        self.refused = 0
         self.failed.clear()
         self._grasps.clear()
         self._side.clear()
@@ -212,11 +187,7 @@ class CandidateGenerator:
             # v4: closing is proposed only if some cube is at finger height; v3 also closed far above the cube, in cycles
             low = g[2] < 0.045 and (not V4 or any(np.linalg.norm(g[:2] - p[:2]) < 0.03 and g[2] - p[2] < 0.019 for p in obs.cube_pos))
             if low and not jaw_closed:
-                if self.refused >= 2 or self.on_target(obs, obs.joints):    # (never refuse for ever)
-                    self.refused = 0
-                    out += [("grasp", -1, -1)]
-                else:
-                    self.refused += 1
+                out += [("grasp", -1, -1)]
             if g[2] < 0.05:
                 out += [("lift", -1, -1)]
             if unsorted:

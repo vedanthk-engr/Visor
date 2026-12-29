@@ -138,7 +138,6 @@ class VisorAgent:
         self.on_control_step = None   # callback(agent) after every control step
         self.on_start = None          # callback(agent, best, info, obs, StepRecord) before the chosen chunk executes
         self.on_plan = None           # callback(agent, StepRecord) after every decision
-        self.on_decided = None        # callback(agent, StepRecord) right after a decision, before its chunk executes (must return at once)
         self.on_final = None          # callback(agent, obs) after the last look of an episode (display only)
         self.perturb = None           # dict(step=..) to displace a cube mid-grasp (demo)
         self.max_looks = 12           # fold-away looks per episode (0: nothing executes, so folding away is pointless)
@@ -175,26 +174,6 @@ class VisorAgent:
         self._cam_ms = 0.0            # camera capture time of the current decision (sim/Mock render; real: frame copy)
         self.realtime = False         # True in the live runtime: plan ahead on a thread while the chunk executes
         self._pool: ThreadPoolExecutor | None = None
-        # physical arm (v5.1): its slower speed profiles stretch a move over more control steps, and nothing waits for a
-        # simulation. The look therefore begins with the same part of the path left as in the twin (or earlier if look +
-        # decision take longer), and the world model checks and plans ahead at every speed, not at full speed only.
-        rig = getattr(self.sc, "inner", None)
-        self.threaded = bool(getattr(self.sc, "threaded", False)) and rig is not None and getattr(rig, "source", "") == "real"
-        self.any_speed = self.threaded and bool(up.get("world_model_any_speed", False))
-        self.adaptive_lead = self.threaded and bool(up.get("adaptive_lead", False))
-        self.realtime = self.realtime or self.any_speed
-        if self.adaptive_lead and "place" not in self.no_early:
-            self.no_early += ("place",)       # seen while it still falls, a cube looks unsorted and is picked out again
-        ga = (cfg.get("hw") or {}).get("grasp_aim") or {}
-        rig = rig if rig is not None else self.sc
-        self.regrasp = False
-        if ga and isinstance(rig, HardwareBackend) and rig.source == "real":
-            self.gen.aim = float(ga.get("across_mm", 0.0)) / 1000
-            self.gen.spread = float(ga["spread_mm"]) / 1000 if ga.get("spread_mm") else None
-            self.gen.gate = float(ga["gate_mm"]) / 1000 if ga.get("gate_mm") else None
-            self.regrasp = bool(ga.get("regrasp", True))
-        self._think: list[float] = []     # ms of the last looks + decisions
-        self.lead_steps = self.LOOK_AHEAD
         if self.expert_on:
             from visor.data.expert import ScriptedExpert
             self.expert = ScriptedExpert(self.gen, failure_rate=0.0, explore_rate=0.0, rng=self.rng)
@@ -206,7 +185,7 @@ class VisorAgent:
         if wm is not None and cfg.get("planner", {}).get("fused", True) and hasattr(wm, "members") \
                 and type(wm).__name__ == "WorldModelEnsemble":
             from visor.models.fused import FusedEnsemble
-            wm = getattr(wm, "_fused", None) or FusedEnsemble(wm, threads=int(cfg["planner"].get("wm_threads", 1)))
+            wm = getattr(wm, "_fused", None) or FusedEnsemble(wm)
             wm.ens._fused = wm                # one ONNX session per loaded ensemble
         return wm
 
@@ -366,29 +345,15 @@ class VisorAgent:
 
     LOOK_AHEAD = 2          # control steps of the running chunk that are still to come when the next look is taken
 
-    def set_lead(self, t_obs: float = 0.0, t_plan: float = 0.0) -> None:
-        """Real arm: how many control steps of the next chunk are still to come when the look at its end is taken."""
-        if not self.adaptive_lead:
-            return
-        if t_obs + t_plan > 0:
-            self._think = (self._think + [t_obs + t_plan])[-8:]
-        s = self._speed_scale() * (0.9 if self._speed_scale() < 0.999 else 1.0)
-        need = int(np.ceil((max(self._think[-4:]) if self._think else 0.0) / 50.0))
-        same = int(round(self.LOOK_AHEAD / s))                       # as far along the path as in the simulation
-        most = max(self.LOOK_AHEAD, int(self.pc["execute_steps"] / s) // 2)
-        self.lead_steps = self.sc.LAG = int(np.clip(max(same, need), self.LOOK_AHEAD, most))
-
     def observe_ahead(self):
         """Look while the last 100 ms of the chunk still execute, then move the robot state forward by the commands
         that are already on their way. Look + decision fit into those 100 ms, so the arm does not stop between chunks,
         and still every decision is based on a real look."""
-        twin = self.twin.snap() if self.twin is not None and self.threaded else None
         snap = self.sc.look_early()
         try:
             obs, g = self.observe()
         finally:
             self.sc.look_done()
-        self._look = (obs, g, twin)                    # as seen, for the comparison with the twin
         dq = self.sc.ctrl - snap
         if np.abs(dq).max() < 1e-6:
             return obs, g
@@ -583,8 +548,6 @@ class VisorAgent:
         if not self.expert_on:
             return []
         c, _ = self.expert.act(obs, q_cmd, q_meas=obs.joints)
-        if c.kind == "grasp" and not self.gen.on_target(obs, obs.joints):
-            return []
         c.source = "expert"
         out = [c]
         if c.kind not in ("grasp", "release", "home"):
@@ -703,12 +666,6 @@ class VisorAgent:
         pc = pred8[ROBOT_DIM:ROBOT_DIM + 21].reshape(3, CUBE_DIM)
         ac = actual[ROBOT_DIM:ROBOT_DIM + 21].reshape(3, CUBE_DIM)
         err = np.linalg.norm(pc[:, :3] - ac[:, :3], axis=1)
-        if self.any_speed:
-            # real arm: the model times a move as in the simulation, a slowed-down arm is ahead of or behind that. A cube
-            # that sits in the gripper as predicted is no surprise, wherever along its way the gripper is
-            in_hand = (pc[:, 3] > 0.5) & (ac[:, 3] > 0.5)
-            rel = np.linalg.norm((pc[:, :3] - pred8[6:9]) - (ac[:, :3] - actual[6:9]), axis=1)
-            err = np.where(in_hand, np.minimum(err, rel), err)
         held_mismatch = np.abs(pc[:, 3] - ac[:, 3])
         return float(np.max(err + 0.03 * held_mismatch))
 
@@ -729,8 +686,6 @@ class VisorAgent:
         retries = 0
         last_pred = None
         fresh = False
-        self.set_lead()
-        any_speed, queued = self.any_speed, 0
         history = []
         ckpt = getattr(self.wm, "checkpoint_id", None) if self.wm is not None else None
         if self.logger:
@@ -755,12 +710,8 @@ class VisorAgent:
         for step in range(self.pc["max_plan_steps"]):
             t_obs = time.perf_counter()
             self._cam_ms = 0.0
-            # after a surprise the arm moves at half the planned speed. An arm that a speed profile already slows down is
-            # slowed only as far as that (below half speed: not at all, it looks again and decides anew)
-            hush = min(1.0, max(0.5, 0.5 / self._speed_scale())) if any_speed else 0.5
             early = self.early and slow == 0 and not fresh and prev_best is not None \
                 and prev_best.kind not in self.no_early
-            lead = self.lead_steps              # of the chunk that is ending
             obs, g = self.observe_ahead() if early else self.observe(fresh=fresh)
             if self._wait_hold():
                 pipe["discarded"] += ahead is not None
@@ -785,21 +736,14 @@ class VisorAgent:
                 sflag = self.use_surprise and surprise > thr
             twin_dv = None
             if self.twin is not None:              # v5: the twin replayed the commands of the last chunk; compare, re-seed
-                if early and self.threaded:        # asking the queueing arm for its joints would wait for the end of the move
-                    seen, g0, at = self._look
-                    q_now = np.asarray(self.sc.inner.robot.read_state().q, float)
-                    pos = seen.cube_pos.copy()
-                    pos[seen.held] += self.sc.ik.fk(q_now[:5])[0] - g0
-                    twin_dv = self.twin.check(seen.joints, seen, at=at, seed=(q_now, replace(seen, joints=q_now, cube_pos=pos)))
-                else:
-                    twin_dv = self.twin.check(self.sc.joints(), obs)
+                twin_dv = self.twin.check(self.sc.joints(), obs)
                 if twin_dv is not None and self.twin_mm is not None and not sflag and self.use_surprise \
                         and twin_dv["cube_max_mm"] > self.twin_mm:
                     sflag = True                   # the table did not do what physics says it should: look again, replan
                     self.event("twin_divergence", cube_mm=twin_dv["cube_max_mm"], link_mm=twin_dv["link_max_mm"])
             if sflag:
                 n_surprise += 1
-                slow = 2 if hush < 0.999 else 0
+                slow = 2
                 if early or not self.surprise_fresh_once:      # v5: a fresh look needs no second fresh look
                     obs, g = self.observe(fresh=True)  # force a fresh observation, then replan immediately
                 pipe["discarded"] += ahead is not None
@@ -835,7 +779,7 @@ class VisorAgent:
                         self.expert.target = min(free, key=lambda i: np.linalg.norm(obs.cube_pos[i][:2] - g[:2]))
                         self.expert.attempt_open = False
                 force_look = self.stall.active and not obs.held.any() and self.stall.want_look()
-            if (self.unseen_count >= 10).any() or (failed_grasp and unseen.any() and not (self.regrasp and self.wrist is not None)) or force_look:
+            if (self.unseen_count >= 10).any() or (failed_grasp and unseen.any()) or force_look:
                 force_look = False
                 n_observe += 1
                 if n_observe <= self.max_looks:
@@ -869,22 +813,6 @@ class VisorAgent:
                 last_pred, ahead, t_free, prev_best = None, None, None, None
                 prev_held[:] = False
                 history.append(dict(step=step, kind="unjam", cube=-1, bin=-1, surprise=0.0, surprise_flag=False,
-                                    latency_ms=0.0))
-                steps_done = step + 1
-                continue
-            # real arm: the jaw has closed on nothing. Closing again at the same place never helped (4 times in a row on
-            # 29 Dec): rise with the jaw opening, look from above, and take the cube from another side.
-            # (Without a wrist camera the folded-away look above does this.)
-            if self.regrasp and failed_grasp and prev_best is not None and prev_best.kind == "grasp":
-                tgt = int(np.argmin(np.where(obs.sorted_mask, 9.0, np.linalg.norm(obs.cube_pos[:, :2] - g[:2], axis=1))))
-                self.gen.grasp_failed(obs, tgt, last_flip)
-                self.event("empty_grasp", cube=tgt)
-                if hasattr(ahead, "result"):
-                    ahead.result()
-                self._exec(self.builder.retreat(self.sc.ctrl.copy())[:exe])
-                last_pred, ahead, t_free, prev_best = None, None, None, None
-                prev_held[:] = False
-                history.append(dict(step=step, kind="regrasp", cube=tgt, bin=-1, surprise=0.0, surprise_flag=False,
                                     latency_ms=0.0))
                 steps_done = step + 1
                 continue
@@ -932,14 +860,13 @@ class VisorAgent:
             if (slow == 0 and self.careful_p < 1.0 and best.kind in ("reach", "descend", "look")
                     and float(info.get("p_coll") or 0.0) > self.careful_p):
                 slow = 1
-                hush = 0.5
                 self.n_careful += 1
                 self.event("careful", move=best.kind, cube=int(best.cube), p=round(float(info["p_coll"]), 3))
             was_slow = slow > 0
             if slow > 0:  # surprise: execute at half speed
                 q0 = sc.ctrl.copy()
                 full = np.concatenate([q0[None], chunk], 0)
-                tt = np.arange(1, exe + 1) * hush
+                tt = np.arange(1, exe + 1) * 0.5
                 chunk = np.stack([np.array([np.interp(t, np.arange(len(full)), full[:, j]) for j in range(6)]) for t in tt])
                 slow -= 1
             if self.on_decision is not None:  # analysis hook: scene is still in the pre-execution state
@@ -948,17 +875,16 @@ class VisorAgent:
             t_gap = None
             if t_free is not None:
                 gap = t_gap = (time.perf_counter() - t_free) * 1000     # the last ``LOOK_AHEAD`` steps were still executing
-                pauses.append(max(0.0, gap - 50.0 * lead) if early else max(0.0, gap - 50.0 * queued))
-                pauses_arm.append(max(0.0, gap - self._cam_ms - (50.0 * lead if early else 0.0)))
-            if (self.pipeline or (self.pipe_fresh and best.kind in self.no_early)) and not was_slow and (any_speed or self._speed_scale() > 0.999):
+                pauses.append(max(0.0, gap - 50.0 * self.LOOK_AHEAD) if early else gap)
+                pauses_arm.append(max(0.0, gap - self._cam_ms - (50.0 * self.LOOK_AHEAD if early else 0.0)))
+            if (self.pipeline or (self.pipe_fresh and best.kind in self.no_early)) and not was_slow and self._speed_scale() > 0.999:
                 if self.realtime:
                     if self._pool is None:
                         self._pool = ThreadPoolExecutor(1, thread_name_prefix="plan-ahead")
                     ahead = self._pool.submit(self._plan_ahead, best, info, obs, chunk)
                 else:
                     ahead = self._plan_ahead(best, info, obs, chunk)
-            self.timing = dict(observe=round(t_obs, 1), plan=round(lat, 1), lead=round(50.0 * lead if early else 0.0), pause=round(pauses[-1], 1) if pauses else 0.0,
-                               made=time.time())
+            self.timing = dict(observe=round(t_obs, 1), plan=round(lat, 1), lead=round(50.0 * self.LOOK_AHEAD if early else 0.0), pause=round(pauses[-1], 1) if pauses else 0.0)
             ev = []
             sent = 0
             if self.on_start:                 # live view: send the first target, then publish, then go on
@@ -968,21 +894,14 @@ class VisorAgent:
                     pred_state8=info["pred8"], pred_state16=info["pred16"], top=info["top"], surprise=surprise,
                     surprise_flag=sflag, latency_ms=lat, phase=best.describe(), pipelined=piped,
                     pause_ms=pauses[-1] if pauses else 0.0))
-            if self.on_decided:
-                self.on_decided(self, StepRecord(
-                    step=step, obs=obs, cands=info["cands"], scores=info["scores"], chosen=best, pred_state8=info["pred8"],
-                    pred_state16=info["pred16"], top=info["top"], surprise=surprise, surprise_flag=sflag, latency_ms=lat,
-                    phase=best.describe(), pipelined=piped, pause_ms=pauses[-1] if pauses else 0.0))
-            self.set_lead(t_obs, t_pre + t_plan + t_post)
             _scn0 = getattr(sc, "scene", None) or getattr(getattr(sc, "world", None), "scene", None)
             n_c0 = len(getattr(_scn0, "contact_kind", []))
             ev = ev + self._exec(chunk[sent:exe])
             n_contacts = len(getattr(_scn0, "contact_kind", [])) - n_c0     # contact steps during this chunk (analysis)
             t_free = time.perf_counter()
-            queued = len(sc._q) if self.threaded else 0     # still to be executed: the arm is not waiting yet
             steps_done = step + 1
             # a slowed chunk does not match its 8-step prediction, so skip the surprise check after it
-            last_pred = info["pred8"] if (self.mode == "full" and not was_slow and (any_speed or self._speed_scale() > 0.999)) else None
+            last_pred = info["pred8"] if (self.mode == "full" and not was_slow and self._speed_scale() > 0.999) else None
             prev_best = best
             if best.cube >= 0:
                 last_target = best.cube

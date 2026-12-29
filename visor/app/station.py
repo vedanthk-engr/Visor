@@ -27,7 +27,7 @@ import numpy as np
 
 HANDS_OFF_S = 3.0
 T0 = time.time()                            # set by scripts/robot_station.py when it begins
-SPEEDS = dict(slow=("Slow", True, "trial"), medium=("Medium", False, "medium"), full=("Full", False, "trial"))      # label, 30 %, profile
+SPEEDS = dict(slow=("Slow", True, "trial"), medium=("Medium", False, "demo"), full=("Full", False, "trial"))      # label, 30 %, profile
 MIN_VOLT = 9.5
 LOAD_REST_S, LOAD_TRIES = 0.5, 3            # an overloaded joint rests this long; the run ends at the next overload after so many
 STALE_BUS_S, STALE_CAM_S, CAM_WAIT_S = 1.0, 1.0, 20.0
@@ -70,7 +70,6 @@ class Station:
         self.quit = threading.Event()
         self.last_preflight: dict | None = None
         self.light = ""
-        self._light_t, self._lit_t = None, 0.0       # since when the light is another one, when the camera was last fitted by itself
         self._head_start = False
         self._blocked = self._late = 0       # overloads in this run, holds because a command came late
         self._pushed: dict = {}
@@ -78,10 +77,6 @@ class Station:
         self._pf_done = threading.Event()
         self._raw_step = be.step
         be.step = self._step
-        self.feed = None
-        if be.world is None:                 # physical arm: the window hears from it all the time, whatever the planner does
-            from visor.telemetry.live import LiveFeed
-            self.feed = be.feed = LiveFeed(be, bus).start()
         gw.station = self
         self.tally = self._tally()
         gw.push_status(source=source, state="idle", message="", drive="slow", camera_opposite=bool(getattr(be, "camera_opposite", False)))
@@ -344,8 +339,6 @@ class Station:
         if self.live is not None:
             self.live.close(wait=False)
         self._limp()
-        if self.feed is not None:
-            self.feed.close()
 
     def _preflight(self, quiet: bool = False) -> None:
         from visor.hw import preflight as PF
@@ -387,9 +380,8 @@ class Station:
         from visor.telemetry import schema as S
         st, f = self.be.robot.read_state(), lambda v: [round(float(x), 4) for x in v]
         self.be._st = st
-        if self.feed is None:
-            self.bus.publish(S.JointState(t=float(st.t), q=f(st.q), qd=f(st.qd), q_cmd=f(st.q), load=f(st.load), current=f(st.current),
-                                          temperature=f(st.temperature), voltage=f(st.voltage)))
+        self.bus.publish(S.JointState(t=float(st.t), q=f(st.q), qd=f(st.qd), q_cmd=f(st.q), load=f(st.load), current=f(st.current),
+                                      temperature=f(st.temperature), voltage=f(st.voltage)))
         if self.be.world is not None:
             c = self._next
             r, (x, y, w) = dict(cube_xy=np.asarray(c.cube_xy), bin_xy=np.asarray(c.bin_xy), cube_yaw=np.asarray(c.cube_yaw)), c.base
@@ -479,8 +471,6 @@ class Station:
                     self.be.cam_shift_mm = s["mm"]
                     self._preflight(quiet=True)
                 why = self._hardware()
-                if self._other_light(s):
-                    self.job = dict(kind="light")
                 if self.job is not None and self.job["kind"] == "light":
                     self._fit_light(s)
                     self.job = None
@@ -519,19 +509,6 @@ class Station:
             self.live = None
         return None
 
-    def _other_light(self, s) -> bool:
-        """The lamp has changed for good (3 s, free runs, nobody has pressed Start): fit the camera to it, at most once a minute."""
-        from visor.hw.placing import LIGHT_OK
-        v, now = (s or {}).get("light"), time.time()
-        if v is None or LIGHT_OK[0] <= v <= LIGHT_OK[1] or self.trial is not None or self.req is not None or self.job is not None:
-            self._light_t = None
-            return False
-        self._light_t = self._light_t or now
-        if now - self._light_t < 3.0 or now - self._lit_t < 60.0:
-            return False
-        self._light_t, self._lit_t = None, now
-        return True
-
     def _fit_light(self, s) -> None:
         from visor.hw.placing import fit_light
         self.push("placing", hint="fitting the camera to the light")
@@ -564,8 +541,6 @@ class Station:
             self.guard.zone.est.set_camera(be.cam)
         self.guard.new_scene(be.observe_camera()[0], be.joints())
         self.gw.push_status(drive="slow" if slow else "normal", profile=profile, camera_view=camera_view(be))
-        if self.feed is not None:
-            self.feed.step, self.feed.overlay, self.feed.pictures = -1, {}, True
 
     def prepare(self, agent) -> None:
         agent.ctrl_steps = 0                                  # a Stop on the way up parks before the episode has set it
@@ -607,8 +582,6 @@ class Station:
         if self.guard is not None:
             self.guard.close()
         self.be.guard = self.gw.guard = None                  # a hold that was open at the stop is over
-        if self.feed is not None:
-            self.feed.pictures = False
         self.req, self.abort = None, ""
 
     def _park(self, agent) -> None:

@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from "react";
 import { toast } from "../core/notify";
-import { ACCENTS, command, go, MODE_NAME, modeLock, type Prefs, PREFS0, setCameraMode, useUi } from "../core/store";
+import { ACCENTS, command, MODE_NAME, modeLock, type Prefs, PREFS0, setCameraMode, useUi } from "../core/store";
 import type { CameraMode } from "../core/types";
 import { Badge, Empty, Panel, Seg } from "../design/ui";
 import { Split } from "../shell/Split";
@@ -50,8 +50,7 @@ export default function Settings() {
           <table className="tbl"><thead><tr><th>Camera</th><th>Device</th><th className="r">Capture</th><th className="r">Used at</th><th>Exposure</th><th>Now</th></tr></thead><tbody>{(s.cameras ?? []).map((c) => (
             <tr key={c.camera}><td>{c.camera === "wrist" ? "Wrist" : "Overhead"}</td><td className="wrap">{c.name}{!s.external && <span className="t3"> (simulated)</span>}</td><td className="r">{c.capture.join(" × ")}, {c.fps} fps</td><td className="r">{c.w} × {c.h}</td>
               <td>{c.exposure_locked == null ? <Badge>unknown</Badge> : c.exposure_locked ? <Badge tone="ok">locked</Badge> : <Badge tone="warn">automatic</Badge>}</td><td>{c.active ? <Badge tone="info">in use</Badge> : <Badge>off</Badge>}</td></tr>))}</tbody></table>
-          <p className="t2 hint">Resolution, lens and USB index are part of <code>config.yaml</code> and <code>calib/cameras.yaml</code>, because the models were trained for them.</p>
-          <button className="btn sm" onClick={() => go("hardware")}>Choose the COM port and the cameras</button>
+          <p className="t2 hint">Resolution, lens and USB index are part of <code>config.yaml</code> and <code>calib/cameras.yaml</code>, because the models were trained for them. <code>python scripts/hw_cameras.py</code> lists the connected webcams.</p>
         </Panel>
         <Panel title="About this system" pad>{error ? <Empty title="System information is not available">Error {error}. Check that the runtime is running.</Empty> : !A ? <Empty title="Loading" /> : (
           <div className="stack">

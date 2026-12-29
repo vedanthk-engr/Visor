@@ -16,10 +16,6 @@ import numpy as np
 from visor.hw.robot import STALL_CURRENT_A, STALL_TORQUE_NM, RobotInterface, RobotState
 
 
-def time_since(t: float) -> float:
-    return _time.perf_counter() - t
-
-
 class SimBackend:
     """The v1 path: the agent drives a MuJoCo :class:`~visor.sim.scene.Scene` directly (ground truth available)."""
     source = "sim"
@@ -209,8 +205,6 @@ class HardwareBackend:
         self.on_frame = None            # callback(Frame) after every camera read (telemetry)
         self.guard = None               # v5: visor.safety.guard.SafetyGuard (stop devices, zone, force supervisor)
         self.twin = None                # v5: visor.hw.twin.TwinShadow, stepped with every command sent
-        self.feed = None                # visor.telemetry.live.LiveFeed: state and pictures for the window, next to the control loop
-        self.zone_s = 0.09              # real arm: longest time in motion without a check of the exclusion zone
 
     @property
     def time(self) -> float:
@@ -235,8 +229,6 @@ class HardwareBackend:
         if self.twin is not None:
             self.twin.step(self.ctrl)
         n0 = self.n_collisions()
-        if self.guard is not None and self.source == "real":
-            self._watch_zone()
         self.robot.wait_tick(self.dt)
         self._st = self.robot.read_state()
         if self.safety is not None:
@@ -248,22 +240,12 @@ class HardwareBackend:
             self.on_state(self._st)
         return info
 
-    def _watch_zone(self) -> None:
-        """The exclusion zone while the arm moves (10 Hz): every look checks it, but there are only two looks per second."""
-        if self.guard.zone is None or time_since(self.guard.frame_t) < self.zone_s:
-            return
-        try:
-            f = self.camera.read()
-        except Exception:                # no picture: the station's own watch over the camera holds the arm
-            return
-        self.guard.frame(self.time, f.rgb, self._st.q, getattr(f, "seq", None), moving=True)
-
     def observe_camera(self):
         f = self.camera.read()
         if self.on_frame:
             self.on_frame(f)
         if self.guard is not None:
-            self.guard.frame(self.time, f.rgb, self._st.q, getattr(f, "seq", None) if self.source == "real" else None)
+            self.guard.frame(self.time, f.rgb, self._st.q)
         return f.rgb, (f.depth if self.use_depth else None)
 
     def camera_params(self) -> dict:

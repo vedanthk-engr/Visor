@@ -6,20 +6,6 @@ let base = "", sockets: Record<string, WebSocket | null> = { main: null, frames:
 let want = { frames: true };
 const retry: Record<string, number> = { main: 0, frames: 0 };
 
-/** Newest picture wins: while one is decoded only the latest arrival waits, so a busy laptop never shows old pictures late. */
-const busy: Record<string, boolean> = {}, next: Record<string, any> = {};
-async function show(m: any) {
-  if (busy[m.camera]) { next[m.camera] = m; return; }
-  busy[m.camera] = true;
-  for (let f = m; f; f = next[m.camera], next[m.camera] = undefined) {
-    try {
-      const bmp = await createImageBitmap(new Blob([f.jpeg], { type: "image/jpeg" }));
-      post({ type: "frame", camera: f.camera, t: f.t, wall: f.wall, w: f.w, h: f.h, real: !!f.real, bmp, bytes: f.jpeg.length }, [bmp]);
-    } catch { /* a damaged picture: the next one comes in a moment */ }
-  }
-  busy[m.camera] = false;
-}
-
 function open(name: "main" | "frames") {
   const ws = new WebSocket(base + (name === "main" ? "/ws" : "/ws/frames"));
   ws.binaryType = "arraybuffer";
@@ -30,14 +16,15 @@ function open(name: "main" | "frames") {
     retry[name] = Math.min(retry[name] + 1, 6);
     setTimeout(() => open(name), 150 * 1.3 ** retry[name]);
   };
-  ws.onmessage = (e) => {
+  ws.onmessage = async (e) => {
     const m = decode(new Uint8Array(e.data as ArrayBuffer)) as any;
     if (m.type === "state") {
       const b = new Float32Array(m.b.slice().buffer);
       post({ type: "state", n: m.n, t: m.t, wall: m.wall, epoch: m.epoch, b }, [b.buffer]);
     } else if (m.type === "frame") {
       if (!want.frames) return;
-      show(m);
+      const bmp = await createImageBitmap(new Blob([m.jpeg], { type: "image/jpeg" }));
+      post({ type: "frame", camera: m.camera, t: m.t, wall: m.wall, w: m.w, h: m.h, real: !!m.real, bmp, bytes: m.jpeg.length }, [bmp]);
     } else post(m);
   };
 }

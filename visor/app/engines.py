@@ -45,17 +45,11 @@ def info() -> dict | None:
 
 
 def port_there(hw: dict) -> bool:
-    """Is the arm's USB board plugged in (visor/hw/devices.py: recognised, or chosen in the window)?"""
-    return port_of(hw)[0] is not None
-
-
-def port_of(hw: dict) -> tuple[str | None, str]:
-    """(port, "") or (None, why not)."""
     try:
-        from visor.hw.arm_reader import find_port
-        return find_port(hw.get("port")), ""
-    except Exception as e:
-        return None, str(e)
+        from serial.tools import list_ports
+        return str(hw.get("port", "")).upper() in {p.device.upper() for p in list_ports.comports()}
+    except Exception:
+        return False
 
 
 def ask(gw, b: dict) -> dict:
@@ -87,16 +81,12 @@ def write_request(req: dict) -> None:
 def why(text: str) -> str:
     """An engine that could not start, in the operator's words."""
     t = text.lower()
-    if "no arm found" in t or "hardware page" in t:           # already in the operator's words (visor/hw/devices.py)
-        return text.split("Error: ", 1)[-1]
     if "in use" in t:
         return text
     if "motor" in t or "servo" in t or "status packet" in t or "torque" in t:
         return "The arm does not answer. Switch the 12 V on, check the cables between the motors, then connect again."
     if "com" in t and ("port" in t or "open" in t) or "serial" in t:
         return "The arm's USB board was not found or another program uses it. Check the USB cable, close other programs, then connect again."
-    if "wrist" in t:
-        return f"The wrist camera did not start ({text[:120]}). Check its USB cable and connect again, or choose Overhead only."
     if "camera" in t:
         return f"The overhead camera did not start ({text[:120]}). Check its USB cable, then connect again."
     return text[:240]

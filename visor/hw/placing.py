@@ -40,17 +40,13 @@ def moved(a: np.ndarray, b: np.ndarray, px: float = 0.35) -> bool:
     return len(d) < 20 or float(np.median(d)) > px
 
 
-DARK = 30.0                  # mean brightness of the picture (of 255); the lit table gives 105 to 147, the lamp off 10
-LIGHT_OK = (0.70, 1.45)      # light on the table compared with the calibration; outside, the camera is fitted to it
-
-
 class LiveScene:
     """``loose``: the table top or the light was changed on purpose (a changed-condition trial). The camera then keeps its
     last measured position when the wood grain cannot be seen, and nothing is compared with the bare table."""
 
     def __init__(self, be, check, calib_dir, loose: bool = False):
         self.be, self.check, self.calib_dir, self.loose = be, check, Path(calib_dir), loose
-        self.now = dict(r=None, msg="measuring ...", cam=dict(be.cam, roi=None), mm=getattr(be, "cam_shift_mm", 0.0), t=0.0, error=None, light=None)
+        self.now = dict(r=None, msg="measuring ...", cam=dict(be.cam, roi=None), mm=getattr(be, "cam_shift_mm", 0.0), t=0.0, error=None)
         self.end = threading.Event()
         self.th = threading.Thread(target=self._measure, name="scene", daemon=True)
         self.th.start()
@@ -76,29 +72,15 @@ class LiveScene:
                     t_cam, at = time.time(), p
                     if new is not None:
                         cam, mm = new, d
-                    elif float(rgb[::8, ::8].mean()) < DARK:
-                        msg = "TOO DARK: switch the lamp on"
                     elif not loose:
                         msg = "CAMERA: moved too far or covered - turn it back towards the table"
                 r = None if msg else self.check.look(rgb, cam, q, loose)
-                self.now = dict(r=r, msg=msg, cam=cam, mm=mm, t=t, error=None, light=None if msg or loose else self._light(rgb, cam))
+                self.now = dict(r=r, msg=msg, cam=cam, mm=mm, t=t, error=None)
                 seen, was = p, loose
                 self.end.wait(0.2 if msg == "" else 0.5)
             except Exception as e:                                # never start on an old measurement; try again
                 self.now = dict(now, r=None, error=e)
                 self.end.wait(0.5)
-
-    def _light(self, rgb: np.ndarray, cam: dict) -> float | None:
-        """Light on the bare table compared with the calibration picture (1 = the same)."""
-        ref = getattr(self.check, "base", self.check)          # a trial's TargetCheck wraps the scene check
-        if not hasattr(ref, "empty"):
-            return None
-        import cv2
-        from visor.hw.scene_check import warp
-        e = warp(ref.empty, ref.ref_cam, cam)
-        m = np.zeros(e.shape[:2], bool)
-        m[::2, ::2] = True
-        return float(light_of(cv2.resize(rgb, (e.shape[1], e.shape[0]), interpolation=cv2.INTER_AREA), e, m)[0].mean())
 
     def ready(self, after: float = 0.0) -> bool:
         """The scene is fine in a picture taken later than ``after``."""

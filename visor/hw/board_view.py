@@ -378,7 +378,6 @@ def run_real(cfg: dict) -> dict:
     from visor.hw.arm_reader import camera_opposite
     from visor.hw.camera_guard import CameraClearance
     from visor.hw.factory import open_usb_camera
-    from visor.hw.arm_reader import find_port
     from visor.hw.robot import SO101Robot
     from visor.hw.safety_real import RealSafety
     from visor.hw.touch import _rough
@@ -392,7 +391,7 @@ def run_real(cfg: dict) -> dict:
     nominal = real_lens(sc.wrist_mount(), (yaml.safe_load(lens.read_text(encoding="utf-8")) or {}).get("wrist", {}) if lens.exists() else {})
     cam = open_usb_camera(cfg, "wrist")
     cam.out_size = None                                                      # the full 640 x 480 picture
-    robot = SO101Robot(find_port(hw.get("port")), rid)
+    robot = SO101Robot(hw.get("port", "COM3"), rid)
     saved_zero = robot.jm.offset_rad.copy()
     robot.jm.offset_rad = saved_zero + np.radians(np.r_[0.0, zeros, 0.0])          # rough zeros: enough for safe heights
     save = out / "board_view"

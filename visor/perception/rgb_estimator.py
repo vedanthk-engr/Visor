@@ -19,7 +19,7 @@ import mujoco
 import numpy as np
 
 from visor.cameras import distort_points, undistort_points
-from visor.perception.geomfit import RULES, fit_box, label, label_surface, near_hull
+from visor.perception.geomfit import RULES, fit_box, label, near_hull
 from visor.perception.state_estimator import CUBE_HALF, StateEstimator
 
 BIN_HALF, BIN_H, BIN_FLOOR = 0.044, 0.030, 0.002
@@ -28,17 +28,6 @@ RIM_Z0 = 0.030                         # a cube left on a rim lies flat across t
 
 
 CUBE_RED = 0.11      # real table: a red cube has 0.20-0.29, wood in shadow 0.04-0.06
-
-
-_POOL = None
-
-
-def _pool():
-    global _POOL
-    if _POOL is None:
-        from concurrent.futures import ThreadPoolExecutor
-        _POOL = ThreadPoolExecutor(3, thread_name_prefix="cubes")
-    return _POOL
 
 
 def surface_reference(rgb: np.ndarray) -> np.ndarray:
@@ -179,15 +168,6 @@ class RGBEstimator(StateEstimator):
         return self._roi
 
     def _labels_on_surface(self, rgb: np.ndarray) -> np.ndarray:
-        h, w = rgb.shape[:2]
-        roi = self.roi_mask(h, w)                         # nothing outside the crop is ever a cube or a bin
-        lab, self.pale_green, self.pale_blue, self.bin_red, self.true_red = label_surface(
-            cv2.blur(rgb, (3, 3)), surface_reference(rgb), rgb, np.asarray(self.surface["margin"], np.float32), np.float32(CUBE_RED),
-            np.ones((h, w), bool) if roi is None else roi)
-        return lab
-
-    def _labels_on_surface_plain(self, rgb: np.ndarray) -> np.ndarray:
-        """The same in numpy (10 times slower): what tests/test_live_feed.py compares :func:`label_surface` with."""
         n = cv2.blur(rgb, (3, 3)).astype(np.float32) / surface_reference(rgb)
         n /= n.sum(-1, keepdims=True) + 1e-6
         r, g, b = n[..., 0], n[..., 1], n[..., 2]
@@ -409,51 +389,43 @@ class RGBEstimator(StateEstimator):
         self.new_sigma = np.full(3, np.nan)
         self.last_fit = {}
         self.on_rim_new = np.zeros(3, bool)
-        if self.surface:                                  # real pictures: more to filter and fit, one thread per colour
-            for f in [_pool().submit(self._detect_cube, i, lab, pos, yaw, vis) for i in range(3)]:
-                f.result()
-        else:
-            for i in range(3):
-                self._detect_cube(i, lab, pos, yaw, vis)
+        for i in range(3):
+            m = ((lab >> i) & 1).astype(np.uint8)
+            if i == 0 and self.surface:
+                m &= self.true_red                        # brown wood in the arm's shadow looks a little red
+            if i >= 1 and self.surface:
+                m = self._washed_out(m, green=i == 1)
+            block, raw = None, None
+            if self.bins_world is not None:
+                block = self._wall_mask(i, m.shape)
+                m = m & (1 - block)
+                if self.surface:                          # worn or shiny paint: a cube seen in patches is one cube
+                    raw = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+                    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)) & (1 - block)
+                m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+                block = cv2.dilate(block, np.ones((3, 3), np.uint8))
+            best = None
+            for b in self._blobs_px(m, 25)[:4] + (self._blobs_px(raw, 25)[:4] if raw is not None else []):
+                f = self._fit_cube(i, b, block, lab & (7 - (1 << i)))
+                if f is not None and self.surface and (f["fill"] < 0.25 or not self._on_table(f["pos"])):
+                    continue                              # slivers of a bin wall, cables, the arm's own parts
+                if f is not None and self.surface and np.isfinite(self.last_cube_world[i]).all() and f["fill"] < 0.45:
+                    continue                              # known cube: a scrap of colour does not move it, a proper view does
+                if f is not None and self.surface and f["share"] < 0.2 and f["fill"] < 0.5:
+                    continue                              # a scrap with no edge of its own (all at the arm or a wall): no evidence
+                if f is not None and (best is None or f["cost"] < best["cost"]):
+                    best = f
+            if best is None:
+                continue
+            self.last_fit[i] = best
+            pos[i] = best["pos"]
+            yaw[i] = ((best["yaw"] + math.pi / 4) % (math.pi / 2)) - math.pi / 4
+            vis[i] = True
+            self.last_partial[i] = best["partial"]
+            self.on_rim_new[i] = best["rim"]
+            self.new_sigma[i] = best["sigma"]
+            self.last_top_xy[i] = best["top"]
         return pos, yaw, vis
-
-    def _detect_cube(self, i: int, lab, pos, yaw, vis) -> None:
-        """Cube ``i`` in the label picture; writes only entries ``i`` of the results and of the estimator."""
-        m = ((lab >> i) & 1).astype(np.uint8)
-        if i == 0 and self.surface:
-            m &= self.true_red                        # brown wood in the arm's shadow looks a little red
-        if i >= 1 and self.surface:
-            m = self._washed_out(m, green=i == 1)
-        block, raw = None, None
-        if self.bins_world is not None:
-            block = self._wall_mask(i, m.shape)
-            m = m & (1 - block)
-            if self.surface:                          # worn or shiny paint: a cube seen in patches is one cube
-                raw = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
-                m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)) & (1 - block)
-            m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
-            block = cv2.dilate(block, np.ones((3, 3), np.uint8))
-        best, others = None, lab & (7 - (1 << i))
-        for b in self._blobs_px(m, 25)[:4] + (self._blobs_px(raw, 25)[:4] if raw is not None else []):
-            f = self._fit_cube(i, b, block, others)
-            if f is not None and self.surface and (f["fill"] < 0.25 or not self._on_table(f["pos"])):
-                continue                              # slivers of a bin wall, cables, the arm's own parts
-            if f is not None and self.surface and np.isfinite(self.last_cube_world[i]).all() and f["fill"] < 0.45:
-                continue                              # known cube: a scrap of colour does not move it, a proper view does
-            if f is not None and self.surface and f["share"] < 0.2 and f["fill"] < 0.5:
-                continue                              # a scrap with no edge of its own (all at the arm or a wall): no evidence
-            if f is not None and (best is None or f["cost"] < best["cost"]):
-                best = f
-        if best is None:
-            return
-        self.last_fit[i] = best
-        pos[i] = best["pos"]
-        yaw[i] = ((best["yaw"] + math.pi / 4) % (math.pi / 2)) - math.pi / 4
-        vis[i] = True
-        self.last_partial[i] = best["partial"]
-        self.on_rim_new[i] = best["rim"]
-        self.new_sigma[i] = best["sigma"]
-        self.last_top_xy[i] = best["top"]
 
     def _washed_out(self, strong: np.ndarray, green: bool = False) -> np.ndarray:
         """Blue pixels plus the overexposed top of a blue cube: pale patches count where they have the size of a cube and
@@ -468,14 +440,12 @@ class RGBEstimator(StateEstimator):
         n, lab, st, _ = cv2.connectedComponentsWithStats(m, connectivity=8)
         s, area = self._side(0.0, 0.0), st[:, cv2.CC_STAT_AREA]
         keep = (area > 0.4 * s * s) & (area < 2.0 * s * s) & (np.maximum(st[:, 2], st[:, 3]) < 2.0 * s)
-        keep[0] = False
-        if not keep.any():
-            return strong
         if self.arm_small is not None:
             arm = cv2.resize(self.arm_small, (m.shape[1], m.shape[0]), interpolation=cv2.INTER_NEAREST) > 0
             if green:                                     # shaded parts of the white arm have this colour: keep well away
                 arm = cv2.dilate(arm.astype(np.uint8), np.ones((25, 25), np.uint8)) > 0
             keep &= np.bincount(lab[arm], minlength=n) < 0.1 * area
+        keep[0] = False
         return strong | keep[lab].astype(np.uint8)
 
     def _on_table(self, p) -> bool:

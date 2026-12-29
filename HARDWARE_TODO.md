@@ -29,7 +29,7 @@ Keep the power switch within reach. Nobody's hands go in the workspace while tor
 
 ## 0. Prerequisites
 - [ ] SO-101 follower assembled, servos ID'd 1–6 and configured with LeRobot's `lerobot-setup-motors`. Set the
-      port in `config.yaml → hw.port` (default `COM3`). Mission Control recognises the servo board on any port; the Hardware page overrules it.
+      port in `config.yaml → hw.port` (default `COM3`).
 - [ ] LeRobot calibration file for `hw.robot_id` (`visor_so101`) exists (`lerobot-calibrate --robot.type=so101_follower`).
       VISOR's joint map (`visor/hw/joint_map.py`) converts LeRobot degrees and range to twin radians.
 - [ ] **Overhead webcam** (Logitech C270 class, 55° diagonal view) about 0.78 m above the table, straight down, centred on

@@ -47,38 +47,29 @@ class TwinShadow:
                 self.sc.step(np.asarray(cmd, float))
                 self.n_steps += 1
 
-    def snap(self) -> dict | None:
-        """The twin as it is now, for a comparison later on (the arm keeps moving while a picture is worked on)."""
-        with self.lock:
-            if not self.ready or not self.n_steps:
-                return None
-            return dict(qpos=self.sc.d.qpos.copy(), xpos=self.sc.d.xpos[self.link_bids].copy(), cubes=np.array(self.sc.cube_pos(), float), n=self.n_steps)
-
     # ------------------------------------------------------------------ compare, then re-seed
-    def check(self, q_meas, obs, at: dict | None = None, seed: tuple | None = None) -> dict | None:
-        """Divergence since the last re-seed, then re-seed from ``q_meas`` and ``obs`` (base frame). None the first time.
-        ``at``: compare with the twin as :meth:`snap` saw it; ``seed``: (joints, observation) to go on from instead."""
+    def check(self, q_meas, obs) -> dict | None:
+        """Divergence since the last re-seed, then re-seed from ``q_meas`` and ``obs`` (base frame). None the first time."""
         q_meas = np.asarray(q_meas, float)
         with self.lock:
             out = None
-            at = at or self.snap()
-            if at is not None:
-                self._fk.qpos[:] = at["qpos"]
+            if self.ready and self.n_steps > 0:
+                self._fk.qpos[:] = self.sc.d.qpos
                 self._fk.qpos[:6] = q_meas[:6] - self.sc.q_offset
                 mujoco.mj_kinematics(self.m, self._fk)
-                link = 1000 * np.linalg.norm(at["xpos"] - self._fk.xpos[self.link_bids], axis=1)
-                tw = at["cubes"]
+                link = 1000 * np.linalg.norm(self.sc.d.xpos[self.link_bids] - self._fk.xpos[self.link_bids], axis=1)
+                tw = self.sc.cube_pos()
                 cube = []
                 for i in range(3):
                     vis = bool(np.asarray(obs.cube_visible)[i]) if hasattr(obs, "cube_visible") else True
                     srt = bool(np.asarray(obs.sorted_mask)[i]) if hasattr(obs, "sorted_mask") else False
                     cube.append(float(1000 * np.linalg.norm(tw[i, :2] - np.asarray(obs.cube_pos)[i][:2])) if vis and not srt else None)
                 known = [c for c in cube if c is not None]
-                out = dict(steps=at["n"], link_mm=[round(float(x), 1) for x in link], link_max_mm=round(float(link.max()), 1),
+                out = dict(steps=self.n_steps, link_mm=[round(float(x), 1) for x in link], link_max_mm=round(float(link.max()), 1),
                            cube_mm=[None if c is None else round(c, 1) for c in cube], cube_max_mm=round(max(known), 1) if known else 0.0)
                 self.last = out
                 self.history.append(out)
-            self._seed(*(seed or (q_meas, obs)))
+            self._seed(q_meas, obs)
             return out
 
     def _seed(self, q_meas, obs) -> None:

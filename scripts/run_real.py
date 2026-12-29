@@ -319,7 +319,7 @@ def main() -> None:
     ap.add_argument("--port", type=int, default=8765, help="port of Mission Control with --app")
     ap.add_argument("--demo-hand", dest="demo_hand", type=float, nargs=2, default=None, metavar=("START", "SECONDS"),
                     help="Mock only: a synthetic hand reaches into the overhead picture (exercises the exclusion zone)")
-    ap.add_argument("--profile", choices=["demo", "medium", "trial"], default=None, help="venue speed profile (default: config safety.profile)")
+    ap.add_argument("--profile", choices=["demo", "trial"], default=None, help="venue speed profile (default: config safety.profile)")
     ap.add_argument("--no-guard", dest="no_guard", action="store_true", help="without the v5 stop devices / zone / force supervisor (not recommended)")
     add_mode_arg(ap)
     a = ap.parse_args()

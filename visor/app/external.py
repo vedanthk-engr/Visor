@@ -7,7 +7,6 @@ from the measured joints through the twin's kinematics; cubes and bins are drawn
 """
 from __future__ import annotations
 
-import threading
 import time
 from pathlib import Path
 
@@ -52,7 +51,6 @@ class ExternalGateway(Gateway):
         self.sc = Mirror().scene
         self.r = np.zeros((), STATE)
         self.n = 0
-        self._scene_lock = threading.Lock()  # state, pictures and decisions come from threads of their own (visor/telemetry/live.py)
         self._last_tick = time.perf_counter()
         self.status.update(external=True, state="idle", message="waiting for the robot program")
 
@@ -104,12 +102,10 @@ class ExternalGateway(Gateway):
                                                       w=m.w, h=m.h, jpeg=m.jpeg)), frames=True)
             return
         if isinstance(m, S.JointState):
-            with self._scene_lock:
-                self._state(m)
+            self._state(m)
             return
         if isinstance(m, S.PerceptionState):
-            with self._scene_lock:
-                self._objects(m)
+            self._objects(m)
         raw = S.to_msgpack(m)
         k = wire.dec.decode(raw).get("type")
         if k in ("decision", "perception", "outcome", "wrist"):
@@ -179,9 +175,4 @@ class ExternalGateway(Gateway):
             return dict(ok=True)
         if self.station is not None and b.get("cmd") in self.station.COMMANDS:
             return self.station.command(b)
-        feed = getattr(self.station, "feed", None)
-        if b.get("cmd") == "display" and feed is not None:        # pictures for the window only; the robot's own do not change
-            feed.fps = float(np.clip(float(b.get("fps", 25)), 5, 30))
-            feed.q = int(np.clip(int(b.get("quality", 70)), 30, 95))
-            return dict(ok=True)
         return dict(ok=False, error="This run belongs to scripts/run_real.py. From here you can watch it and stop it.")
