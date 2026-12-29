@@ -1,0 +1,36 @@
+{
+ "run_id": "20261229_070949_real_slow",
+ "args": {
+  "station": true,
+  "speed": "slow",
+  "slow": true,
+  "backend": "real",
+  "camera_mode": "overhead_wrist"
+ },
+ "episodes": [
+  {
+   "episode": 0,
+   "seed": 940001,
+   "tag": "slow",
+   "speed": "slow",
+   "backend": "real",
+   "success": false,
+   "cubes_correct": 0,
+   "aborted": "stop",
+   "wall_s": 73.3,
+   "safety": {
+    "clamp_limit": 74,
+    "clamp_speed": 74,
+    "clamp_accel": 30,
+    "geofence": 1,
+    "torque_off": 1
+   },
+   "camera_mode": "overhead_wrist",
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 1
+   }
+  }
+ ]
+}

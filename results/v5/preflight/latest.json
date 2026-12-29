@@ -1,20 +1,20 @@
 {
  "verdict": "warn",
  "mode": "overhead_wrist",
- "calib_dir": "calib\\mock",
+ "calib_dir": "calib",
  "checks": [
   {
    "id": "cam_overhead",
    "name": "Overhead camera",
    "level": "pass",
-   "value": "960x540, mean 205",
+   "value": "960x540, mean 136",
    "fix": ""
   },
   {
    "id": "exposure",
    "name": "Exposure locked",
    "level": "pass",
-   "value": "brightness drift 0.0 %",
+   "value": "brightness drift 0.4 %",
    "fix": ""
   },
   {
@@ -27,9 +27,9 @@
   {
    "id": "cam_moved",
    "name": "Camera position",
-   "level": "pass",
-   "value": "0.0 px since calibration",
-   "fix": ""
+   "level": "warn",
+   "value": "104.0 mm since calibration, corrected",
+   "fix": "The camera head is sagging: fix its hinge (tape, glue), then scripts/aim_camera.py and --solve."
   },
   {
    "id": "servos",
@@ -42,14 +42,14 @@
    "id": "temperature",
    "name": "Servo temperature",
    "level": "pass",
-   "value": "max 28 C (joint 0)",
+   "value": "max 35 C (joint 1)",
    "fix": ""
   },
   {
    "id": "voltage",
    "name": "Supply voltage",
    "level": "pass",
-   "value": "12.0 V (nominal 12 V)",
+   "value": "12.3 V (nominal 12 V)",
    "fix": ""
   },
   {
@@ -70,7 +70,7 @@
    "id": "calib_age",
    "name": "Calibration age",
    "level": "pass",
-   "value": "oldest camera.yaml: 6.6 h",
+   "value": "oldest base_pose.json: 10.2 h",
    "fix": ""
   },
   {
@@ -85,7 +85,7 @@
    "name": "Trial freeze",
    "level": "warn",
    "value": "no active freeze",
-   "fix": "Fine for practice. Before scored trials: python scripts/freeze_real.py --packs <folder>."
+   "fix": "Fine for practice. Mission Control makes the freeze when the first trial session begins (or: python scripts/freeze_real.py --packs <folder>)."
   },
   {
    "id": "force",
@@ -98,7 +98,7 @@
    "id": "stop",
    "name": "Stop keys",
    "level": "pass",
-   "value": "keyboard: ready, app: ready",
+   "value": "keyboard: ready, app: ready, hid: listening: f9, pause, scroll_lock",
    "fix": ""
   },
   {
@@ -112,12 +112,12 @@
    "id": "disk",
    "name": "Disk space",
    "level": "pass",
-   "value": "70.4 GB free",
+   "value": "55.9 GB free",
    "fix": ""
   }
  ],
- "seconds": 2.55,
- "at": "2026-12-22 22:29:02",
- "backend": "mock",
+ "seconds": 0.22,
+ "at": "2026-12-29 07:38:29",
+ "backend": "real",
  "injected": null
 }
