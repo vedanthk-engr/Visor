@@ -1,0 +1,30 @@
+sign:
+- 1
+- 1
+- 1
+- 1
+- 1
+offset_deg:
+- -9.1
+- -3.912
+- -6.627
+- -1.873
+- 0.0
+motors:
+- shoulder_pan
+- shoulder_lift
+- elbow_flex
+- wrist_flex
+- wrist_roll
+- gripper
+note: 2026-12-28 21:26 zeros of lift, elbow and wrist flex measured by board calibration
+  (wrist camera, fingertip, touches)
+measured_with:
+  file: ~/.cache/huggingface/lerobot/calibration/robots/so_follower/visor_so101.json
+  homing_offset:
+    shoulder_pan: -1101
+    shoulder_lift: -1254
+    elbow_flex: -1661
+    wrist_flex: -1219
+    wrist_roll: -498
+    gripper: -1873

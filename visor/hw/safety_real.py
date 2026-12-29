@@ -25,6 +25,7 @@ import numpy as np
 from visor.robot_spec import SPEC
 
 log = logging.getLogger("visor.safety")
+PLANNED_SPEED = 1.4                               # rad/s, fastest joint of the planner's moves
 
 
 @dataclass
@@ -85,6 +86,7 @@ class RealSafety:
         self.info_period_s = 1.0      # info-level events (clamps) are counted always but published <= 1/s per (kind, joint)
         self._last_pub: dict = {}
         self.bins_xy: np.ndarray | None = None
+        self.camera_guard = None      # visor.hw.camera_guard.CameraClearance: real arm whose wrist camera hangs down
         self.reset(None)
 
     # ------------------------------------------------------------------ state
@@ -108,6 +110,12 @@ class RealSafety:
 
     @property
     def speed_scale(self) -> float:
+        """How much slower than planned the arm has to move: slow mode AND a speed profile below the planner's own speed.
+        The planner stretches its moves by this; otherwise it runs ahead of the arm (a cube was released 8 cm short)."""
+        return self._slow * min(1.0, self.cfg.max_speed / PLANNED_SPEED)
+
+    @property
+    def _slow(self) -> float:
         return self.cfg.slow_factor if self.slow else 1.0
 
     def _event(self, kind, severity="info", **kw) -> SafetyEvent:
@@ -168,7 +176,7 @@ class RealSafety:
             self._event("clamp_limit", joint=j, value=float(q[j]), limit=float(qc[j]))
             evs.append("clamp_limit")
         q = qc
-        vmax = np.r_[np.full(5, self.cfg.max_speed), self.cfg.gripper_speed] * self.speed_scale
+        vmax = np.r_[np.full(5, self.cfg.max_speed), self.cfg.gripper_speed] * self._slow
         dq = q - self.last_cmd
         step = vmax * dt
         if np.any(np.abs(dq) > step + 1e-9):
@@ -178,7 +186,7 @@ class RealSafety:
             dq = np.clip(dq, -step, step)
         # acceleration cap on the arm joints
         v_new = dq / dt
-        amax = self.cfg.max_accel * self.speed_scale
+        amax = self.cfg.max_accel * self._slow
         dv = v_new[:5] - self.last_vel[:5]
         if np.any(np.abs(dv) > amax * dt + 1e-9):
             v_new[:5] = self.last_vel[:5] + np.clip(dv, -amax * dt, amax * dt)
@@ -187,6 +195,8 @@ class RealSafety:
             self.counts["clamp_accel"] = self.counts.get("clamp_accel", 0) + 1
         q = self.last_cmd + dq
         v = self.geofence(q)
+        if v is None and self.camera_guard is not None and self.camera_guard.refuses(self.last_cmd, q):
+            v = "wrist camera too close to the arm"
         if v is not None:
             self._event("geofence", severity="warn", detail=v)
             evs.append(f"geofence:{v}")

@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Iterable
 
 ROOT = Path(__file__).resolve().parents[1]
+REAL_BLOCK = 5000                         # seeds of one real trial session (visor.finale.protocol uses base .. base + 4240)
 REGISTRY = ROOT / "results" / "seed_registry.json"
 
 
@@ -138,6 +139,28 @@ def checkout(name: str, by: str, path: str | Path | None = None, root: Path = RO
     r.used, r.used_at, r.used_by = True, time.strftime("%Y-%m-%d %H:%M:%S"), by
     save(reg, path)
     return r
+
+
+def claim_real_trials(by: str, sessions: Path, path: str | Path | None = None, root: Path = ROOT, active: Path | None = None) -> int:
+    """Base seed of a new block of scored real-arm scenes. The freeze must be active, the range is checked out at the first
+    session, and every session gets scenes that no session in ``sessions`` has used: scored scenes are never seen twice."""
+    r = load(path)["real_trials"]
+    if not (active or root / r.requires_freeze).exists():
+        raise SeedError(f"real_trials needs the active freeze {r.requires_freeze} first")
+    if not r.used:
+        reg = load(path)
+        r = reg["real_trials"]
+        r.used, r.used_at, r.used_by = True, time.strftime("%Y-%m-%d %H:%M:%S"), by
+        save(reg, path)
+    taken = set()
+    for p in Path(sessions).glob("*/session.json"):
+        d = json.loads(p.read_text(encoding="utf-8"))
+        if d.get("backend") == "real":
+            taken.add((int(d["base_seed"]) - r.start) // REAL_BLOCK)
+    k = max(taken, default=-1) + 1
+    if r.start + (k + 1) * REAL_BLOCK > r.stop:
+        raise SeedError("every scored scene of the real_trials range has been used")
+    return r.start + k * REAL_BLOCK
 
 
 def in_checked_out(seeds: Iterable[int], name: str, path: str | Path | None = None) -> None:

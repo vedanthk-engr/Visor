@@ -86,16 +86,19 @@ def marker_pdf(path: Path) -> None:
 
 def layouts_pdf(path: Path, n: int = 10, seed0: int = 940000) -> list[dict]:
     """Real-evaluation layouts (seeds 940000+, a range used only for the real-arm protocol)."""
+    from visor.paths import load_config
+    from visor.hw.camera_guard import camera_down, sample_real
     from visor.sim.randomize import sample_scene
     from visor.sim.scene import Scene, make_reach_check
     sc = Scene()
     chk = make_reach_check(sc)
+    down = camera_down(load_config("config.yaml").get("hw", {}))        # the same scenes as scripts/run_real.py
     W, H = A4
     c = canvas.Canvas(str(path), pagesize=A4)
     out = []
     names = ["red", "green", "blue"]
     for k in range(n):
-        cfg = sample_scene(seed0 + k, "layout" if k % 2 else "standard", chk)
+        cfg = sample_real(seed0 + k, "standard") if down else sample_scene(seed0 + k, "layout" if k % 2 else "standard", chk)
         bx, by, byaw = cfg.base
         to_base = lambda p: (np.cos(byaw) * (p[0] - bx) + np.sin(byaw) * (p[1] - by),
                              -np.sin(byaw) * (p[0] - bx) + np.cos(byaw) * (p[1] - by))

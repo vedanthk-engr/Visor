@@ -1,4 +1,4 @@
-/** Decodes the binary WebSockets off the main thread. Reconnects by itself with backoff. */
+/** Decodes the binary WebSockets off the main thread. Reconnects by itself, at least twice a second: an engine change takes a moment only. */
 import { decode } from "@msgpack/msgpack";
 
 const post = (m: unknown, t: Transferable[] = []) => (self as unknown as Worker).postMessage(m, t);
@@ -14,7 +14,7 @@ function open(name: "main" | "frames") {
   ws.onclose = () => {
     post({ type: "link", name, up: false });
     retry[name] = Math.min(retry[name] + 1, 6);
-    setTimeout(() => open(name), 200 * 2 ** retry[name]);
+    setTimeout(() => open(name), 150 * 1.3 ** retry[name]);
   };
   ws.onmessage = async (e) => {
     const m = decode(new Uint8Array(e.data as ArrayBuffer)) as any;
@@ -24,7 +24,7 @@ function open(name: "main" | "frames") {
     } else if (m.type === "frame") {
       if (!want.frames) return;
       const bmp = await createImageBitmap(new Blob([m.jpeg], { type: "image/jpeg" }));
-      post({ type: "frame", camera: m.camera, t: m.t, wall: m.wall, w: m.w, h: m.h, bmp, bytes: m.jpeg.length }, [bmp]);
+      post({ type: "frame", camera: m.camera, t: m.t, wall: m.wall, w: m.w, h: m.h, real: !!m.real, bmp, bytes: m.jpeg.length }, [bmp]);
     } else post(m);
   };
 }

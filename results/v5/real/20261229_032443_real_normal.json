@@ -1,0 +1,50 @@
+{
+ "run_id": "20261229_032443_real_normal",
+ "args": {
+  "station": true,
+  "speed": "medium",
+  "slow": false,
+  "backend": "real",
+  "camera_mode": "overhead_wrist"
+ },
+ "episodes": [
+  {
+   "episode": 0,
+   "seed": 940000,
+   "tag": "normal",
+   "speed": "medium",
+   "backend": "real",
+   "success": true,
+   "cubes_correct": 3,
+   "aborted": "",
+   "wall_s": 183.2,
+   "safety": {
+    "clamp_limit": 152,
+    "clamp_speed": 707,
+    "clamp_accel": 611,
+    "released": 3,
+    "torque_off": 1
+   },
+   "camera_mode": "overhead_wrist",
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 3
+   },
+   "plan_steps": 65,
+   "latency_mean_ms": 98.7,
+   "calib": "calib file",
+   "fallback": null,
+   "twin": {
+    "n": 65,
+    "link_p50_mm": 9.5,
+    "link_p95_mm": 25.9,
+    "cube_p50_mm": 1.6,
+    "cube_p95_mm": 45.2,
+    "cube_max_mm": 1486.5
+   },
+   "collision_steps": 0,
+   "sim_time_s": 176.9000482559204
+  }
+ ]
+}

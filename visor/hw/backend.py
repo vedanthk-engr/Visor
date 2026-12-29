@@ -183,6 +183,8 @@ class HardwareBackend:
     ``cam_params`` are the CALIBRATED camera parameters (never the hidden true pose of the mock world).
     """
     use_depth = True
+    camera_opposite = False         # real gripper with the camera on the other face than the wrist networks learned
+    fixed_base = None               # base pose from touch calibration: episodes use it instead of the marker wiggle
 
     def __init__(self, robot: RobotInterface, camera, ik, cam_params: dict, dt: float = 0.05, safety=None, world=None,
                  wrist=None, wrist_cam: dict | None = None):

@@ -97,6 +97,10 @@ def check_cameras(backend, mode: str, cam_calib: dict | None) -> list[dict]:
 def check_camera_moved(backend, calib_dir: Path, save_ref: bool = False) -> dict:
     """Has the overhead camera moved since calibration? Phase correlation against the reference picture."""
     import cv2
+    if hasattr(backend, "cam_shift_mm") and getattr(backend, "world", None) is None:     # real: measured at start-up from the wood
+        mm = float(backend.cam_shift_mm)
+        return _c("cam_moved", "Camera position", "pass" if mm < 15 else "warn", f"{mm:.1f} mm since calibration, corrected",
+                  "The camera head is sagging: fix its hinge (tape, glue), then scripts/aim_camera.py and --solve.")
     ref = calib_dir / REF_NAME
     try:
         rgb = backend.camera.read().rgb
@@ -163,7 +167,7 @@ def check_calibration(calib_dir: Path, mode: str, now: float | None = None) -> t
         lvl = "fail" if a > AGE_FAIL_H else "warn" if a > AGE_WARN_H else "pass"
         res.append(_c("calib_age", "Calibration age", lvl, f"oldest {n}: {a:.1f} h",
                       "Calibration is stale (camera or table may have moved overnight): re-run "
-                      "scripts/hw_calibrate.py table --real and base --real (about 3 minutes)."))
+                      "scripts/hw_calibrate.py table --real and touch --real (about 5 minutes)."))
     cam = None
     try:
         cam = load_camera(calib_dir)
@@ -192,7 +196,7 @@ def check_models(cfg: dict, mode: str, freeze_active: Path | None = None) -> lis
                       "deliberate change release the freeze with a reason and freeze again (scripts/freeze_real.py)."))
     else:
         out.append(_c("freeze", "Trial freeze", "warn", "no active freeze",
-                      "Fine for practice. Before scored trials: python scripts/freeze_real.py --packs <folder>."))
+                      "Fine for practice. Mission Control makes the freeze when the first trial session begins (or: python scripts/freeze_real.py --packs <folder>)."))
     return out
 
 

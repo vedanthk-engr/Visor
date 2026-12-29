@@ -79,6 +79,7 @@ def base_to_world(base, p) -> np.ndarray:
 # ---------------------------------------------------------------------- operators
 class HumanOperator:
     """Prompts a person (real hardware)."""
+    shots: Path | None = None          # where the checkerboard pictures go; set = every shot is checked at once
 
     def say(self, msg: str) -> None:
         input(f"\n>>> {msg}\n    press ENTER when done ")
@@ -101,8 +102,12 @@ class HumanOperator:
     def release_cube(self) -> None:
         self.say("take the cube out of the gripper")
 
+    def show_empty(self) -> bool:
+        self.say("clear the table completely (no boards, cubes or bins; arm folded back)")
+        return True
+
     def show_color(self, name: str) -> None:
-        self.say(f"put the {name} under the camera, alone, in the middle of the workspace")
+        self.say(f"put {name} on the table, all together, at least 5 cm apart and fully in the picture; hands away")
 
     truth = None
 
@@ -173,6 +178,9 @@ class MockOperator:
             d.qpos[a:a + 7] = sv["qpos"][a:a + 7]
         mujoco.mj_forward(m, d)
         self._saved = None
+
+    def show_empty(self) -> bool:
+        return False                                       # the Mock table holds nothing but the coloured objects
 
     def show_color(self, name: str) -> None:
         pass
@@ -252,14 +260,54 @@ def grab(camera, n: int = 1) -> np.ndarray:
     return np.clip(np.mean(frames, 0), 0, 255).astype(np.uint8)
 
 
+def checker_shot(camera, objp, frames: int = 4) -> tuple[np.ndarray | None, str, np.ndarray]:
+    """One checked picture of a hand-held checkerboard: (corners or None, what to tell the operator, the picture).
+    A board that moves or is bent is refused at once: either spoils the lens calibration."""
+    C, rgb = [], None
+    for k in range(frames):
+        if k:
+            time.sleep(0.12)
+        rgb = camera.read().rgb
+        g = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
+        ok, c = cv2.findChessboardCornersSB(g, CHECKER["inner"], flags=cv2.CALIB_CB_NORMALIZE_IMAGE | cv2.CALIB_CB_ACCURACY)
+        if not ok:                                    # it wants a wide white rim, which is missing near the edge of the picture
+            ok, c = cv2.findChessboardCorners(g, CHECKER["inner"], flags=cv2.CALIB_CB_ADAPTIVE_THRESH | cv2.CALIB_CB_NORMALIZE_IMAGE)
+            if ok:
+                c = cv2.cornerSubPix(g, c, (5, 5), (-1, -1), (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 40, 1e-3))
+        if not ok:
+            return None, "the whole pattern is not visible (cut off, covered by a finger, shiny, or tilted too far)", rgb
+        c = c.reshape(-1, 2)
+        C.append(c if not C or np.linalg.norm(c - C[0], axis=1).mean() <= np.linalg.norm(c[::-1] - C[0], axis=1).mean() else c[::-1])
+    moved = float(np.linalg.norm(np.ptp(C, axis=0), axis=1).max())
+    if moved > 8:                                     # normal trembling is 1-5 px; only one picture is used, so it does no harm
+        return None, f"the board moved ({moved:.1f} px): rest your elbows on the table and hold it still a moment longer", rgb
+    c = np.asarray(C[-1], np.float32)
+    H, _ = cv2.findHomography(objp[:, :2], c)
+    bent = float(np.sqrt(np.mean(np.sum((cv2.perspectiveTransform(objp[None, :, :2].astype(np.float32), H)[0] - c) ** 2, 1))))
+    if bent > 0.7:
+        return None, f"the board is not flat ({bent:.2f} px, limit 0.70): stick it to something stiff", rgb
+    return c.reshape(-1, 1, 2), f"good (moved {moved:.1f} px, flat to {bent:.2f} px)", rgb
+
+
 def cal_intrinsics(camera, op, n_views: int = 15, max_tries: int = 80) -> dict:
     objp = checker_object_points()
     obj, img = [], []
     size = None
     tries = 0
+    keep_dir = getattr(op, "shots", None)              # a person at the overhead camera: every shot is checked and kept
     while len(obj) < n_views and tries < max_tries:
         op.place_checker(len(obj), n_views)
         tries += 1
+        if keep_dir is not None:
+            corners, text, rgb = checker_shot(camera, objp)
+            size = rgb.shape[1::-1]
+            keep_dir.mkdir(parents=True, exist_ok=True)
+            cv2.imwrite(str(keep_dir / f"{tries:02d}{'' if corners is not None else '_refused'}.png"), rgb[..., ::-1])
+            print(f"    {'OK:' if corners is not None else 'AGAIN:'} {text}")
+            if corners is not None:
+                obj.append(objp)
+                img.append(corners)
+            continue
         rgb = grab(camera, 2)
         gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
         size = gray.shape[::-1]
@@ -282,6 +330,8 @@ def cal_intrinsics(camera, op, n_views: int = 15, max_tries: int = 80) -> dict:
         e = np.array([np.sqrt(np.mean(np.sum((cv2.projectPoints(o, r, t, K, dist)[0].reshape(-1, 2) - c.reshape(-1, 2)) ** 2, -1)))
                       for o, c, r, t in zip(obj, img, rv, tv)])
         keep = np.flatnonzero(e < max(0.5, 2 * np.median(e)))
+        if keep_dir is not None:
+            print("    error per picture (px): " + ", ".join(f"{v:.2f}" for v in e))
         if 6 <= len(keep) < len(obj):
             obj, img = [obj[k] for k in keep], [img[k] for k in keep]
             rms, K, dist, _, _ = cv2.calibrateCamera(obj, img, size, K0, None, flags=fl)
@@ -443,29 +493,60 @@ def cal_joints(backend, camera, cam: dict, ik, base) -> dict:
 
 def cal_colors(camera, op) -> dict:
     """Chroma statistics of each cube / bin colour under the current lighting (lighting-normalised rg-chromaticity +
-    HSV hue). Uses the whole frame's saturated pixels per colour family; re-runnable in ~30 s."""
-    op.show_color("all cubes and bins")
+    HSV hue), over the saturated pixels per colour family; re-runnable in ~30 s. On the real table only pixels that
+    changed since a picture of the empty table count: shadows, white paper and wood have "colours" of their own."""
+    empty = grab(camera, 3).astype(np.float32) if op.show_empty() else None
+    op.show_color("all 3 cubes and all 3 bins")
     rgb = grab(camera, 3).astype(np.float32)
     s = rgb.sum(-1, keepdims=True) + 1e-6
     chrom = rgb / s
     hsv = cv2.cvtColor(rgb.astype(np.uint8), cv2.COLOR_RGB2HSV).astype(np.float32)
     sat = hsv[..., 1] > 90
+    if empty is not None:
+        sat &= (np.abs(rgb - empty).max(-1) > 40) & (hsv[..., 2] > 35)
+        sat = cv2.morphologyEx(sat.astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)).astype(bool)
+    least = 30 if empty is None else 300                   # a real cube covers about 1000 pixels
     fams = dict(red=((hsv[..., 0] < 8) | (hsv[..., 0] > 172)), green=(hsv[..., 0] > 45) & (hsv[..., 0] < 85),
                 blue=(hsv[..., 0] > 100) & (hsv[..., 0] < 130), magenta=(hsv[..., 0] > 140) & (hsv[..., 0] < 170))
     out, ok = {}, True
     for name, m in fams.items():
         m = m & sat
         n = int(m.sum())
-        if n < 30:
+        if n < least:
             ok = ok and name == "magenta"      # the marker may be hidden; cubes/bins must be seen
             out[name] = dict(n=n)
             continue
-        c = chrom[m]
+        c, h = chrom[m], hsv[..., 0][m]
+        if name == "red":                                  # red lies on both ends of the hue scale (0 and 179)
+            h = (h + 90) % 180 - 90
         out[name] = dict(n=n, chroma_mean=c.mean(0).round(4).tolist(), chroma_std=c.std(0).round(4).tolist(),
-                         hue_mean=float(np.round(hsv[..., 0][m].mean(), 2)), hue_std=float(np.round(hsv[..., 0][m].std(), 2)),
+                         hue_mean=float(np.round(h.mean() % 180, 2)), hue_std=float(np.round(h.std(), 2)),
                          sat_p10=float(np.percentile(hsv[..., 1][m], 10)), val_p10=float(np.percentile(hsv[..., 2][m], 10)))
     return dict(name="colors", ok=ok, colors=out, residuals={k: v["n"] for k, v in out.items()},
                 values={k: v.get("hue_mean", -1) for k, v in out.items()})
+
+
+def see_objects(camera, cam: dict, base, joints=None) -> tuple[dict, np.ndarray]:
+    """What the detector used by the arm finds in the picture now: ({name: (x, y) or None}, marked RGB picture)."""
+    from visor.control.ik import IKSolver
+    from visor.perception.rgb_estimator import RGBEstimator
+    est = RGBEstimator(cam, tuple(base), ik=IKSolver())
+    if joints is not None:
+        est.update_arm(joints)
+    rgb = grab(camera, 1)
+    b = est.detect_bins(rgb)
+    bins = est.bin_xy_new
+    est.bins_world = b if b is not None else np.where(np.isfinite(bins), bins, 3.0)     # an unseen bin: out of the way
+    cubes, _, vis = est.detect_cubes(rgb)
+    img, found = rgb.copy(), {}
+    for kind, xy, ok, z in (("bin", bins, np.isfinite(bins).all(1), 0.03), ("cube", cubes[:, :2], vis, 0.025)):
+        for i, name in enumerate(("red", "green", "blue")):
+            found[f"{name} {kind}"] = tuple(np.round(xy[i], 4).tolist()) if ok[i] else None
+            if ok[i]:
+                u = tuple(int(v) for v in np.round(est.project(np.r_[xy[i], z][None])[0]))
+                cv2.drawMarker(img, u, (255, 255, 0), cv2.MARKER_CROSS, 22, 2)
+                cv2.putText(img, f"{name} {kind}", (u[0] + 12, u[1] - 8), 0, 0.5, (255, 255, 0), 1, cv2.LINE_AA)
+    return found, img
 
 
 # ---------------------------------------------------------------------- files
@@ -495,7 +576,11 @@ def load_camera(out_dir: Path) -> dict | None:
         return None
     a = yaml.safe_load(ci.read_text(encoding="utf-8"))
     b = yaml.safe_load(ct.read_text(encoding="utf-8"))
-    return cam_dict(np.asarray(a["K"]), a["w"], a["h"], np.asarray(b["R"]), np.asarray(b["pos"]), a.get("dist"))
+    cam = cam_dict(np.asarray(a["K"]), a["w"], a["h"], np.asarray(b["R"]), np.asarray(b["pos"]), a.get("dist"))
+    cs = out_dir / "surface.yaml"
+    if cs.exists():                                        # the real table: see RGBEstimator.surface
+        cam["surface"] = yaml.safe_load(cs.read_text(encoding="utf-8"))
+    return cam
 
 
 def calibrate_camera_mock(world, camera, seed: int = 0) -> dict | None:

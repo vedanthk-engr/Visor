@@ -20,6 +20,8 @@ class Mirror:
         if self.mock is not None:
             self.mock.apply_gaps(Gaps())
             self.mock = None
+        from visor.hw.arm_reader import camera_opposite
+        self.scene.set_camera_side(source == "arm" and camera_opposite())
         self.scene.apply_config(scfg)
         if source == "mock":
             self.mock = MockWorld(Gaps(**(gaps or {})), self.scene, seed=seed)

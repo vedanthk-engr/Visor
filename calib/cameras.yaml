@@ -1,0 +1,20 @@
+overhead:
+  device: GENERAL WEBCAM
+  exposure: -4.0
+  gain: -1.0
+  index: 0
+  name: Logitech C270 class webcam
+  wb_kelvin: 4500
+wrist:
+  auto_wb: true
+  device: Innomaker-U20CAM-720P
+  exposure: -6.0
+  f_640: 684.0
+  gain: 0.0
+  index: 1
+  k1: -0.39
+  name: innomaker U20CAM-720P
+  tip_640:
+  - 225.0
+  - 329.0
+  wb_kelvin: 4500

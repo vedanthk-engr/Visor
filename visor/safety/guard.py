@@ -40,6 +40,7 @@ class SafetyGuard:
             force = ForceBaseline.load(force) if Path(force).exists() else None
         self.force = ForceSupervisor(force) if force is not None else None
         self.zone = ZoneMonitor(zone_cam, base_pose, ik or safety.ik, zone_cfg) if zone_cam is not None else None
+        self.relocate = None                 # real arm: measures a moved camera again, () -> "" or why not (run_real.py)
         self._confirm = False                # a confirmation asked for from another thread (app, terminal)
         self.holding: set[str] = set()       # causes of the current hold: "force", "zone"
         self.counts = dict(operator_estop=0, auto_hard_stop=0, safety_hold=0)
@@ -92,7 +93,7 @@ class SafetyGuard:
             return None
         r = self.zone.update(t, rgb, q)
         if r["intrusion"] and "zone" not in self.holding and self.safety.state not in ("estop", "stopped"):
-            self._log("intrusion", area=r["area"], blobs=len(r["blobs"]))
+            self._log("intrusion", area=r["area"], blobs=len(r["blobs"]), **({"camera_moved": True} if r.get("camera_moved") else {}))
             self.holding.add("zone")
             self.safety.enter_hold()
         if self._confirm:
@@ -104,14 +105,21 @@ class SafetyGuard:
         """The operator says the zone is clear, from another thread (app button, terminal key). The control loop acts on
         it at its next picture, because only that thread may talk to the servos. False: not possible yet."""
         ok = self.zone is not None and "zone" in self.holding and self.zone.can_resume(self.safety.clock())
-        self._confirm = ok
-        return ok
+        # real arm: a moved camera never looks clear again by itself; confirm_zone measures it again
+        self._confirm = ok or (self.relocate is not None and self.zone is not None and "zone" in self.holding)
+        return self._confirm
 
     def confirm_zone(self, t: float | None = None) -> bool:
         """Operator confirms the zone is clear (key C / the app's Resume button)."""
         if self.zone is None or "zone" not in self.holding:
             return False
         t = self.safety.clock() if t is None else t
+        if self.relocate is not None and not self.zone.can_resume(t):
+            why = self.relocate() if self.zone.still(t) else "something still moves in the picture"
+            if why:
+                self._log("still_holding", count=False, detail=why)
+                return False
+            self.zone.state, self.zone.free_since = "waiting_confirm", t - self.zone.cfg.clear_s
         if self.zone.confirm(t):
             self.holding.discard("zone")
             self._log("zone_clear_confirmed", count=False)
@@ -148,6 +156,7 @@ def attach(backend, profile: str = "demo", stop_cfg: StopConfig | None = None, f
            zone_cfg: ZoneConfig | None = None, base_pose=None, on_event=None) -> SafetyGuard:
     """Create a guard for ``backend`` (HardwareBackend with RealSafety) and hook it in."""
     cam = backend.camera_params() if zone else None
+    base_pose = base_pose or getattr(backend, "fixed_base", None)      # real arm: measured base, known from the first move on
     g = SafetyGuard(backend.safety, profile, stop_cfg, force, cam, base_pose or (0.0, 0.22, 0.0), backend.ik, zone_cfg, on_event)
     backend.guard = g
     return g

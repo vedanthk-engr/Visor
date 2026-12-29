@@ -70,6 +70,7 @@ def main() -> None:
             sys.exit("Real evaluation runs at normal speed: unlock first (scripts/run_real.py --real --slow x3).")
         confirm("MOVE", f"Real evaluation ({a.part}). The arm WILL MOVE. No human help during a trial.")
     from visor.planning.mpc import VisorAgent
+    from visor.hw.camera_guard import camera_down, sample_real
     from visor.sim.randomize import sample_scene
     from visor.sim.scene import make_reach_check
 
@@ -91,9 +92,10 @@ def main() -> None:
     try:
         if a.backend == "real":
             be.safety.connect()
+        down = camera_down(cfg.get("hw", {}), a.backend == "real")      # camera hangs down: nothing close to the base
         for t, (seed, cond, mode) in enumerate(jobs):
             chk = be.world.scene if be.world is not None else None
-            scfg = sample_scene(seed, cond, make_reach_check(chk) if chk is not None else None)
+            scfg = sample_real(seed, cond) if down else sample_scene(seed, cond, make_reach_check(chk) if chk is not None else None)
             print(f"\n=== trial {t + 1}/{len(jobs)}  seed {seed}  {cond}  mode={mode} ===\n{describe_layout(scfg)}")
             if cond in OPERATOR:
                 print("  operator:", OPERATOR[cond])

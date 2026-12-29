@@ -8,14 +8,20 @@ from pathlib import Path
 
 from fastapi import HTTPException
 
+from visor.finale.runner import _atomic
+
 TRIALS = Path(__file__).resolve().parents[2] / "results" / "v5" / "trials"
 
 
 def _read(p: Path, default=None):
-    try:
-        return json.loads(p.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return default
+    for _ in range(20):
+        try:
+            return json.loads(p.read_text(encoding="utf-8"))
+        except PermissionError:                  # Windows: the runner is replacing the file at this moment
+            time.sleep(0.02)
+        except (OSError, json.JSONDecodeError):
+            break
+    return default
 
 
 def _folder(sid: str) -> Path:
@@ -86,7 +92,5 @@ def mount(app) -> None:
         if not pend or body.get("id") != pend.get("id"):
             raise HTTPException(409, "that question is no longer pending")
         body = dict(body, by="operator (Mission Control)", at=time.strftime("%H:%M:%S"))
-        tmp = p / "answer.json.tmp"
-        tmp.write_text(json.dumps(body), encoding="utf-8")
-        tmp.replace(p / "answer.json")
+        _atomic(p / "answer.json", body)
         return dict(ok=True)

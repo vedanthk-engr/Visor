@@ -131,11 +131,13 @@ safety:
 hw:
   port: COM3                 # SO-101 follower serial port (Device Manager -> Ports); see HARDWARE_TODO.md
   robot_id: visor_so101      # LeRobot calibration id (lerobot-calibrate --robot.id=visor_so101)
+  wrist_camera_side: opposite  # this arm: camera DOWN (towards the arm) when the gripper points at the table, moving jaw LEFT seen from behind (standard | opposite)
   cameras: calib/cameras.yaml  # which USB index is overhead / wrist, exposure lock (scripts/hw_cameras.py writes it)
   calib_dir: calib           # real calibration files; Mock calibration writes calib/mock/
   control_hz: 20
   slow_factor: 0.3
   unlock_after_clean_slow_episodes: 3
+  station_all_speeds: true   # operator override: Medium and Full in the window without the 3 clean slow runs, also with both cameras (false = locked again)
 
 upgrades:                  # v2 upgrades A-K; each can be switched off for the on/off ablation (results/v3/upgrades.csv)
   touch: true              # A: proprioceptive touch classifier gates the "held" inference (touch.pt)

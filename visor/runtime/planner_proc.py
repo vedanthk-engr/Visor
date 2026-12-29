@@ -152,6 +152,10 @@ def run(ring_name: str, ports: dict, cfg: dict, wm_path: str | None, root: str) 
                 if cam_mode == "overhead_wrist":
                     o = pack("overhead_only")
                     fb = (o.config(cfg), model(o.wm))
+            if source == "arm":
+                from visor.hw.arm_reader import camera_opposite
+                if camera_opposite():                            # the wrist networks learned the other side: use geometry
+                    ecfg = dict(ecfg, wrist=dict(ecfg.get("wrist") or {}, held_head="geometry"))
             wm = model(path) if mode == "full" else None
             bus.header = dict(source=source, run_id=run_id, checkpoint_id=wm.checkpoint_id if wm else "")
             gaps = None
@@ -162,11 +166,24 @@ def run(ring_name: str, ports: dict, cfg: dict, wm_path: str | None, root: str) 
             be.use_wrist = cam_mode == "overhead_wrist"
             from visor.hw.mock_world import Gaps as _G
             mir.configure(sample_scene(850000, "standard", reach)) if mir.mock is not None else None
-            scfg = sample_scene(seed, cond, reach)
+            from visor.hw.arm_reader import camera_opposite
+            if source == "arm" and camera_opposite():            # this camera hangs down: no virtual cube close to the base
+                from visor.hw.camera_guard import sample_real
+                scfg = sample_real(seed, cond)
+            else:
+                scfg = sample_scene(seed, cond, reach)
             agent = VisorAgent(be, ecfg, wm, mode=mode, seed=seed + 17)
             agent.fallback = fb
             agent.realtime = True
             agent.disturber = None
+            if source == "arm":
+                # a person moves the arm, not the planner: every decision starts fresh from the measured pose. All that
+                # relies on executed commands is off (planning ahead, surprise, stall, un-jam, nudges, fold-away looks).
+                agent.base_override = list(scfg.base)            # the scene is virtual, its base is known
+                agent.early = agent.pipeline = agent.pipe_fresh = agent.use_surprise = False
+                agent.unjam_on = agent.nudge_on = agent.stall.active = False
+                agent.careful_p, agent.max_looks = 1.0, 0
+                agent.pc = dict(agent.pc, max_plan_steps=10**6)
             bridge = TelemetryBridge(agent, bus)
             bridge.size = (960, 720)
             agent.on_start = lambda ag, best, info, obs, rec: bridge.on_plan(ag, rec)

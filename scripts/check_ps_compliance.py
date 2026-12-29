@@ -57,16 +57,19 @@ def _wm():
     return ok(good, "results/v5/training_evidence.json", "neural ensemble f(state, 16-step action chunk) -> future state + events")
 
 
+def _protocol_tables() -> tuple:
+    """(file, one ps_official table per camera mode): the one-time test, or the v4 baseline runs before it exists."""
+    p = first("results/v5/summary.json", "results/v5/baseline.json")
+    if not p:
+        return None, []
+    return p, [((m.get("suites") or {}).get("official", {}).get("v5", {}).get("protocol")
+                or (m.get("tables") or {}).get("official", {}).get("full", {})) for m in J(p)["modes"].values()]
+
+
 @item("World model", "Predictions affect planning / ranking (paired ablation: prediction on vs off)")
 def _ablation():
-    p = first("results/v5/summary.json", "results/v5/baseline.json")
-    d = J(p) if p else None
-    abl = []
-    if d and "modes" in d:
-        for m in d["modes"].values():
-            t = (m.get("tables") or {}).get("official", {}).get("full", {}).get("ablation")
-            if t:
-                abl.append(t)
+    p, tables = _protocol_tables()
+    abl = [t.get("ablation") or {"pairs": [], "full": 0, "off": 0, "p_mcnemar": None} for t in tables]
     good = bool(abl) and all(len(a["pairs"]) == 10 and a["full"] > a["off"] for a in abl)
     return ok(good, p, "; ".join(f"full {a['full']}/10 vs off {a['off']}/10 p={a['p_mcnemar']}" for a in abl))
 
@@ -108,10 +111,6 @@ def _log():
 
 
 # ------------------------------------------------------------------------------------------- evaluation
-def _tables():
-    return first("results/v5/summary.json", "results/v5/baseline.json")
-
-
 @item("Evaluation", "25 scored standard-scene trials + 25 changed-condition trials (ps_official protocol)")
 def _proto():
     from visor.finale.protocol import make_trials
@@ -128,25 +127,18 @@ def _solv():
 
 @item("Evaluation", "Held-out per-condition: cube accuracy, full success, completion time, retries, emergency stops, planning latency")
 def _percond():
-    p = _tables()
-    d = J(p) if p else None
+    p, tables = _protocol_tables()
     need = ("cube_acc", "full_rate", "time_s", "retries", "operator_estop", "latency")
-    good = False
-    if d:
-        for m in d["modes"].values():
-            pc = (m.get("tables") or {}).get("official", {}).get("full", {}).get("per_condition", {})
-            rows = [v for b in pc.values() for v in b.values()]
-            good = bool(rows) and all(all(k in r for k in need) for r in rows)
+    rows = [[v for b in t.get("per_condition", {}).values() for v in b.values()] for t in tables]
+    good = bool(rows) and all(r and all(k in v for v in r for k in need) for r in rows)      # in every camera mode
     lat = first("results/v5/*latency*.json", "results/v5/val/*_latency.json")
     return ok(good and bool(lat), p, f"single-process latency: {lat}")
 
 
 @item("Evaluation", "Ablation: full vs prediction-disabled, same action budget, all pairs reported")
 def _abl2():
-    p = _tables()
-    d = J(p) if p else None
-    good = bool(d) and all(len(((m.get("tables") or {}).get("official", {}).get("full", {}).get("ablation") or {}).get("pairs", [])) == 10
-                           for m in d["modes"].values())
+    p, tables = _protocol_tables()
+    good = bool(tables) and all(len((t.get("ablation") or {}).get("pairs", [])) == 10 for t in tables)
     return ok(good, p, "random choice among the same candidates, same plan-step budget, every pair listed")
 
 

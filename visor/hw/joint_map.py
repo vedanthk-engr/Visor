@@ -11,6 +11,7 @@ Limits are the twin's joint ranges shrunk by a safety margin (3 deg by default).
 """
 from __future__ import annotations
 
+import json
 import math
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -39,6 +40,13 @@ class JointMap:
         if not p.exists():
             return JointMap()
         d = yaml.safe_load(open(p, encoding="utf-8")) or {}
+        ref = d.get("measured_with")              # offsets belong to one LeRobot calibration: void after a new one
+        if ref:
+            c = Path(ref["file"]).expanduser()
+            now = {m: v["homing_offset"] for m, v in json.loads(c.read_text(encoding="utf-8")).items()} if c.exists() else None
+            if now != ref["homing_offset"]:
+                print(f"[joint_map] the arm was calibrated again: offsets in {p} no longer apply and are ignored")
+                d["offset_deg"] = [0] * 5
         return JointMap(sign=np.asarray(d.get("sign", [1] * 5), float),
                         offset_rad=np.radians(np.asarray(d.get("offset_deg", [0] * 5), float)),
                         gripper_closed_rad=float(d.get("gripper_closed_rad", SIM_RANGES[5, 0])),
@@ -84,6 +92,8 @@ class JointMap:
             return float(values[f"{m}.pos"] if f"{m}.pos" in values else values[m])
         deg = np.array([get(m) for m in LEROBOT_MOTORS[:5]])
         q = self.sign * np.radians(deg) + self.offset_rad
+        lo, hi = SIM_RANGES[4]                    # wrist roll turns all the way round: the turn that fits the twin
+        q[4] = (lo + hi) / 2 + (q[4] - (lo + hi) / 2 + math.pi) % (2 * math.pi) - math.pi
         pct = get("gripper")
         g = self.gripper_closed_rad + pct / 100.0 * (self.gripper_open_rad - self.gripper_closed_rad)
         return np.r_[q, g]

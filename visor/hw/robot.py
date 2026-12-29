@@ -168,6 +168,7 @@ class SO101Robot(RobotInterface):
         self.calibration_dir = calibration_dir
         self.robot = None
         self._lock = threading.Lock()
+        self._bus = threading.RLock()         # LeRobot's bus is not thread safe: one conversation on the port at a time
         self._target: np.ndarray | None = None
         self._state: RobotState | None = None
         self._stop = threading.Event()
@@ -175,6 +176,7 @@ class SO101Robot(RobotInterface):
         self._next_tick = time.perf_counter()
         self.latency_s: float | None = None
         self.errors = 0
+        self._temp, self._temp_new = None, None      # last believed temperatures, bad readings in a row
 
     # ------------------------------------------------------------------ lifecycle
     def connect(self) -> None:
@@ -185,7 +187,12 @@ class SO101Robot(RobotInterface):
             from pathlib import Path
             kw["calibration_dir"] = Path(self.calibration_dir)
         self.robot = SO101Follower(SO101FollowerConfig(**kw))
-        self.robot.connect(calibrate=False)   # calibration is done once with LeRobot's own tool (HARDWARE_TODO.md)
+        bus = self.robot.bus
+        enable, bus.enable_torque = bus.enable_torque, lambda *a, **k: None    # LeRobot's connect() ends with torque ON
+        try:
+            self.robot.connect(calibrate=False)   # calibration is done once with LeRobot's own tool (HARDWARE_TODO.md)
+        finally:
+            bus.enable_torque = enable
         self.torque_off()                     # always start limp; RealSafety turns torque on after confirmation
         self._state = self._read_bus()
         self._stop.clear()
@@ -209,29 +216,44 @@ class SO101Robot(RobotInterface):
             try:
                 raw[reg] = bus.sync_read(reg, normalize=False)
             except Exception:
-                raw[reg] = {m: 0 for m in LEROBOT_MOTORS}
+                raw[reg] = None if reg == "Present_Temperature" else {m: 0 for m in LEROBOT_MOTORS}
         arr = lambda reg: np.array([float(raw[reg].get(m, 0)) for m in LEROBOT_MOTORS])
         vel_deg = arr("Present_Velocity") * 360.0 / 4096.0        # steps/s -> deg/s
         load = np.clip(arr("Present_Load") / 1000.0, -1, 1)       # 0.1 % units, signed
         cur = arr("Present_Current") * 0.0065                      # 6.5 mA per unit
-        temp = arr("Present_Temperature")
+        temp = self._steady_temperature(None if raw["Present_Temperature"] is None else arr("Present_Temperature"))
         volt = arr("Present_Voltage") / 10.0
         with self._lock:
             q_cmd = self._target.copy() if self._target is not None else q.copy()
         return RobotState(t=time.time(), q=q, qd=self.jm.vel_from_lerobot(np.r_[vel_deg[:5], 0.0]), q_cmd=q_cmd,
                           load=load, current=cur, temperature=temp, voltage=volt)
 
+    def _steady_temperature(self, t: np.ndarray | None) -> np.ndarray:
+        """A servo cannot heat up by 8 degrees in 50 ms: such a jump is a bad reading (74 C seen on a motor at 33 C). It counts
+        only when three readings in a row agree on it, so real overheating still stops the arm, 0.1 s later. ``None``: read failed."""
+        if self._temp is None:
+            self._temp, self._temp_new = (np.zeros(6) if t is None else t.copy()), np.zeros(6, int)
+        if t is None:
+            return self._temp.copy()
+        jump = np.abs(t - self._temp) > 8
+        self._temp_new = np.where(jump, self._temp_new + 1, 0)
+        take = ~jump | (self._temp_new >= 3)
+        self._temp = np.where(take, t, self._temp)
+        self._temp_new[take] = 0
+        return self._temp.copy()
+
     def _loop(self) -> None:
         period = 1.0 / self.hz
         nxt = time.perf_counter()
         while not self._stop.is_set():
             try:
-                st = self._read_bus()
-                with self._lock:
-                    self._state = st
-                    tgt = None if self._target is None else self._target.copy()
-                if tgt is not None:
-                    self.robot.send_action(self.jm.to_lerobot(self.jm.clip(tgt)))
+                with self._bus:
+                    st = self._read_bus()
+                    with self._lock:
+                        self._state = st
+                        tgt = None if self._target is None else self._target.copy()
+                    if tgt is not None:
+                        self.robot.send_action(self.jm.to_lerobot(self.jm.clip(tgt)))
             except Exception:
                 self.errors += 1
             nxt += period
@@ -249,17 +271,39 @@ class SO101Robot(RobotInterface):
         return q
 
     def torque_on(self) -> None:
-        self.robot.bus.enable_torque()
+        off = np.degrees(np.abs(self.jm.offset_rad))
+        if off.max() > 20:                    # part of the twin's range lies beyond the encoder's end: never drive like this
+            raise RuntimeError(f"{LEROBOT_MOTORS[int(off.argmax())]} zero is {off.max():.0f} deg off (calib/joint_map.yaml): "
+                               "fine for watching, not for moving. Run lerobot-calibrate again from the middle pose.")
+        with self._bus:
+            self.goal_to_present()
+            self.robot.bus.enable_torque()
+
+    def goal_to_present(self) -> None:
+        """Motors run to their stored goal the moment torque comes on. After power-up that goal is 0, not the present
+        position: the arm would slam into its end stops. So make every motor's goal its own position and read it back."""
+        bus = self.robot.bus
+        with self._lock:
+            self._target = None
+        raw = lambda reg: {m: bus.read(reg, m, normalize=False, num_retry=3) for m in LEROBOT_MOTORS}
+        for m, v in raw("Present_Position").items():
+            bus.write("Goal_Position", m, int(v), normalize=False, num_retry=3)
+        goal, pos = raw("Goal_Position"), raw("Present_Position")
+        far = [m for m in LEROBOT_MOTORS if abs(goal[m] - pos[m]) > 60]                                  # 5 deg
+        if far:
+            raise RuntimeError(f"torque stays off: the goal of {', '.join(far)} is not at the present position (arm still moving?)")
 
     def torque_off(self) -> None:
         with self._lock:
             self._target = None
-        self.robot.bus.disable_torque()
+        with self._bus:
+            self.robot.bus.disable_torque(num_retry=5)
 
     def set_torque_limits(self, frac: np.ndarray) -> None:
         """Write conservative Torque_Limit registers (0..1000 = 0..100 % of stall torque)."""
         for m, f in zip(LEROBOT_MOTORS, np.clip(np.asarray(frac, float), 0.05, 1.0)):
-            self.robot.bus.write("Torque_Limit", m, int(round(f * 1000)), normalize=False)
+            with self._bus:
+                self.robot.bus.write("Torque_Limit", m, int(round(f * 1000)), normalize=False, num_retry=3)
 
     def wait_tick(self, dt: float) -> None:
         self._next_tick = max(self._next_tick + dt, time.perf_counter())

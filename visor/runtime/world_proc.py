@@ -4,7 +4,9 @@ The planner streams joint targets; they queue here and each one is held for one 
 runs dry the executor keeps commanding the last target (the arm holds) and the world keeps running: a slow, paused
 or crashed planner can never freeze or speed up time. The same loop drives the pure twin (``sim``) and the Mock
 hardware (``mock``), where every target goes through :class:`visor.hw.safety_real.RealSafety`.
-Real hardware is NOT reachable from here (scripts/run_real.py owns the real arm).
+The real arm can only be WATCHED from here (``arm``: :mod:`visor.hw.arm_reader`, a bus reader without any write
+instruction): its measured joints move the twin among virtual cubes and planner targets are dropped. Only
+scripts/run_real.py and scripts/judge_mode.py drive it.
 """
 from __future__ import annotations
 
@@ -26,7 +28,10 @@ S = {n: i for i, n in enumerate(STATES)}
 class World:
     """The physical side: a Scene driven directly, or a MockWorld behind MockRobot + RealSafety."""
 
-    def __init__(self, emit):
+    def __init__(self, emit, hw: dict | None = None):
+        self.hw = hw or {}
+        self.reader = None                                     # source "arm": the physical arm, read-only
+        self.follow = False
         from visor.sim.scene import Scene
         self.scene = Scene()
         self.emit = emit
@@ -40,6 +45,15 @@ class World:
         if self.mock is not None:
             self.mock.apply_gaps(Gaps())                       # back to the nominal model
         self.source, self.mock, self.robot, self.safety = source, None, None, None
+        self.scene.simplified_grasp = source == "arm"          # moved by hand: a gripped virtual cube sticks to the jaw
+        from visor.hw.arm_reader import camera_opposite
+        self.scene.set_camera_side(source == "arm" and camera_opposite())
+        if source != "arm" and self.reader is not None:
+            self.reader.close()                                # frees the port for scripts/run_real.py
+            self.reader = None
+        if source == "arm" and self.reader is None:
+            from visor.hw.arm_reader import ArmReader
+            self.reader = ArmReader(self.hw.get("port"), self.hw.get("robot_id", "visor_so101")).start()
         if source == "mock":
             from visor.hw.robot import MockRobot
             from visor.hw.safety_real import RealSafety
@@ -67,6 +81,8 @@ class World:
             mujoco.mj_forward(sc.m, sc.d)
         sc.ctrl = park_q.copy()
         self.ctrl = park_q.copy()
+        self.arm_q = park_q[:5].copy()   # arm: smoothed measured pose (mj_step moves the joints on by itself)
+        self.follow = False              # arm: stay parked until the planner has seen every virtual cube once
 
     def command(self, target: np.ndarray) -> None:
         """Start one control period with this joint target."""
@@ -75,6 +91,8 @@ class World:
             self.safety.monitor(st)
             sent, _ = self.safety.command(target, st)
             self.ctrl = np.asarray(sent, float).copy()
+        elif self.source == "arm":
+            self.follow = True                                 # the target itself is dropped: nothing reaches the arm
         else:
             self.ctrl = np.asarray(target, float).copy()
             self.scene.d.ctrl[:] = self.ctrl
@@ -83,10 +101,38 @@ class World:
     def advance(self, n: int) -> None:
         if self.mock is not None:
             self.robot.wait_tick(n * self.scene.m.opt.timestep)
+        elif self.source == "arm":
+            self._mirror_arm(n)
         else:
             mujoco.mj_step(self.scene.m, self.scene.d, n)
 
+    def _mirror_arm(self, n: int) -> None:
+        """Physics for the virtual cubes; the arm joints are set to the measured ones. Only the gripper is a motor, so
+        the virtual jaw stops at a virtual cube although the real jaw closes on air."""
+        sc, d, dt = self.scene, self.scene.d, self.scene.m.opt.timestep
+        st = self.reader.state if self.reader is not None else None
+        goal = st.q if st is not None and self.follow else None
+        for _ in range(n):
+            if goal is not None:
+                v = np.clip((goal[:5] - self.arm_q) / 0.03, -8, 8)               # 30 ms smoothing, 8 rad/s at most
+                d.qpos[:5], d.qvel[:5] = self.arm_q, v
+                d.ctrl[:5], d.ctrl[5] = self.arm_q, goal[5]
+                self.arm_q = self.arm_q + v * dt
+            mujoco.mj_step(sc.m, d)
+        self.ctrl = np.r_[d.qpos[:5], d.qpos[5] if goal is None else goal[5]]     # every plan starts from where the arm is
+        sc.ctrl = self.ctrl.copy()
+        sc._update_welds()
+
     def robot_state(self):
+        if self.source == "arm" and self.follow and self.reader is not None and self.reader.state is not None:
+            from dataclasses import replace
+            st, d = self.reader.state, self.scene.d
+            if not self.scene.held().any():
+                return st
+            from visor.hw.robot import STALL_TORQUE_NM         # a virtual cube in the jaw: its width and grip force
+            load = st.load.copy()
+            load[5] = np.clip(d.actuator_force[5] / STALL_TORQUE_NM, -1, 1)
+            return replace(st, q=np.r_[st.q[:5], d.qpos[5]], load=load)
         if self.mock is not None:
             return self.robot.read_state()
         from visor.hw.backend import SimBackend
@@ -128,7 +174,7 @@ def fill(rec, w: World, light0) -> None:
     rec["held"], rec["sorted"] = sc.held(), sc.sorted_mask()
 
 
-def run(ring_name: str, ports: dict, log_perf: str | None = None) -> None:
+def run(ring_name: str, ports: dict, hw: dict | None = None) -> None:
     """Process entry point."""
     import gc
 
@@ -146,7 +192,8 @@ def run(ring_name: str, ports: dict, log_perf: str | None = None) -> None:
     ctx = zmq.Context()
     cmd, ev = wire.pull(ctx, ports["world_cmd"]), wire.pub(ctx, ports["world_ev"])
     emit = lambda m: wire.send(ev, m)
-    w = World(emit)
+    w = World(emit, hw)
+    last_arm = 0.0
     rec = np.zeros((), STATE)
     rec["speed"] = 1.0
     q: deque = deque()
@@ -251,6 +298,9 @@ def run(ring_name: str, ports: dict, log_perf: str | None = None) -> None:
                 traceback.print_exc()
                 emit(dict(type="proc", name="world", status="error", detail=repr(e)))
         now = time.perf_counter()
+        if w.reader is not None and now - last_arm > 0.25:
+            last_arm = now
+            emit(dict(type="arm", **w.reader.info()))
         if state == S["paused"]:
             if now - last_perf > 0.1:
                 last_perf = now
@@ -312,5 +362,7 @@ def run(ring_name: str, ports: dict, log_perf: str | None = None) -> None:
         if state == S["idle"] and now - last_perf > 5:
             last_perf = now
             gc.collect()
+    if w.reader is not None:
+        w.reader.close()
     ring.close()
     ctx.destroy(linger=0)

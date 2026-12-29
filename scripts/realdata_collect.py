@@ -70,6 +70,7 @@ def main() -> None:
     from visor.realdata.confirm import ask, mock_operator
     from visor.realdata.dataset import RealDataset
     from visor.realdata.labels import label_episode
+    from visor.hw.camera_guard import camera_down, describe, sample_real
     from visor.sim.randomize import sample_scene
     from visor.sim.scene import make_reach_check
 
@@ -88,18 +89,19 @@ def main() -> None:
         profiles.apply(be.safety, a.profile)
     timing = []
     try:
+        down = camera_down(cfg.get("hw", {}), a.backend == "real")      # camera hangs down: nothing close to the base
         for ep in range(a.n):
             k = ds.next_index()
             seed = a.seed + k
             cond = CONDITIONS[(k // a.condition_every) % len(CONDITIONS)]
             policy = "planner" if ep % 2 else "expert"
+            chk = be.world.scene if be.world is not None else None
+            scfg = sample_real(seed, cond) if down else sample_scene(seed, cond, make_reach_check(chk) if chk is not None else None)
             if a.backend == "real":
                 if k % a.condition_every == 0:
                     print(f"\n*** Operator: {PROMPTS[cond]} ***")
                 if not (a.self_reset and ep > 0):
-                    input(f"[{ep + 1}/{a.n}] lay out practice sheet {seed} ({cond}), Enter when the zone is clear...")
-            chk = be.world.scene if be.world is not None else None
-            scfg = sample_scene(seed, cond, make_reach_check(chk) if chk is not None else None)
+                    input(f"[{ep + 1}/{a.n}] lay out practice sheet {seed} ({cond}):\n{describe(scfg)}\nEnter when the zone is clear...")
             agent = VisorAgent(be, cfg, wm if policy == "planner" else None, mode="full" if policy == "planner" else "scripted", seed=seed)
             if policy == "planner":
                 agent.explore_eps, agent.fallback = a.explore, fallback

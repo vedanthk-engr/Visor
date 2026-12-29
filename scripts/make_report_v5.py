@@ -60,7 +60,7 @@ def load_session(d: Path) -> dict | None:
                 r["_dir"] = str((d / u["record"]).parent)
                 rows.append(r)
     sb = _json(d / "scoreboard.json") or {}
-    return dict(kind="session", name=s["id"], path=str(d), backend=s.get("backend", "?"), camera_mode=s.get("camera_mode", "?"),
+    return dict(kind="session", name=d.name, path=str(d), backend=s.get("backend", "?"), camera_mode=s.get("camera_mode", "?"),
                 protocol=s.get("protocol"), rows=rows, total=len(s["units"]), freeze=s.get("freeze"), session=s, scoreboard=sb,
                 latency=None, workers=1)
 

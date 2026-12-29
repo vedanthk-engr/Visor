@@ -1,0 +1,13 @@
+{
+ "clean_slow_episodes": 1,
+ "history": [
+  {
+   "time": "2026-12-29 00:09:04",
+   "success": true,
+   "cubes": 3,
+   "hard_safety": {},
+   "clean": true
+  }
+ ],
+ "unlocked": false
+}

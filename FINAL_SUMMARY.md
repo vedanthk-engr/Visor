@@ -41,6 +41,7 @@ No difference between v5, v4 and the scripted controller is larger than chance (
 | Safety | stop by keyboard, app, foot pedal or button board; hand detection with hold and confirmation; speed profiles; operator stops, hard stops and holds counted separately |
 | Stand-out features | What-If, Imagination Theatre, twin divergence, uncertainty map, scorecards, pre-flight in the app |
 | App | 5 new pages, safety banner, projector text sizes and contrast, v5 results; reviewed at 1920, 1366 and 1280 pixels; 23 browser tests |
+| Endurance | 30 minutes per camera mode, 147 episodes: no console error, no restart, no memory growth |
 | Offline bundle | installed and tested in a clean environment without internet |
 
 ## Missed or not shown
@@ -53,6 +54,7 @@ No difference between v5, v4 and the scripted controller is larger than chance (
 | Disturbances at least as good as the scripted controller | one scene short in each mode |
 | Wrist camera visibly better on harder scenes | not shown (29 against 30 of 30) |
 | Hands detected in 95 % of pictures | 93.4 %; 5 of 232 simulated hands were missed completely. Tape and a person at the stop button stay necessary |
+| Camera pictures in the app at least 28 per second | two simulated cameras: 17 of 30 minutes below, worst 20.8; one camera: 1 of 30, worst 27.5. Display and decisions kept their pace |
 | Force supervisor | gave false alarms in closed loop; off |
 
 ## Good to know
@@ -61,7 +63,7 @@ No difference between v5, v4 and the scripted controller is larger than chance (
 - Two problems would have hurt at the venue and were found late: the arm's own shadow counted as a hand and stopped 12 of 41 Mock episodes, and
   `requirements.txt` lacked three packages, so a fresh laptop could not have started the program. Both are fixed and tested.
 - `outputs/demo_v5_judge_mode.mp4` is a second take. In the first, the robot counted three sorted cubes where two were, and the operator corrected it.
-- `launch_v4.py` and the frozen v3 and v4 models are unchanged.
+- The frozen v3 and v4 models and results are unchanged. `launch_v4.py` still works; it got one new line, so that it uses `config_v4.yaml`.
 
 ## Housekeeping
 
@@ -70,8 +72,6 @@ No difference between v5, v4 and the scripted controller is larger than chance (
 - Please delete `V:\tmp_ref2.json` by hand (a stray file from an earlier version).
 - Not in git because of size: `outputs/` (videos, report), `judge_pack/`, `dist/`. Copy them to the USB stick.
 - Videos: `outputs/demo_v5_{operate_wrist,theatre,whatif,safety_intrusion,judge_mode}.mp4`. Report: `outputs/report_v5.html`. For judges: `judge_pack/INDEX.html`.
-
-@@SOAK@@
 
 ---
 

@@ -5,25 +5,53 @@ first** and say "simulation" with every number from this page.
 
 ## 2-minute pitch
 
-Most robots that sort things follow rules: see a red cube, go to the red bin. V.I.S.O.R. asks something else before every move:
-*what would happen if I did this?*
+**[Theatre on the big screen, arm visible]**
 
-[Imagination Theatre on the big screen.] Every 0.4 seconds it considers about 80 moves. A learned world model predicts where the
-cubes will be after each one, and how likely a grasp, a placement or a drop is. The thin lines are the futures it looked at. The
-bright one is the future it picked.
+Most sorting robots react. See a red cube, go to the red bin. Ours asks a question before every move: *what will happen if I do this?*
 
-[What-If page.] You do not have to believe that. Pick any past decision, pick a move the robot rejected, and we play it out from
-the same moment. The ring is what the model imagined, the dot is what physics did.
+This is V.I.S.O.R. At each decision it considers about 75 possible moves. A world model we trained predicts where every cube will end up
+after each one, and how likely a grasp, a collision or a drop is. The thin lines are futures it considered. The bright one is the future
+it chose.
 
-[Trial runs. Hold a hand over the table.] A hand in the workspace stops the arm. It goes on when the table is clear and one of
-us confirms it. That check is separate from the model, on purpose.
+It carries out less than half a second of that move, looks again, and compares what happened with what it predicted. If they disagree, it
+slows down and replans.
 
-Does it work? We froze the models and the code and ran the finale protocol once on simulated scenes nobody had used:
-50 of 50 scenes with two cameras and 50 of 50 with one. With the predictions switched off, the same candidates and the same number of
-steps sort 0 of 10 scenes; with them, 10.
+**[What-If page: pick a rejected move and play it]**
 
-What we do not claim: that this beats a good hand-written rule at sorting three cubes. It does not, and our tables show it.
-What a rule cannot give you is an expectation that can be checked, and a reason for every move.
+You don't have to trust the drawing. Here's a move the robot rejected, played out in simulation from the same moment. The ring is what the
+model imagined. The dot is what the physics did.
+
+**[Results page]**
+
+Does the prediction matter? We ran the same ten scenes twice, with the same way of generating moves and the same step budget. With
+prediction: ten out of ten sorted. Without it: zero. **[Pause two seconds]**
+
+We then froze the code and the model, and ran 50 new simulated scenes once, with changed layouts, lighting, tables and base positions. It
+sorted all 50.
+
+**[Real arm (watch): move the arm by hand, torque off, one hand near the power switch. The app's E-STOP does not act on the arm here.]**
+
+Those numbers are from simulation. We haven't shown autonomous sorting on the real arm yet. What works on it today is the live link: move
+the arm by hand, and its digital twin follows while the world model plans from the arm's real pose, with virtual cubes.
+
+One thing we'll say before you ask: a good hand-written script also sorts those 50 scenes. We tested it. But a script can't tell you what
+it expected, why it chose a move, or that its prediction was wrong. V.I.S.O.R. can, for every decision, and it's all in the logs.
+
+**See the outcome before you make the move.**
+
+### If the real arm has sorted a scene by then
+
+Replace the real-arm paragraph with: "Those numbers are from simulation. On the real arm, it has sorted __ of __ scenes so far, and here is
+every attempt."
+
+### 20-second version
+
+V.I.S.O.R. is a robot arm that imagines about 75 moves, predicts the result of each, makes the best one, then checks whether it was right.
+In simulation, it sorts ten of ten scenes with prediction and zero without. It can also show you why it made every move.
+
+### Backup
+
+If the live demo stalls for 10 seconds, switch to `outputs/demo_v5_theatre.mp4` or `outputs/demo_v5_whatif.mp4` and keep talking.
 
 ## 30 questions
 

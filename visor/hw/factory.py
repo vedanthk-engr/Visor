@@ -72,32 +72,77 @@ def open_usb_camera(cfg: dict, key: str) -> "object":
     s = load_specs()[key]
     name = "camera.yaml" if key == "overhead" else "wrist_camera.yaml"
     return USBCamera(int(c["index"]), *s.capture, fps=s.fps, exposure=c.get("exposure"), gain=c.get("gain"),
-                     wb_kelvin=c.get("wb_kelvin", 4500), calib_file=f"{hw.get('calib_dir', 'calib')}/{name}", out_size=(s.w, s.h))
+                     wb_kelvin=c.get("wb_kelvin", 4500), auto_wb=bool(c.get("auto_wb", False)), device=c.get("device"),
+                     calib_file=f"{hw.get('calib_dir', 'calib')}/{name}", out_size=(s.w, s.h))
 
 
-def make_real_backend(cfg: dict, cam_params: dict, safety_cfg: dict | None = None, slow: bool = True, camera=None):
+class Opening:
+    """The USB cameras connect in the background, each in its own thread, while the program loads and the arm connects."""
+
+    def __init__(self, cfg: dict, keys):
+        import threading
+        self.cfg = cfg
+        self.cams, self.err, self.done = {}, {}, {k: threading.Event() for k in keys}
+        for k in keys:
+            threading.Thread(target=self._open, args=(cfg, k), daemon=True, name=f"open-{k}").start()
+
+    def _open(self, cfg, k) -> None:
+        import threading
+        try:
+            c = open_usb_camera(cfg, k)
+            c.connect()
+            self.cams[k] = c
+        except BaseException as e:
+            self.err[k] = e
+        self.done[k].set()
+        threading.Event().wait()                 # DirectShow objects like the thread that made them to stay
+
+    def get(self, k):
+        if not self.done[k].wait(40):
+            raise RuntimeError(f"the {k} camera did not start within 40 s")
+        if k in self.err:                        # once more, on its own
+            print(f"[camera] {k}: {self.err[k]}; trying again")
+            c = open_usb_camera(self.cfg, k)
+            c.connect()
+            self.cams[k] = c
+        return self.cams[k]
+
+
+def make_real_backend(cfg: dict, cam_params: dict, safety_cfg: dict | None = None, slow: bool = True, camera=None,
+                      use_saved_base: bool = True, opening: Opening | None = None):
     """Real SO-101 + USB camera + RealSafety. Connects the bus and camera with TORQUE OFF; the caller turns torque on
     only through ``backend.safety.connect()`` after the operator's typed confirmation (scripts/run_real.py)."""
     from visor.control.ik import IKSolver
     from visor.cameras import mode_of
     from visor.hw.robot import SO101Robot
     from visor.hw.safety_real import RealSafety
+    from visor.hw.touch import saved_base
     hw = cfg.get("hw", {})
+    base = saved_base(hw.get("calib_dir", "calib"), hw.get("robot_id", "visor_so101")) if use_saved_base else None
     ik = IKSolver()                       # kinematic twin (no physics scene on the real path)
     robot = SO101Robot(hw.get("port", "COM3"), hw.get("robot_id", "visor_so101"))
-    cam = camera or open_usb_camera(cfg, "overhead")     # ``camera``: one that the caller has already opened
+    cam = camera or (None if opening else open_usb_camera(cfg, "overhead"))     # ``camera``: one that the caller has already opened
     wrist = wrist_cam = None
     if mode_of(cfg) == "overhead_wrist":
         from visor.hw.calibrate import load_wrist_camera
-        wrist = open_usb_camera(cfg, "wrist")
+        wrist = None if opening else open_usb_camera(cfg, "wrist")
         wrist_cam = load_wrist_camera(hw.get("calib_dir", "calib"))
         if wrist_cam is None:
             raise FileNotFoundError("wrist camera not calibrated: run scripts/hw_calibrate.py wrist, or use --camera-mode overhead_only")
     robot.connect()
-    if camera is None:
-        cam.connect()
-    if wrist is not None:
-        wrist.connect()
+    if opening is not None:
+        cam, wrist = opening.get("overhead"), opening.get("wrist") if mode_of(cfg) == "overhead_wrist" else None
+    else:
+        if camera is None:
+            cam.connect()
+        if wrist is not None:
+            wrist.connect()
     safety = RealSafety(robot, ik, slow=slow, **(safety_cfg or {}))
-    return HardwareBackend(robot, cam, ik, cam_params, dt=1.0 / hw.get("control_hz", 20), safety=safety, world=None, wrist=wrist,
-                           wrist_cam=wrist_cam)
+    from visor.hw.camera_guard import CameraClearance, camera_down
+    opposite = camera_down(hw)
+    if opposite:
+        safety.camera_guard = CameraClearance()
+    be = HardwareBackend(robot, cam, ik, cam_params, dt=1.0 / hw.get("control_hz", 20), safety=safety, world=None, wrist=wrist,
+                         wrist_cam=wrist_cam)
+    be.fixed_base, be.camera_opposite = base, opposite
+    return be

@@ -4,7 +4,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { note, toast } from "./notify";
 import { Feed, LiveFeed } from "./feed";
-import type { CameraMode, Manifest, Perf, Status } from "./types";
+import type { CameraMode, EngineKind, Manifest, Perf, Status } from "./types";
 
 export const live = new LiveFeed();
 
@@ -59,7 +59,7 @@ export const ang = () => (useUi.getState().prefs.angle === "rad" ? { k: 1, u: " 
 
 interface Ui {
   prefs: Prefs; pref: (p: Partial<Prefs>) => void; welcome: boolean; inbox: boolean; layout: number;
-  ws: Workspace; inspector: boolean; flags: Flags; palette: boolean; help: boolean; sections: Record<string, boolean>;
+  ws: Workspace; inspector: boolean; flags: Flags; palette: boolean; help: boolean; armDialog: boolean; switching: string; sections: Record<string, boolean>;
   selected: string | null; form: { source: string; condition: string; seed: string; mode: string; disturb: string };
   link: { main: boolean; frames: boolean }; status: Status; perf: Perf; everUp: boolean; fps: number; replayRun: string | null;
   set: (p: Partial<Ui>) => void; flag: (k: keyof Flags, v?: boolean) => void;
@@ -67,7 +67,7 @@ interface Ui {
 const hashWs = (): Workspace => (location.hash.replace(/^#\/?/, "").split("?")[0] || "operate") as Workspace;
 
 export const useUi = create<Ui>()(persist((set) => ({
-  ws: hashWs(), inspector: innerWidth >= 1440, flags: FLAGS0, palette: false, help: false,
+  ws: hashWs(), inspector: innerWidth >= 1440, flags: FLAGS0, palette: false, help: false, armDialog: false, switching: "",
   sections: { Overview: true, Episode: true, "Scene objects": true, Joints: true }, selected: null, prefs: PREFS0, welcome: true, inbox: false, layout: 0,
   pref: (p) => set((s) => ({ prefs: { ...s.prefs, ...p } })),
   form: { source: "sim", condition: "combined", seed: "", mode: "full", disturb: "" },
@@ -109,15 +109,15 @@ worker.onmessage = (e: MessageEvent) => {
   if (m.type === "link") {
     ui.set({ link: { ...ui.link, [m.name]: m.up } });
     if (m.name === "main") {
-      if (m.up && ui.everUp) toast.success("Reconnected to the runtime");
-      if (!m.up && ui.link.main) toast.error("Connection to the runtime lost. Reconnecting…");
+      if (m.up && ui.everUp && !ui.switching) toast.success("Reconnected to the runtime");
+      if (!m.up && ui.link.main && !ui.switching) toast.error("Connection to the runtime lost. Reconnecting…");
       if (m.up) ui.set({ everUp: true });
     }
   } else if (m.type === "ack") { acks.get(m.id)?.(m.result); acks.delete(m.id); }
   else if (m.type === "pong") pongs.get(m.id)?.(m.wall);
   else if (m.type === "status" || m.type === "hello") {
     live.onMessage(m);
-    if (m.type === "hello" && !greeted) greet(m.status);
+    if (m.type === "hello") { live.reset(); if (ui.switching) ui.set({ switching: "" }); if (!greeted) greet(m.status); }
     if (m.type === "status" && m.status.state !== ui.status.state) tell(m.status);
     if (m.status.run_id !== ui.status.run_id && m.type === "status") live.reset();
     ui.set({ status: m.status, perf: m.perf });
@@ -131,6 +131,7 @@ worker.onmessage = (e: MessageEvent) => {
 };
 worker.postMessage({ op: "open", base: location.origin.replace(/^http/, "ws") });
 
+export const toastError = (t: string) => toast.error(t);
 /** Send a command; resolves with the gateway's answer. Errors are shown to the operator. */
 export function command(cmd: string, body: Record<string, unknown> = {}): Promise<{ ok: boolean; error?: string; [k: string]: unknown }> {
   const k = ++id;
@@ -146,19 +147,38 @@ export function ping(): Promise<number> {
   return new Promise((res) => { pongs.set(k, () => { pongs.delete(k); res(performance.now() - t0); }); worker.postMessage({ op: "send", body: { cmd: "ping", id: k } }); });
 }
 export const start = () => {
-  const f = useUi.getState().form;
+  const s = useUi.getState().status;
+  if (s.station) {                                                // the arm is real: the operator confirms in a dialog first
+    if (s.station.phase === "placing") useUi.getState().set({ armDialog: true });
+    return;
+  }
+  const f = { ...useUi.getState().form };
+  if (s.engine) f.source = "sim";                                 // the rig is chosen with the engine switch
   return command("start", { ...f, seed: f.seed.trim() || null });
 };
+
+/** Another program behind this window; it stays open and connects again by itself. */
+function leaveFor(cmd: string, body: Record<string, unknown>, text: string) {
+  return command(cmd, body).then((r) => {
+    if (!r.ok) return r;
+    useUi.getState().set({ switching: text });
+    setTimeout(() => { if (useUi.getState().switching === text && cmd !== "tool") useUi.getState().set({ switching: "" }); }, 120000);
+    return r;
+  });
+}
+export const engineTo = (kind: EngineKind, camera_mode?: CameraMode) => leaveFor("engine", { kind, camera_mode }, kind === "real" ? "Connecting the real arm." : kind === "mock" ? "Starting the rehearsal rig." : "Starting the simulation.");
+export const openTool = (id: string, name: string) => leaveFor("tool", { id }, `${name}: follow the black window. This window connects again when you are finished there.`);
 
 export const MODE_NAME: Record<CameraMode, string> = { overhead_wrist: "Overhead + Wrist", overhead_only: "Overhead only" };
 export const isBusy = (s: Status) => s.state === "running" || s.state === "paused" || s.state === "starting";
 /** Why the camera mode cannot change right now ("" if it can). */
-export const modeLock = (s: Status) => s.external ? "The robot program owns the arm and its cameras. Restart it with --camera-mode to change the mode."
+export const modeLock = (s: Status) => s.station ? (!s.engine ? "Start VISOR with Start_VISOR.bat to change the camera mode here." : s.station.phase !== "placing" || s.station.trial ? "Finish the run or leave the trials first." : "") : s.external ? "The robot program owns the arm and its cameras. Restart it with --camera-mode to change the mode."
   : isBusy(s) ? "The camera mode changes between episodes. Stop the episode first." : "";
 export function setCameraMode(value: CameraMode) {
   const s = useUi.getState().status, lock = modeLock(s);
   if (lock) { toast.info(lock, "camera"); return Promise.resolve({ ok: false } as { ok: boolean; error?: string }); }
   if (value === s.camera_mode) return Promise.resolve({ ok: true } as { ok: boolean; error?: string });
+  if (s.station && s.engine) return engineTo(s.engine.kind, value);
   return command("camera_mode", { value });
 }
 

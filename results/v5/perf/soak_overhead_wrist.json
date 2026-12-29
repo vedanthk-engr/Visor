@@ -1,0 +1,672 @@
+{
+ "camera_mode": "overhead_wrist",
+ "gpu": "ANGLE (AMD, AMD Radeon 740M Graphics (0x00001901) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "throttle": 1,
+ "viewport": "1920x1080",
+ "minutes": 30.0,
+ "episodes": 76,
+ "rows": [
+  {
+   "minute": 1,
+   "workspace": "operate",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 36.73,
+   "js_heap_MB": 11.9,
+   "app_rss_MB": 2049,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 58.2,
+   "camera_fps": {
+    "overhead": 26.5,
+    "wrist": 26.6
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 232.1,
+   "episodes": 3,
+   "restarts": 0
+  },
+  {
+   "minute": 2,
+   "workspace": "judge",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.5,
+   "frames_over_33ms_pct": 0.03,
+   "data_age_ms_p95": 36.03,
+   "js_heap_MB": 10.9,
+   "app_rss_MB": 1759,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 52.8,
+   "camera_fps": {
+    "wrist": 29.9,
+    "overhead": 30.0
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 210.6,
+   "episodes": 6,
+   "restarts": 0
+  },
+  {
+   "minute": 3,
+   "workspace": "theatre",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 35.87,
+   "js_heap_MB": 10.2,
+   "app_rss_MB": 1034,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 54.0,
+   "camera_fps": {
+    "overhead": 26.5,
+    "wrist": 26.4
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 217.4,
+   "episodes": 9,
+   "restarts": 0
+  },
+  {
+   "minute": 4,
+   "workspace": "whatif",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 35.43,
+   "js_heap_MB": 11.0,
+   "app_rss_MB": 985,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 46.8,
+   "camera_fps": {
+    "wrist": 30.0,
+    "overhead": 29.9
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 194.7,
+   "episodes": 11,
+   "restarts": 0
+  },
+  {
+   "minute": 5,
+   "workspace": "realdata",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.5,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 35.14,
+   "js_heap_MB": 10.4,
+   "app_rss_MB": 1000,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 44.9,
+   "camera_fps": {
+    "overhead": 30.0,
+    "wrist": 30.1
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 212.6,
+   "episodes": 14,
+   "restarts": 0
+  },
+  {
+   "minute": 6,
+   "workspace": "preflight",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 34.93,
+   "js_heap_MB": 12.3,
+   "app_rss_MB": 728,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 59.7,
+   "camera_fps": {
+    "wrist": 28.9,
+    "overhead": 29.0
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 230.7,
+   "episodes": 16,
+   "restarts": 0
+  },
+  {
+   "minute": 7,
+   "workspace": "safety",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.5,
+   "frames_over_33ms_pct": 0.08,
+   "data_age_ms_p95": 34.85,
+   "js_heap_MB": 11.5,
+   "app_rss_MB": 623,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 86.4,
+   "camera_fps": {
+    "overhead": 26.0,
+    "wrist": 26.0
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 235.4,
+   "episodes": 19,
+   "restarts": 0
+  },
+  {
+   "minute": 8,
+   "workspace": "results",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.5,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 34.43,
+   "js_heap_MB": 11.6,
+   "app_rss_MB": 679,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 82.1,
+   "camera_fps": {
+    "overhead": 29.0,
+    "wrist": 29.0
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 244.2,
+   "episodes": 22,
+   "restarts": 0
+  },
+  {
+   "minute": 9,
+   "workspace": "present",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.5,
+   "frames_over_33ms_pct": 0.14,
+   "data_age_ms_p95": 34.59,
+   "js_heap_MB": 21.5,
+   "app_rss_MB": 428,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 104.2,
+   "camera_fps": {
+    "overhead": 21.0,
+    "wrist": 20.8
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 233.8,
+   "episodes": 24,
+   "restarts": 0
+  },
+  {
+   "minute": 10,
+   "workspace": "twin",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.03,
+   "data_age_ms_p95": 33.95,
+   "js_heap_MB": 15.4,
+   "app_rss_MB": 465,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 78.6,
+   "camera_fps": {
+    "overhead": 23.8,
+    "wrist": 23.9
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 252.8,
+   "episodes": 26,
+   "restarts": 0
+  },
+  {
+   "minute": 11,
+   "workspace": "operate",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.03,
+   "data_age_ms_p95": 33.51,
+   "js_heap_MB": 14.1,
+   "app_rss_MB": 515,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 78.3,
+   "camera_fps": {
+    "overhead": 25.6,
+    "wrist": 25.7
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 251.4,
+   "episodes": 29,
+   "restarts": 0
+  },
+  {
+   "minute": 12,
+   "workspace": "judge",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 33.21,
+   "js_heap_MB": 12.9,
+   "app_rss_MB": 542,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 76.7,
+   "camera_fps": {
+    "wrist": 29.1,
+    "overhead": 29.1
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 253.9,
+   "episodes": 32,
+   "restarts": 0
+  },
+  {
+   "minute": 13,
+   "workspace": "theatre",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 32.87,
+   "js_heap_MB": 14.8,
+   "app_rss_MB": 539,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 72.1,
+   "camera_fps": {
+    "overhead": 23.7,
+    "wrist": 23.6
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 249.0,
+   "episodes": 34,
+   "restarts": 0
+  },
+  {
+   "minute": 14,
+   "workspace": "whatif",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 32.59,
+   "js_heap_MB": 12.8,
+   "app_rss_MB": 560,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 74.3,
+   "camera_fps": {
+    "overhead": 29.6,
+    "wrist": 29.6
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 246.0,
+   "episodes": 37,
+   "restarts": 0
+  },
+  {
+   "minute": 15,
+   "workspace": "realdata",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 32.11,
+   "js_heap_MB": 14.2,
+   "app_rss_MB": 600,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 70.3,
+   "camera_fps": {
+    "overhead": 29.5,
+    "wrist": 29.6
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 236.9,
+   "episodes": 39,
+   "restarts": 0
+  },
+  {
+   "minute": 16,
+   "workspace": "preflight",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 31.88,
+   "js_heap_MB": 12.5,
+   "app_rss_MB": 544,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 76.7,
+   "camera_fps": {
+    "overhead": 26.0,
+    "wrist": 25.9
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 239.2,
+   "episodes": 42,
+   "restarts": 0
+  },
+  {
+   "minute": 17,
+   "workspace": "safety",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 31.57,
+   "js_heap_MB": 13.3,
+   "app_rss_MB": 580,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 75.5,
+   "camera_fps": {
+    "overhead": 28.8,
+    "wrist": 28.8
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 240.0,
+   "episodes": 44,
+   "restarts": 0
+  },
+  {
+   "minute": 18,
+   "workspace": "results",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.5,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 31.26,
+   "js_heap_MB": 12.7,
+   "app_rss_MB": 638,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 71.3,
+   "camera_fps": {
+    "overhead": 30.0,
+    "wrist": 29.9
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 246.0,
+   "episodes": 47,
+   "restarts": 0
+  },
+  {
+   "minute": 19,
+   "workspace": "present",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 31.22,
+   "js_heap_MB": 21.5,
+   "app_rss_MB": 745,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 73.1,
+   "camera_fps": {
+    "wrist": 26.7,
+    "overhead": 26.7
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 250.2,
+   "episodes": 49,
+   "restarts": 0
+  },
+  {
+   "minute": 20,
+   "workspace": "twin",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 31.22,
+   "js_heap_MB": 13.0,
+   "app_rss_MB": 711,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 77.3,
+   "camera_fps": {
+    "overhead": 22.0,
+    "wrist": 22.0
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 247.1,
+   "episodes": 52,
+   "restarts": 0
+  },
+  {
+   "minute": 21,
+   "workspace": "operate",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 30.63,
+   "js_heap_MB": 15.2,
+   "app_rss_MB": 668,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 80.2,
+   "camera_fps": {
+    "overhead": 25.9,
+    "wrist": 25.7
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 246.7,
+   "episodes": 54,
+   "restarts": 0
+  },
+  {
+   "minute": 22,
+   "workspace": "judge",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 30.37,
+   "js_heap_MB": 13.1,
+   "app_rss_MB": 648,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 73.5,
+   "camera_fps": {
+    "overhead": 29.7,
+    "wrist": 29.7
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 246.8,
+   "episodes": 57,
+   "restarts": 0
+  },
+  {
+   "minute": 23,
+   "workspace": "theatre",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.5,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 30.15,
+   "js_heap_MB": 14.0,
+   "app_rss_MB": 577,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 79.7,
+   "camera_fps": {
+    "overhead": 27.6,
+    "wrist": 27.4
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 249.8,
+   "episodes": 59,
+   "restarts": 0
+  },
+  {
+   "minute": 24,
+   "workspace": "whatif",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 29.66,
+   "js_heap_MB": 12.9,
+   "app_rss_MB": 639,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 70.0,
+   "camera_fps": {
+    "overhead": 29.0,
+    "wrist": 29.0
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 233.5,
+   "episodes": 62,
+   "restarts": 0
+  },
+  {
+   "minute": 25,
+   "workspace": "realdata",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.5,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 29.62,
+   "js_heap_MB": 14.1,
+   "app_rss_MB": 669,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 69.0,
+   "camera_fps": {
+    "overhead": 27.8,
+    "wrist": 27.8
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 247.0,
+   "episodes": 64,
+   "restarts": 0
+  },
+  {
+   "minute": 26,
+   "workspace": "preflight",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.5,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 29.32,
+   "js_heap_MB": 12.8,
+   "app_rss_MB": 584,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 70.7,
+   "camera_fps": {
+    "overhead": 27.6,
+    "wrist": 27.6
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 245.0,
+   "episodes": 67,
+   "restarts": 0
+  },
+  {
+   "minute": 27,
+   "workspace": "safety",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 29.16,
+   "js_heap_MB": 13.6,
+   "app_rss_MB": 558,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 70.3,
+   "camera_fps": {
+    "wrist": 27.8,
+    "overhead": 28.0
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 255.8,
+   "episodes": 69,
+   "restarts": 0
+  },
+  {
+   "minute": 28,
+   "workspace": "results",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 28.94,
+   "js_heap_MB": 12.8,
+   "app_rss_MB": 560,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 70.9,
+   "camera_fps": {
+    "wrist": 29.3,
+    "overhead": 29.2
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 255.0,
+   "episodes": 72,
+   "restarts": 0
+  },
+  {
+   "minute": 29,
+   "workspace": "present",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 28.83,
+   "js_heap_MB": 21.9,
+   "app_rss_MB": 582,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 75.5,
+   "camera_fps": {
+    "overhead": 27.6,
+    "wrist": 27.6
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 261.4,
+   "episodes": 74,
+   "restarts": 0
+  },
+  {
+   "minute": 30,
+   "workspace": "twin",
+   "ui_fps_median": 59.9,
+   "ui_fps_p5": 59.9,
+   "frames_over_33ms_pct": 0.0,
+   "data_age_ms_p95": 28.65,
+   "js_heap_MB": 15.3,
+   "app_rss_MB": 604,
+   "real_time_factor": 1.0,
+   "decision_ms_mean": 78.4,
+   "camera_fps": {
+    "overhead": 22.8,
+    "wrist": 22.8
+   },
+   "modes": [
+    "overhead_wrist"
+   ],
+   "cpu_percent": 249.1,
+   "episodes": 76,
+   "restarts": 0
+  }
+ ],
+ "console_errors": [],
+ "websocket_closed": 0
+}

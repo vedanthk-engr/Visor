@@ -1,10 +1,11 @@
 /** Judge Mode: the finale trial runner's live view. Scoreboard (PS score estimate so far), the current trial with its
  *  placement guide, the operator's pending question, every unit with its outcome, and one unit's record + video. */
-import { CheckCircle2, Circle, CircleDot, FileDown, Lock, RotateCcw, ShieldCheck, TriangleAlert } from "lucide-react";
+import { BookOpen, CheckCircle2, Circle, CircleDot, FileDown, FileText, LogOut, Play, Lock, RotateCcw, ShieldCheck, TriangleAlert } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Badge, Empty, fmt, Panel } from "../design/ui";
 import { Split } from "../shell/Split";
-import { live, useFeed, useUi } from "../core/store";
+import { command, engineTo, live, start, toastError, useFeed, useUi } from "../core/store";
+import { PlacingButtons } from "../shell/Arm";
 import { CameraView, why } from "./shared";
 
 type Unit = { uid: string; trial_id: string; arm: string; block: string; condition: string; seed: number; state: string; attempts: number;
@@ -106,23 +107,90 @@ function Question({ s }: { s: Session }) {
   return null;
 }
 
+/** Start, continue or leave a session: the arm (or the rehearsal rig) of this window does the trials. */
+function Sessions({ list, sid, close, pick }: { list: any[]; sid: string | null; close: () => void; pick: (id: string | null) => void }) {
+  const s = useUi((x) => x.status), t = s.station, [f, set] = useState({ protocol: "ps_official", n_standard: 25, n_changed: 25, n_ablation: 10, n_mixed: 25, speed: "slow", refreeze: false, sheets: false });
+  const [left, setLeft] = useState<any[]>([]);
+  useEffect(() => setLeft(list.filter((x) => x.backend === s.source && x.camera_mode === s.camera_mode && !x.finished && x.done < x.total)), [list, s.source, s.camera_mode]);
+  if (!t) return <Panel title="Trials" pad><Empty title="Connect a rig first">Trials run on the real arm or on the rehearsal rig.{s.engine ? <span className="row gap center"><button className="btn primary" onClick={() => engineTo("real")}>Connect the real arm</button><button className="btn" onClick={() => engineTo("mock")}>Rehearsal</button></span> : " Start VISOR with Start_VISOR.bat."}</Empty></Panel>;
+  const go = (body: any) => command("trials", { speed: f.speed, refreeze: f.refreeze, ...body }).then((r) => { if (r.ok) { pick(null); close(); } });
+  const num = (k: "n_standard" | "n_changed" | "n_ablation" | "n_mixed", label: string, max: number) => <label className="jnum"><span>{label}</span><input className="field num" type="number" min={0} max={max} value={f[k]} onChange={(e) => set({ ...f, [k]: Math.max(0, Math.min(max, +e.target.value || 0)) })} /></label>;
+  const ready = t.phase === "placing" && !t.trial;
+  return (
+    <Panel title="New trial session" sub={s.source === "real" ? "on the real arm" : "rehearsal, nothing physical moves"} pad actions={list.length ? <button className="btn ghost sm" onClick={close}>Close</button> : undefined}>
+      <div className="stack jnew" data-testid="judge-new">
+        <div className="speedrow"><b>Protocol</b><div className="seg" role="radiogroup" aria-label="Protocol">{[["ps_official", "Official"], ["ps_mixed", "Mixed"]].map(([k, l]) => <button key={k} role="radio" aria-checked={f.protocol === k} onClick={() => set({ ...f, protocol: k })}>{l}</button>)}</div></div>
+        <div className="row gap">{f.protocol === "ps_official" ? <>{num("n_standard", "Standard scenes", 25)}{num("n_changed", "Changed conditions", 25)}</> : num("n_mixed", "Mixed scenes", 25)}{num("n_ablation", "Pairs with prediction off", 10)}</div>
+        <div className="speedrow"><b>Speed</b><div className="seg" role="radiogroup" aria-label="Speed">{t.speeds.map((x) => <button key={x.id} role="radio" aria-checked={x.id === f.speed} disabled={!x.ok} onClick={() => set({ ...f, speed: x.id })}>{x.label}</button>)}</div>
+          {t.speeds.some((x) => !x.ok) && <span className="t3">Faster speeds: after {t.need} clean slow runs in a row ({t.clean} done).</span>}</div>
+        <p className="t2">Scenes that move the arm's base are left out, because the base is clamped and calibrated by touch. The session record says so.{s.source === "real" && " Models, code and calibration are frozen when the first session starts and checked before every trial."}</p>
+        <div className="row gap"><label className="chk"><input type="checkbox" checked={f.sheets} onChange={(e) => set({ ...f, sheets: e.target.checked })} /> Placement sheets (PDF)</label>
+          {s.source === "real" && <label className="chk" title="Only when the start says that the freeze does not match any more"><input type="checkbox" checked={f.refreeze} onChange={(e) => set({ ...f, refreeze: e.target.checked })} /> Freeze again</label>}</div>
+        <div className="row gap"><button className="btn primary big" disabled={!ready} onClick={() => go(f)} data-testid="judge-new-go"><Play />Begin the trials</button>{!ready && <span className="t3">{t.phase === "checking" ? "One moment" : "The arm is busy"}</span>}</div>
+        {left.length > 0 && <><h3 className="h">Continue a session</h3>{left.slice(0, 5).map((x) => <div key={x.id} className="row gap"><button className="btn sm" disabled={!ready} onClick={() => go({ resume: x.id })} data-testid="judge-resume"><RotateCcw size={14} />Continue</button><span className="num t2">{x.id} · {x.done} of {x.total} done</span></div>)}</>}
+      </div>
+    </Panel>
+  );
+}
+
+/** Placing and starting one trial from here. */
+function PlaceTrial() {
+  const t = useUi((x) => x.status.station)!, [why, setWhy] = useState(""), u = t.trial!;
+  if (t.phase !== "placing") return <p><b className="jbig">{t.phase === "countdown" ? `Hands off! ${t.left ?? 0}` : t.phase === "running" ? "Sorting" : t.phase === "parking" ? "Folding down" : t.phase === "checking" ? t.hint : ""}</b></p>;
+  return (
+    <div className="jq" role="group" aria-label="Placement" data-testid="judge-place">
+      <b className={t.ready ? "ok" : "warn"}>{t.ready ? "Every object is in its place" : t.hint || "measuring"}</b>
+      {u.note && <span className="warn">{u.note}</span>}
+      <div className="row"><button className="btn primary" disabled={!t.ready} onClick={() => start()} data-testid="judge-start"><Play size={14} />Start the trial</button><PlacingButtons /></div>
+      {!t.ready && t.override && <div className="row"><input className="field" placeholder="reason to start anyway (is recorded)" value={why} onChange={(e) => setWhy(e.target.value)} aria-label="Override reason" />
+        <button className="btn ghost" disabled={!why.trim()} onClick={() => confirm("The arm will move in 3 seconds. Are hands and people out of its reach?") && command("start", { confirm: "MOVE", override: why }).then(() => setWhy(""))}>Start anyway</button></div>}
+    </div>
+  );
+}
+
+/** Report and judge pack from every result on disk. */
+function Report() {
+  const { data: r } = usePoll<{ busy: boolean; code: number | null; made: number | null }>("/api/report", 3000), [asked, ask] = useState(false);
+  const post = (u: string) => fetch(u, { method: "POST" }).then(async (x) => { if (!x.ok) toastError((await x.json()).error); });
+  const busy = asked || !!r?.busy;
+  useEffect(() => { if (asked && r?.busy) ask(false); }, [r]);
+  return <><button className="btn ghost" disabled={busy} onClick={() => { ask(true); post("/api/report").finally(() => setTimeout(() => ask(false), 4000)); }} title="Report and judge pack from all results on disk"><FileText size={14} />{busy ? "Making the report" : "Make the report"}</button>
+    {r?.made && !busy && <button className="btn ghost" title={`Made ${new Date(r.made * 1000).toLocaleString()}`} onClick={() => post("/api/open/pack")}><BookOpen size={14} />Open the judge pack</button>}</>;
+}
+
+function Finished({ s }: { s: Session }) {
+  const full = s.units.filter((u) => u.arm === "full" && u.block !== "ablation" && u.state === "done"), ab = s.scoreboard?.ablation;
+  const cubes = full.reduce((n, u) => n + (u.cubes ?? 0), 0), times = full.map((u) => u.time_s ?? 0).filter(Boolean);
+  const cells: [string, string, string][] = [["All three cubes sorted", `${full.filter((u) => u.success).length}/${full.length}`, "scored trials"], ["Cubes sorted", `${cubes}/${3 * full.length}`, "scored trials"]];
+  if (times.length) cells.push(["Mean time", `${fmt(times.reduce((a, b) => a + b, 0) / times.length, 1)} s`, "per trial"]);
+  if (ab?.pairs?.length) cells.push(["Prediction on / off", `${ab.full} / ${ab.off}`, `of ${ab.pairs.length} pairs, same scenes`]);
+  return (
+    <Panel title="Session complete" sub={`finished ${s.finished}`}>
+      <div className="jdone" data-testid="judge-finished">{cells.map(([k, v, n]) => <div key={k} className="jscore"><span className="t3">{k}</span><b className="num">{v}</b><span className="t3 small">{n}</span></div>)}</div>
+      <p className="t3 small pad-x">Select a trial below for its record and video. Make the report with the button at the top.</p>
+    </Panel>
+  );
+}
+
 function Current({ s }: { s: Session }) {
-  const u = s.current, st = useUi((x) => x.status);
+  const u = s.current, st = useUi((x) => x.status), mine = st.station?.trial?.session === s.id;
   useFeed(live);
-  if (!u) return <Panel title="Current trial"><Empty title={s.finished ? "Session complete" : "No trial pending"}>{s.finished ? `Finished ${s.finished}.` : "Start or resume a session with scripts/judge_mode.py."}</Empty></Panel>;
+  if (!u && s.finished) return <Finished s={s} />;
+  if (!u) return <Panel title="Current trial"><Empty title="No trial pending">Begin a session with the button at the top.</Empty></Panel>;
   const at = { pending: 0, placing: 1, running: 3, scoring: 4, done: 6 }[u.state] ?? 0;
-  const onair = u.state === "running" && st.state === "running" && !!st.external, d = live.decision;
+  const onair = mine || (u.state === "running" && st.state === "running" && !!st.external), d = live.decision;
   return (
     <Panel title={<>Trial <span className="num">{u.trial_id}</span> <Badge tone="info">{COND[u.condition] ?? u.condition}</Badge>{u.arm !== "full" && <Badge tone="warn">prediction off</Badge>}</>}
       sub={`${u.block} · seed ${u.seed} · attempt ${u.attempts + (u.state === "pending" ? 1 : 0)}`}>
       <ol className="jphases">{PHASES.map(([k, label], i) => <li key={k} className={i < at ? "done" : i === at ? "now" : ""}>{i < at ? <CheckCircle2 /> : i === at ? <CircleDot /> : <Circle />}<span>{label}</span></li>)}</ol>
       <div className="jcur">
-        {onair ? <div className="jguide live" data-testid="judge-live"><CameraView feed={live} camera="overhead" /></div> : u.guide ? <img className="jguide" src={u.guide} alt="Placement guide: target outlines over the live overhead picture, green when an object is in tolerance" />
+        {onair ? <div className="jguide live" data-testid="judge-live"><CameraView feed={live} camera="overhead" overlay={u.state === "running"} /></div> : u.guide ? <img className="jguide" src={u.guide} alt="Placement guide: target outlines over the live overhead picture, green when an object is in tolerance" />
           : <div className="jguide empty"><span className="t3">The placement guide appears here when the operator places the scene.</span></div>}
         <div className="stack">
           <p className="jins">{u.scene?.instruction}</p>
           <p className="t3 small">{phaseNote(s, u)}</p>
-          {onair && d && <p className="jwhy">{why(d)}</p>}
+          {mine && <PlaceTrial />}
+          {onair && u.state === "running" && d && <p className="jwhy">{why(d)}</p>}
           <Question s={s} />
         </div>
       </div>
@@ -158,12 +226,12 @@ function UnitDetail({ sid, uid, close }: { sid: string; uid: string; close: () =
 
 export default function Judge() {
   const { data: list } = usePoll<{ sessions: any[]; current: string | null }>("/api/judge/sessions", 4000);
-  const [pick, setPick] = useState<string | null>(null), [open, setOpen] = useState<string | null>(null);
+  const [pick, setPick] = useState<string | null>(null), [open, setOpen] = useState<string | null>(null), [fresh, setFresh] = useState(false), st = useUi((x) => x.status), trial = st.station?.trial;
   const sid = pick ?? list?.current ?? list?.sessions?.[0]?.id ?? null;
   const { data: s, error } = usePoll<Session>(sid ? `/api/judge/session/${sid}` : null, 1000);
   const units = useMemo(() => s?.units ?? [], [s]);
   if (!list) return <Empty title="Loading Judge Mode" />;
-  if (!list.sessions.length) return <Empty title="No trial sessions yet">Run <code>python scripts/judge_mode.py --backend sim</code> (rehearsal) or <code>--backend real --real</code> (finale) to start one.</Empty>;
+  const form = (fresh || !list.sessions.length) && !trial;
   return (
     <div className="judge">
       <header className="jhead">
@@ -176,9 +244,13 @@ export default function Judge() {
           <span className="grow" />
           {s.sheets && <a className="btn ghost" href={s.sheets} target="_blank" rel="noreferrer"><FileDown size={14} />Placement sheets</a>}
         </>}
+        {!s && <span className="grow" />}
+        <Report />
+        {trial ? <button className="btn" disabled={st.station!.phase !== "placing"} onClick={() => command("leave_trials")} title="The session can be continued later" data-testid="judge-leave"><LogOut size={14} />Pause the session</button>
+          : <button className="btn primary" onClick={() => setFresh(!fresh)} data-testid="judge-open-new"><Play size={14} />New or continue</button>}
         {error && <span className="danger"><TriangleAlert size={14} /> {error}</span>}
       </header>
-      {s && <Split id="judge" sizes={[44, 56]}>
+      {form ? <Sessions list={list.sessions} sid={sid} close={() => setFresh(false)} pick={setPick} /> : s && <Split id="judge" sizes={[44, 56]}>
         <Scoreboard s={s} />
         <Split id="judge-r" dir="col" sizes={[56, 44]}>
           <Current s={s} />

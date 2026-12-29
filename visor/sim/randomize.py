@@ -81,7 +81,7 @@ def _in_table_and_view(p: np.ndarray, half: float) -> bool:
     return abs(p[0]) <= 0.29 - half and -0.29 + half <= p[1] <= 0.20 - half
 
 
-def sample_layout(rng: np.random.Generator, base: list, wide: bool) -> tuple[np.ndarray, np.ndarray, np.ndarray] | None:
+def sample_layout(rng: np.random.Generator, base: list, wide: bool, cube_r_min: float | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray] | None:
     placed: list[tuple[np.ndarray, str]] = []
     bins = np.zeros((3, 2))
     cubes = np.zeros((3, 2))
@@ -103,7 +103,10 @@ def sample_layout(rng: np.random.Generator, base: list, wide: bool) -> tuple[np.
             return None
     for c in range(3):
         for _ in range(300):
-            if wide:
+            if cube_r_min is not None:         # real arm with the camera hanging down: nothing close to the base
+                r = rng.uniform(cube_r_min, R_MAX - 0.01)
+                phi = rng.uniform(-PHI_MAX, PHI_MAX)
+            elif wide:
                 r = rng.uniform(R_MIN, R_MAX - 0.01)
                 phi = rng.uniform(-PHI_MAX, PHI_MAX)
             else:
@@ -120,10 +123,12 @@ def sample_layout(rng: np.random.Generator, base: list, wide: bool) -> tuple[np.
     return cubes, yaws, bins
 
 
-def sample_scene(seed: int, condition: str, reach_check=None, max_tries: int = 50) -> SceneConfig:
+def sample_scene(seed: int, condition: str, reach_check=None, max_tries: int = 50,
+                 cube_r_min: float | None = None) -> SceneConfig:
     """Sample a reachable, visually solvable scene for ``condition``.
 
     ``reach_check(cfg) -> bool`` (from :mod:`visor.sim.scene`) verifies IK reachability.
+    ``cube_r_min``: keep cubes at least this far from the base axis (visor.hw.camera_guard); None = the trained scenes.
     """
     assert condition in CONDITIONS, condition
     rng = np.random.default_rng(seed)
@@ -137,7 +142,7 @@ def sample_scene(seed: int, condition: str, reach_check=None, max_tries: int = 5
         if do_base:
             base = [NOMINAL_BASE[0] + rng.uniform(-0.04, 0.04), NOMINAL_BASE[1] + rng.uniform(-0.04, 0.04),
                     math.radians(rng.uniform(-15, 15))]
-        lay = sample_layout(rng, base, wide=do_layout)
+        lay = sample_layout(rng, base, wide=do_layout, cube_r_min=cube_r_min)
         if lay is None:
             continue
         cubes, yaws, bins = lay

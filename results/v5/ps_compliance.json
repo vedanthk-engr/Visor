@@ -13,7 +13,7 @@
    "item": "Predictions affect planning / ranking (paired ablation: prediction on vs off)",
    "physical": false,
    "status": "PASS",
-   "evidence": "results/v5/baseline.json",
+   "evidence": "results/v5/summary.json",
    "note": "full 10/10 vs off 0/10 p=0.002; full 10/10 vs off 0/10 p=0.002"
   },
   {
@@ -21,7 +21,7 @@
    "item": "Traceable effect on action choice (logged scores of every candidate; What-If counterfactuals)",
    "physical": false,
    "status": "PASS",
-   "evidence": "logs/v5_rehearsal_overhead_wrist_v5/episode_0.jsonl",
+   "evidence": "logs/v5_test_overhead_wrist_v5/episode_0.jsonl",
    "note": "per-decision candidates, scores, prediction and chosen action in the episode log"
   },
   {
@@ -53,7 +53,7 @@
    "item": "Episode records, action timestamps, predictions, chosen actions, actual outcomes, failures, checkpoint identity",
    "physical": false,
    "status": "PASS",
-   "evidence": "logs/v5_rehearsal_overhead_wrist_v5/episode_0.jsonl",
+   "evidence": "logs/v5_test_overhead_wrist_v5/episode_0.jsonl",
    "note": "JSONL per episode: one record per decision + a summary"
   },
   {
@@ -77,7 +77,7 @@
    "item": "Held-out per-condition: cube accuracy, full success, completion time, retries, emergency stops, planning latency",
    "physical": false,
    "status": "PASS",
-   "evidence": "results/v5/baseline.json",
+   "evidence": "results/v5/summary.json",
    "note": "single-process latency: results/v5/val/baseline_v4_overhead_wrist_latency.json"
   },
   {
@@ -85,7 +85,7 @@
    "item": "Ablation: full vs prediction-disabled, same action budget, all pairs reported",
    "physical": false,
    "status": "PASS",
-   "evidence": "results/v5/baseline.json",
+   "evidence": "results/v5/summary.json",
    "note": "random choice among the same candidates, same plan-step budget, every pair listed"
   },
   {

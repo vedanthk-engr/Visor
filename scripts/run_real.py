@@ -1,4 +1,5 @@
-"""Run VISOR on the physical SO-101 (or on Mock hardware standing in for it). The ONLY script that drives the real arm.
+"""Run VISOR on the physical SO-101 (or on Mock hardware standing in for it). Its parts also drive the arm in
+scripts/mission_control.py (Start and Stop in the app) and scripts/judge_mode.py.
 
     python scripts/run_real.py --shadow                     # arm torque OFF; planner runs on the real camera,
                                                             # its commands go only to the twin in Mission Control
@@ -20,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import threading
 import time
@@ -32,6 +34,7 @@ from visor.modes import add_mode_arg, apply_mode, load_mode  # noqa: E402
 from visor.paths import load_config, paths  # noqa: E402
 
 UNLOCK_N = 3
+REST_Q = np.radians([-3.8, -107.9, 89.7, -102.8, 90.3, -8.5])      # arm folded, as in the calibration picture
 
 
 # ---------------------------------------------------------------------- unlock bookkeeping
@@ -161,7 +164,7 @@ def build_backend(a, cfg):
         if getattr(a, "wrist_fault", None) is not None and be.world is not None:
             from visor.hw.camera import StreamFault           # rehearsal on Mock: unplug the wrist camera at this second
             be.wrist.fault = StreamFault("drop", a.wrist_fault)
-        check_wrist(be)
+        check_wrist(be, getattr(a, "wrist_s", 2.0))
     return be, calib_dir
 
 
@@ -188,8 +191,81 @@ def _build_backend(a, cfg):
     if (int(cam["w"]), int(cam["h"])) != overhead_size():
         sys.exit("calib/ holds a calibration made at another picture size. Calibrate again: scripts/hw_calibrate.py "
                  "intrinsics --real, then table --real.")
-    be = make_real_backend(cfg, cam, slow=a.slow)
+    be = make_real_backend(cfg, cam, slow=a.slow, opening=getattr(a, "opening", None))
+    if getattr(a, "live", False):                                         # the station measures it all the time while placing
+        return be, calib_dir
+    follow_camera(be, calib_dir, must=not a.any_layout)
     return be, calib_dir
+
+
+def relocate(be, agent, check, calib_dir: Path) -> str:
+    """During a hold: measure the overhead camera again and go on from there. "" or the reason why not."""
+    from visor.hw.wood import follow
+    rgb, q = be.camera.read().rgb, be.joints()
+    cam, _, why = follow(Path(calib_dir), be.cam, rgb)
+    if cam is None:
+        return f"camera position unclear ({why}); take the hand away, or put the camera back"
+    from visor.perception.rgb_estimator import RGBEstimator
+    g = np.array([[x, y, 0.0] for x in (-0.2, 0.0, 0.2) for y in (0.0, 0.15)])
+    mm = 1000 * float(np.linalg.norm(RGBEstimator(cam).ray_plane(RGBEstimator(be.cam).project(g), 0.0) - g, axis=1).max())
+    if mm < 3:
+        return "something is still in the picture"
+    if check is not None:
+        e = agent.est
+        cubes = e.base_to_world(np.asarray(agent.last_obs.cube_pos)) if getattr(agent, "last_obs", None) is not None else np.zeros((0, 3))
+        if check.strangers(rgb, cam, q, cubes, e.bins_world, min_px=1000):
+            return "something is still on the table"
+    be.cam = cam
+    agent.est.set_camera(cam)
+    be.guard.zone.move_camera(cam, rgb, q)
+    print(f"[camera] was moved by {mm:.0f} mm on the table: measured again, going on")
+    return ""
+
+
+def wait_for_scene(be, check, calib_dir: Path):
+    """Live window: objects may lie anywhere; ENTER starts only when the arm can reach them all and nothing else is there."""
+    import cv2
+    from visor.hw.placing import LiveScene
+    from visor.hw.scene_check import draw
+    title = "VISOR: put cubes and bins anywhere"
+    print("A window opens: lay the cubes and bins anywhere, follow the arrows, press ENTER in the window when it says READY.")
+    live, t_enter = LiveScene(be, check, calib_dir), None
+    try:
+        while True:
+            s, key = live.now, cv2.waitKey(15)
+            if s["error"] is not None:
+                raise s["error"]
+            if key in (ord("q"), 27):
+                sys.exit("Stopped before the start.")
+            if key == 13 and live.ready() and t_enter is None:
+                t_enter = time.time()
+            if t_enter is not None and live.now["t"] > t_enter + 1.0:    # one second for the hand to leave, then a new measurement
+                if live.ready(t_enter + 1.0):
+                    return live.take()
+                t_enter = None
+            cv2.imshow(title, draw(be.camera.read().rgb, s["r"], "starting: hands off" if t_enter is not None else s["msg"]))
+    finally:
+        live.close()
+        cv2.destroyAllWindows()
+        cv2.waitKey(1)
+
+
+def follow_camera(be, calib_dir: Path, must: bool = True) -> None:
+    """Real arm: the overhead camera's mount may sag a little; measure where it points now from the wood grain."""
+    from visor.hw.wood import follow
+    if be.world is not None:
+        return
+    time.sleep(0.5)
+    cam, mm, why = follow(Path(calib_dir), be.cam, be.observe_camera()[0])
+    if cam is None and not must:                          # the placing window tells the operator
+        return
+    if cam is None:
+        if be.safety is not None:
+            be.safety.stop(True, "camera check")
+        sys.exit(f"The overhead camera does not look where it was calibrated ({why}). Is the table in view and lit? "
+                 "Otherwise aim it again: python scripts/aim_camera.py, then --solve.")
+    be.cam, be.cam_shift_mm = cam, mm
+    print(f"[camera] {'position not checked: ' + why if why else f'moved {mm:.1f} mm since calibration, corrected'}")
 
 
 def demo_hand(be, start: float, seconds: float) -> None:
@@ -238,6 +314,7 @@ def main() -> None:
     ap.add_argument("--wrist_fault", type=float, default=None, metavar="S", help="Mock only: unplug the wrist camera after S seconds of an episode (0 = from the start)")
     ap.add_argument("--shadow_steps", type=int, default=12)
     ap.add_argument("--config", default="config.yaml")
+    ap.add_argument("--any-layout", dest="any_layout", action="store_true", help="real arm: cubes and bins lie anywhere; a live window checks them")
     ap.add_argument("--app", action="store_true")
     ap.add_argument("--port", type=int, default=8765, help="port of Mission Control with --app")
     ap.add_argument("--demo-hand", dest="demo_hand", type=float, nargs=2, default=None, metavar=("START", "SECONDS"),
@@ -250,6 +327,8 @@ def main() -> None:
     pack, cfg, wm, fallback = load_mode(cfg, models=a.mode == "full")      # refuses models of the other camera mode
     print(f"[run_real] camera mode {pack.mode}, models: {pack.name}")
     P = paths(cfg)
+    if a.any_layout and a.backend != "real":
+        sys.exit("--any-layout needs the real camera.")
     hw = cfg.get("hw", {})
     calib_dir = Path(hw.get("calib_dir", "calib")) / ("mock" if a.backend == "mock" else "")
 
@@ -270,6 +349,7 @@ def main() -> None:
         print(f"[run_real] backend=mock: Mock hardware with hidden gaps (seed {a.mock_seed}); nothing physical moves.")
 
     from visor.planning.mpc import VisorAgent
+    from visor.hw.camera_guard import camera_down, describe, sample_real
     from visor.sim.randomize import sample_scene
     from visor.sim.scene import make_reach_check
     from visor.telemetry.agent_bridge import TelemetryBridge
@@ -287,7 +367,7 @@ def main() -> None:
     run_id = time.strftime("%Y%m%d_%H%M%S") + f"_{a.backend}_{tag}"
     if gw is not None:
         gw.push_status(drive=tag)                  # the app's big state indicator: SHADOW / SLOW / REAL (MOCK on Mock)
-    results = []
+    results, check = [], None
     try:
         guard = None
         if a.real:
@@ -304,20 +384,33 @@ def main() -> None:
                       f"{'on' if guard.force else ('off (config safety.force.enabled: false)' if not ((cfg.get('safety') or {}).get('force') or {}).get('enabled', True) else 'OFF (no force_baseline.json: run scripts/preflight.py --force-calibrate)')}; "
                       "Space/Esc = stop, C = confirm a clear zone")
         agent_be = ShadowBackend(be) if a.shadow else be
+        down = camera_down(cfg.get("hw", {}), a.backend == "real")      # camera hangs down: nothing close to the base
         for ep in range(a.episodes):
             seed = a.seed + ep
             chk = be.world.scene if be.world is not None else None
-            scfg = sample_scene(seed, "standard", make_reach_check(chk) if chk is not None else None)
-            if a.backend == "real":
+            scfg = sample_real(seed, "standard") if down else sample_scene(seed, "standard", make_reach_check(chk) if chk is not None else None)
+            if a.any_layout:
+                from visor.hw.placing import with_layout
+                from visor.hw.scene_check import SceneCheck
+                check = check or SceneCheck.load(calib_dir, be.fixed_base, REST_Q)
+                r = wait_for_scene(be, check, calib_dir)
+                scfg = with_layout(scfg, r)
+            elif a.backend == "real":
                 print(f"\nEpisode {ep}: place cubes/bins per layout template seed {seed} "
-                      f"(docs/print/layout_templates.pdf).")
+                      f"(docs/print/layout_templates.pdf).\n{describe(scfg)}")
                 input("Press Enter when the scene is set and nobody is in the workspace...")
+            if not a.any_layout:
+                follow_camera(be, calib_dir)
             if getattr(be, "guard", None) is not None:   # the zone re-learns the empty workspace of this new scene
                 if be.world is not None:
                     be.reset_episode(scfg, PARK_Q)          # Mock: the scene the operator has just laid out
+                if be.world is None and be.guard.zone is not None:
+                    be.guard.zone.est.set_camera(be.cam)    # position and crop as measured just now
                 be.guard.new_scene(be.observe_camera()[0], be.joints())
             agent = VisorAgent(agent_be, cfg, wm, mode=a.mode, seed=seed)
             agent.fallback = fallback
+            if be.world is None and guard is not None:
+                guard.relocate = lambda ag=agent: relocate(be, ag, check, calib_dir)
             base_file = calib_dir / "base_pose.json"
             if base_file.exists() and a.shadow:          # arm cannot move in shadow; moving runs wiggle-calibrate
                 agent.base_override = json.loads(base_file.read_text())["base"]
@@ -353,6 +446,12 @@ def main() -> None:
     finally:
         if be.safety is not None:
             be.safety.stop(True, "run_real exit")     # hold + torque off through the safety layer
+        if be.world is None:                          # free the serial port and the cameras for the next program
+            for c in (be.robot, be.camera, be.wrist):
+                try:
+                    c.disconnect()
+                except Exception:
+                    pass
         if getattr(be, "guard", None) is not None:
             be.guard.close()
         out = P["results"] / "real" / f"{run_id}.json"
@@ -362,4 +461,9 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:                         # Ctrl+C: the arm is limp already (finally above); do not wait for
+        print("\n[run_real] stopped with Ctrl+C")     # the planner's helper thread, it would keep the program open
+        sys.stdout.flush()
+        os._exit(130)

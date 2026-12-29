@@ -15,7 +15,7 @@ Order follows the prompt's §18 priorities. Resume: read this table, then `resul
 | 3 Collisions, veto, fallback timing | done, collision target missed | `reviews/stage_3.md` |
 | 7 Stand-out features | done | `reviews/stage_7.md`, clips in `outputs/`, two story chapters, bundle tested |
 | 9 Fine-tuning | done, nothing taken over | `reviews/stage_9.md`, `finetune.csv` |
-| 10 Mission Control v5 polish | done | `reviews/stage_10.md`; soaks in `perf/soak_<mode>.json` |
+| 10 Mission Control v5 polish | done, camera rate under load missed | `reviews/stage_10.md`; soaks in `perf/soak_<mode>.json` |
 | 12 Freeze and test once | done, run once | `reviews/stage_12.md`, `summary.json`, tag `v5-frozen` |
 | 13 Docs | done | README, PITCH_NOTES (30 questions), HARDWARE_TODO, ARCHITECTURE_V5, cards |
 | 14 Final launch | done | `FINAL_SUMMARY.md` |

@@ -224,6 +224,11 @@ class Gateway:
                 busy = True
                 if m.get("type") == "frame":
                     self.frames[m["camera"]] = m["jpeg"]
+                    real = dict(real=bool(m.get("real")), error=m.get("error", "")) if self.status["source"] == "arm" else None
+                    shown = self.status.setdefault("live_cameras", {})
+                    if shown.get(m["camera"]) != real:           # physical picture or the twin's: the app labels it
+                        self.status["live_cameras"] = {**shown, m["camera"]: real}
+                        self.push_status()
                     k, n = m["camera"], int(m.get("n", 0))
                     self._fcount[k] = self._fcount.get(k, 0) + 1
                     gap = n - self._fseq.get(k, n) - 1
@@ -268,6 +273,12 @@ class Gateway:
         if k == "session":
             self._session(m)
             return
+        if k == "arm":                               # link to the physical arm; goes out with the status
+            old = self.status.get("arm") or {}
+            self.status["arm"] = {x: v for x, v in m.items() if x != "type"} if self.status["source"] == "arm" else None
+            if self.status["arm"] and any(old.get(x) != m.get(x) for x in ("ok", "torque", "error", "warning")):
+                self.push_status()
+            return
         if k == "scene":
             self.scene = m
         if k in ("decision", "perception", "outcome", "scene", "wrist"):
@@ -285,7 +296,10 @@ class Gateway:
                 self.sv.send("world", cmd="pause")
                 self.push_status(state="paused", stepping=False)
         if k == "marker" and m.get("kind") == "estop":
-            self.push_status(state="estop", message=f"E-STOP ({m.get('label', '')})")
+            self.push_status(state="estop", message=self._stopped(m.get("label", "")))
+
+    def _stopped(self, by: str) -> str:
+        return f"E-STOP ({by})" if self.status["source"] != "arm" else "Planner stopped. The app does not drive the arm: use its power switch."
 
     def _session(self, m: dict) -> None:
         st = m["state"]
@@ -320,7 +334,7 @@ class Gateway:
                                                           "the planner has been restarted.")
                 self._end_recording()
             if n == "world":
-                self.status.update(state="error", message="The world process crashed and has been restarted.")
+                self.status.update(arm=None, state="error", message="The world process crashed and has been restarted.")
             if n == "render" and self.rig is not None:
                 self.sv.send("render", cmd="cameras", active=self.rig.active)
             if n == "render" and self.scene is not None:
@@ -359,7 +373,7 @@ class Gateway:
             self.sv.send("world", cmd="estop", source=str(b.get("source", "app")))
             self.sv.send("planner", cmd="stop")
             self._auto_at = None
-            self.push_status(state="estop", message="E-STOP (operator)", autoplay=False, stepping=False)
+            self.push_status(state="estop", autoplay=False, stepping=False, message=self._stopped("operator"))
         elif c == "pause":
             if st != "running":
                 return dict(ok=False, error="Nothing is running.")
@@ -429,7 +443,7 @@ class Gateway:
         if source == "real":
             return dict(ok=False, error="The real arm starts only from scripts/run_real.py --real (typed confirmation, "
                                         "shadow mode first). Use the twin or the Mock rig here.")
-        if source not in ("sim", "mock"):
+        if source not in ("sim", "mock", "arm"):
             return dict(ok=False, error=f"Unknown source {source!r}.")
         if self.status["state"] == "booting" or "planner" not in self.ready:
             return dict(ok=False, error="The planner is still starting. Try again in a few seconds.")
@@ -458,6 +472,17 @@ class Gateway:
         cam_mode = self.status.get("camera_mode")
         if cam_mode == "overhead_wrist" and self.status.get("wrist_unplugged"):
             return dict(ok=False, error="The wrist camera sends no pictures. Plug it in, or switch to Overhead only.")
+        if source == "arm" and not (self.status["source"] == "arm" and self.status.get("arm")):     # else already connected
+            from visor.hw.arm_reader import ArmError, probe
+            hw = self.cfg.get("hw") or {}
+            try:
+                self.status["arm"] = probe(hw.get("port"), hw.get("robot_id", "visor_so101"))
+            except ArmError as e:
+                return dict(ok=False, error=str(e))
+            except Exception as e:
+                return dict(ok=False, error=f"The arm cannot be read ({type(e).__name__}: {e}).")
+        elif source != "arm":
+            self.status["arm"] = None
         self._auto_at = None
         self._end_recording()
         ver = "v4" if cam_mode else "v3"
@@ -467,7 +492,7 @@ class Gateway:
         self.rec = StreamRecorder(self.root, run_id, dict(
             run_id=run_id, source=source, condition=cond, seed=seed, mode=mode, disturb=b.get("disturb", ""),
             started=time.time(), checkpoint=Path(self.wm_path).name if self.wm_path else None,
-            camera_mode=cam_mode, pack=self.status.get("packs", {}).get(cam_mode, {}).get("name")))
+            camera_mode=cam_mode, camera_opposite=bool((self.status.get("arm") or {}).get("camera_opposite")), pack=self.status.get("packs", {}).get(cam_mode, {}).get("name")))
         speed = float(b.get("speed") or self.status["speed"])
         self.push_status(state="starting", source=source, condition=cond, seed=seed, mode=mode, run_id=run_id,
                          speed=speed, stepping=False, message="", success=None,

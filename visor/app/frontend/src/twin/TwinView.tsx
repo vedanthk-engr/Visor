@@ -34,6 +34,8 @@ export const TwinView = forwardRef<TwinEngine | null, Props>(function TwinView({
     return () => { dead = true; eng.current?.dispose(); eng.current = null; };
   }, []);
   const quality = useUi((s) => s.prefs.quality), live = useUi((s) => s.status.camera_mode) !== "overhead_only", meta = (feed as any).meta, wristOn = feed.live ? live : meta?.camera_mode !== "overhead_only";
+  const armFlip = useUi((s) => !!s.status.camera_opposite || (s.status.source === "arm" && !!s.status.arm?.camera_opposite)), flip = feed.live ? armFlip : !!meta?.camera_opposite;
+  useEffect(() => { const t = setInterval(() => eng.current?.cameraSide(flip), 200); return () => clearInterval(t); }, [flip]);          // the model loads late
   useEffect(() => { if (eng.current) { eng.current.flags = merged; eng.current.wristOn = wristOn; eng.current.quality = quality; } });
   useEffect(() => { if (eng.current) eng.current.selected = selected; }, [selected]);
   useEffect(() => { if (eng.current && eng.current.feed !== feed) eng.current.setFeed(feed); }, [feed]);

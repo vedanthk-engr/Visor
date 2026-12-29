@@ -1,0 +1,161 @@
+{
+ "args": {
+  "speed": "medium",
+  "runs": 2,
+  "camera_mode": "overhead_wrist",
+  "port": 8831,
+  "out": "C:/Users/vedan/AppData/Local/Temp/claude/s/302496444755/scratchpad/bench_now.json",
+  "browser": false
+ },
+ "runs": [
+  {
+   "seed": 940000,
+   "speed": "medium",
+   "success": true,
+   "cubes_correct": 3,
+   "aborted": "",
+   "sim_time_s": 21.921452522277832,
+   "plan_steps": 28,
+   "latency_mean_ms": 40.9,
+   "safety": {
+    "clamp_limit": 17,
+    "clamp_speed": 119,
+    "clamp_accel": 94,
+    "geofence": 1,
+    "torque_off": 1
+   },
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 0
+   },
+   "decision_period_s": 0.593,
+   "hands": 3,
+   "display": {
+    "state_ms": {
+     "n": 527,
+     "median": 14.1,
+     "p95": 30.0,
+     "max": 32.8
+    },
+    "state_hz": 19.7,
+    "state_gap_ms": {
+     "n": 526,
+     "median": 47.6,
+     "p95": 76.8,
+     "max": 79.7
+    },
+    "overhead_ms": {
+     "n": 526,
+     "median": 22.0,
+     "p95": 46.4,
+     "max": 51.5
+    },
+    "wrist_ms": {
+     "n": 519,
+     "median": 30.7,
+     "p95": 53.1,
+     "max": 221.9
+    },
+    "decision_ms": {
+     "n": 28,
+     "median": 13.8,
+     "p95": 19.4,
+     "max": 24.8
+    }
+   },
+   "pause_ms": {
+    "n": 27,
+    "median": 0.0,
+    "p95": 112.0,
+    "max": 113.4
+   },
+   "observe_ms": {
+    "n": 27,
+    "median": 64.4,
+    "p95": 317.3,
+    "max": 329.1
+   },
+   "plan_ms": {
+    "n": 27,
+    "median": 37.8,
+    "p95": 67.9,
+    "max": 70.4
+   }
+  },
+  {
+   "seed": 940001,
+   "speed": "medium",
+   "success": true,
+   "cubes_correct": 3,
+   "aborted": "",
+   "sim_time_s": 20.145047903060913,
+   "plan_steps": 26,
+   "latency_mean_ms": 42.7,
+   "safety": {
+    "clamp_limit": 17,
+    "clamp_speed": 124,
+    "clamp_accel": 86,
+    "torque_off": 1
+   },
+   "guard": {
+    "operator_estop": 0,
+    "auto_hard_stop": 0,
+    "safety_hold": 0
+   },
+   "decision_period_s": 0.602,
+   "hands": 3,
+   "display": {
+    "state_ms": {
+     "n": 495,
+     "median": 13.9,
+     "p95": 29.9,
+     "max": 34.4
+    },
+    "state_hz": 19.7,
+    "state_gap_ms": {
+     "n": 494,
+     "median": 47.6,
+     "p95": 77.1,
+     "max": 79.5
+    },
+    "overhead_ms": {
+     "n": 487,
+     "median": 22.6,
+     "p95": 47.1,
+     "max": 57.2
+    },
+    "wrist_ms": {
+     "n": 495,
+     "median": 31.0,
+     "p95": 54.8,
+     "max": 144.7
+    },
+    "decision_ms": {
+     "n": 26,
+     "median": 13.5,
+     "p95": 22.3,
+     "max": 25.4
+    }
+   },
+   "pause_ms": {
+    "n": 25,
+    "median": 0.0,
+    "p95": 73.1,
+    "max": 97.3
+   },
+   "observe_ms": {
+    "n": 25,
+    "median": 64.3,
+    "p95": 307.9,
+    "max": 322.0
+   },
+   "plan_ms": {
+    "n": 25,
+    "median": 37.4,
+    "p95": 73.9,
+    "max": 76.2
+   }
+  }
+ ]
+}

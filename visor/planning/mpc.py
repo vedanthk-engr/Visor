@@ -140,6 +140,7 @@ class VisorAgent:
         self.on_plan = None           # callback(agent, StepRecord) after every decision
         self.on_final = None          # callback(agent, obs) after the last look of an episode (display only)
         self.perturb = None           # dict(step=..) to displace a cube mid-grasp (demo)
+        self.max_looks = 12           # fold-away looks per episode (0: nothing executes, so folding away is pointless)
         self.base_override = None     # real rig: base pose (world x, y, yaw) from calib/base_pose.json (skips the wiggle)
         self.disturber = None         # Stage 8: visor.sim.disturb.Disturber acting on the simulated world
         self.n_obs = 0
@@ -465,8 +466,9 @@ class VisorAgent:
             guard.set_base(None)             # the arm may have moved: wide arm margin until the wiggle has finished
         self.est.seed_cubes(rgb, depth)      # arm parked: full views of every cube before anything occludes them
         cal = dict(ok=False)
-        if self.base_override is not None:
-            cal = dict(ok=True, base=list(map(float, self.base_override)), source="calib file")
+        fixed = self.base_override if self.base_override is not None else getattr(sc, "fixed_base", None)
+        if fixed is not None:            # fixed_base: a clamped real arm whose base was measured by touch (visor/hw/touch.py)
+            cal = dict(ok=True, base=list(map(float, fixed)), source="calib file")
             self.est.set_base_pose(cal["base"])
         elif not self.nominal_base and not self.gt_state:
             cal = run_wiggle(sc, self.est, self.safety, self.builder,
@@ -491,7 +493,7 @@ class VisorAgent:
             from visor.planning.wrist_fusion import WristFusion
             rms = float(cal.get("rms", 0.002))
             net = Path(self.cfg.get("pack") or "") / "wrist.onnx"
-            if self.wrist_net is None and (self.cfg.get("wrist") or {}).get("held_head", "network") == "network" and net.exists():
+            if self.wrist_net is None and not getattr(sc, "camera_opposite", False) and (self.cfg.get("wrist") or {}).get("held_head", "network") == "network" and net.exists():
                 from visor.perception.wrist_net import WristNetRunner
                 self.wrist_net = WristNetRunner(net)
             self.wrist = WristFusion(sc.wrist_mount(), sc.ik, self.cfg.get("wrist"), float(np.clip(2 * rms, 0.001, 0.006)),
@@ -669,6 +671,7 @@ class VisorAgent:
 
     def run_episode(self, scfg: SceneConfig, episode_id: int = 0) -> dict:
         t_wall = time.time()
+        t_robot = float(self.sc.time) if float(self.sc.time) > 1e6 else 0.0       # real arm: the clock of day, not 0 at the start
         cal = self.reset(scfg)
         self.n_careful = 0
         if self.twin is not None:
@@ -779,7 +782,7 @@ class VisorAgent:
             if (self.unseen_count >= 10).any() or (failed_grasp and unseen.any()) or force_look:
                 force_look = False
                 n_observe += 1
-                if n_observe <= 12:
+                if n_observe <= self.max_looks:
                     for _ in range(3):  # fold the arm out of the camera view
                         self._exec(self.builder.home(self.sc.ctrl.copy())[:exe])
                     self.observe(fresh=True)  # fresh look with nothing occluded (updates cube memory and bins)
@@ -942,7 +945,7 @@ class VisorAgent:
         summary = dict(type="episode_summary", end=end, episode_id=episode_id, seed=scfg.seed, condition=scfg.condition,
                        scene_config_id=scfg.config_id(), mode=self.mode, checkpoint_id=ckpt,
                        success=bool(gt_sorted.all()), cubes_correct=int(gt_sorted.sum()),
-                       plan_steps=steps_done, sim_time_s=float(sc.time), retries=retries,
+                       plan_steps=steps_done, sim_time_s=float(sc.time) - t_robot, retries=retries,
                        estops=int(self.safety.counts["estop"]), collisions=sc.n_collisions(),
                        camera_mode=cam_mode, fallback=self.fallback_info, events=self.events,
                        surprises=n_surprise, observe_actions=n_observe, stalls=self.stall.n_stalls, unjams=n_unjam, bins_moved=self.bins_moved,

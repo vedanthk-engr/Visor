@@ -16,10 +16,11 @@ import json
 import sys
 import struct
 import time
+from urllib.parse import urlsplit
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -103,6 +104,16 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
         if runtime:
             await run_in_threadpool(gw.close)
 
+    from visor.app import engines
+
+    def do(b: dict) -> dict:
+        return engines.ask(gw, b) if b.get("cmd") in ("engine", "tool", "quit") else gw.command(b)
+
+    def arm_busy() -> bool:
+        """The real arm is in a run: nothing else may take computing time from its planner."""
+        st = getattr(gw, "station", None)
+        return st is not None and st.source == "real" and st._pushed.get("phase") in ("countdown", "running", "parking")
+
     app = FastAPI(title="VISOR Mission Control", lifespan=life)
     app.state.gw, app.state.cfg = gw, cfg
     if (DIST / "assets").exists():
@@ -121,8 +132,21 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
                     checkpoint=Path(gw.wm_path).name if gw.wm_path else None)
 
     @app.post("/api/control")
-    async def control(body: dict):
-        return JSONResponse(gw.command(body))
+    async def control(body: dict, request: Request):
+        if foreign(request):
+            return JSONResponse(dict(ok=False, error="Commands are accepted from this window only."), 403)
+        return JSONResponse(do(body))
+
+    @app.get("/api/mirror")
+    def mirror():
+        """Pose of the arm and the objects as shown in the twin, for scripts/arm_viewer.py (MuJoCo's own window)."""
+        r = gw.sv.ring.latest()
+        if r is None:
+            return dict(state=gw.status["state"])
+        d = gw.keep.get("decision") if gw.status["state"] == "running" else None
+        d = wire.dec.decode(d) if d is not None else {}
+        return dict(state=gw.status["state"], qpos=r["qpos"].tolist(), base=r["base"].tolist(), bins=r["bins"].tolist(), chosen=d.get("chosen"),
+                    futures=[dict(id=f.get("candidate_id"), path=f.get("gripper_traj", []), cubes=(f.get("cube_traj") or [[]])[-1]) for f in d.get("futures", [])])
 
     @app.get("/api/guard")
     def guard_status():
@@ -131,7 +155,9 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
         return dict(active=False) if g is None else dict(g.status(), active=True)
 
     @app.post("/api/guard/confirm")
-    def guard_confirm():
+    def guard_confirm(request: Request):
+        if foreign(request):
+            return JSONResponse(dict(ok=False, error="Commands are accepted from this window only."), 403)
         g = getattr(gw, "guard", None)
         if g is None:
             return JSONResponse(dict(ok=False, error="No hardware or Mock run is connected."), 409)
@@ -165,8 +191,16 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
                 t.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
 
+    def foreign(sock) -> bool:
+        """A page of another site must not reach the commands: this window can start a real arm."""
+        o = sock.headers.get("origin")
+        return bool(o) and urlsplit(o).hostname not in ("127.0.0.1", "localhost")
+
     @app.websocket("/ws")
     async def ws(sock: WebSocket):
+        if foreign(sock):
+            await sock.close(1008)
+            return
         await sock.accept()
         c = Client()
         for b in gw.hello():
@@ -176,7 +210,7 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
             if body.get("cmd") == "ping":             # clock offset and round-trip measurement
                 c.offer(None, wire.enc.encode(dict(type="pong", id=body.get("id"), wall=time.time())))
                 return
-            res = gw.command(body)
+            res = do(body)
             c.offer(None, wire.enc.encode(dict(type="ack", id=body.get("id"), cmd=body.get("cmd"), result=res)))
         await serve(sock, c, gw.clients, on_cmd)
 
@@ -315,6 +349,38 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
                                        values=res.get("values", {}), source="mock"))
         return res
 
+    @app.get("/api/tools")
+    def tools():
+        """Tools for the real arm: Mission Control closes the arm, runs them in a console window and connects again."""
+        return dict(tools=[dict(id=t["id"], name=t["name"], what=t["what"]) for t in engines.TOOLS], available=engines.info() is not None)
+
+    report = dict(p=None, log="")
+
+    @app.get("/api/report")
+    def report_state():
+        p, f = report["p"], ROOT / "judge_pack" / "INDEX.html"
+        return dict(busy=p is not None and p.poll() is None, code=None if p is None else p.poll(), made=f.stat().st_mtime if f.exists() else None)
+
+    @app.post("/api/report")
+    def report_make(request: Request):
+        """Report and judge pack from every result on disk (scripts/make_report_v5.py --pack judge_pack)."""
+        import subprocess
+        if foreign(request) or arm_busy():
+            return JSONResponse(dict(ok=False, error="Not while the arm is running."), 409)
+        if report["p"] is None or report["p"].poll() is not None:
+            report["p"] = subprocess.Popen([sys.executable, str(ROOT / "scripts" / "make_report_v5.py"), "--pack", "judge_pack"], cwd=str(ROOT))
+        return dict(ok=True)
+
+    @app.post("/api/open/{what}")
+    def open_file(what: str, request: Request):
+        """Finished documents open in the browser, next to this window."""
+        import webbrowser
+        f = dict(pack=ROOT / "judge_pack" / "INDEX.html", report=ROOT / "outputs" / "report_v5.html").get(what)
+        if foreign(request) or f is None or not f.exists():
+            return JSONResponse(dict(ok=False, error="Not made yet."), 404)
+        webbrowser.open(f.as_uri())
+        return dict(ok=True)
+
     @app.get("/api/wizard")
     def wizard_steps():
         from visor.hw.wizard import STEPS
@@ -324,6 +390,8 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
     def wizard_step(step: str):
         """One bring-up wizard step on the Mock rig (the real rig: the step's command, typed confirmation)."""
         from visor.hw.wizard import run_mock
+        if arm_busy():
+            return dict(name=step, ok=False, residuals={}, error="Not while the arm is running.")
         try:
             res = run_mock(step, cfg.get("camera_mode", "overhead_wrist"))
         except Exception as e:  # report, never crash the app
@@ -343,6 +411,11 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
         ``inject`` rehearses a fault (camera_unplugged, wrist_unplugged, stale_calibration, wrong_checkpoint, hot_servo)."""
         import subprocess
         body = body or {}
+        if getattr(gw, "station", None) is not None and not body.get("inject"):
+            res = gw.station.preflight()                   # the rig this window is connected to
+            return json.loads(json.dumps(res, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o)))
+        if arm_busy():
+            return dict(verdict="error", checks=[], error="Not while the arm is running.")
         args = [sys.executable, str(ROOT / "scripts" / "preflight.py"), "--json", "--camera-mode", str(body.get("mode") or cfg.get("camera_mode", "overhead_wrist"))]
         if body.get("inject"):
             args += ["--inject", str(body["inject"])]
@@ -393,7 +466,7 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
         for p in sorted((ROOT / "results" / "v5" / "real").glob("2*_*.json"), reverse=True)[:20]:
             d = rd(p) or {}
             E, a = d.get("episodes") or [], d.get("args") or {}
-            runs.append(dict(name=p.stem, backend=a.get("backend"), drive="shadow" if a.get("shadow") else "slow" if a.get("slow") else "normal",
+            runs.append(dict(name=p.stem, backend=a.get("backend"), drive=a["speed"] if a.get("station") else "shadow" if a.get("shadow") else "slow" if a.get("slow") else "normal",
                              camera_mode=a.get("camera_mode"), episodes=len(E), success=sum(bool(e.get("success")) for e in E),
                              cubes=sum(int(e.get("cubes_correct") or 0) for e in E), fallbacks=sum(bool(e.get("fallback")) for e in E)))
         return dict(datasets=sets, finetunes=tunes, freezes=freezes, active=active, runs=runs)
@@ -449,6 +522,8 @@ def create_app(cfg_path: str = "config.yaml", runtime: bool = True, gateway=None
         """Re-simulate a scene to a decision and run the chosen action and its rivals from the same snapshot (sim only)."""
         import subprocess
         body = body or {}
+        if arm_busy():
+            return dict(error="Not while the arm is running: it needs the computer for itself.")
         try:
             seed, step = int(body.get("seed", 1300000)), max(1, int(body.get("step", 5)))
         except (TypeError, ValueError):

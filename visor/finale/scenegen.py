@@ -149,6 +149,7 @@ class Checker:
         self.reach = make_reach_check(self.sc)
         self.render_check = render_check
         self.last: dict = {}
+        self.camera_down = False          # real gripper whose camera hangs down: objects stay away from the base
 
     def _arm(self, cfg):
         try:
@@ -187,6 +188,9 @@ class Checker:
     def __call__(self, cfg_nominal: SceneConfig) -> bool:
         cfg = move_scene(cfg_nominal, self.geom.base)
         r = dict(reachable=bool(self.reach(cfg)))
+        if self.camera_down:
+            from visor.hw.camera_guard import reach_ok
+            r["reachable"] = r["reachable"] and reach_ok(cfg)
         if r["reachable"]:
             r["visible"] = visibility(cfg, self.geom, self._arm(cfg))
             if r["visible"]["ok"] and self.render_check:
@@ -225,7 +229,12 @@ class TrialScene:
 def generate(trial, checker: Checker) -> TrialScene:
     """The checked scene of one :class:`visor.finale.protocol.Trial` on ``checker``'s geometry."""
     from visor.finale.protocol import INSTRUCTIONS
-    cfg = move_scene(sample_scene(trial.seed, trial.condition, checker), checker.geom.base)
+    if checker.camera_down:
+        from visor.hw.camera_guard import MIN_CUBE_REACH
+        scene = sample_scene(trial.seed, trial.condition, checker, max_tries=400, cube_r_min=MIN_CUBE_REACH)
+    else:
+        scene = sample_scene(trial.seed, trial.condition, checker)
+    cfg = move_scene(scene, checker.geom.base)
     checks = dict(checker.last)
     if checker.render_check and "detectable" not in checks:
         checks["detectable"] = checker.detect(cfg)
@@ -240,8 +249,9 @@ def generate(trial, checker: Checker) -> TrialScene:
                       instruction=ins, checks=checks, geometry=checker.geom.source)
 
 
-def generate_all(trials, geom: Geometry, render_check: bool = False) -> list[TrialScene]:
+def generate_all(trials, geom: Geometry, render_check: bool = False, camera_down: bool = False) -> list[TrialScene]:
     ck = Checker(geom, render_check=render_check)
+    ck.camera_down = camera_down
     try:
         return [generate(t, ck) for t in trials]
     finally:

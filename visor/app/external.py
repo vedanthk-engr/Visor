@@ -46,6 +46,7 @@ class ExternalGateway(Gateway):
         from visor.runtime.mirror import Mirror
         super().__init__(cfg, wm_path, root, supervisor=_Sup())
         self.bus, self.safety = bus, safety
+        self.station = None                  # visor.app.station.Station: this window may also start and stop the arm
         self.guard = None                    # visor.safety.guard.SafetyGuard of the run (zone, stop devices, profile)
         self.sc = Mirror().scene
         self.r = np.zeros((), STATE)
@@ -83,6 +84,14 @@ class ExternalGateway(Gateway):
         self.push_status(state="done", success=bool(summary["success"]),
                          message=f"{summary['cubes_correct']}/3 sorted in {summary['sim_time_s']:.0f} s")
         self._end_recording()
+
+    def show(self, camera: str, jpeg: bytes, w: int, h: int) -> None:
+        """A picture with its own drawings on it (placing the objects); the app adds no overlay."""
+        self.frames[camera] = jpeg
+        self._fcount[camera] = self._fcount.get(camera, 0) + 1
+        now = time.time()
+        self._cast(camera, wire.enc.encode(dict(type="frame", camera=camera, t=now, wall=now, seq=self.n, w=w, h=h, jpeg=jpeg,
+                                                real=True)), frames=True)
 
     # ------------------------------------------------------------------ telemetry
     def on_msg(self, m) -> None:
@@ -160,6 +169,10 @@ class ExternalGateway(Gateway):
         if b.get("cmd") == "estop":
             if self.safety is not None:
                 self.safety.estop(str(b.get("source", "app")))
+            if self.station is not None:
+                self.station.abort = "estop"
             self.push_status(state="estop", message="E-STOP (operator)")
             return dict(ok=True)
+        if self.station is not None and b.get("cmd") in self.station.COMMANDS:
+            return self.station.command(b)
         return dict(ok=False, error="This run belongs to scripts/run_real.py. From here you can watch it and stop it.")
